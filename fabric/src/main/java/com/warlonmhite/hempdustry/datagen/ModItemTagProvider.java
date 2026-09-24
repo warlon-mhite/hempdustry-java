@@ -28,7 +28,8 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.SATIVA_SEEDS)
                 .add(ModItems.BELDIA_SEEDS)
                 .add(ModItems.INDUSTRIAL_HEMP_SEEDS)
-                .add(ModItems.WARPED_KUSH_SEEDS);
+                .add(ModItems.WARPED_KUSH_SEEDS)
+                .add(ModItems.RUDERALIS_SEEDS);
 
         // Striders eat warped fungus, and only that; Warped Kush grows beside it. Joining the tag is
         // the whole feature -- breeding, and #minecraft:strider_tempt_items includes it, so a strider
@@ -250,6 +251,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.SATIVA_BUDS)
                 .add(ModItems.BELDIA_BUDS)
                 .add(ModItems.WARPED_KUSH_BUDS)
+                .add(ModItems.RUDERALIS_BUDS)
                 .add(ModItems.HEMP_LEAF);
         getOrCreateTagBuilder(ConventionalItemTags.CROPS)
                 .addOptionalTag(ModTags.Conventional.HEMP_CROPS);

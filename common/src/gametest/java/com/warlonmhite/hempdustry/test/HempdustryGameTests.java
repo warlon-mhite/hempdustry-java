@@ -83,6 +83,7 @@ public final class HempdustryGameTests {
             PlatformGameTest.class,
             RawWritesGameTest.class,
             RebalanceGameTest.class,
+            RuderalisGameTest.class,
             SchwagGameTest.class,
             ScorchedHempGameTest.class,
             SiftingBoxGameTest.class,

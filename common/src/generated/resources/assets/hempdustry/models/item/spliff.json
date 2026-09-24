@@ -32,9 +32,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_ruderalis",
       "predicate": {
         "hempdustry:strain": 9
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 10
       }
     }
   ],
