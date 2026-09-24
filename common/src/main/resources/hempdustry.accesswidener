@@ -35,3 +35,9 @@ accessible method net/minecraft/world/level/block/FireBlock setFlammable (Lnet/m
 accessible field net/minecraft/world/entity/animal/Parrot TAME_FOOD Ljava/util/Set;
 accessible field net/minecraft/world/entity/animal/Chicken FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
 mutable field net/minecraft/world/entity/animal/Chicken FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+# Warped Kush seeds join the strider's food and the items it follows (ModAnimalFood); both are taken
+# by a new strider's goals as it is born, so they are replaced, not edited.
+accessible field net/minecraft/world/entity/monster/Strider FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+mutable field net/minecraft/world/entity/monster/Strider FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+accessible field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+mutable field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;

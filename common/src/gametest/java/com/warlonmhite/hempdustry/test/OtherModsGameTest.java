@@ -105,6 +105,7 @@ public final class OtherModsGameTest {
         ServerLevel world = context.getLevel();
         Map<String, String> findings = new TreeMap<>();
         int crops = 0;
+        int refusers = 0;
         int seen = 0;
         for (Block block : BuiltInRegistries.BLOCK) {
             BlockState plain = block.defaultBlockState();
@@ -135,6 +136,12 @@ public final class OtherModsGameTest {
                             "bone meal on the root left " + root);
                     break;
                 }
+                if (age == 0 && !crop.isValidBonemealTarget(world, context.absolutePos(CROP), root, false)) {
+                    // A plant that takes no bone meal at all, as nether wart takes none (the Nether's
+                    // strains): its seedling is all of it, and refuses it as the plant does.
+                    refusers++;
+                    break;
+                }
                 for (int up = 0; up < 3; up++) {
                     BlockState state = context.getBlockState(CROP.above(up));
                     if (!state.is(block)) {
@@ -154,6 +161,7 @@ public final class OtherModsGameTest {
             }
         }
         Sweep.atLeast(context, "tall crops", crops, 3);
+        Sweep.atLeast(context, "tall crops that grow by bone meal", crops - refusers, 3);
         Sweep.atLeast(context, "blocks of growing and ripe plants", seen, 30);
         Sweep.report(context, "every block of a plant answers bone meal as its root", findings, Map.of());
         context.succeed();

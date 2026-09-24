@@ -1,0 +1,24 @@
+{
+  "type": "hempdustry:crafting_shaped",
+  "category": "misc",
+  "group": "spliff",
+  "key": {
+    "B": {
+      "item": "hempdustry:warped_kush_buds"
+    },
+    "H": {
+      "item": "hempdustry:filtered_hashish"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "pattern": [
+    "BHB",
+    "PPP"
+  ],
+  "result": {
+    "item": "hempdustry:spliff",
+    "nbt": "{\"hempdustry:smoke_contents\":{entries:[{count:2,strain:\"hempdustry:warped_kush\"},{count:1,strain:\"hempdustry:filtered_hashish\"}]}}"
+  }
+}
