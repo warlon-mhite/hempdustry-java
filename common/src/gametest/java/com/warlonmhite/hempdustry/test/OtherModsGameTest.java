@@ -117,9 +117,16 @@ public final class OtherModsGameTest {
             for (int up = 3; up >= 0; up--) {
                 context.setBlock(CROP.above(up), Blocks.AIR);
             }
-            // A pot of ours: every tall crop stands in one, Beldía's water rule included.
-            context.setBlock(SOIL, ModBlocks.GROW_POT);
+            // A pot of ours, which holds most tall crops (Beldía's water rule included), or farmland for one
+            // that grows in the field only (Industrial Hemp): a plant on a soil it refuses breaks off at the
+            // first update that reaches it.
             context.setBlock(CROP.east(), Blocks.GLOWSTONE);
+            for (Block soil : List.of(ModBlocks.GROW_POT, Blocks.FARMLAND)) {
+                context.setBlock(SOIL, soil);
+                if (plain.canSurvive(world, context.absolutePos(CROP))) {
+                    break;
+                }
+            }
             context.setBlock(CROP, plain);
             for (int age = 0; ; age++) {
                 BlockState root = context.getBlockState(CROP);

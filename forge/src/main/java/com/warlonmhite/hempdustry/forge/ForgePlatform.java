@@ -3,13 +3,16 @@ package com.warlonmhite.hempdustry.forge;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.IPlantable;
 
 import java.nio.file.Path;
 
@@ -53,7 +56,34 @@ public final class ForgePlatform implements Platform {
         }
 
         static float growthSpeed(BlockState crop, BlockGetter level, BlockPos pos) {
-            return getGrowthSpeed(crop.getBlock(), level, pos);
+            if (crop.getBlock() instanceof IPlantable) {
+                return getGrowthSpeed(crop.getBlock(), level, pos);
+            }
+            return soilSum(level, pos);
+        }
+
+        /**
+         * Forge's sum with no crowding, for a caller that hands over a block no crop can stand
+         * beside to skip the halving (Industrial Hemp hands void air). Forge's own form casts the
+         * block it is handed to {@link IPlantable} to ask each soil, so it is replayed here asking
+         * as wheat: farmland takes any crop, and nothing else of the sum depends on the plant.
+         */
+        private static float soilSum(BlockGetter level, BlockPos pos) {
+            IPlantable asked = (IPlantable) Blocks.WHEAT;
+            BlockPos below = pos.below();
+            float sum = 1.0F;
+            for (int x = -1; x <= 1; ++x) {
+                for (int z = -1; z <= 1; ++z) {
+                    float soil = 0.0F;
+                    BlockPos at = below.offset(x, 0, z);
+                    BlockState floor = level.getBlockState(at);
+                    if (floor.canSustainPlant(level, at, Direction.UP, asked)) {
+                        soil = floor.isFertile(level, pos.offset(x, 0, z)) ? 3.0F : 1.0F;
+                    }
+                    sum += x != 0 || z != 0 ? soil / 4.0F : soil;
+                }
+            }
+            return sum;
         }
     }
 }
