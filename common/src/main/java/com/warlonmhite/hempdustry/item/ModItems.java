@@ -67,6 +67,8 @@ public class ModItems {
      */
     public static final Item SCHWAG = registerItem("schwag", new Item(new Item.Properties()));
     public static final Item INDUSTRIAL_HEMP_SEEDS = registerItem("industrial_hemp_seeds", new ItemNameBlockItem(ModBlocks.INDUSTRIAL_HEMP_CROP, new Item.Properties()));
+    public static final Item WARPED_KUSH_SEEDS = registerItem("warped_kush_seeds", settings -> new ItemNameBlockItem(ModBlocks.WARPED_KUSH_CROP, settings));
+    public static final Item WARPED_KUSH_BUDS = registerItem("warped_kush_buds", settings -> new Item(settings));
     public static final Item HEMP_STEM = registerItem("hemp_stem", new Item(new Item.Properties()));
     /**
      * A stalk that has been soaked until the pectin gluing its bast fibre to the woody core has

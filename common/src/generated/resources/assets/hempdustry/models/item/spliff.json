@@ -26,9 +26,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_warped_kush",
       "predicate": {
         "hempdustry:strain": 8
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 9
       }
     }
   ],
