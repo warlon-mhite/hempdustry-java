@@ -200,6 +200,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.SATIVA_BUDS)
                 .add(ModItems.BELDIA_BUDS)
                 .add(ModItems.WARPED_KUSH_BUDS)
+                .add(ModItems.RUDERALIS_BUDS)
                 .add(ModItems.HEMP_LEAF);
         getOrCreateTagBuilder(ConventionalItemTags.CROPS)
                 .addOptionalTag(ModTags.Conventional.HEMP_CROPS);

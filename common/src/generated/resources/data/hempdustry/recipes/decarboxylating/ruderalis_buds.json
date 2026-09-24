@@ -1,0 +1,10 @@
+{
+  "type": "hempdustry:decarboxylating",
+  "ingredient": {
+    "item": "hempdustry:ruderalis_buds"
+  },
+  "result": {
+    "count": 2,
+    "item": "hempdustry:decarboxylated_hemp"
+  }
+}
