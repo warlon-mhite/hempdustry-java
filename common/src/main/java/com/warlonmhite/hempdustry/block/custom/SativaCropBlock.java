@@ -268,9 +268,9 @@ public class SativaCropBlock extends CropBlock {
                 moisture = medium.moisture(floor);
                 bed = medium.speed(floor);
             } else {
-                moisture = Services.PLATFORM.cropGrowthSpeed(state, world, pos);
+                moisture = this.fieldMoisture(world, pos);
             }
-            boolean rolled = HempGrowth.rolls(random, GROWTH_RESISTANCE, moisture,
+            boolean rolled = HempGrowth.rolls(random, this.growthResistance(), moisture,
                     bed * state.getValue(GrowLight.PROPERTY).speedAt(age));
             if (Services.PLATFORM.canCropGrow(world, pos, state, rolled)) {
                 grown++;
@@ -299,6 +299,29 @@ public class SativaCropBlock extends CropBlock {
         if (after.is(this) && isLower(after) && this.getAge(after) != age) {
             Services.PLATFORM.cropGrew(world, pos, state);
         }
+    }
+
+    /** The divisor in the growth roll; {@link IndustrialHempCropBlock} grows at vanilla's 25. */
+    protected float growthResistance() {
+        return GROWTH_RESISTANCE;
+    }
+
+    /** Moisture on farmland: vanilla's, halved when the same crop crowds it. */
+    public float fieldMoisture(LevelReader world, BlockPos pos) {
+        return Services.PLATFORM.cropGrowthSpeed(defaultBlockState(), world, pos);
+    }
+
+    /**
+     * Whether anything can stress this plant — a lost light or any of {@link PlantStress}'s rolls. A
+     * plant that cannot keeps its light record all the same; losing the light only lowers it.
+     */
+    protected boolean canBeStressed() {
+        return true;
+    }
+
+    /** Whether shears trim and rub this plant. Industrial Hemp has nothing to trim for. */
+    protected boolean canBeWorked() {
+        return true;
     }
 
     /**
@@ -467,7 +490,7 @@ public class SativaCropBlock extends CropBlock {
         BlockState lower = Defoliation.carryOver(current, this.stateFor(newAge, TriplePlantSegment.LOWER));
         if (newAge > currentAge && current.is(this)) {
             lower = lower.setValue(GrowLight.PROPERTY, PlantStress.afterStep(world, pos,
-                    current.getValue(GrowLight.PROPERTY), currentAge, newAge, 3, extraStress, random));
+                    current.getValue(GrowLight.PROPERTY), currentAge, newAge, 3, extraStress, random, this.canBeStressed()));
             if (newAge == this.getMaxAge()) {
                 BlockPos floorPos = pos.below();
                 BlockState floor = world.getBlockState(floorPos);
@@ -531,6 +554,8 @@ public class SativaCropBlock extends CropBlock {
             if (watered != null) {
                 return watered;
             }
+        }
+        if (this.canBeWorked() && lower.is(this) && isLower(lower)) {
             ItemInteractionResult result = Defoliation.tryCut(world, lowerPos, lower, lower.getValue(AGE),
                     stack, player, hand);
             if (result != null) {

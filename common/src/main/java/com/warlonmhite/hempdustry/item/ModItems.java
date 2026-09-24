@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -65,6 +66,7 @@ public class ModItems {
      * strain entry with no seeds and no flower.
      */
     public static final Item SCHWAG = registerItem("schwag", new Item(new Item.Properties()));
+    public static final Item INDUSTRIAL_HEMP_SEEDS = registerItem("industrial_hemp_seeds", new ItemNameBlockItem(ModBlocks.INDUSTRIAL_HEMP_CROP, new Item.Properties()));
     public static final Item HEMP_STEM = registerItem("hemp_stem", new Item(new Item.Properties()));
     /**
      * A stalk that has been soaked until the pectin gluing its bast fibre to the woody core has
@@ -770,6 +772,14 @@ public class ModItems {
 
     private static Item registerItem(String name, Item item){
         return Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, name), item);
+    }
+
+    /**
+     * The item built from fresh settings, as the 1.21.11 line registers every item (there the
+     * settings must carry the id before the item is made), so a line written there reads the same here.
+     */
+    private static Item registerItem(String name, Function<Item.Properties, Item> factory) {
+        return registerItem(name, factory.apply(new Item.Properties()));
     }
     public static void registerModItems(){
         Hempdustry.LOGGER.info("Registering Mod Items for " + Hempdustry.MOD_ID);

@@ -6,9 +6,11 @@ import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.data.worldgen.features.VegetationFeatures;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +45,10 @@ public class ModConfiguredFeatures {
 
     /** Vanilla sugar cane's patch shape: 20 tries within 4 blocks, all on the centre's level. */
     private static final int BELDIA_TRIES = 20;
+    public static final ResourceKey<ConfiguredFeature<?, ?>> DITCHWEED_KEY = registerKey("ditchweed");
+
+    /** Vanilla sugar cane's patch shape: 20 tries within 4 blocks, all on the centre's level. */
+    private static final int DITCHWEED_TRIES = 20;
 
     /**
      * A wild patch is usually small and one in ten is a big one — vanilla's own 64-try flower
@@ -113,6 +119,29 @@ public class ModConfiguredFeatures {
                                         BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), Fluids.WATER, Fluids.FLOWING_WATER),
                                         BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), Fluids.WATER, Fluids.FLOWING_WATER)))),
                         ModPlacementModifiers.InBeldiaBiomePlacementModifier.INSTANCE)));
+        // Ditchweed — feral Industrial Hemp — grows where escaped fibre crops do, along water. So it
+        // is placed exactly as sugar cane is: each plant must stand on its ground with water beside
+        // that ground, vanilla's own filter, which is why most tries of a patch land nothing.
+        register(context, DITCHWEED_KEY, Feature.RANDOM_PATCH, new RandomPatchConfiguration(DITCHWEED_TRIES, 4, 0,
+                PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
+                        new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.DITCHWEED)),
+                        nearWaterPredicate(ModBlocks.DITCHWEED))));
+    }
+
+    /**
+     * Sugar cane's own filter: the block in air, able to stand there, and water beside the ground
+     * under it. Vanilla's 1.21.11 names it {@code VegetationFeatures.nearWaterPredicate}; 1.21.1
+     * writes it out inside its sugar cane patch, so it is written out here the same way.
+     */
+    private static BlockPredicateFilter nearWaterPredicate(Block block) {
+        return BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
+                BlockPredicate.ONLY_IN_AIR_PREDICATE,
+                BlockPredicate.wouldSurvive(block.defaultBlockState(), BlockPos.ZERO),
+                BlockPredicate.anyOf(
+                        BlockPredicate.matchesFluids(new BlockPos(1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
+                        BlockPredicate.matchesFluids(new BlockPos(-1, -1, 0), Fluids.WATER, Fluids.FLOWING_WATER),
+                        BlockPredicate.matchesFluids(new BlockPos(0, -1, 1), Fluids.WATER, Fluids.FLOWING_WATER),
+                        BlockPredicate.matchesFluids(new BlockPos(0, -1, -1), Fluids.WATER, Fluids.FLOWING_WATER))));
     }
 
     private static ConfiguredFeature<?, ?> wildPatch(Block flower) {
