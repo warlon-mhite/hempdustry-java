@@ -72,6 +72,7 @@ public final class HempdustryGameTests {
             HempOutfitGameTest.class,
             HempPressGameTest.class,
             IndoorGrowGameTest.class,
+            IndustrialHempGameTest.class,
             InfuserBreakGameTest.class,
             InfuserPourGameTest.class,
             LangGameTest.class,
@@ -90,7 +91,8 @@ public final class HempdustryGameTests {
             TallPlantBreakGameTest.class,
             TallPlantLootGameTest.class,
             VaporizerGameTest.class,
-            ViewerGameTest.class);
+            ViewerGameTest.class,
+            WarpedKushGameTest.class);
 
     private HempdustryGameTests() {
     }

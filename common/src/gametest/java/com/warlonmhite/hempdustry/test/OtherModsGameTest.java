@@ -95,6 +95,7 @@ public final class OtherModsGameTest {
         ServerLevel world = context.getLevel();
         Map<String, String> findings = new TreeMap<>();
         int crops = 0;
+        int refusers = 0;
         int seen = 0;
         for (Block block : BuiltInRegistries.BLOCK) {
             BlockState plain = block.defaultBlockState();
@@ -107,15 +108,28 @@ public final class OtherModsGameTest {
             for (int up = 3; up >= 0; up--) {
                 context.setBlock(CROP.above(up), Blocks.AIR);
             }
-            // A pot of ours: every tall crop stands in one, Beldía's water rule included.
-            context.setBlock(SOIL, ModBlocks.GROW_POT);
+            // A pot of ours, which holds most tall crops (Beldía's water rule included), or farmland for one
+            // that grows in the field only (Industrial Hemp): a plant on a soil it refuses breaks off at the
+            // first update that reaches it.
             context.setBlock(CROP.east(), Blocks.GLOWSTONE);
+            for (Block soil : List.of(ModBlocks.GROW_POT, Blocks.FARMLAND)) {
+                context.setBlock(SOIL, soil);
+                if (plain.canSurvive(world, context.absolutePos(CROP))) {
+                    break;
+                }
+            }
             context.setBlock(CROP, plain);
             for (int age = 0; ; age++) {
                 BlockState root = context.getBlockState(CROP);
                 if (!root.is(block) || root.getValue(BlockStateProperties.AGE_7) != age) {
                     findings.put(BuiltInRegistries.BLOCK.getKey(block) + " at age " + age,
                             "bone meal on the root left " + root);
+                    break;
+                }
+                if (age == 0 && !crop.isValidBonemealTarget(world, context.absolutePos(CROP), root)) {
+                    // A plant that takes no bone meal at all, as nether wart takes none (the Nether's
+                    // strains): its seedling is all of it, and refuses it as the plant does.
+                    refusers++;
                     break;
                 }
                 for (int up = 0; up < 3; up++) {
@@ -137,6 +151,7 @@ public final class OtherModsGameTest {
             }
         }
         Sweep.atLeast(context, "tall crops", crops, 3);
+        Sweep.atLeast(context, "tall crops that grow by bone meal", crops - refusers, 3);
         Sweep.atLeast(context, "blocks of growing and ripe plants", seen, 30);
         Sweep.report(context, "every block of a plant answers bone meal as its root", findings, Map.of());
         context.succeed();
