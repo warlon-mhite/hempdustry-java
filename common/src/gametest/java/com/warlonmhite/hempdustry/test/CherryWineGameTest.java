@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.strain.internal.Dosing;
 import java.util.function.Predicate;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.DeviceType;
@@ -66,7 +67,7 @@ public final class CherryWineGameTest {
     private static final BlockPos SOIL = new BlockPos(2, 1, 2);
     private static final BlockPos CROP = SOIL.above();
 
-    /** Seeds take farmland and a bed only, as Purple Kush's do. */
+    /** Seeds take farmland and a bed only, as Purple Kush's do; and the plant catches mildew. */
     public static void cherryWinePlantsOnFarmland(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         BlockPos soil = context.absolutePos(SOIL);
@@ -109,6 +110,8 @@ public final class CherryWineGameTest {
             context.setBlock(SOIL, no);
             context.assertTrue(!seedling.canSurvive(world, crop), "Cherry Wine can stand on " + no);
         }
+        context.assertTrue(ModBlocks.CHERRY_WINE_CROP instanceof Mildew.Host host && host.catchesMildew(),
+                "Cherry Wine does not catch Powdery Mildew");
         context.succeed();
     }
 

@@ -12,6 +12,7 @@ import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.GrowLuck;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.PlantStress;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.block.custom.TierBlocks;
@@ -388,7 +389,7 @@ public final class TierGameTest {
     /**
      * One roll per harvest: every bud of a harvest, Fortune's extras and the lamp's included, carries the
      * same tier; the tier takes no draw of the loot's (the same seed drops the same items with a record or
-     * without); a stressed plant gives Mids; no record, Mids.
+     * without); a stressed or mildewed plant gives Mids and a sulfured one rolls; no record, Mids.
      */
     public static void oneTierRollPerHarvest(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -433,8 +434,9 @@ public final class TierGameTest {
         // more than one tier, and never only Mids.
         context.assertTrue(tiers.size() >= 2 && tiers.getOrDefault(BudTier.DANK, 0) > 0, "sixty harvests at L 4 gave " + tiers);
 
-        // Stressed: Mids, however lucky.
-        for (BlockState sick : new BlockState[]{ripe.setValue(GrowLight.PROPERTY, GrowLight.STRESSED)}) {
+        // Stressed or mildewed: Mids, however lucky; sulfured rolls like a healthy plant.
+        for (BlockState sick : new BlockState[]{ripe.setValue(GrowLight.PROPERTY, GrowLight.STRESSED),
+                ripe.setValue(Mildew.PROPERTY, Mildew.MILDEWED)}) {
             world.setBlock(pos, sick, Block.UPDATE_CLIENTS);
             record(world, pos).setGene(QualityGene.ELITE);
             ServerPlayer lucky = Players.survival(context);
@@ -446,6 +448,8 @@ public final class TierGameTest {
                 }
             }
         }
+        context.assertTrue(!GrowLuck.givesMids(ripe.setValue(Mildew.PROPERTY, Mildew.SULFURED)),
+                "a sulfured plant skips the roll");
         context.succeed();
     }
 

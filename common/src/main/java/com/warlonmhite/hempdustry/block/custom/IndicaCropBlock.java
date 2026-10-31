@@ -51,7 +51,7 @@ import java.util.function.BiConsumer;
  * anchored half, never the tip: with the tip canonical, losing the tip would leave an anchored stump
  * with no age at all. Every reference below to "the lower half" means the root.
  */
-public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
+public class IndicaCropBlock extends CropBlock implements Mildew.Host, RecordOnTheRoot {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
     /** Highest age value; a lower half at this age is mature. Matches {@code BlockStateProperties.AGE_7}. */
@@ -139,13 +139,14 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
     }
 
     /**
-     * A half above the LOWER, carrying a copy of the plant's light record. The record is canonical
-     * on the LOWER, but whatever draws a block reads only that block — a colour provider, and a
-     * blockstate model can do nothing else — so without the copy a stressed plant would be drawn
-     * stressed at the foot and healthy at the top.
+     * A half above the LOWER, carrying a copy of the plant's records — its light and its mildew —
+     * from {@code lower}. The records are canonical on the LOWER, but whatever draws a block reads
+     * only that block — a colour provider, and a blockstate model can do nothing else — so without
+     * the copy a stressed plant would be drawn stressed at the foot and healthy at the top.
      */
-    private BlockState stateFor(int age, DoubleBlockHalf half, GrowLight light) {
-        return this.stateFor(age, half).setValue(GrowLight.PROPERTY, light);
+    private BlockState stateFor(int age, DoubleBlockHalf half, BlockState lower) {
+        return this.stateFor(age, half).setValue(GrowLight.PROPERTY, lower.getValue(GrowLight.PROPERTY))
+                .setValue(Mildew.PROPERTY, lower.getValue(Mildew.PROPERTY));
     }
 
     /** Farmland, or one of the mod's beds — a Grow Pot or a Hydro Tray. */
@@ -365,7 +366,7 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
         // maxAgeFor probe on every tick of every mature plant; the writes did nothing (an identical
         // state early-outs in LevelChunk#setBlockState) but each still paid a chunk lookup.
         // isShapeSettled answers the same question in one block read.
-        if (grown != age || !this.isShapeSettled(world, pos, age, state.getValue(GrowLight.PROPERTY))) {
+        if (grown != age || !this.isShapeSettled(world, pos, age, state)) {
             this.setAge(world, pos, world.getBlockState(pos), grown, StressCause.NONE, random);
         }
         // Told from the age written, not the roll: a plant held back by its headroom rolls as often as
@@ -377,6 +378,7 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
         if (after.is(this) && this.isRoot(after) && this.getAge(after) != age) {
             Services.PLATFORM.cropGrew(world, pos, state);
         }
+        Mildew.randomTick(world, pos, random);
     }
 
     /**
@@ -388,11 +390,11 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
      * </em> "setAge would be a no-op", and two separately-worded versions of that would drift.
      * (The lower half needs no check — setAge writes it back through
      * {@link Defoliation#carryOver}, which at an unchanged age reproduces the state that is already
-     * there.) {@code light} is the lower half's record, which the upper half copies.
+     * there.) {@code lower} is the lower half, whose records the upper half copies.
      */
-    private boolean isShapeSettled(LevelReader world, BlockPos pos, int age, GrowLight light) {
+    private boolean isShapeSettled(LevelReader world, BlockPos pos, int age, BlockState lower) {
         BlockState above = world.getBlockState(pos.relative(this.growth()));
-        if (above == this.stateFor(age, this.tipHalf(), light)) {
+        if (above == this.stateFor(age, this.tipHalf(), lower)) {
             return true;
         }
         // An upper half at a stale age, or with a stale copy of the record, needs syncing; a gap
@@ -519,6 +521,8 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
                         current.getValue(GrowLight.PROPERTY), currentAge, newAge, 2, extraStress, random, true,
                         this.leaksAtNight(), this.shunsLight()));
             }
+            lower = lower.setValue(Mildew.PROPERTY, Mildew.afterStep(world, pos, current,
+                    current.getValue(Mildew.PROPERTY), random));
             if (newAge == this.getMaxAge()) {
                 BlockPos floorPos = this.anchorOf(pos);
                 BlockState floor = world.getBlockState(floorPos);
@@ -541,11 +545,10 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
         BlockPos upPos = pos.relative(this.growth());
         BlockState above = world.getBlockState(upPos);
         boolean upperPresent = above.is(this) && above.getValue(HALF) == this.tipHalf();
-        GrowLight light = lower.getValue(GrowLight.PROPERTY);
         if (upperPresent) {
-            world.setBlock(upPos, this.stateFor(newAge, this.tipHalf(), light), Block.UPDATE_CLIENTS);
+            world.setBlock(upPos, this.stateFor(newAge, this.tipHalf(), lower), Block.UPDATE_CLIENTS);
         } else if (newAge >= DOUBLE_BLOCK_AGE && above.isAir()) {
-            world.setBlock(upPos, this.stateFor(newAge, this.tipHalf(), light), Block.UPDATE_CLIENTS);
+            world.setBlock(upPos, this.stateFor(newAge, this.tipHalf(), lower), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -594,6 +597,7 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
         if (state.getValue(AGE) >= this.getMaxAge()) {
             RipeAroma.randomDisplayTick(world, pos, random, this.growth());
         }
+        Mildew.animateTick(state, world, pos, random);
     }
 
     // ----- harvesting -----
@@ -756,6 +760,6 @@ public class IndicaCropBlock extends CropBlock implements RecordOnTheRoot {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE, HALF, Defoliation.TRIMMED_EARLY, Defoliation.TRIMMED_LATE, Defoliation.RUBBED,
-                GrowLight.PROPERTY);
+                GrowLight.PROPERTY, Mildew.PROPERTY);
     }
 }

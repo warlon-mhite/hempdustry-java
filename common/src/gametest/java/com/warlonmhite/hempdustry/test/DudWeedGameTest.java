@@ -12,6 +12,7 @@ import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.TriplePlantSegment;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
@@ -80,7 +81,7 @@ public final class DudWeedGameTest {
     private static final BlockPos CROP = SOIL.above();
     private static final long SEED_SOURCE = 0xD0D5EEDL;
 
-    /** Farmland and a bed take its seed, grass and dirt do not; it keeps the light record. */
+    /** Farmland and a bed take its seed, grass and dirt do not; it keeps the light and mildew records. */
     public static void dudWeedPlantsOnFarmland(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         BlockPos soil = context.absolutePos(SOIL);
@@ -114,6 +115,8 @@ public final class DudWeedGameTest {
         BlockState seedling = ModBlocks.DUD_WEED_CROP.defaultBlockState();
         context.assertTrue(seedling.hasProperty(GrowLight.PROPERTY),
                 "Dud Weed keeps no light record, so its light gene would mean nothing");
+        context.assertTrue(ModBlocks.DUD_WEED_CROP instanceof Mildew.Host host && host.catchesMildew(),
+                "Dud Weed does not catch Powdery Mildew, so its mildew gene would mean nothing");
 
         // No wild plant: the strain's "flower" is its own crop, which nothing generates.
         Strain dud = strain(world, ModStrains.DUD_WEED).value();

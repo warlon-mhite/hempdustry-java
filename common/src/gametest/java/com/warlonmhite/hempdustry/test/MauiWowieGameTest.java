@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.strain.internal.Terpenes;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.MauiWowieCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.TriplePlantSegment;
@@ -227,7 +228,8 @@ public final class MauiWowieGameTest {
     }
 
     /**
-     * The water over a plant is no roof to the open-sky record, at any height: above sea level vanilla's {@code canSeeSkyFromBelowWater} is plain {@code canSeeSky},
+     * The water over a plant is no roof, to powdery mildew (the heightmaps count any fluid) nor to the open-sky
+     * record, at any height: above sea level vanilla's {@code canSeeSkyFromBelowWater} is plain {@code canSeeSky},
      * which nothing inside water passes, so a tank or a mountain lake read roofed. A block in the water is a roof.
      */
     public static void theSeaIsNoRoof(GameTestHelper context) {
@@ -239,6 +241,7 @@ public final class MauiWowieGameTest {
         BlockPos root = context.absolutePos(ROOT);
         context.assertTrue(root.above(2).getY() >= world.getSeaLevel(),
                 "test setup: the plant stands below sea level, where vanilla's own walk already reads the water");
+        context.assertTrue(!Mildew.roofed(world, root), "the sea over a Maui Wowie roofed it");
         context.startSequence()
                 .thenWaitUntil(() -> context.assertTrue(world.canSeeSky(surface), "the opened column reads no sky at the water's surface"))
                 // A barrier lets the sky through, so the column was lit to 15 before the sea went in: wait for the
@@ -249,6 +252,7 @@ public final class MauiWowieGameTest {
                     context.assertValueEqual(Boolean.TRUE, record(world, root).skyRecord().orElse(null),
                             "a Maui Wowie under open water above sea level, its sky record");
                     context.setBlock(ROOT.above(4), Blocks.STONE);
+                    context.assertTrue(Mildew.roofed(world, root), "a stone in the water over a Maui Wowie did not roof it");
                 })
                 .thenWaitUntil(() -> context.assertTrue(!world.canSeeSky(root.above(4)), "the stone in the water still reads the sky"))
                 .thenExecute(() -> {

@@ -325,6 +325,12 @@ public final class HempdustryGameTests {
         register("the_tier_is_on_the_bud_and_not_in_butter", TierGameTest::theTierIsOnTheBudAndNotInButter);
         register("kief_and_hash_carry_their_batches_tier", TierGameTest::kiefAndHashCarryTheirBatchesTier);
         register("a_box_from_a_2_1_world_sifts_as_it_did_there", TierGameTest::aBoxFromA21WorldSiftsAsItDidThere);
+        register("mildew_starts_ten_times_likelier_under_a_roof", MildewGameTest::mildewStartsTenTimesLikelierUnderARoof);
+        register("mildew_spreads_one_plant_at_a_time", MildewGameTest::mildewSpreadsOnePlantAtATime);
+        register("strains_without_mildew_never_catch_it", MildewGameTest::strainsWithoutMildewNeverCatchIt);
+        register("shears_clear_mildew_in_a_trim_window", MildewGameTest::shearsClearMildewInATrimWindow);
+        register("mildew_resistance_scales_onset_and_spread", MildewGameTest::mildewResistanceScalesOnsetAndSpread);
+        register("mildewed_buds_spoil_one_by_one", SchwagGameTest::mildewedBudsSpoilOneByOne);
         register("the_resistance_spread_is_the_agreed_table", ResistanceGameTest::theResistanceSpreadIsTheAgreedTable);
         register("every_strain_carries_its_resistance_profile", ResistanceGameTest::everyStrainCarriesItsResistanceProfile);
         register("a_plant_rolls_its_resistances_at_planting", ResistanceGameTest::aPlantRollsItsResistancesAtPlanting);
@@ -354,6 +360,8 @@ public final class HempdustryGameTests {
         register("a_raw_write_above_the_root_leaves_no_record_there", RawWritesGameTest::aRawWriteAboveTheRootLeavesNoRecordThere);
         register("a_raised_age_written_above_the_root_grows_the_plant_from_its_root",
                 RawWritesGameTest::aRaisedAgeWrittenAboveTheRootGrowsThePlantFromItsRoot);
+        register("a_replanting_age_written_on_the_root_leaves_no_mildew",
+                RawWritesGameTest::aReplantingAgeWrittenOnTheRootLeavesNoMildew);
         register("bone_meal_on_any_block_grows_the_plant_from_its_root",
                 RawWritesGameTest::boneMealOnAnyBlockGrowsThePlantFromItsRoot);
         register("our_own_step_is_not_taken_for_a_raw_one", RawWritesGameTest::ourOwnStepIsNotTakenForARawOne);

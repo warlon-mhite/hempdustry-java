@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.PlantStress;
 import com.warlonmhite.hempdustry.block.custom.WhiteWidowFlowerBlock;
 import com.warlonmhite.hempdustry.component.ModComponents;
@@ -99,7 +100,7 @@ public final class WhiteWidowGameTest {
 
     // ----- the plant -----
 
-    /** Purple Kush's ground, the sheet, and a smoke of Health Boost, Hunger, Weaving and Bad Luck. */
+    /** Purple Kush's ground, the mildew, the sheet, and a smoke of Health Boost, Hunger, Weaving and Bad Luck. */
     public static void whiteWidowGrowsAndSmokes(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         BlockPos crop = context.absolutePos(CROP);
@@ -112,6 +113,8 @@ public final class WhiteWidowGameTest {
             context.setBlock(SOIL, no);
             context.assertTrue(!seedling.canSurvive(world, crop), "White Widow can stand on " + no);
         }
+        context.assertTrue(ModBlocks.WHITE_WIDOW_CROP instanceof Mildew.Host host && host.catchesMildew(),
+                "White Widow does not catch Powdery Mildew");
 
         Holder<Strain> widow = strain(world, ModStrains.WHITE_WIDOW);
         context.assertTrue(widow.value().traits().chemotype() == Chemotype.THC_DOMINANT, "White Widow is not THC-dominant");

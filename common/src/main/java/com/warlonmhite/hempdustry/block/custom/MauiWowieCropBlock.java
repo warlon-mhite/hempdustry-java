@@ -41,7 +41,8 @@ import org.jetbrains.annotations.Nullable;
  * around spreads the meadow, as it does in vanilla. No Grow Pot and no Hydro Tray: they hold no sea.
  *
  * <p>Its open sky, for the quality of its buds, is read through the water from its top
- * ({@code PlantRecordBlockEntity#recordSky}).
+ * ({@code PlantRecordBlockEntity#recordSky}); and the water above it is no roof to powdery mildew
+ * ({@code Mildew#roofed}).
  */
 public class MauiWowieCropBlock extends SativaCropBlock implements LiquidBlockContainer {
     /** Every block of water around the root's soil that a meadow plant may fill: the eight spots, not the centre. */

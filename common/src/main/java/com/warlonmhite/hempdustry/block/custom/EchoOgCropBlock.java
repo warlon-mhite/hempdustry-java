@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Echo OG, the Ancient City's plant. Purple Kush's two-tall body playing by sculk's rules — the rest
- * (halves, headroom, whole-plant harvest, defoliation) is shared, traps included.
+ * (halves, headroom, whole-plant harvest, defoliation, mildew) is shared, traps included.
  *
  * <ul>
  *   <li><b>Sculk, and nothing else</b> ({@code #hempdustry:echo_og_soil}). No farmland, Grow Pot or Hydro

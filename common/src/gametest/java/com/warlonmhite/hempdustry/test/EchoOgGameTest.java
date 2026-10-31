@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.block.custom.EchoOgCropBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.HempGrowth;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.config.EffectPolicy;
@@ -156,6 +157,8 @@ public final class EchoOgGameTest {
         }
         context.assertTrue(!ModBlocks.ECHO_OG_CROP.defaultBlockState().is(net.minecraft.tags.BlockTags.CROPS),
                 "Echo OG is in #minecraft:crops, so bees hurry it");
+        context.assertTrue(ModBlocks.ECHO_OG_CROP instanceof Mildew.Host host && host.catchesMildew(),
+                "Echo OG does not catch Powdery Mildew");
 
         context.setBlock(SOIL, Blocks.SCULK);
         float pace = HempGrowth.chance(echo.growthResistance(world, crop), echo.fieldMoisture(world, crop), 1.0);

@@ -213,8 +213,11 @@ public final class Defoliation {
      * and friends rather than relying on the default.
      */
     public static BlockState unworked(BlockState state) {
-        return state.setValue(TRIMMED_EARLY, false).setValue(TRIMMED_LATE, false).setValue(RUBBED, false)
+        state = state.setValue(TRIMMED_EARLY, false).setValue(TRIMMED_LATE, false).setValue(RUBBED, false)
                 .setValue(GrowLight.PROPERTY, GrowLight.NATURAL);
+        // Ender Haze is a worked plant with no mildew record: it has its own crop class, not the two
+        // that carry one.
+        return state.hasProperty(Mildew.PROPERTY) ? state.setValue(Mildew.PROPERTY, Mildew.CLEAN) : state;
     }
 
     /**
@@ -223,11 +226,16 @@ public final class Defoliation {
      * and keeping the rest (a right-click harvest does). On the new plant it would move the harvest with no cut
      * made, and take off it a leaf that was never handed over; a kept rub would also refuse the new plant's.
      * A flag the age could have earned stays, as {@code /setblock} writes it.
+     *
+     * <p>Set back to a seedling, it is a new plant: it carries none of the old one's powdery mildew or sulfur
+     * either, as a plant broken and planted again would not. Kept, a mildewed field under a click harvest would
+     * never be rid of it, and every harvest of it would be Mids.
      */
     public static BlockState onlyEarned(BlockState state, int age) {
-        return state.setValue(TRIMMED_EARLY, state.getValue(TRIMMED_EARLY) && age >= EARLY_MIN_AGE)
+        BlockState earned = state.setValue(TRIMMED_EARLY, state.getValue(TRIMMED_EARLY) && age >= EARLY_MIN_AGE)
                 .setValue(TRIMMED_LATE, state.getValue(TRIMMED_LATE) && age >= LATE_MIN_AGE)
                 .setValue(RUBBED, state.getValue(RUBBED) && age >= RUB_MIN_AGE);
+        return age == 0 && earned.hasProperty(Mildew.PROPERTY) ? earned.setValue(Mildew.PROPERTY, Mildew.CLEAN) : earned;
     }
 
     /**
@@ -245,10 +253,12 @@ public final class Defoliation {
         if (!from.hasProperty(TRIMMED_EARLY) || !to.hasProperty(TRIMMED_EARLY)) {
             return to;
         }
-        return to.setValue(TRIMMED_EARLY, from.getValue(TRIMMED_EARLY))
+        BlockState carried = to.setValue(TRIMMED_EARLY, from.getValue(TRIMMED_EARLY))
                 .setValue(TRIMMED_LATE, from.getValue(TRIMMED_LATE))
                 .setValue(RUBBED, from.getValue(RUBBED))
                 .setValue(GrowLight.PROPERTY, from.getValue(GrowLight.PROPERTY));
+        return from.hasProperty(Mildew.PROPERTY) && to.hasProperty(Mildew.PROPERTY)
+                ? carried.setValue(Mildew.PROPERTY, from.getValue(Mildew.PROPERTY)) : carried;
     }
 
     /**
@@ -315,10 +325,18 @@ public final class Defoliation {
             // The flag first, then the leaf. The flag is what the loot table reads to take this leaf
             // back off the harvest, so the leaf is only ever handed over together with it.
             world.setBlock(lowerPos, lowerState.setValue(window, true), Block.UPDATE_CLIENTS);
+            // A trim of a mildewed plant takes the diseased leaves away: the mildew goes, the cut
+            // still counts as the window's trim, and no leaf is handed over -- the harvest still takes
+            // its leaf back for the flag, so the sick leaf is lost, as it is in a real grow room.
+            boolean cure = !rub && lowerState.hasProperty(Mildew.PROPERTY)
+                    && lowerState.getValue(Mildew.PROPERTY) == Mildew.MILDEWED;
+            if (cure) {
+                Mildew.write(world, lowerPos, Mildew.CLEAN);
+            }
             // A Grow Lamp plant has leaf to spare: a TRIM of one hands over a second leaf, which the
             // harvest does not take back. Read off the plant's record, never off the lamp.
             GrowLight light = lowerState.getValue(GrowLight.PROPERTY);
-            int leaves = !rub && light == GrowLight.GROW_LAMP ? 2 : 1;
+            int leaves = cure ? 0 : !rub && light == GrowLight.GROW_LAMP ? 2 : 1;
             // What comes off the plant is the plant's chemotype.
             Chemotype chemotype = Chemotypes.ofPlant(lowerState.getBlock(), world.registryAccess());
             if (leaves > 0) {
