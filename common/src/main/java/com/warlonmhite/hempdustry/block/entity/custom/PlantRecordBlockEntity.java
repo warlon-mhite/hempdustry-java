@@ -65,8 +65,8 @@ import org.jetbrains.annotations.Nullable;
  * <h2>Resistances</h2>
  *
  * Four steps, one per phenomenon ({@link ResistanceGenes}), each rolled on its own from the strain's odds
- * ({@link Resistances}) and hidden. Every cause of stress asks them ({@link #resistancesAt}); the mildew step
- * is rolled and kept for the lines that have mildew. A plant with no record is neutral on all four.
+ * ({@link Resistances}) and hidden. Every cause of stress and of mildew asks them ({@link #resistancesAt});
+ * a plant with no record is neutral on all four.
  *
  * <p>The draw is on a random of its own: never the loot table's, so a harvest rolls exactly the
  * numbers it always did (a loot entry taking a variable number of draws shifts every pool after it),
@@ -401,8 +401,8 @@ public class PlantRecordBlockEntity extends BlockEntity {
     }
 
     /**
-     * The tier of this plant's harvest now: Mids for a stressed plant, else one roll from its grow
-     * luck with {@code harvester}'s luck in it ({@link GrowLuck}). {@code root} is the plant's root as
+     * The tier of this plant's harvest now: Mids for a stressed or mildewed plant, else one roll from its
+     * grow luck with {@code harvester}'s luck in it ({@link GrowLuck}). {@code root} is the plant's root as
      * it stood when it was broken. {@code harvestKey} names the harvest — the loot context rolling it — and
      * every ask with the same key answers the same tier, so every bud of a harvest shares it however many
      * stacks the loot hands out.

@@ -65,6 +65,15 @@ public class WarpedKushCropBlock extends IndicaCropBlock {
         return false;
     }
 
+    /**
+     * No mildew. The Nether is too hot and dry for it, and its ceiling would count as a roof over
+     * every plant there, so every field in it would catch.
+     */
+    @Override
+    public boolean catchesMildew() {
+        return false;
+    }
+
     @Override
     public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
         return false;

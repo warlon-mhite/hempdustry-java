@@ -313,6 +313,13 @@ public class ModTags {
          */
         public static final TagKey<Block> BELDIA_SOIL = createTag("beldia_soil");
         /**
+         * Hemp crops that never catch powdery mildew — see {@code Mildew}. Empty in the mod: real
+         * cultivars do differ (seven of twelve resisted it in one trial), but which named strain
+         * does is folklore, so none of ours claims it. It is here for a datapack or an addon crop.
+         */
+        public static final TagKey<Block> MILDEW_RESISTANT = createTag("mildew_resistant");
+
+        /**
          * The ceiling Crimson Weed hangs from, and generates under: the nether wart block, the crimson
          * forest's canopy. Deliberately not {@code #minecraft:wart_blocks}, which holds the warped wart
          * block too and would hang it in Warped Kush's forest. A tag of our own, so a pack or a Nether

@@ -2,6 +2,7 @@
 """Draws Dud Weed from Lemon Haze: the fibre family's lanky outline on Purple Kush's two-tall body.
 
     python3 textures-src/dud_weed.py common/src/main/resources/assets/hempdustry/textures
+    python3 textures-src/mildew.py common/src/main/resources/assets/hempdustry
 
 Dud Weed grows on Purple Kush's crop (two segments, the indica stage layout: stages 0-7 the lower
 half by age, 8-11 the upper half of ages 4-7) but looks like the fibre family, Lemon Haze and

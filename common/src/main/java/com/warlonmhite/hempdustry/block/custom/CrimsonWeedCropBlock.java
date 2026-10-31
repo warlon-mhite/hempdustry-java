@@ -76,6 +76,15 @@ public class CrimsonWeedCropBlock extends IndicaCropBlock {
         return false;
     }
 
+    /**
+     * No mildew, as Warped Kush. The Nether is too hot and dry for it, and a plant hanging from a
+     * canopy would always count as roofed.
+     */
+    @Override
+    public boolean catchesMildew() {
+        return false;
+    }
+
     @Override
     public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
         return false;

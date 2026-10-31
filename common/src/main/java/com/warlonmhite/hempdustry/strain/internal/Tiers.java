@@ -19,8 +19,8 @@ import net.minecraft.world.item.Rarity;
  * {@code L}: each tier weighs {@code max(⌊w + q × L⌋, 0)}, the formula vanilla's loot entries weigh a
  * pool by ({@code UniformContainerBase$EntryBase#getWeight}), with Mids 60 / −10, Dank 35 / +4, Top
  * Shelf 0 / +6 and Epic −6 / +2. So Mids fades as luck grows, Top Shelf appears from L 1 and Epic only
- * from L 4: genetics, care and setup together, never one act. A stressed plant does not roll: it gives
- * Mids.
+ * from L 4: genetics, care and setup together, never one act. A stressed or mildewed plant does not
+ * roll: it gives Mids.
  *
  * <h2>What a tier buys when smoked</h2>
  *

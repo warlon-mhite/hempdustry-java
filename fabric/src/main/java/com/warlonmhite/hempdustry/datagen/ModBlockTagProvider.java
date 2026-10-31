@@ -206,6 +206,8 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.HYDRO_TRAY);
 
         getOrCreateTagBuilder(ModTags.Blocks.GROW_LAMPS).add(ModBlocks.GROW_LAMP);
+        // Empty on purpose, so the file exists for a datapack or an addon crop to join: see Mildew.
+        getOrCreateTagBuilder(ModTags.Blocks.MILDEW_RESISTANT);
         // Light 15 with no business counting as a light over a plant. The fire tags rather than the
         // blocks by name, so a modded campfire or fire joins by joining vanilla's tag.
         getOrCreateTagBuilder(ModTags.Blocks.NOT_GROW_LIGHTS)

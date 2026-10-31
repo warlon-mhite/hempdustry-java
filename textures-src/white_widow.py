@@ -2,6 +2,7 @@
 """Draws White Widow from Purple Kush: the same plant, buds, seeds and spliff, recoloured to the pale garden.
 
     python3 textures-src/white_widow.py common/src/main/resources/assets/hempdustry/textures
+    python3 textures-src/mildew.py common/src/main/resources/assets/hempdustry
 
 White Widow is Purple Kush's body (two tall, the same harvest), so its art is Purple Kush's pixels
 with three colour moves and nothing redrawn. Every hue is sampled from vanilla's pale garden:

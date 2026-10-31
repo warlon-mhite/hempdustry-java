@@ -107,6 +107,12 @@ public class IndustrialHempCropBlock extends SativaCropBlock {
         return false;
     }
 
+    /** No bud for mildew to spoil, and no shears to clear it with. */
+    @Override
+    public boolean catchesMildew() {
+        return false;
+    }
+
     /**
      * A ripe field smells, fainter than a bud crop: one sampling in {@link RipeAroma#FAINT_CHANCE}.
      * Reads {@code AGE} itself, as the Lemon Haze crop does (every segment mirrors the root's age).

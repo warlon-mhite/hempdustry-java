@@ -32,9 +32,12 @@ public final class GrowLuck {
     private GrowLuck() {
     }
 
-    /** Whether the plant whose root is {@code root} skips the roll and gives Mids: stressed. */
+    /** Whether the plant whose root is {@code root} skips the roll and gives Mids: stressed or mildewed. */
     public static boolean givesMids(BlockState root) {
-        return root.hasProperty(GrowLight.PROPERTY) && root.getValue(GrowLight.PROPERTY) == GrowLight.STRESSED;
+        if (root.hasProperty(GrowLight.PROPERTY) && root.getValue(GrowLight.PROPERTY) == GrowLight.STRESSED) {
+            return true;
+        }
+        return root.hasProperty(Mildew.PROPERTY) && root.getValue(Mildew.PROPERTY) == Mildew.MILDEWED;
     }
 
     /** The grow luck of {@code record}'s plant, whose root stood as {@code root}, harvested by {@code harvester}. */
