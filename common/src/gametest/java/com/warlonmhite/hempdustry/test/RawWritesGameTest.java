@@ -12,6 +12,7 @@ import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.IndustrialHempCropBlock;
@@ -145,7 +146,7 @@ public final class RawWritesGameTest {
             context.setBlock(CROP.above(), Blocks.STONE);
             raw(context, crop, CROP, IndicaCropBlock.MAX_AGE);
             BlockState stalk = root(crop, 3, GrowLight.NATURAL, false, false, false);
-            BlockState boxed = context.getBlockState(CROP);
+            BlockState boxed = withMildewOf(context.getBlockState(CROP), stalk);
             context.assertTrue(boxed == stalk,
                     name + " ripened raw under a block of stone came out " + boxed + ", not an age-3 stalk");
             context.assertTrue(context.getBlockState(CROP.above()).is(Blocks.STONE), name + " grew through stone");
@@ -231,6 +232,33 @@ public final class RawWritesGameTest {
             expect(context, crop, root(crop, 0, GrowLight.GROW_LAMP, false, false, false),
                     "set back to age 0 on its root from a worked, ripe plant");
         }
+        context.succeed();
+    }
+
+    /**
+     * The same click on a mildewed or sulfured root: the seedling it leaves is a new plant, clean, as one broken
+     * and planted again would be. Kept, a field under a click harvest would never be rid of mildew.
+     */
+    public static void aReplantingAgeWrittenOnTheRootLeavesNoMildew(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        int seen = 0;
+        for (Block crop : TALL) {
+            if (!crop.defaultBlockState().hasProperty(Mildew.PROPERTY)) {
+                continue;
+            }
+            for (Mildew was : List.of(Mildew.MILDEWED, Mildew.SULFURED)) {
+                seen++;
+                ground(context, crop, field(crop));
+                place(context, crop, root(crop, IndicaCropBlock.MAX_AGE, GrowLight.NATURAL, false, false, false)
+                        .setValue(Mildew.PROPERTY, was));
+                BlockPos at = context.absolutePos(seg(crop, 0));
+                world.setBlockAndUpdate(at, world.getBlockState(at).setValue(BlockStateProperties.AGE_7, 0));
+                Mildew now = context.getBlockState(seg(crop, 0)).getValue(Mildew.PROPERTY);
+                context.assertTrue(now == Mildew.CLEAN, name(crop) + " " + was.getSerializedName()
+                        + ", set back to age 0 on its root, is still " + now.getSerializedName());
+            }
+        }
+        Sweep.atLeast(context, "mildewed replants", seen, 4);
         context.succeed();
     }
 
@@ -560,9 +588,19 @@ public final class RawWritesGameTest {
         List<BlockState> blocks = wholePlant(crop, root);
         for (int up = 0; up < COLUMN; up++) {
             BlockState want = up < blocks.size() ? blocks.get(up) : emptyFor(crop);
-            BlockState got = context.getBlockState(seg(crop, up));
+            BlockState got = withMildewOf(context.getBlockState(seg(crop, up)), want);
             context.assertTrue(got == want, name(crop) + " " + what + ": block " + up + " from the root is " + got
                     + ", expected " + want);
         }
+    }
+
+    /**
+     * {@code got} with {@code want}'s mildew value. A growth step of the plant's own may catch powdery mildew under
+     * the test's barrier roof, as any roofed plant may; that roll is the mildew tests' to hold, not these.
+     */
+    private static BlockState withMildewOf(BlockState got, BlockState want) {
+        return got.hasProperty(Mildew.PROPERTY) && want.hasProperty(Mildew.PROPERTY)
+                ? got.setValue(Mildew.PROPERTY, want.getValue(Mildew.PROPERTY))
+                : got;
     }
 }

@@ -1,0 +1,261 @@
+package com.warlonmhite.hempdustry.block.custom;
+
+import com.warlonmhite.hempdustry.strain.StressPhenomenon;
+import com.warlonmhite.hempdustry.strain.internal.Hardiness;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
+import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.strain.Resistance;
+import com.warlonmhite.hempdustry.util.ModTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * Powdery mildew: the price of the stale air under a roof, and now and then of a field. A <b>record the
+ * plant keeps</b>, like {@link GrowLight}: canonical on the LOWER and copied up every segment, so the
+ * blockstate can draw the powder on each of them.
+ *
+ * <ul>
+ *   <li><b>It starts</b> on a growth step at {@link #ONSET} under a roof — anything above the plant
+ *       that stops movement, glass included, leaves not — and at a tenth of that,
+ *       {@link #ONSET_OUTDOORS}, under open sky. Still air is what it thrives in.</li>
+ *   <li><b>A plant's mildew resistance</b>, rolled at planting, scales its onset and the spread to it:
+ *       very weak ×2 to very resistant ×¼ ({@link Hardiness#factor}). A plant with no record is neutral.</li>
+ *   <li><b>It spreads</b> one plant at a time: each random tick, a mildewed plant tries one of its
+ *       eight neighbours, at {@link #SPREAD} if that neighbour is under a roof and
+ *       {@link #SPREAD_OUTDOORS} if it stands in the open, where the wind thins the spores out. A
+ *       one-block gap stops it, which is what spacing does in a real grow room. It never kills a
+ *       plant.</li>
+ *   <li><b>Shears clear it</b> in a trim window: the cut is that window's trim, and the diseased
+ *       leaf is thrown away ({@link Defoliation#tryCut}).</li>
+ *   <li><b>Vanilla's sulfur gas clears and prevents it</b> on the Minecraft versions that have it
+ *       (26.2 on). This one has no potent sulfur, so {@link #gassed} never answers yes and no plant
+ *       is ever {@link #SULFURED}; the record keeps the value so a world moved to a newer Minecraft
+ *       reads the same states.</li>
+ * </ul>
+ *
+ * <p>Mildew is <b>not stress</b>: it costs buds to schwag at harvest and nothing else — no bud short
+ * and no seeds, since mildew does not make a plant hermaphrodite. The constants are in order of harm,
+ * and a plant that is both stressed and mildewed takes the worse of the two, never the sum.
+ *
+ * <p>A ripe plant is past it, as it is past stress: nothing here costs a finished plant its harvest.
+ * {@code #hempdustry:mildew_resistant} names the crops that never catch it, and
+ * {@code world.mildew} in the config turns the whole thing off.
+ */
+public enum Mildew implements StringRepresentable {
+    CLEAN("clean"),
+    /** Reached by the sulfur gas while flowering. Each bud is a little likelier to be schwag. */
+    SULFURED("sulfured"),
+    /** White powder on the leaves and buds. Each bud is much likelier to be schwag. */
+    MILDEWED("mildewed");
+
+    public static final EnumProperty<Mildew> PROPERTY = EnumProperty.create("mildew", Mildew.class);
+
+    /** The odds a growth step under a roof brings mildew. About 30% of nine-plant grows see a case, and 86% of 49-plant ones. */
+    public static final float ONSET = 1.0F / 150;
+    /** The odds a growth step under open sky brings mildew: a tenth of a roof's. About one 64-plant field in four sees a case. */
+    public static final float ONSET_OUTDOORS = 1.0F / 1500;
+    /** The odds a mildewed plant's random tick infects the neighbour it picked, when that neighbour is under a roof. */
+    public static final float SPREAD = 1.0F / 2;
+    /** The same for a neighbour under open sky: about one case in five reaches a neighbour before the field is ripe. */
+    public static final float SPREAD_OUTDOORS = 1.0F / 100;
+
+    private final String name;
+
+    Mildew(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.name;
+    }
+
+    /**
+     * What a plant's random tick does about mildew, after any growth, under a roof or in the open: the
+     * gas clears or sulfurs it, and a mildewed plant out of the gas reaches for a neighbour. With the
+     * config switch off, a plant that still has it is cleaned instead.
+     */
+    public static void randomTick(Level world, BlockPos lower, RandomSource random) {
+        BlockState plant = world.getBlockState(lower);
+        if (!plant.hasProperty(PROPERTY)) {
+            return;
+        }
+        Mildew now = plant.getValue(PROPERTY);
+        if (!HempdustryConfig.get().world().mildew()) {
+            if (now != CLEAN) {
+                write(world, lower, CLEAN);
+            }
+            return;
+        }
+        // The gas changes only a mildewed plant and a clean one in flower, of a strain that catches mildew at
+        // all: one that never does is never sulfured either, a schwag chance its blockstates could not show.
+        // (There is no gas on this Minecraft: gassed() answers no, and the rules read as on the newer ones.)
+        boolean gasActs = takesMildew(plant) && (now == MILDEWED || now == CLEAN && flowering(plant) && !ripe(plant));
+        if (gasActs && gassed(world, lower)) {
+            Mildew next = now;
+            if (now == MILDEWED) {
+                next = flowering(plant) ? SULFURED : CLEAN;
+            } else if (now == CLEAN && flowering(plant) && !ripe(plant)) {
+                next = SULFURED;
+            }
+            if (next != now) {
+                write(world, lower, next);
+            }
+            return;
+        }
+        if (now == MILDEWED) {
+            spread(world, lower, random);
+        }
+    }
+
+    /**
+     * The record after a growth step of the plant at {@code lower}: {@code current} kept, or mildew
+     * caught at {@link #ONSET} under a roof or {@link #ONSET_OUTDOORS} in the open. Draws from
+     * {@code random} only for a plant that can catch it at all.
+     */
+    public static Mildew afterStep(Level world, BlockPos lower, BlockState plant, Mildew current,
+                                   RandomSource random) {
+        if (current == MILDEWED || !canCatch(world, lower, plant)) {
+            return current;
+        }
+        return random.nextFloat() < onsetFor(world, lower) && !gassed(world, lower) ? MILDEWED : current;
+    }
+
+    /**
+     * A mildewed plant's reach: one of its eight neighbours, at the odds of the air that neighbour stands in
+     * ({@link #SPREAD} under a roof, {@link #SPREAD_OUTDOORS} in the open), scaled by its own mildew
+     * resistance. The plant that catches it decides, as a block catching fire does: a greenhouse's mildew
+     * reaches a plant outside it rarely, and a field's reaches into the greenhouse easily.
+     */
+    private static void spread(Level world, BlockPos lower, RandomSource random) {
+        int pick = random.nextInt(8);
+        BlockPos target = lower.offset(NEIGHBOURS[pick][0], 0, NEIGHBOURS[pick][1]);
+        BlockState plant = world.getBlockState(target);
+        if (!plant.hasProperty(PROPERTY) || plant.getValue(PROPERTY) == MILDEWED
+                || world.getBlockState(target.below()).is(plant.getBlock())
+                || random.nextFloat() >= Hardiness.apply(mildewStep(world, target), roofed(world, target) ? SPREAD : SPREAD_OUTDOORS)
+                || !canCatch(world, target, plant) || gassed(world, target)) {
+            return;
+        }
+        write(world, target, MILDEWED);
+    }
+
+    /**
+     * The odds one growth step of the plant at {@code lower} brings mildew: {@link #ONSET} under a roof,
+     * {@link #ONSET_OUTDOORS} in the open, scaled by its resistance.
+     */
+    private static float onsetFor(Level world, BlockPos lower) {
+        return Hardiness.apply(mildewStep(world, lower), roofed(world, lower) ? ONSET : ONSET_OUTDOORS);
+    }
+
+    /**
+     * The mildew resistance of the plant whose root is at {@code lower}, rolled at planting: very weak doubles
+     * both the onset and the spread to it, very resistant quarters them. A plant with no record is neutral.
+     */
+    private static Resistance mildewStep(Level world, BlockPos lower) {
+        return PlantRecordBlockEntity.resistancesAt(world, lower).get(StressPhenomenon.MILDEW);
+    }
+
+    private static final int[][] NEIGHBOURS = {
+            {-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
+
+    /**
+     * A crop that carries the {@link #PROPERTY} record. Every one takes mildew unless it says
+     * otherwise: a plant with no bud has nothing for mildew to spoil, and the Nether is too hot and
+     * dry for it — and its ceiling would count as a roof over every plant there.
+     */
+    public interface Host {
+        default boolean catchesMildew() {
+            return true;
+        }
+    }
+
+    /** Mildew may take hold of this plant at all: switched on, a crop that takes it and does not resist it, unripe. */
+    private static boolean canCatch(Level world, BlockPos lower, BlockState plant) {
+        return HempdustryConfig.get().world().mildew() && takesMildew(plant) && !ripe(plant);
+    }
+
+    /** A crop that takes mildew, and so the gas: one of its hosts, not of {@code #hempdustry:mildew_resistant}. */
+    private static boolean takesMildew(BlockState plant) {
+        return plant.hasProperty(PROPERTY) && plant.getBlock() instanceof Host host && host.catchesMildew()
+                && !plant.is(ModTags.Blocks.MILDEW_RESISTANT);
+    }
+
+    /**
+     * Something above the plant that stops movement: a roof of any block, glass included, so a
+     * greenhouse is roofed too. Leaves are not a roof — a field under a tree is still a field.
+     * The plant itself stops nothing, so the heightmap stands at its floor when the sky is open.
+     *
+     * <p>A Grow Lamp is no roof: a light hung over a plant, not a ceiling. The heightmap counts it, since it stops
+     * movement, so when the highest block over the plant is one the column is walked instead, and only another
+     * block roofs the plant.
+     *
+     * <p>The heightmap counts any fluid too, so for a plant that holds water the sea above it is walked
+     * instead, and only a block that stops movement roofs it.
+     */
+    public static boolean roofed(Level world, BlockPos lower) {
+        int top = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lower.getX(), lower.getZ());
+        if (top <= lower.getY()) {
+            return false;
+        }
+        BlockPos.MutableBlockPos at = lower.mutable();
+        if (world.getFluidState(lower).isEmpty() && !world.getBlockState(at.setY(top - 1)).is(ModTags.Blocks.GROW_LAMPS)) {
+            return true;
+        }
+        // A plant that holds water (Maui Wowie): the heightmap counts every fluid as well, so the sea over it
+        // would roof it. Or a Grow Lamp is the highest block over it. Only a block the heightmap counts for
+        // itself -- one that stops movement and is not leaves -- between the plant and that height is a roof,
+        // and no Grow Lamp.
+        for (int y = lower.getY() + 1; y < top; y++) {
+            BlockState above = world.getBlockState(at.setY(y));
+            if (above.blocksMotion() && !(above.getBlock() instanceof LeavesBlock) && !above.is(ModTags.Blocks.GROW_LAMPS)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether vanilla's sulfur gas reaches the plant at {@code lower}. Never on this Minecraft: the potent
+     * sulfur block that gives it off came with 26.2. Kept so the rules that ask it read as they do there.
+     */
+    public static boolean gassed(Level world, BlockPos lower) {
+        return false;
+    }
+
+    /** Writes {@code value} on the plant at {@code lower} and every segment above it at once, so it shows straight away. */
+    public static void write(Level world, BlockPos lower, Mildew value) {
+        Block block = world.getBlockState(lower).getBlock();
+        for (BlockPos pos = lower; world.getBlockState(pos).is(block); pos = pos.above()) {
+            world.setBlock(pos, world.getBlockState(pos).setValue(PROPERTY, value), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Now and then a drift of white ash off a mildewed segment: the spores, so the powder is seen moving. */
+    public static void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
+        if (state.hasProperty(PROPERTY) && state.getValue(PROPERTY) == MILDEWED && random.nextInt(4) == 0) {
+            world.addParticle(ParticleTypes.WHITE_ASH, pos.getX() + random.nextDouble(),
+                    pos.getY() + 0.3 + random.nextDouble() * 0.6, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+        }
+    }
+
+    private static boolean flowering(BlockState plant) {
+        return plant.hasProperty(BlockStateProperties.AGE_7)
+                && plant.getValue(BlockStateProperties.AGE_7) >= GrowLight.FLOWERING_AGE;
+    }
+
+    private static boolean ripe(BlockState plant) {
+        return plant.getBlock() instanceof CropBlock crop && plant.hasProperty(BlockStateProperties.AGE_7)
+                && plant.getValue(BlockStateProperties.AGE_7) >= crop.getMaxAge();
+    }
+}

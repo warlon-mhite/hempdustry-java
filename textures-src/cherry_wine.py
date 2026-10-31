@@ -2,6 +2,7 @@
 """Draws Cherry Wine from Purple Kush: the same plant, wild flower, buds, seeds and spliff, recoloured.
 
     python3 textures-src/cherry_wine.py common/src/main/resources/assets/hempdustry/textures
+    python3 textures-src/mildew.py common/src/main/resources/assets/hempdustry
 
 Cherry Wine is Purple Kush's body (two tall, the same harvest), so its art is Purple Kush's pixels
 with two colour moves and nothing redrawn: the violet of the flowering leaves and the buds turns a
