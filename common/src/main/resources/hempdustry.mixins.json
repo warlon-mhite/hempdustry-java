@@ -8,6 +8,7 @@
 		"BeeGrowCropsGoalMixin",
 		"BlockEntityTypeAccessor",
 		"CreeperEntityMixin",
+		"EnderManMixin",
 		"GoatBreedsOnHempLeafMixin",
 		"GoatFoodMixin",
 		"HoglinFoodMixin",

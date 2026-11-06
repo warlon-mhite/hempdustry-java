@@ -65,6 +65,7 @@ public final class HempdustryGameTests {
             CropGrowthGameTest.class,
             DatapackStrainGameTest.class,
             DefoliationGameTest.class,
+            EnderHazeGameTest.class,
             FakePlayerUseGameTest.class,
             FrozenSurfaceGameTest.class,
             FurnitureGameTest.class,

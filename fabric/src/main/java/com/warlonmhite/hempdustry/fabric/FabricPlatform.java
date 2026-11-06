@@ -4,6 +4,9 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
@@ -33,6 +36,12 @@ public final class FabricPlatform implements Platform {
     @Override
     public float cropGrowthSpeed(BlockState crop, BlockGetter level, BlockPos pos) {
         return VanillaCrop.growthSpeed(crop, level, pos);
+    }
+
+    @Override
+    public boolean disguisedFrom(Player player, EnderMan enderman) {
+        // Vanilla's own stare test on this version (EnderMan#isLookingAtMe): a carved pumpkin on the head.
+        return player.getInventory().armor.get(3).is(Blocks.CARVED_PUMPKIN.asItem());
     }
 
     @Override

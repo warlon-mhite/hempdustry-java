@@ -58,7 +58,7 @@ public class ModItems {
     public static final Item INDICA_BUDS = registerItem("indica_buds", new Item(new Item.Properties()));
     /** Every hemp seed of the mod, the one list #hempdustry:hemp_seeds and the birds' food are built from. */
     public static List<Item> hempSeeds() {
-        return List.of(INDICA_SEEDS, SATIVA_SEEDS, BELDIA_SEEDS, INDUSTRIAL_HEMP_SEEDS, WARPED_KUSH_SEEDS, RUDERALIS_SEEDS, CRIMSON_SEEDS);
+        return List.of(INDICA_SEEDS, SATIVA_SEEDS, BELDIA_SEEDS, INDUSTRIAL_HEMP_SEEDS, WARPED_KUSH_SEEDS, RUDERALIS_SEEDS, CRIMSON_SEEDS, ENDER_HAZE_SEEDS);
     }
 
     public static final Item SATIVA_SEEDS = registerItem("sativa_seeds", new ItemNameBlockItem(ModBlocks.SATIVA_CROP, new Item.Properties()));
@@ -83,6 +83,8 @@ public class ModItems {
     public static final Item RUDERALIS_BUDS = registerItem("ruderalis_buds", settings -> new Item(settings));
     public static final Item CRIMSON_SEEDS = registerItem("crimson_seeds", settings -> new ItemNameBlockItem(ModBlocks.CRIMSON_CROP, settings));
     public static final Item CRIMSON_BUDS = registerItem("crimson_buds", settings -> new Item(settings));
+    public static final Item ENDER_HAZE_SEEDS = registerItem("ender_haze_seeds", settings -> new ItemNameBlockItem(ModBlocks.ENDER_HAZE_CROP, settings));
+    public static final Item ENDER_HAZE_BUDS = registerItem("ender_haze_buds", settings -> new Item(settings));
     public static final Item HEMP_STEM = registerItem("hemp_stem", new Item(new Item.Properties()));
     /**
      * A stalk that has been soaked until the pectin gluing its bast fibre to the woody core has

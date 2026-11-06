@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.forge;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.monster.EnderMan;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.minecraft.core.BlockPos;
@@ -17,6 +19,12 @@ import net.minecraftforge.common.IPlantable;
 import java.nio.file.Path;
 
 public final class ForgePlatform implements Platform {
+    /** Forge's own form of the stare test's disguise, which asks every mask, and its anger event. */
+    @Override
+    public boolean disguisedFrom(Player player, EnderMan enderman) {
+        return ForgeHooks.shouldSuppressEnderManAnger(enderman, player, player.getInventory().armor.get(3));
+    }
+
     @Override
     public Path configDir() {
         return FMLPaths.CONFIGDIR.get();
