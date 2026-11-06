@@ -76,6 +76,7 @@ public class HempdustryClient {
         // Untinted on purpose: the Nether's grass colour is the desert's olive, and it keeps no light record.
         client.blockLayer(ModBlocks.WARPED_KUSH_CROP, RenderType.cutout());
         client.blockLayer(ModBlocks.RUDERALIS_CROP, RenderType.cutout());
+        client.blockLayer(ModBlocks.CRIMSON_CROP, RenderType.cutout());
         // The chains the Grow Lamp hangs from are see-through between the links.
         client.blockLayer(ModBlocks.GROW_LAMP, RenderType.cutout());
         // The compost crumbs over the pot's soil are drawn with see-through pixels.

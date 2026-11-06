@@ -1,11 +1,11 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -26,27 +26,34 @@ public final class TallHemp {
     }
 
     /**
-     * Whether {@code state} is the block that drives a plant: the LOWER segment of a tall hemp crop, or any
-     * state that is not one (a block of one segment is its own root). Growth, bone meal and loot all run on
-     * the root; the blocks above only follow it.
+     * Whether {@code state} is the block that drives a plant: the segment on the block a tall hemp crop grows
+     * from (the LOWER of a standing plant, the UPPER of one that hangs from a ceiling), or any state that is
+     * not one (a block of one segment is its own root). Growth, bone meal and loot all run on the root; the
+     * other blocks only follow it.
      */
     public static boolean isRoot(BlockState state) {
         if (state.getBlock() instanceof SativaCropBlock) {
             return state.getValue(SativaCropBlock.SEGMENT) == TriplePlantSegment.LOWER;
         }
-        if (state.getBlock() instanceof IndicaCropBlock) {
-            return state.getValue(IndicaCropBlock.HALF) == DoubleBlockHalf.LOWER;
+        if (state.getBlock() instanceof IndicaCropBlock indica) {
+            return indica.isRoot(state);
         }
         return true;
     }
 
+    /** The way {@code crop} grows from its root: up from a floor, or down from a ceiling for a plant that hangs. */
+    static Direction growth(Block crop) {
+        return crop instanceof IndicaCropBlock indica ? indica.growth() : Direction.UP;
+    }
+
     /**
-     * Where the root of the plant that the block of {@code crop} at {@code pos} belongs to stands, walking down
-     * through the segments that stand on it, or {@code null} when that block is not part of a whole plant (a
-     * segment with no root under it, about to break off). Vanilla's pitcher crop finds its lower half the same
-     * way for bone meal ({@code PitcherCropBlock#getLowerHalf}).
+     * Where the root of the plant that the block of {@code crop} at {@code pos} belongs to stands, walking back
+     * towards the root through the segments that grow from it, or {@code null} when that block is not part of a
+     * whole plant (a segment with no root beside it, about to break off). Vanilla's pitcher crop finds its lower
+     * half the same way for bone meal ({@code PitcherCropBlock#getLowerHalf}).
      */
     static @Nullable BlockPos rootOf(Block crop, LevelReader world, BlockPos pos, BlockState state) {
+        Direction towardsRoot = growth(crop).getOpposite();
         BlockPos at = pos;
         BlockState here = state;
         for (int step = 0; step < 3; step++) {
@@ -59,7 +66,7 @@ public final class TallHemp {
             if (!here.canSurvive(world, at)) {
                 return null;
             }
-            at = at.below();
+            at = at.relative(towardsRoot);
             here = world.getBlockState(at);
         }
         return null;
@@ -144,13 +151,13 @@ public final class TallHemp {
      *
      * <p>The block above is read from the level, not taken from the update: an update raised inside another one
      * waits in the game's queue with the state it was raised with, and by the time it runs the plant may have
-     * grown its top back.
+     * grown its top back. For a plant that hangs, "above" is the block below: the next one the way it grows.
      */
     static boolean lostItsTop(Block crop, LevelReader world, BlockPos pos, boolean carriesOne) {
         if (!carriesOne || inOwnWrite()) {
             return false;
         }
-        BlockState above = world.getBlockState(pos.above());
-        return !above.is(crop) || isRoot(above);
+        BlockState next = world.getBlockState(pos.relative(growth(crop)));
+        return !next.is(crop) || isRoot(next);
     }
 }
