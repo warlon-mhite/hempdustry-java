@@ -38,9 +38,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_crimson",
       "predicate": {
         "hempdustry:strain": 10
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 11
       }
     }
   ],

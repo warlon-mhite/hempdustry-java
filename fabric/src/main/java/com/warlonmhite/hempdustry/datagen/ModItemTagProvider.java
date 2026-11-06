@@ -37,6 +37,10 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ItemTags.PIGLIN_LOVED)
                 .add(ModItems.WARPED_KUSH_BUDS);
 
+        // Hoglins eat crimson fungus, and only that; Crimson Weed hangs over it, so its seeds breed them.
+        // 1.20.1 has no #minecraft:hoglin_food: the hoglin names its food in code, which HoglinFoodMixin
+        // widens. A Crimson Weed farm is a hoglin ranch, and the hoglins bring the piglins that hunt them.
+
         // A tag rather than a hard milk_bucket check in the Infuser, so another mod's milk works
         // and a datapack can widen it without a code change.
         //
@@ -201,6 +205,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.BELDIA_BUDS)
                 .add(ModItems.WARPED_KUSH_BUDS)
                 .add(ModItems.RUDERALIS_BUDS)
+                .add(ModItems.CRIMSON_BUDS)
                 .add(ModItems.HEMP_LEAF);
         getOrCreateTagBuilder(ConventionalItemTags.CROPS)
                 .addOptionalTag(ModTags.Conventional.HEMP_CROPS);

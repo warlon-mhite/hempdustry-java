@@ -61,6 +61,7 @@ public final class HempdustryGameTests {
             ConfigGameTest.class,
             CreativeTabGameTest.class,
             CreeperSeeksHempGameTest.class,
+            CrimsonWeedGameTest.class,
             CropGrowthGameTest.class,
             DatapackStrainGameTest.class,
             DefoliationGameTest.class,
