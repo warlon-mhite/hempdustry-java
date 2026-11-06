@@ -3,11 +3,15 @@ package com.warlonmhite.hempdustry.neoforge;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.CommonHooks;
 
@@ -34,6 +38,12 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public float cropGrowthSpeed(BlockState crop, BlockGetter level, BlockPos pos) {
         return VanillaCrop.growthSpeed(crop, level, pos);
+    }
+
+    /** NeoForge's own form of the stare test's disguise, which asks every mask, and its anger event. */
+    @Override
+    public boolean disguisedFrom(Player player, EnderMan enderman) {
+        return CommonHooks.shouldSuppressEnderManAnger(enderman, player, player.getInventory().armor.get(3));
     }
 
     @Override

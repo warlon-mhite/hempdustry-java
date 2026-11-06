@@ -1,0 +1,42 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "moon_rock",
+  "ingredients": [
+    {
+      "item": "hempdustry:ender_haze_buds"
+    },
+    {
+      "item": "hempdustry:rosin"
+    },
+    [
+      {
+        "item": "hempdustry:filtered_hashish"
+      },
+      {
+        "item": "hempdustry:bubble_hash"
+      },
+      {
+        "item": "hempdustry:filtered_kief"
+      }
+    ]
+  ],
+  "result": {
+    "components": {
+      "hempdustry:smoke_contents": {
+        "entries": [
+          {
+            "count": 3,
+            "strain": "hempdustry:ender_haze"
+          },
+          {
+            "count": 1,
+            "strain": "hempdustry:filtered_hashish"
+          }
+        ]
+      }
+    },
+    "count": 1,
+    "id": "hempdustry:moon_rock"
+  }
+}

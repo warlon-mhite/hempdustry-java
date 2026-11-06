@@ -1,0 +1,10 @@
+{
+  "type": "hempdustry:decarboxylating",
+  "ingredient": {
+    "item": "hempdustry:ender_haze_buds"
+  },
+  "result": {
+    "count": 4,
+    "id": "hempdustry:decarboxylated_hemp"
+  }
+}

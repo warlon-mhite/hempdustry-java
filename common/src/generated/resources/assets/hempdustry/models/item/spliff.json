@@ -44,9 +44,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_ender_haze",
       "predicate": {
         "hempdustry:strain": 11
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 12
       }
     }
   ],
