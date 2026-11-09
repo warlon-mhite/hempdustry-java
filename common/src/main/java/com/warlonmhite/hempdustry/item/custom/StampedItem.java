@@ -1,0 +1,55 @@
+package com.warlonmhite.hempdustry.item.custom;
+
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BannerPatternItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.block.entity.BannerPattern;
+
+/**
+ * Hemp matter that is the same item whatever plant it came from — a leaf, schwag, decarboxylated and
+ * scorched hemp, the hash family — and so carries its plant's chemotype as a stamp
+ * ({@code hempdustry:chemotype}). Its tooltip names the chemotype in a word, THC-dominant included:
+ * an unstamped stack is THC-dominant, and saying so is what tells it apart from a CBD one beside it.
+ */
+public class StampedItem extends Item {
+
+    public StampedItem(Properties settings) {
+        super(settings);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Chemotype.of(stack).tooltipLine());
+        super.appendHoverText(stack, context, tooltip, flag);
+    }
+
+    /**
+     * Whether {@code item} is stamped matter: a {@link StampedItem}, or the hemp leaf, which is a
+     * {@link Pattern} on this version, since a loom here takes a pattern only from a
+     * {@link BannerPatternItem}. Ask this rather than {@code instanceof StampedItem}.
+     */
+    public static boolean isStamped(Item item) {
+        return item instanceof StampedItem || item instanceof Pattern;
+    }
+
+    /**
+     * Stamped matter that is also a loom pattern: the hemp leaf. Its tooltip is a {@link StampedItem}'s
+     * alone, without the grey {@code <item key>.desc} line {@link BannerPatternItem} adds (vanilla's
+     * "Flower Charge"): the leaf is a leaf first.
+     */
+    public static class Pattern extends BannerPatternItem {
+        public Pattern(TagKey<BannerPattern> pattern, Properties settings) {
+            super(pattern, settings);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Chemotype.of(stack).tooltipLine());
+        }
+    }
+}

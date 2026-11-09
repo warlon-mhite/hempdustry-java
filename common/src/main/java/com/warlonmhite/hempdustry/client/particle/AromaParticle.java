@@ -1,11 +1,13 @@
 package com.warlonmhite.hempdustry.client.particle;
 
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
@@ -93,6 +95,26 @@ public class AromaParticle extends TextureSheetParticle {
         public Particle createParticle(SimpleParticleType type, ClientLevel world, double x, double y, double z,
                                        double velocityX, double velocityY, double velocityZ) {
             return new AromaParticle(world, x, y, z, this.sprites);
+        }
+    }
+
+    /**
+     * {@code hempdustry:terpene_aroma}: the same wisp, tinted with the colour the plant's terpene
+     * gave it (already mixed toward white, so it stays a faint wisp with a cast).
+     */
+    public static class TerpeneFactory implements ParticleProvider<ColorParticleOption> {
+        private final SpriteSet sprites;
+
+        public TerpeneFactory(SpriteSet sprites) {
+            this.sprites = sprites;
+        }
+
+        @Override
+        public Particle createParticle(ColorParticleOption option, ClientLevel world, double x, double y, double z,
+                                       double velocityX, double velocityY, double velocityZ) {
+            AromaParticle particle = new AromaParticle(world, x, y, z, this.sprites);
+            particle.setColor(option.getRed(), option.getGreen(), option.getBlue());
+            return particle;
         }
     }
 }

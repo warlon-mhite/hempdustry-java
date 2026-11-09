@@ -56,6 +56,7 @@ public final class HempdustryGameTests {
             BongPlacementGameTest.class,
             BongRipGameTest.class,
             CharasGameTest.class,
+            ChemotypeGameTest.class,
             ConcentrateGameTest.class,
             ConfigGameTest.class,
             CreativeTabGameTest.class,
@@ -93,6 +94,7 @@ public final class HempdustryGameTests {
             TagBackedBehaviourGameTest.class,
             TallPlantBreakGameTest.class,
             TallPlantLootGameTest.class,
+            TerpeneGameTest.class,
             VaporizerGameTest.class,
             ViewerGameTest.class,
             WarpedKushGameTest.class);
