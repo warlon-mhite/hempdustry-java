@@ -59,6 +59,7 @@ public final class HempdustryGameTests {
             BongRipGameTest.class,
             CharasGameTest.class,
             ChemotypeGameTest.class,
+            CherryWineGameTest.class,
             ConcentrateGameTest.class,
             ConfigGameTest.class,
             CreativeTabGameTest.class,

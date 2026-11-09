@@ -1,7 +1,11 @@
 package com.warlonmhite.hempdustry.test;
 
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.item.custom.StrainPlantItem;
+import com.warlonmhite.hempdustry.util.ModTags;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
@@ -13,6 +17,7 @@ import net.minecraft.world.entity.animal.goat.GoatAi;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.CropBlock;
 
 /**
  * Hemp seed is bird feed and the hemp leaf goat browse, as on the newer lines' food tags: a parrot
@@ -25,9 +30,17 @@ public final class AnimalFoodGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void birdsEatHempSeedsAndGoatsTheLeaf(GameTestHelper context) {
         Chicken chicken = context.spawn(EntityType.CHICKEN, new BlockPos(1, 1, 1));
-        for (Item seeds : ModItems.hempSeeds()) {
+        // Every seed that plants a strain's crop, swept from the registry: the food lists are built
+        // from ModItems.hempSeeds(), so walking that list could never see a seed left out of it.
+        // (Ditchweed's item places a wild plant, not a crop, and is no seed.)
+        List<Item> everySeed = BuiltInRegistries.ITEM.stream()
+                .filter(item -> item instanceof StrainPlantItem.Seeds seeds && seeds.getBlock() instanceof CropBlock)
+                .toList();
+        Sweep.atLeast(context, "strain seeds", everySeed.size(), 9);
+        for (Item seeds : everySeed) {
             context.assertTrue(Parrot.TAME_FOOD.contains(seeds), "a parrot does not tame on " + seeds);
             context.assertTrue(chicken.isFood(new ItemStack(seeds)), "a chicken does not eat " + seeds);
+            context.assertTrue(new ItemStack(seeds).is(ModTags.Items.HEMP_SEEDS), seeds + " is not in #hempdustry:hemp_seeds");
         }
         context.assertTrue(chicken.isFood(new ItemStack(Items.WHEAT_SEEDS)), "a chicken no longer eats wheat seeds");
 

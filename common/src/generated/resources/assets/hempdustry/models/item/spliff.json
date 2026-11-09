@@ -50,9 +50,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_cherry_wine",
       "predicate": {
         "hempdustry:strain": 12
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 13
       }
     }
   ],

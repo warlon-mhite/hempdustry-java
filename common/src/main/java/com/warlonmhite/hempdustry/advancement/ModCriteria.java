@@ -13,6 +13,8 @@ public class ModCriteria {
 
     public static final HarvestHempCriterion HARVEST_HEMP = CriteriaTriggers.register(new HarvestHempCriterion());
 
+    public static final EdibleKicksInCriterion EDIBLE_KICKS_IN = CriteriaTriggers.register(new EdibleKicksInCriterion());
+
     public static void registerCriteria() {
         Hempdustry.LOGGER.info("Registering Advancement Criteria for " + Hempdustry.MOD_ID);
     }
