@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import net.minecraft.advancements.CriterionTriggerInstance;
+import java.util.LinkedHashMap;
+import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
@@ -20,6 +23,7 @@ import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusedShapedRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusedShapelessRecipe;
+import com.warlonmhite.hempdustry.recipe.StampedShapedRecipe;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.util.ModTags;
@@ -48,6 +52,8 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -249,18 +255,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.HEMP_BALE), has(ModBlocks.HEMP_BALE))
                 .save(exporter, id("hemp_stem_from_bale"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.HEMP_LEAVES)
-                .pattern("###")
-                .pattern("###")
-                .pattern("###")
-                .define('#', ModItems.HEMP_LEAF)
-                .unlockedBy(getHasName(ModItems.HEMP_LEAF), has(ModItems.HEMP_LEAF))
-                .save(exporter, id("hemp_leaves"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.HEMP_LEAF, 9)
-                .requires(ModBlocks.HEMP_LEAVES)
-                .unlockedBy(getHasName(ModBlocks.HEMP_LEAVES), has(ModBlocks.HEMP_LEAVES))
-                .save(exporter, id("hemp_leaf_from_leaves"));
+        // Stamped both ways: nine leaves of one chemotype make a block of it, and the block gives
+        // the nine back as they went in (Stamping).
+        offerStampedPack(exporter, RecipeCategory.BUILDING_BLOCKS, ModItems.HEMP_LEAF, ModBlocks.HEMP_LEAVES, '#', "hemp_leaves");
+        offerStampedUnpack(exporter, ModBlocks.HEMP_LEAVES, ModItems.HEMP_LEAF, "hemp_leaf_from_leaves");
 
         // Hempcrete -> planks, brick, powder block
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.HEMP_PLANKS)
@@ -602,13 +600,16 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 scorchable.add(strain.buds());
             }
         }
-        SimpleCookingRecipeBuilder scorching = SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(scorchable.toArray(ItemLike[]::new)),
-                RecipeCategory.MISC, ModItems.SCORCHED_HEMP, 0.1F, 200);
+        // Stamped: what chars keeps the chemotype of what burned. Written by hand, since vanilla's
+        // SimpleCookingRecipeBuilder refuses a serializer that is not one of its own four.
+        ResourceLocation scorchedId = id("scorched_hemp");
+        Map<String, CriterionTriggerInstance> scorchingCriteria = new LinkedHashMap<>();
         for (ItemLike input : scorchable) {
-            scorching.unlockedBy(getHasName(input), has(input));
+            scorchingCriteria.put(getHasName(input), has(input));
         }
-        scorching.save(exporter, id("scorched_hemp"));
+        Advancement.Builder scorching = RecipeExport.vanillaUnlock(scorchedId, scorchingCriteria);
+        RecipeExport.cooking(exporter, ModRecipes.STAMPED_SMELTING, scorchedId,
+                Ingredient.of(scorchable.toArray(ItemLike[]::new)), ModItems.SCORCHED_HEMP, 0.1F, 200, scorching, "misc");
 
         // NOTHING IN THE HASH FAMILY DECARBOXYLATES, and that is the rule rather than an omission:
         // the oven takes plant matter, the bowl takes resin. Hash is a smoking material and only a
@@ -631,40 +632,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // THERE IS DELIBERATELY NO SHAPELESS UNPACK. Every vanilla storage block has one; this one
         // unpacks by being cut, because the cut is the mechanic. A crafting-grid unpack would make
         // the block, the blade and the durability cost all optional at once.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.HASHISH_BAR)
-                .pattern("HHH")
-                .pattern("HHH")
-                .pattern("HHH")
-                .define('H', ModItems.HASHISH)
-                .unlockedBy(getHasName(ModItems.HASHISH), has(ModItems.HASHISH))
-                .save(exporter, id("hashish_bar"));
+        offerStampedPack(exporter, RecipeCategory.MISC, ModItems.HASHISH, ModBlocks.HASHISH_BAR, 'H', "hashish_bar");
 
         // Nine charas rolled into a ball. UNLIKE THE TWO BARS THIS UNPACKS IN THE GRID TOO, and the
         // asymmetry is the point: a bar is cut with a blade because pressing is what a bar is, and
         // charas is never pressed -- you roll it between your palms and you pull it apart the same
         // way. It is also the one member rare enough that a blade toll on top would sting.
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CHARAS_BALL)
-                .pattern("CCC")
-                .pattern("CCC")
-                .pattern("CCC")
-                .define('C', ModItems.CHARAS)
-                .unlockedBy(getHasName(ModItems.CHARAS), has(ModItems.CHARAS))
-                .save(exporter, id("charas_ball"));
-
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CHARAS, 9)
-                .requires(ModBlocks.CHARAS_BALL)
-                .unlockedBy(getHasName(ModBlocks.CHARAS_BALL), has(ModBlocks.CHARAS_BALL))
-                .save(exporter, id("charas_from_charas_ball"));
+        offerStampedPack(exporter, RecipeCategory.MISC, ModItems.CHARAS, ModBlocks.CHARAS_BALL, 'C', "charas_ball");
+        offerStampedUnpack(exporter, ModBlocks.CHARAS_BALL, ModItems.CHARAS, "charas_from_charas_ball");
 
         // The blonde bar packs the same way. Two 3x3 squares of a single material would collide if
         // they were the same material -- they are not, and that is the whole rule (materials.md).
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.FILTERED_HASHISH_BAR)
-                .pattern("HHH")
-                .pattern("HHH")
-                .pattern("HHH")
-                .define('H', ModItems.FILTERED_HASHISH)
-                .unlockedBy(getHasName(ModItems.FILTERED_HASHISH), has(ModItems.FILTERED_HASHISH))
-                .save(exporter, id("filtered_hashish_bar"));
+        offerStampedPack(exporter, RecipeCategory.MISC, ModItems.FILTERED_HASHISH, ModBlocks.FILTERED_HASHISH_BAR, 'H', "filtered_hashish_bar");
 
         // The Sifting Box: vanilla's composter with its two holes filled in. The composter is seven
         // wooden slabs in a U; a sift box is that same slatted box with a screen in it, so filling
@@ -1226,7 +1205,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         ItemStack result = ModItems.moonRock(strain, coat);
         ResourceLocation recipeId = id("moon_rock_" + ModStrains.id(strain.key())
                 + "_" + coatName);
-        RecipeExport.shapeless(exporter, ModRecipes.DATA_SHAPELESS, recipeId, "moon_rock",
+        RecipeExport.shapeless(exporter, ModRecipes.STAMPED_SHAPELESS, recipeId, "moon_rock",
                 List.of(Ingredient.of(strain.value().buds()), Ingredient.of(ModItems.ROSIN), coatIngredient),
                 result, RecipeExport.unlock(recipeId, getHasName(ModItems.ROSIN), has(ModItems.ROSIN)),
                 "misc", json -> { });
@@ -1235,6 +1214,40 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     /** An ingredient over a tag; 1.21.1 carries the {@code TagKey} itself through to load time. */
     private static Ingredient ofTag(TagKey<Item> tag) {
         return Ingredient.of(tag);
+    }
+
+    /**
+     * Nine pieces of stamped matter packed into their block, the block keeping their chemotype:
+     * a {@code stamped_shaped} recipe, so nine of two kinds make nothing. Written by hand as
+     * {@link #offerSpliff} is, since {@link ShapedRecipeBuilder} only makes vanilla's own recipe.
+     */
+    private static void offerStampedPack(Consumer<FinishedRecipe> exporter, RecipeCategory category, ItemLike piece, ItemLike block,
+                                         char symbol, String name) {
+        String row = String.valueOf(symbol).repeat(3);
+        ResourceLocation recipeId = id(name);
+        RecipeExport.shaped(exporter, ModRecipes.STAMPED_SHAPED, recipeId, "",
+                RecipeExport.Pattern.of(Map.of(symbol, Ingredient.of(piece)), row, row, row), new ItemStack(block),
+                RecipeExport.vanillaUnlock(recipeId, Map.of(getHasName(piece), has(piece))), category.getFolderName(), bookCategory(category));
+    }
+
+    /** A block of stamped matter unpacked into its nine pieces, each carrying the block's chemotype. */
+    private static void offerStampedUnpack(Consumer<FinishedRecipe> exporter, ItemLike block, ItemLike piece, String name) {
+        ResourceLocation recipeId = id(name);
+        RecipeExport.shapeless(exporter, ModRecipes.STAMPED_SHAPELESS, recipeId, "",
+                List.of(Ingredient.of(block)), new ItemStack(piece, 9),
+                RecipeExport.vanillaUnlock(recipeId, Map.of(getHasName(block), has(block))), RecipeCategory.MISC.getFolderName(),
+                bookCategory(RecipeCategory.MISC));
+    }
+
+    /** The recipe-book tab vanilla's builders file a crafting recipe of {@code category} under. */
+    private static Consumer<JsonObject> bookCategory(RecipeCategory category) {
+        CraftingBookCategory book = switch (category) {
+            case BUILDING_BLOCKS -> CraftingBookCategory.BUILDING;
+            case TOOLS, COMBAT -> CraftingBookCategory.EQUIPMENT;
+            case REDSTONE -> CraftingBookCategory.REDSTONE;
+            default -> CraftingBookCategory.MISC;
+        };
+        return json -> json.addProperty("category", book.getSerializedName());
     }
 
     private static ResourceLocation id(String path) {
@@ -1262,7 +1275,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 buds, paper);
 
         ResourceLocation recipeId = id("spliff_" + ModStrains.id(strain.key()) + "_" + dose);
-        RecipeExport.shaped(exporter, ModRecipes.DATA_SHAPED, recipeId, "spliff", raw, result,
+        RecipeExport.shaped(exporter, ModRecipes.STAMPED_SHAPED, recipeId, "spliff", raw, result,
                 RecipeExport.unlock(recipeId, getHasName(budItem), has(budItem)), "misc", json -> { });
     }
 
@@ -1297,7 +1310,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
         ResourceLocation recipeId = id("spliff_" + ModStrains.id(strain.key())
                 + "_with_" + ModStrains.id(hash.key()) + "_" + (buds + 1));
-        RecipeExport.shaped(exporter, ModRecipes.DATA_SHAPED, recipeId, "spliff", raw, result,
+        RecipeExport.shaped(exporter, ModRecipes.STAMPED_SHAPED, recipeId, "spliff", raw, result,
                 RecipeExport.unlock(recipeId, getHasName(hashItem), has(hashItem)), "misc", json -> { });
     }
 

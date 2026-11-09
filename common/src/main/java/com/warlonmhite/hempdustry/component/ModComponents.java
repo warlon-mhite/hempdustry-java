@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -64,8 +65,27 @@ public class ModComponents {
     /** Total hemp items that went into the batch. Drives dose; see the Infuser. */
     public static final ModComponent<Integer> STRENGTH = register("strength", Codec.INT);
 
+    /**
+     * Cannabutter's CBD sum, beside {@link #STRENGTH}, which is its THC sum: one per CBD-dominant
+     * hemp, half per balanced one, capped like strength. Absent is 0, every butter 2.1 made. Edibles
+     * carry the tier it reads as in {@link #CBD_POTENCY}, as they carry strength's in {@link #POTENCY}.
+     */
+    public static final ModComponent<Integer> CBD_STRENGTH = register("cbd_strength", Codec.INT);
+
+    /** An edible's CBD tier, 1–4, read off its butter's {@link #CBD_STRENGTH}. Absent: no CBD. */
+    public static final ModComponent<Integer> CBD_POTENCY = register("cbd_potency", Codec.INT);
+
     /** How well the batch was made — patience plus ingredient prep. */
     public static final ModComponent<Quality> QUALITY = register("quality", Quality.CODEC);
+
+    /**
+     * What a piece of shared hemp matter carries from its plant: THC-dominant, balanced, CBD-dominant
+     * and the two that make neither. Absent reads THC-dominant, everything 2.1 made, and that value is
+     * never written ({@link Chemotype#stamp}). Leaves, schwag, decarboxylated and scorched hemp and the
+     * whole hash family carry it, because the matter is the same item whatever plant it came from; a
+     * bud and a seed never do, their strain is their chemotype.
+     */
+    public static final ModComponent<Chemotype> CHEMOTYPE = register("chemotype", Chemotype.CODEC);
 
     private static <T> ModComponent<T> register(String id, Codec<T> codec) {
         return new ModComponent<>(new ResourceLocation(Hempdustry.MOD_ID, id), codec);

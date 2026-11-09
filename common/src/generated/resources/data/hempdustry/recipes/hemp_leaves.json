@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "hempdustry:stamped_shaped",
   "category": "building",
   "key": {
     "#": {
@@ -13,6 +13,5 @@
   ],
   "result": {
     "item": "hempdustry:hemp_leaves"
-  },
-  "show_notification": true
+  }
 }

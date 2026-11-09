@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.recipe.RecipeJson;
@@ -83,6 +85,19 @@ final class RecipeExport {
                 .requirements(RequirementsStrategy.OR);
     }
 
+    /**
+     * The unlock advancement vanilla's own recipe builders write: the item criteria first, then the
+     * recipe's own, and no telemetry event. A recipe that moves from a vanilla builder to a type of
+     * ours keeps the advancement file it had.
+     */
+    static Advancement.Builder vanillaUnlock(ResourceLocation recipeId, Map<String, CriterionTriggerInstance> criteria) {
+        Advancement.Builder builder = Advancement.Builder.recipeAdvancement().parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
+        criteria.forEach(builder::addCriterion);
+        return builder.addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
+                .rewards(AdvancementRewards.Builder.recipe(recipeId))
+                .requirements(RequirementsStrategy.OR);
+    }
+
     static void shaped(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
                        String group, Pattern pattern, ItemStack result,
                        Advancement.Builder advancement, String folder, Consumer<JsonObject> extra) {
@@ -104,6 +119,22 @@ final class RecipeExport {
             json.add("ingredients", array);
             json.add("result", RecipeJson.toJson(result));
             extra.accept(json);
+        }, advancement, id.withPrefix("recipes/" + folder + "/")));
+    }
+
+    /**
+     * A furnace recipe under a serializer of ours: vanilla's cooking fields, its result a bare item id
+     * as vanilla 1.20.1 reads it. {@code SimpleCookingRecipeBuilder} writes only vanilla's four types.
+     */
+    static void cooking(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
+                        Ingredient ingredient, ItemLike result, float experience, int cookingTime,
+                        Advancement.Builder advancement, String folder) {
+        exporter.accept(new Finished(id, type, json -> {
+            json.addProperty("category", CookingBookCategory.MISC.getSerializedName());
+            json.add("ingredient", ingredient.toJson());
+            json.addProperty("result", BuiltInRegistries.ITEM.getKey(result.asItem()).toString());
+            json.addProperty("experience", experience);
+            json.addProperty("cookingtime", cookingTime);
         }, advancement, id.withPrefix("recipes/" + folder + "/")));
     }
 

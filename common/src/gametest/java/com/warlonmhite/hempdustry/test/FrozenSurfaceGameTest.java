@@ -24,6 +24,10 @@ import com.warlonmhite.hempdustry.config.HempdustryConfig;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
 import com.warlonmhite.hempdustry.item.custom.EdibleScheduler;
 import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.block.custom.ChemotypeBlocks;
+import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
+import com.warlonmhite.hempdustry.block.custom.SpaceCakeBlock;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
@@ -59,6 +63,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -157,11 +162,28 @@ public final class FrozenSurfaceGameTest {
     }
 
     /** What this line has and the 1.21.1 line has not, each with why a world upgraded there keeps working. */
-    private static final Map<String, String> UPGRADE_EXEMPT = Map.of(
-            "entry minecraft:recipe_serializer hempdustry:crafting_shaped",
-            "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones",
-            "entry minecraft:recipe_serializer hempdustry:crafting_shapeless",
-            "the same, shapeless");
+    private static final Map<String, String> UPGRADE_EXEMPT = upgradeExempt();
+
+    private static Map<String, String> upgradeExempt() {
+        Map<String, String> exempt = new HashMap<>();
+        exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shaped",
+                "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones");
+        exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shapeless", "the same, shapeless");
+        // 2.2 keeps these in a block state for a while, and has already moved them off it on the
+        // 1.21.1 line; no released build has them, so no saved world holds one.
+        String cake = "a Space Cake's chemotype, a state until its CBD tier takes its place, as on the 1.21.1 line";
+        for (Chemotype chemotype : SpaceCakeBlock.CHEMOTYPE.getPossibleValues()) {
+            exempt.put("state hempdustry:space_cake chemotype=" + chemotype.getSerializedName(), cake);
+        }
+        String box = "the Sifting Box's batch, a state until the bud tiers move it off, as on the 1.21.1 line";
+        for (Chemotype chemotype : ChemotypeBlocks.CHEMOTYPE.getPossibleValues()) {
+            exempt.put("state hempdustry:sifting_box chemotype=" + chemotype.getSerializedName(), box);
+        }
+        for (int share : SiftingBoxBlock.THC_SHARE.getPossibleValues()) {
+            exempt.put("state hempdustry:sifting_box thc_share=" + share, box);
+        }
+        return Map.copyOf(exempt);
+    }
 
     /**
      * Every data file a release shipped still decodes with this build's codecs — so a datapack that

@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "hempdustry:stamped_shaped",
   "category": "misc",
   "key": {
     "H": {
@@ -13,6 +13,5 @@
   ],
   "result": {
     "item": "hempdustry:hashish_bar"
-  },
-  "show_notification": true
+  }
 }

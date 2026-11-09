@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.recipe;
 
+import net.minecraft.core.RegistryAccess;
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
@@ -49,6 +50,16 @@ public class ContainerCarriedRecipe extends ShapelessRecipe {
         super(base.getId(), base.getGroup(), base.category(), base.getResultItem(null), base.getIngredients());
     }
 
+    /**
+     * A dosed result (bhang) takes the chemotype of the hemp that went in, by dosage
+     * ({@link Infusion#bhang}); anything else comes out as written.
+     */
+    @Override
+    public ItemStack assemble(CraftingContainer input, RegistryAccess access) {
+        return Infusion.bhang(input, super.assemble(input, access));
+    }
+
+    /** No remainders: every ingredient's container is considered part of the product. */
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer input) {
         return NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);
