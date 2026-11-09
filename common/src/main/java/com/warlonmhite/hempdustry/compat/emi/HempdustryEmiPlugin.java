@@ -94,9 +94,6 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         registry.addWorkstation(SIFTING, EmiStack.of(ModBlocks.SIFTING_BOX));
         registry.addWorkstation(ICE_O_LATOR, EmiStack.of(ModBlocks.SIFTING_BOX));
 
-        for (ViewerRecipes.Entry entry : ViewerRecipes.decarboxylating(registry.getRecipeManager())) {
-            registry.addRecipe(new EntryEmiRecipe(DECARBOXYLATING, entry));
-        }
         for (ViewerRecipes.Entry entry : ViewerRecipes.infusing(registry.getRecipeManager())) {
             registry.addRecipe(new EntryEmiRecipe(INFUSING, entry));
         }
@@ -116,9 +113,13 @@ public class HempdustryEmiPlugin implements EmiPlugin {
                 List.of(EmiStack.of(item)), List.of(text),
                 ViewerRecipes.synthetic(ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "info/" + BuiltInRegistries.ITEM.getKey(item).getPath())))));
 
-        // In the World and packing both read the strain registry, which only a joined world has.
+        // The oven, In the World and packing all read the strain registry, which only a joined world has.
         HolderLookup.Provider registries = registries();
         if (registries != null) {
+            // The oven's pages too: a bud's page shows what its strain pays a mid one.
+            for (ViewerRecipes.Entry entry : ViewerRecipes.decarboxylating(registry.getRecipeManager(), registries)) {
+                registry.addRecipe(new EntryEmiRecipe(DECARBOXYLATING, entry));
+            }
             for (ViewerRecipes.Entry entry : ViewerRecipes.world(registries)) {
                 registry.addRecipe(new EntryEmiRecipe(WORLD, entry));
             }

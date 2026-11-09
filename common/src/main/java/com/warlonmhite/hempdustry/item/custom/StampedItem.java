@@ -21,7 +21,8 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 public class StampedItem extends Item {
 
     public StampedItem(Properties settings) {
-        super(settings);
+        // THC-dominant on the prototype, so an explicit default stacks with a plain stack.
+        super(settings.component(ModComponents.CHEMOTYPE, Chemotype.THC_DOMINANT));
     }
 
     @Override
@@ -33,8 +34,9 @@ public class StampedItem extends Item {
     /** The chemotype's line, and a leaf's band: what every piece of stamped matter's tooltip says. */
     static void appendStamp(ItemStack stack, List<Component> tooltip) {
         tooltip.add(Chemotype.of(stack).tooltipLine());
-        // A leaf of a high or extra-high plant: its one mark. Nothing else stamped carries a band.
-        if (stack.has(ModComponents.POTENCY_BAND)) {
+        // A leaf of a high or extra-high plant: its one mark. Nothing else stamped carries a band, and
+        // the leaf's prototype carries mid, so the question is the value, never whether it is there.
+        if (PotencyBand.of(stack) != PotencyBand.MID) {
             tooltip.add(PotencyBand.of(stack).tooltipLine());
         }
     }
@@ -55,7 +57,8 @@ public class StampedItem extends Item {
      */
     public static class Pattern extends BannerPatternItem {
         public Pattern(TagKey<BannerPattern> pattern, Properties settings) {
-            super(pattern, settings);
+            // THC-dominant on the prototype, as on every StampedItem.
+            super(pattern, settings.component(ModComponents.CHEMOTYPE, Chemotype.THC_DOMINANT));
         }
 
         @Override

@@ -39,7 +39,7 @@ public class StampedShapelessRecipe extends ShapelessRecipe {
 
     @Override
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider lookup) {
-        return Stamping.carry(input, super.assemble(input, lookup));
+        return Stamping.carry(input, super.assemble(input, lookup), lookup);
     }
 
     @Override

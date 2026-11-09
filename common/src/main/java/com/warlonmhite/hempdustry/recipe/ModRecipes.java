@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.recipe;
 
+import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -119,5 +120,6 @@ public class ModRecipes {
 
     public static void registerRecipes() {
         Hempdustry.LOGGER.info("Registering Recipe Serializers for " + Hempdustry.MOD_ID);
+        Services.EVENTS.onServerStarted(DecarboxylatingRecipe::reportOverrides);
     }
 }

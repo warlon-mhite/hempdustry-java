@@ -9,6 +9,13 @@
 			"name": "ingredient",
 			"role": "input",
 			"type": "ingredient"
+		},
+		{
+			"name": "count_from_strain",
+			"role": "other",
+			"type": "boolean",
+			"optional": false,
+			"excluded": true
 		}
 	],
 	"unique": ["ingredient"]
