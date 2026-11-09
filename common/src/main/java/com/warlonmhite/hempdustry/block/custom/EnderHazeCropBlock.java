@@ -27,6 +27,10 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -77,7 +81,7 @@ import java.util.function.BiConsumer;
  * segment takes the whole plant and pays it once, and so does anything else that takes a segment. The
  * wild plant is this block, generated ripe on the outer islands.
  */
-public class EnderHazeCropBlock extends CropBlock implements ItemUse {
+public class EnderHazeCropBlock extends CropBlock implements ItemUse, EntityBlock {
     /** How tall the plant stands grown. */
     public static final int HEIGHT = 5;
     /** Which block of the plant this is, counted up from the root at 0. */
@@ -485,7 +489,9 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse {
             }
             if (!rootPos.equals(pos)) {
                 if (!player.isCreative()) {
-                    dropResources(root, world, rootPos, null, player, player.getMainHandItem());
+                    // With the root's record: the buds take the plant's band from it.
+                    dropResources(root, world, rootPos, world.getBlockEntity(rootPos), player,
+                            player.getMainHandItem());
                 }
                 world.setBlock(rootPos, Blocks.AIR.defaultBlockState(),
                         Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
@@ -525,6 +531,17 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse {
         return AGE;
     }
 
+    // ----- the plant's record -----
+
+    /**
+     * The plant's record ({@link PlantRecordBlockEntity}) sits on its root only: every other block of
+     * the plant answers none.
+     */
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return isRoot(state) ? new PlantRecordBlockEntity(pos, state) : null;
+    }
+
     /**
      * Puts right a raw write from another mod, as {@link IndicaCropBlock#onPlace} does, for a plant of five
      * blocks: a root state written onto a segment goes back to that segment, and so does an age alone written
@@ -532,13 +549,17 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse {
      * raised the age ({@link TallHemp#isRaisedAboveTheRoot}); an age alone set back on the root keeps only the
      * flags it could have earned ({@link TallHemp#isSetBackByAge}), a replanting takes every segment away (top
      * first, so none is left standing on nothing), and growth is one step of the plant's own. A root set back
-     * to age 0 in place, by any of these, is a new plant.
+     * to age 0 in place, by any of these, is a new plant, and its record rolls again.
      */
     @Override
     public void onPlace(BlockState state, Level world, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, world, pos, old, moved);
         if (world.isClientSide()) {
             return;
+        }
+        if (old.is(this) && isRoot(old) && isRoot(state)
+                && old.getValue(AGE) > 0 && state.getValue(AGE) == 0) {
+            PlantRecordBlockEntity.replantAt(world, pos);
         }
         boolean raw = TallHemp.isRawWrite(this, state, old);
         if (raw && !isRoot(old) || TallHemp.isAgeWrittenAboveTheRoot(this, state, old)) {

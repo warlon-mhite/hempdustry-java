@@ -21,6 +21,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -52,7 +56,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * growth step rather than being edge-triggered at one exact age, which is what made the pre-rewrite
  * indica crop unrecoverable.
  */
-public class SativaCropBlock extends CropBlock implements ItemUse {
+public class SativaCropBlock extends CropBlock implements ItemUse, EntityBlock {
     public static final EnumProperty<TriplePlantSegment> SEGMENT =
             EnumProperty.create("segment", TriplePlantSegment.class);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
@@ -383,6 +387,11 @@ public class SativaCropBlock extends CropBlock implements ItemUse {
         if (world.isClientSide) {
             return;
         }
+        // A root set back to age 0 in place is a new plant, and its record rolls again.
+        if (old.is(this) && isLower(old) && isLower(state)
+                && old.getValue(AGE) > 0 && state.getValue(AGE) == 0) {
+            PlantRecordBlockEntity.replantAt(world, pos);
+        }
         boolean raw = TallHemp.isRawWrite(this, state, old);
         if (raw && !isLower(old) || TallHemp.isAgeWrittenAboveTheRoot(this, state, old)) {
             boolean raised = TallHemp.isRaisedAboveTheRoot(this, state, old);
@@ -612,7 +621,9 @@ public class SativaCropBlock extends CropBlock implements ItemUse {
             }
             if (!lowerPos.equals(pos)) {
                 if (!player.isCreative()) {
-                    dropResources(lower, world, lowerPos, null, player, player.getMainHandItem());
+                    // With the root's record: the buds take the plant's band from it.
+                    dropResources(lower, world, lowerPos, world.getBlockEntity(lowerPos), player,
+                            player.getMainHandItem());
                 }
                 world.setBlock(lowerPos, Blocks.AIR.defaultBlockState(),
                         Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
@@ -641,6 +652,22 @@ public class SativaCropBlock extends CropBlock implements ItemUse {
     @Override
     public IntegerProperty getAgeProperty() {
         return AGE;
+    }
+
+    // ----- the plant's record -----
+
+    /**
+     * The plant's record ({@link PlantRecordBlockEntity}) sits on its root only: every other block of
+     * the plant answers none.
+     */
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return this.keepsRecord() && isLower(state) ? new PlantRecordBlockEntity(pos, state) : null;
+    }
+
+    /** Whether this crop keeps a record of its own rolls: every crop that grows buds. */
+    protected boolean keepsRecord() {
+        return true;
     }
 
     @Override

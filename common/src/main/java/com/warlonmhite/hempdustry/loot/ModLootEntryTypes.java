@@ -40,6 +40,10 @@ public class ModLootEntryTypes {
     public static final LootItemFunctionType SET_CHEMOTYPE = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
             new ResourceLocation(Hempdustry.MOD_ID, "set_chemotype"), new LootItemFunctionType(new SetChemotypeFunction.Serializer()));
 
+    /** {@code hempdustry:set_potency}: a harvested bud takes its plant's band, a leaf its high mark. */
+    public static final LootItemFunctionType SET_POTENCY = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_potency"), new LootItemFunctionType(new SetPotencyFunction.Serializer()));
+
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
     }

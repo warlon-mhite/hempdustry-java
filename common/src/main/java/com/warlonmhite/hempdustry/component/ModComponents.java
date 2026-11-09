@@ -6,6 +6,7 @@ import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -86,6 +87,13 @@ public class ModComponents {
      * bud and a seed never do, their strain is their chemotype.
      */
     public static final ModComponent<Chemotype> CHEMOTYPE = register("chemotype", Chemotype.CODEC);
+
+    /**
+     * The potency band of the plant a bud came from, or a leaf's mark ({@code high}, from a high or
+     * extra-high plant). Absent is mid, every bud and leaf 2.1 made; mid is never written, so a new mid
+     * bud stacks with an old one. Nothing after the oven carries it. See {@link PotencyBand}.
+     */
+    public static final ModComponent<PotencyBand> POTENCY_BAND = register("potency_band", PotencyBand.CODEC);
 
     private static <T> ModComponent<T> register(String id, Codec<T> codec) {
         return new ModComponent<>(new ResourceLocation(Hempdustry.MOD_ID, id), codec);

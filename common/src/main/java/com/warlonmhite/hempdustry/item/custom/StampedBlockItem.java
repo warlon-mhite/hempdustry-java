@@ -4,6 +4,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
 import com.warlonmhite.hempdustry.block.custom.ChemotypeBlocks;
 import java.util.List;
+import com.warlonmhite.hempdustry.block.custom.HempLeavesBlock;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -25,6 +27,9 @@ public class StampedBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, @Nullable Level context, 
                                 List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(ChemotypeBlocks.ofBlockItem(stack).tooltipLine());
+        if (HempLeavesBlock.markOfBlockItem(stack).marksLeaf()) {
+            tooltip.add(PotencyBand.HIGH.tooltipLine());
+        }
         super.appendHoverText(stack, context, tooltip, flag);
     }
 }
