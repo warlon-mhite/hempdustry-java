@@ -236,6 +236,14 @@ public class IndicaCropBlock extends CropBlock implements ItemUse, EntityBlock {
         return true;
     }
 
+    /**
+     * Whether a light at night stresses the plant, and a lost light a stage early: the light leak
+     * ({@link PlantStress#touchyStep}). White Widow only.
+     */
+    protected boolean leaksAtNight() {
+        return false;
+    }
+
     // ----- growth -----
     // Only the lower half random-ticks; it drives the whole plant, and bone meal on either half feeds it.
     @Override
@@ -527,7 +535,8 @@ public class IndicaCropBlock extends CropBlock implements ItemUse, EntityBlock {
         if (newAge > currentAge && current.is(this)) {
             if (this.recordsLight()) {
                 lower = lower.setValue(GrowLight.PROPERTY, PlantStress.afterStep(world, pos,
-                        current.getValue(GrowLight.PROPERTY), currentAge, newAge, 2, extraStress, random, true));
+                        current.getValue(GrowLight.PROPERTY), currentAge, newAge, 2, extraStress, random, true,
+                        this.leaksAtNight()));
             }
             if (newAge == this.getMaxAge()) {
                 BlockPos floorPos = this.anchorOf(pos);
