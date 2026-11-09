@@ -56,9 +56,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_white_widow",
       "predicate": {
         "hempdustry:strain": 13
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 14
       }
     }
   ],

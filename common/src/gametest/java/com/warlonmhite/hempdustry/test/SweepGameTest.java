@@ -462,7 +462,10 @@ public final class SweepGameTest {
             }
         }
         Sweep.atLeast(context, "tags in ModTags", tags, 20);
-        Sweep.report(context, "Every tag the mod names has something in it", findings, Map.of());
+        Sweep.report(context, "Every tag the mod names has something in it", findings, Map.of(
+                // Wild White Widow's home is the pale garden, which is newer than this version: until it
+                // has a home here, its tag names the pale garden alone, as optional, and holds nothing.
+                "#hempdustry:white_widow_gen", "names only the pale garden, which 1.21.1 lacks"));
         context.succeed();
     }
 

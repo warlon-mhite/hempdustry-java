@@ -38,13 +38,22 @@ final class Players {
      * for removal. This one's game mode is its own.
      */
     static ServerPlayer survival(GameTestHelper context) {
-        ServerLevel level = context.getLevel();
+        return survival(context, context.getLevel());
+    }
+
+    /** As {@link #survival(GameTestHelper)}, joined to {@code level} instead (another dimension). */
+    static ServerPlayer survival(GameTestHelper context, ServerLevel level) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
                 new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        if (player.serverLevel() != level) {
+            // This version's placeNewPlayer puts a player with no save in the Overworld, whatever level it
+            // was made in: send it on to the one asked for.
+            player.teleportTo(level, player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        }
         player.setGameMode(GameType.SURVIVAL);
         return player;
     }
