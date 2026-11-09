@@ -225,8 +225,9 @@ public final class ChemotypeGameTest {
         nbt.putInt("Progress", InfuserBlockEntity.fullTime());
         nbt.putBoolean("HaveMilk", true);
         nbt.putInt("BatchUnwashed", 8);
-        nbt.putInt("BatchThc", 0);
-        nbt.putInt("BatchCbd", 64);
+        CompoundTag cbdCounts = new CompoundTag();
+        cbdCounts.putInt("cbd_dominant", 8);
+        nbt.put("BatchUnwashedChemotypes", cbdCounts);
         infuser.load(nbt);
         Line.equal(context, infuser.strength(), 0, "eight CBD hemp's THC sum");
         Line.equal(context, infuser.cbdStrength(), 8, "eight CBD hemp's CBD sum");
