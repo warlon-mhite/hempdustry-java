@@ -84,6 +84,7 @@ public final class HempdustryGameTests {
             PackingGameTest.class,
             PlantStressGameTest.class,
             PlatformGameTest.class,
+            PotencyGameTest.class,
             RawWritesGameTest.class,
             RebalanceGameTest.class,
             RuderalisGameTest.class,
