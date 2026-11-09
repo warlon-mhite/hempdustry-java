@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,5 +23,12 @@ public class StampedBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ChemotypeBlocks.CHEMOTYPE);
+    }
+
+    /** A creative pick-block hands back the block of the chemotype it is, as breaking it would. */
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return ChemotypeBlocks.stampBlockItem(super.getCloneItemStack(level, pos, state),
+                ChemotypeBlocks.of(state));
     }
 }

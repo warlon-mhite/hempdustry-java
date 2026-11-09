@@ -1,5 +1,6 @@
 {
   "type": "hempdustry:decarboxylating",
+  "count_from_strain": true,
   "ingredient": {
     "item": "hempdustry:crimson_buds"
   },

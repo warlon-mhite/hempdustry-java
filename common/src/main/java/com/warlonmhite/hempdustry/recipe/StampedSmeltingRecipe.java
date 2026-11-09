@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.recipe;
 
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,14 @@ public class StampedSmeltingRecipe extends SmeltingRecipe {
         super(id, group, category, ingredient, result, experience, cookingTime);
     }
 
+    /**
+     * The result as the recipe file writes it, before {@link #assemble} stamps it: what a machine of
+     * another mod gets when it copies the result rather than assembling it.
+     */
+    public ItemStack template() {
+        return this.result.copy();
+    }
+
     @Override
     public ItemStack assemble(Container input, RegistryAccess access) {
         return Stamping.apply(super.assemble(input, access), Stamping.matter(input.getItem(0), access));
@@ -36,12 +45,24 @@ public class StampedSmeltingRecipe extends SmeltingRecipe {
     /**
      * Vanilla's smelting serializer, building this class: 200 ticks when the JSON names none. Vanilla's
      * own reads the file, since the factory {@code SimpleCookingSerializer} takes is not public here.
+     *
+     * <p>Vanilla reads {@code result} as an item id alone. A result that already carries a chemotype
+     * (one bud's recipe) is an object, {@code {"item": …, "nbt": …}} as {@link RecipeJson} reads it:
+     * vanilla is handed its item id, and the stack replaces vanilla's result.
      */
     public static RecipeSerializer<StampedSmeltingRecipe> serializer() {
         return new RecipeSerializer<>() {
             @Override
             public StampedSmeltingRecipe fromJson(ResourceLocation id, JsonObject json) {
-                return of(RecipeSerializer.SMELTING_RECIPE.fromJson(id, json));
+                if (!json.has("result") || !json.get("result").isJsonObject()) {
+                    return of(RecipeSerializer.SMELTING_RECIPE.fromJson(id, json));
+                }
+                ItemStack result = RecipeJson.result(json, "result");
+                JsonObject plain = json.deepCopy();
+                plain.addProperty("result", BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
+                SmeltingRecipe base = RecipeSerializer.SMELTING_RECIPE.fromJson(id, plain);
+                return new StampedSmeltingRecipe(base.getId(), base.getGroup(), base.category(),
+                        base.getIngredients().get(0), result, base.getExperience(), base.getCookingTime());
             }
 
             @Override

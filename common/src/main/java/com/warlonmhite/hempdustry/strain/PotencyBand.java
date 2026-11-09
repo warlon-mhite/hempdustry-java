@@ -22,8 +22,9 @@ import net.minecraft.world.item.ItemStack;
  * <h2>Absent means mid</h2>
  *
  * Every bud and leaf 2.1 made reads mid, which bakes and smokes exactly as 2.1 did, and
- * {@link #stamp} never writes mid: a new mid bud still stacks with an old one. Colour is never the
- * band's: only the extra-high line is red, as a warning.
+ * {@link #stamp} never writes mid: a new mid bud still stacks with an old one. Buds and the leaf carry
+ * mid on their prototype too, so a stack naming it explicitly loses it and stacks with a plain one.
+ * Colour is never the band's: only the extra-high line is red, as a warning.
  */
 public enum PotencyBand implements StringRepresentable {
     LOW("low", -1),
@@ -59,14 +60,12 @@ public enum PotencyBand implements StringRepresentable {
         return ModComponents.POTENCY_BAND.getOrDefault(stack, MID);
     }
 
-    /** Writes {@code band} on {@code stack}, or clears it for mid. Returns the stack. */
+    /**
+     * Writes {@code band} on {@code stack}; mid writes nothing. Returns the stack. See
+     * {@link ModComponents#putDefaulted}.
+     */
     public static ItemStack stamp(ItemStack stack, PotencyBand band) {
-        if (band == MID) {
-            ModComponents.POTENCY_BAND.remove(stack);
-        } else {
-            ModComponents.POTENCY_BAND.set(stack, band);
-        }
-        return stack;
+        return ModComponents.putDefaulted(stack, ModComponents.POTENCY_BAND, band, MID);
     }
 
     /** Translation key of the line the player reads, e.g. {@code hempdustry.potency.high}. */

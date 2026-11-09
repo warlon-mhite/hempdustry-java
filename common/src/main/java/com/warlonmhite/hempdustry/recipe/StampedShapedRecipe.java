@@ -30,7 +30,7 @@ public class StampedShapedRecipe extends ShapedRecipe {
 
     @Override
     public ItemStack assemble(CraftingContainer input, RegistryAccess access) {
-        return Stamping.carry(input, super.assemble(input, access));
+        return Stamping.carry(input, super.assemble(input, access), access);
     }
 
     @Override

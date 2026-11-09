@@ -28,7 +28,7 @@ public class StampedShapelessRecipe extends ShapelessRecipe {
 
     @Override
     public ItemStack assemble(CraftingContainer input, RegistryAccess access) {
-        return Stamping.carry(input, super.assemble(input, access));
+        return Stamping.carry(input, super.assemble(input, access), access);
     }
 
     @Override

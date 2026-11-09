@@ -157,6 +157,16 @@ public class HashishBarBlock extends Block implements ItemUse {
      * <p>Nothing else moves. The models and the {@link #shape} switch already key off {@code FACING}
      * with the same convention, so this is one expression and no new state.
      */
+    /**
+     * A creative pick-block hands back a bar of the chemotype this one is. A cut bar picks as a whole
+     * one, as vanilla's cake does.
+     */
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return ChemotypeBlocks.stampBlockItem(super.getCloneItemStack(level, pos, state),
+                ChemotypeBlocks.of(state));
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getCounterClockWise());

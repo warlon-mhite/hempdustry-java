@@ -2,7 +2,6 @@ package com.warlonmhite.hempdustry.item.custom;
 
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
-import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import java.util.List;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
@@ -35,8 +34,9 @@ public class StampedItem extends Item {
     /** The chemotype's line, and a leaf's band: what every piece of stamped matter's tooltip says. */
     static void appendStamp(ItemStack stack, List<Component> tooltip) {
         tooltip.add(Chemotype.of(stack).tooltipLine());
-        // A leaf of a high or extra-high plant: its one mark. Nothing else stamped carries a band.
-        if (ModComponents.POTENCY_BAND.has(stack)) {
+        // A leaf of a high or extra-high plant: its one mark. Nothing else stamped carries a band, and
+        // a stack naming mid is no mark either, so the question is the value, never whether it is there.
+        if (PotencyBand.of(stack) != PotencyBand.MID) {
             tooltip.add(PotencyBand.of(stack).tooltipLine());
         }
     }

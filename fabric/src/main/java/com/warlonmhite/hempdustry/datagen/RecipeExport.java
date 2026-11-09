@@ -129,10 +129,24 @@ final class RecipeExport {
     static void cooking(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
                         Ingredient ingredient, ItemLike result, float experience, int cookingTime,
                         Advancement.Builder advancement, String folder) {
+        cooking(exporter, type, id, ingredient, new ItemStack(result), experience, cookingTime, advancement, folder);
+    }
+
+    /**
+     * The same with a result stack: a bare item id when the stack is one plain item, otherwise
+     * {@code {"item": …, "nbt": …}}, which only a serializer of ours reads ({@code StampedSmeltingRecipe}).
+     */
+    static void cooking(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
+                        Ingredient ingredient, ItemStack result, float experience, int cookingTime,
+                        Advancement.Builder advancement, String folder) {
         exporter.accept(new Finished(id, type, json -> {
             json.addProperty("category", CookingBookCategory.MISC.getSerializedName());
             json.add("ingredient", ingredient.toJson());
-            json.addProperty("result", BuiltInRegistries.ITEM.getKey(result.asItem()).toString());
+            if (result.hasTag() || result.getCount() != 1) {
+                json.add("result", RecipeJson.toJson(result));
+            } else {
+                json.addProperty("result", BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
+            }
             json.addProperty("experience", experience);
             json.addProperty("cookingtime", cookingTime);
         }, advancement, id.withPrefix("recipes/" + folder + "/")));

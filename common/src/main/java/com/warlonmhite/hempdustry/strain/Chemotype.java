@@ -39,6 +39,11 @@ import net.minecraft.world.level.block.Block;
  * definition, so an item with no {@code hempdustry:chemotype} component reads THC-dominant, and
  * {@link #stamp} never writes that value. A new THC-dominant leaf therefore still stacks with an old
  * one: only the chemotypes 2.1 never had cost a slot.
+ *
+ * <p>The stamped items carry THC-dominant on their prototype as well, the way vanilla's potions carry
+ * an empty {@code potion_contents}: a stack that names the default explicitly (a {@code /give}, a
+ * datapack's {@code set_components}, another mod's copy) then loses it on the way in, as vanilla drops
+ * any value equal to the prototype's, and still stacks with a plain one.
  */
 public enum Chemotype implements StringRepresentable {
     THC_DOMINANT("thc_dominant", 2, 0),
@@ -133,16 +138,11 @@ public enum Chemotype implements StringRepresentable {
     }
 
     /**
-     * Writes {@code chemotype} on {@code stack}, or clears the stamp for THC-dominant so the stack
-     * still merges with everything 2.1 made. Returns the stack.
+     * Writes {@code chemotype} on {@code stack}; THC-dominant writes nothing, so the stack still merges
+     * with everything 2.1 made. Returns the stack. See {@link ModComponents#putDefaulted}.
      */
     public static ItemStack stamp(ItemStack stack, Chemotype chemotype) {
-        if (chemotype == THC_DOMINANT) {
-            ModComponents.CHEMOTYPE.remove(stack);
-        } else {
-            ModComponents.CHEMOTYPE.set(stack, chemotype);
-        }
-        return stack;
+        return ModComponents.putDefaulted(stack, ModComponents.CHEMOTYPE, chemotype, THC_DOMINANT);
     }
 
     /**

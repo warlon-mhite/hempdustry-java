@@ -2,11 +2,19 @@ package com.warlonmhite.hempdustry.recipe;
 
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.strain.Strain;
+import java.util.Optional;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -31,9 +39,65 @@ import net.minecraft.world.level.Level;
  *
  * <p>Not in the recipe book: the book only knows the crafting types, and a machine recipe there would
  * be an entry the player could not click. Recipe viewers read the type directly.
+ *
+ * <h2>A bud's count is its strain's</h2>
+ *
+ * A strain's {@code potency.base} is what one of its mid buds is worth, to the oven and to the bowl
+ * alike, so the two never disagree. A bud's recipe says so with {@code "count_from_strain": true}
+ * ({@link #countFromStrain}): the oven then takes the strain's base, and the result's count is only
+ * what a viewer or another mod reading the file sees. A recipe that leaves the field out keeps its
+ * own count, which then moves the oven alone: a pack retuning edibles changes no bowl, and a 2.1
+ * datapack recipe with a count works as it did. A separate field because a result's count cannot be
+ * left out: a result stack reads a missing one as 1. A recipe whose count disagrees with
+ * its bud's strain is named in the log once the server is up ({@link #reportOverrides}).
  */
-public record DecarboxylatingRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result)
+public record DecarboxylatingRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result, boolean countFromStrain)
         implements Recipe<Container> {
+
+    /** A recipe that keeps its own count: a leaf's, schwag's, or anything 2.1 wrote. */
+    public DecarboxylatingRecipe(ResourceLocation id, Ingredient ingredient, ItemStack result) {
+        this(id, ingredient, result, false);
+    }
+
+    /**
+     * What one mid piece of {@code input} bakes into: its strain's base when this recipe takes it and
+     * the piece is a plant's bud, otherwise the result's count. A band then moves it.
+     */
+    public int midCount(ItemStack input, HolderLookup.Provider registries) {
+        if (countFromStrain) {
+            Optional<Integer> base = strainBase(input.getItem(), registries);
+            if (base.isPresent()) {
+                return base.get();
+            }
+        }
+        return result.getCount();
+    }
+
+    private static Optional<Integer> strainBase(Item item, HolderLookup.Provider registries) {
+        return Strain.fromBuds(registries, item)
+                .filter(strain -> strain.value().wildFlower().isPresent())
+                .map(strain -> strain.value().potency().base());
+    }
+
+    /**
+     * Names in the log every recipe that writes its own count for a plant strain's bud when that count
+     * is not the strain's base: the oven then pays it, while the bowl still weighs the base. Not a
+     * mistake on its face (a pack may want exactly that), so a plain line, not a warning.
+     */
+    public static void reportOverrides(MinecraftServer server) {
+        HolderLookup.Provider registries = server.registryAccess();
+        for (DecarboxylatingRecipe recipe : server.getRecipeManager().getAllRecipesFor(ModRecipes.DECARBOXYLATING_TYPE)) {
+            if (recipe.countFromStrain()) {
+                continue;
+            }
+            java.util.Arrays.stream(recipe.ingredient().getItems()).map(ItemStack::getItem).distinct()
+                    .forEach(item -> strainBase(item, registries)
+                    .filter(base -> base != recipe.result().getCount())
+                    .ifPresent(base -> Hempdustry.LOGGER.info(
+                            "Decarboxylating recipe {} bakes {} into {}, not its strain's base {}: the oven pays the recipe, the bowl the base",
+                            recipe.getId(), BuiltInRegistries.ITEM.getKey(item), recipe.result().getCount(), base)));
+        }
+    }
 
     /** The input sits in the container's first slot. */
     @Override
@@ -92,18 +156,20 @@ public record DecarboxylatingRecipe(ResourceLocation id, Ingredient ingredient, 
     public static class Serializer implements RecipeSerializer<DecarboxylatingRecipe> {
         @Override
         public DecarboxylatingRecipe fromJson(ResourceLocation id, JsonObject json) {
-            return new DecarboxylatingRecipe(id, RecipeJson.ingredient(json, "ingredient"), RecipeJson.result(json, "result"));
+            return new DecarboxylatingRecipe(id, RecipeJson.ingredient(json, "ingredient"), RecipeJson.result(json, "result"),
+                    GsonHelper.getAsBoolean(json, "count_from_strain", false));
         }
 
         @Override
         public DecarboxylatingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buf) {
-            return new DecarboxylatingRecipe(id, Ingredient.fromNetwork(buf), buf.readItem());
+            return new DecarboxylatingRecipe(id, Ingredient.fromNetwork(buf), buf.readItem(), buf.readBoolean());
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf buf, DecarboxylatingRecipe recipe) {
             recipe.ingredient().toNetwork(buf);
             buf.writeItem(recipe.result());
+            buf.writeBoolean(recipe.countFromStrain());
         }
     }
 }

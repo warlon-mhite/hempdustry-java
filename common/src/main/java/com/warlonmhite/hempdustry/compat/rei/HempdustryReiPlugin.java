@@ -7,12 +7,14 @@ import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.entry.comparison.ItemComparatorRegistry;
+import me.shedaniel.rei.api.common.entry.comparison.EntryComparator;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.client.BuiltinClientPlugin;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCustomShapelessDisplay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
@@ -70,6 +72,14 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         for (Item smokeable : ViewerRecipes.smokeables()) {
             registry.register((context, stack) -> ViewerRecipes.smokeKey(stack).hashCode(), smokeable);
         }
+        // A CBD leaf, a balanced hash, a high-potency leaf: each its own entry, as in JEI, so a stamped
+        // recipe output (a Beldía bud's scorched hemp is balanced) shows what it really makes. Exact
+        // comparisons only: a recipe takes the item whatever its stamp, and REI matches recipes fuzzily,
+        // so a CBD leaf still finds the recipes a plain one does. A plain stack hashes as before.
+        EntryComparator<ItemStack> stamp = (context, stack) -> ViewerRecipes.stampKey(stack).hashCode();
+        for (Item stamped : ViewerRecipes.stamped()) {
+            registry.register(stamp.onlyExact(), stamped);
+        }
     }
 
     @Override
@@ -121,7 +131,7 @@ public class HempdustryReiPlugin implements REIClientPlugin {
             return;
         }
 
-        add(registry, DECARBOXYLATING, ViewerRecipes.decarboxylating(registry.getRecipeManager()));
+        add(registry, DECARBOXYLATING, ViewerRecipes.decarboxylating(registry.getRecipeManager(), client.level.registryAccess()));
         add(registry, INFUSING, ViewerRecipes.infusing(registry.getRecipeManager()));
         add(registry, CAULDRON, ViewerRecipes.cauldron());
         add(registry, PRESSING, ViewerRecipes.pressing(registry.getRecipeManager()));

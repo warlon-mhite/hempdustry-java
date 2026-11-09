@@ -9,6 +9,7 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
 
 /**
  * A shapeless recipe whose ingredients' containers <em>travel into the result</em> instead of being
@@ -48,6 +49,12 @@ public class ContainerCarriedRecipe extends ShapelessRecipe {
     /** Vanilla's shapeless recipe in every field; its serializer reads the file. */
     public ContainerCarriedRecipe(ShapelessRecipe base) {
         super(base.getId(), base.getGroup(), base.category(), base.getResultItem(null), base.getIngredients());
+    }
+
+    /** Bhang refuses hemp that makes neither THC nor CBD ({@link Infusion#bhangTakes}). */
+    @Override
+    public boolean matches(CraftingContainer input, Level level) {
+        return super.matches(input, level) && Infusion.bhangTakes(input);
     }
 
     /**

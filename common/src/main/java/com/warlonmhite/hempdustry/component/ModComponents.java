@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Custom data components — on 1.20.1, entries of the stack's tag under the same ids ({@link ModComponent}).
@@ -84,16 +85,32 @@ public class ModComponents {
      * and the two that make neither. Absent reads THC-dominant, everything 2.1 made, and that value is
      * never written ({@link Chemotype#stamp}). Leaves, schwag, decarboxylated and scorched hemp and the
      * whole hash family carry it, because the matter is the same item whatever plant it came from; a
-     * bud and a seed never do, their strain is their chemotype.
+     * bud and a seed never do, their strain is their chemotype. The stamped items, butter and the
+     * edibles carry THC-dominant on their prototype (see {@link #putDefaulted}); a bud and a seed don't.
      */
     public static final ModComponent<Chemotype> CHEMOTYPE = register("chemotype", Chemotype.CODEC);
 
     /**
      * The potency band of the plant a bud came from, or a leaf's mark ({@code high}, from a high or
      * extra-high plant). Absent is mid, every bud and leaf 2.1 made; mid is never written, so a new mid
-     * bud stacks with an old one. Nothing after the oven carries it. See {@link PotencyBand}.
+     * bud stacks with an old one. Nothing after the oven carries it. Buds and the leaf carry mid on their
+     * prototype (see {@link #putDefaulted}). See {@link PotencyBand}.
      */
     public static final ModComponent<PotencyBand> POTENCY_BAND = register("potency_band", PotencyBand.CODEC);
+
+    /**
+     * Puts {@code value} on {@code stack} so that a default never costs a slot: the default removes
+     * the key, any other value sets it. A stack holding no key of ours is the plain one 2.1 made, and
+     * stacks with it.
+     */
+    public static <T> ItemStack putDefaulted(ItemStack stack, ModComponent<T> type, T value, T absent) {
+        if (value.equals(absent)) {
+            type.remove(stack);
+        } else {
+            type.set(stack, value);
+        }
+        return stack;
+    }
 
     private static <T> ModComponent<T> register(String id, Codec<T> codec) {
         return new ModComponent<>(new ResourceLocation(Hempdustry.MOD_ID, id), codec);

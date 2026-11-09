@@ -233,7 +233,9 @@ public final class PotencyGameTest {
                             "a " + band + " plant dropped " + banded + " where the same seed drops " + plain);
                     PotencyBand expected = got.is(ModItems.INDICA_BUDS) ? (band == PotencyBand.MID ? null : band)
                             : got.is(ModItems.HEMP_LEAF) && band.marksLeaf() ? PotencyBand.HIGH : null;
-                    context.assertTrue(java.util.Objects.equals(ModComponents.POTENCY_BAND.get(got), expected),
+                    // Mid writes nothing: a stack with no band of its own is the plain one 2.1 made.
+                    context.assertTrue(PotencyBand.of(got) == (expected == null ? PotencyBand.MID : expected)
+                                    && (expected != null || !got.hasTag()),
                             "the band on " + got + " from a " + band + " plant: expected " + expected);
                 }
             }
@@ -360,7 +362,7 @@ public final class PotencyGameTest {
         List<ItemStack> plain = Block.getDrops(world.getBlockState(pos), world, pos, null);
         context.assertTrue(plain.size() == 1 && ItemStack.isSameItemSameTags(plain.get(0), new ItemStack(ModBlocks.HEMP_LEAVES)),
                 "a placed plain block broke into " + plain + ", which no longer stacks with 2.1's");
-        context.assertTrue(!ModComponents.POTENCY_BAND.has(PotencyBand.stamp(new ItemStack(ModItems.INDICA_BUDS), PotencyBand.MID))
+        context.assertTrue(!PotencyBand.stamp(new ItemStack(ModItems.INDICA_BUDS), PotencyBand.MID).hasTag()
                         && new ItemStack(ModBlocks.HEMP_LEAVES).getTagElement(net.minecraft.world.item.BlockItem.BLOCK_STATE_TAG) == null,
                 "a mid bud or a plain block item carries a value 2.1's do not");
         context.succeed();
