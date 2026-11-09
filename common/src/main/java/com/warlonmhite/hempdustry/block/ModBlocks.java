@@ -9,6 +9,7 @@ import com.warlonmhite.hempdustry.block.custom.StampedBlock;
 import com.warlonmhite.hempdustry.item.custom.StampedBlockItem;
 import com.warlonmhite.hempdustry.item.custom.StrainPlantItem;
 import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.block.custom.CherryWineCropBlock;
 import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.CustomConcreteBlock;
 import com.warlonmhite.hempdustry.block.custom.DecarboxylatorBlock;
@@ -349,6 +350,18 @@ public class ModBlocks {
     // the outer End islands. Never registered as flammable -- nothing off-world burns.
     public static final Block ENDER_HAZE_CROP = registerBlockWithoutItem("ender_haze_crop", EnderHazeCropBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT));
+
+    // No block item, for the reason on INDICA_CROP above.
+    public static final Block CHERRY_WINE_CROP = registerBlockWithoutItem("cherry_wine_crop", CherryWineCropBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT));
+
+    // Wild Cherry Wine, Purple Kush's kind of wild flower: one block, wearing its crop's art. Its
+    // suspicious-stew effect is as dead as Wild Purple Kush's (see INDICA_FLOWER), and kept
+    // meaningful the same way: Regeneration is what the strain does when smoked.
+    public static final Block CHERRY_WINE_FLOWER = registerBlock("cherry_wine_flower", settings -> new IndicaFlower(MobEffects.REGENERATION, 1, settings),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.ALLIUM));
+    public static final Block POTTED_CHERRY_WINE_FLOWER = registerBlockWithoutItem("potted_cherry_wine_flower", settings -> new FlowerPotBlock(CHERRY_WINE_FLOWER, settings),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_ALLIUM));
 
 
     /**
