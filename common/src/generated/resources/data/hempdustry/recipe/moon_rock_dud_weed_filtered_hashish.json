@@ -1,0 +1,42 @@
+{
+  "type": "hempdustry:stamped_shapeless",
+  "category": "misc",
+  "group": "moon_rock",
+  "ingredients": [
+    {
+      "item": "hempdustry:dud_weed_buds"
+    },
+    {
+      "item": "hempdustry:rosin"
+    },
+    [
+      {
+        "item": "hempdustry:filtered_hashish"
+      },
+      {
+        "item": "hempdustry:bubble_hash"
+      },
+      {
+        "item": "hempdustry:filtered_kief"
+      }
+    ]
+  ],
+  "result": {
+    "components": {
+      "hempdustry:smoke_contents": {
+        "entries": [
+          {
+            "count": 3,
+            "strain": "hempdustry:dud_weed"
+          },
+          {
+            "count": 1,
+            "strain": "hempdustry:filtered_hashish"
+          }
+        ]
+      }
+    },
+    "count": 1,
+    "id": "hempdustry:moon_rock"
+  }
+}
