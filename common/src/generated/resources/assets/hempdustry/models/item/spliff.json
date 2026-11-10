@@ -62,9 +62,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_dud_weed",
       "predicate": {
         "hempdustry:strain": 14
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 15
       }
     }
   ],

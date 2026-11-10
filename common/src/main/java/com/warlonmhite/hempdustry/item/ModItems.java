@@ -62,7 +62,7 @@ public class ModItems {
     public static final Item INDICA_BUDS = registerItem("indica_buds", StrainPlantItem.Buds::new);
     /** Every hemp seed of the mod, the one list #hempdustry:hemp_seeds and the birds' food are built from. */
     public static List<Item> hempSeeds() {
-        return List.of(INDICA_SEEDS, SATIVA_SEEDS, BELDIA_SEEDS, INDUSTRIAL_HEMP_SEEDS, WARPED_KUSH_SEEDS, RUDERALIS_SEEDS, CRIMSON_SEEDS, ENDER_HAZE_SEEDS, CHERRY_WINE_SEEDS, WHITE_WIDOW_SEEDS);
+        return List.of(INDICA_SEEDS, SATIVA_SEEDS, BELDIA_SEEDS, INDUSTRIAL_HEMP_SEEDS, WARPED_KUSH_SEEDS, RUDERALIS_SEEDS, CRIMSON_SEEDS, ENDER_HAZE_SEEDS, CHERRY_WINE_SEEDS, WHITE_WIDOW_SEEDS, DUD_WEED_SEEDS);
     }
 
     public static final Item SATIVA_SEEDS = registerItem("sativa_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.SATIVA_CROP, settings));
@@ -93,6 +93,8 @@ public class ModItems {
     public static final Item CHERRY_WINE_BUDS = registerItem("cherry_wine_buds", StrainPlantItem.Buds::new);
     public static final Item WHITE_WIDOW_SEEDS = registerItem("white_widow_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.WHITE_WIDOW_CROP, settings));
     public static final Item WHITE_WIDOW_BUDS = registerItem("white_widow_buds", StrainPlantItem.Buds::new);
+    public static final Item DUD_WEED_SEEDS = registerItem("dud_weed_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.DUD_WEED_CROP, settings));
+    public static final Item DUD_WEED_BUDS = registerItem("dud_weed_buds", StrainPlantItem.Buds::new);
     public static final Item HEMP_STEM = registerItem("hemp_stem", new Item(new Item.Properties()));
     /**
      * A stalk that has been soaked until the pectin gluing its bast fibre to the woody core has

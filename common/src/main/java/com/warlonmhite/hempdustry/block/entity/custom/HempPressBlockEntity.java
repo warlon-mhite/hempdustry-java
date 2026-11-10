@@ -159,6 +159,10 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
         SimpleContainer input = new SimpleContainer(stack);
         // Pressed resin keeps its chemotype: CBD kief presses into CBD hashish.
         Chemotype chemotype = Chemotype.ofMatter(stack, world.registryAccess());
+        // Cannabinoid-free resin is no resin: the press takes none (a retted stem never reads so).
+        if (chemotype == Chemotype.CANNABINOID_FREE) {
+            return ItemStack.EMPTY;
+        }
         return world.getRecipeManager()
                 .getRecipeFor(ModRecipes.PRESSING_TYPE, input, world)
                 .map(recipe -> Stamping.apply(recipe.assemble(input, world.registryAccess()), chemotype))

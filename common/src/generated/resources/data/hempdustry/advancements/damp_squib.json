@@ -1,0 +1,34 @@
+{
+  "parent": "hempdustry:first_contact",
+  "criteria": {
+    "smoked_dud_weed": {
+      "conditions": {
+        "strain": "hempdustry:dud_weed",
+        "thc_dose": 0
+      },
+      "trigger": "hempdustry:smoke"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.damp_squib.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "hempdustry:dud_weed_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.damp_squib.title"
+    }
+  },
+  "requirements": [
+    [
+      "smoked_dud_weed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

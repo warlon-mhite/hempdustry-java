@@ -94,7 +94,7 @@ public final class TerpeneGameTest {
             String other = namedBy.put(key, id);
             context.assertTrue(other == null, id + " and " + other + " share " + key.location());
         }
-        Sweep.atLeast(context, "plant strains", plants, 9);
+        Sweep.atLeast(context, "plant strains", plants, 10);
 
         Line.equal(context, strain(world, ModStrains.SCHWAG).value().smokeTint(registries), Optional.of(0xA89A6E),
                 "schwag's smoke, stale hay");
