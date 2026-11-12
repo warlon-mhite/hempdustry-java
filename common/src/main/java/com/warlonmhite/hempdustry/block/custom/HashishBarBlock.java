@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.block.ItemInteractionResult;
 import com.warlonmhite.hempdustry.block.ItemUse;
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
@@ -132,12 +133,13 @@ public class HashishBarBlock extends Block implements ItemUse {
         // (left out of the default state, a boolean comes back true): writing it means the next
         // person does not have to go and check.
         registerDefaultState(defaultBlockState().setValue(CUTS, 0).setValue(FACING, Direction.NORTH)
-                .setValue(ChemotypeBlocks.CHEMOTYPE, Chemotype.THC_DOMINANT));
+                .setValue(ChemotypeBlocks.CHEMOTYPE, Chemotype.THC_DOMINANT).setValue(TierBlocks.TIER, BudTier.DANK));
     }
 
     @Override
     public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CUTS, FACING, ChemotypeBlocks.CHEMOTYPE);
+        // The tier of its nine pieces, as the chemotype: a bar is pressed from one batch.
+        builder.add(CUTS, FACING, ChemotypeBlocks.CHEMOTYPE, TierBlocks.TIER);
     }
 
     /**
@@ -158,13 +160,13 @@ public class HashishBarBlock extends Block implements ItemUse {
      * with the same convention, so this is one expression and no new state.
      */
     /**
-     * A creative pick-block hands back a bar of the chemotype this one is. A cut bar picks as a whole
+     * A creative pick-block hands back a bar of the chemotype and tier this one is. A cut bar picks as a whole
      * one, as vanilla's cake does.
      */
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return ChemotypeBlocks.stampBlockItem(super.getCloneItemStack(level, pos, state),
-                ChemotypeBlocks.of(state));
+        return TierBlocks.stampBlockItem(ChemotypeBlocks.stampBlockItem(super.getCloneItemStack(level, pos, state),
+                ChemotypeBlocks.of(state)), TierBlocks.of(state));
     }
 
     @Override
@@ -243,7 +245,8 @@ public class HashishBarBlock extends Block implements ItemUse {
         int cuts = state.getValue(CUTS);
         if (world instanceof ServerLevel serverWorld) {
             popResourceFromFace(serverWorld, pos, Direction.UP,
-                    Chemotype.stamp(new ItemStack(piece(), YIELD[cuts]), ChemotypeBlocks.of(state)));
+                    BudTier.stamp(Chemotype.stamp(new ItemStack(piece(), YIELD[cuts]), ChemotypeBlocks.of(state)),
+                            TierBlocks.of(state)));
             // The blade is the whole cost of a cut: nothing else is spent, and the bar itself is
             // what shrinks. Same slot dance as Defoliation.tryCut.
             stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND));

@@ -2,6 +2,8 @@ package com.warlonmhite.hempdustry.item.custom;
 
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
+import com.warlonmhite.hempdustry.component.ModComponents;
+import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import java.util.List;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
@@ -10,6 +12,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.entity.BannerPattern;
 
@@ -28,6 +31,9 @@ public class StampedItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
         appendStamp(stack, tooltip);
+        if (this instanceof Resin) {
+            tooltip.add(BudTier.of(stack).tooltipLine());
+        }
         super.appendHoverText(stack, context, tooltip, flag);
     }
 
@@ -63,6 +69,23 @@ public class StampedItem extends Item {
         @Override
         public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
             appendStamp(stack, tooltip);
+        }
+    }
+
+    /**
+     * Kief, bubble hash, filtered kief and what the Hemp Press makes of them (hashish, filtered hashish,
+     * rosin): resin that carries the tier of the batch it was sifted in ({@link BudTier}), Dank when it
+     * names none. Charas is rubbed off a living plant, before
+     * any harvest has a tier, and is plain stamped matter. Its name takes the tier's colour ({@link BudTier#rarity}).
+     */
+    public static class Resin extends StampedItem {
+        public Resin(Properties settings) {
+            super(settings);
+        }
+
+        @Override
+        public Rarity getRarity(ItemStack stack) {
+            return BudTier.of(stack).rarity(super.getRarity(stack));
         }
     }
 }

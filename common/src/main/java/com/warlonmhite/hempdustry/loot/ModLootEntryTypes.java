@@ -44,6 +44,9 @@ public class ModLootEntryTypes {
     public static final LootItemFunctionType SET_POTENCY = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
             new ResourceLocation(Hempdustry.MOD_ID, "set_potency"), new LootItemFunctionType(new SetPotencyFunction.Serializer()));
 
+    public static final LootItemFunctionType SET_TIER = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_tier"), new LootItemFunctionType(new SetTierFunction.Serializer()));
+
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
     }

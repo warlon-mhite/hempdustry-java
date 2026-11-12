@@ -168,15 +168,6 @@ public final class FrozenSurfaceGameTest {
         exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shaped",
                 "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones");
         exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shapeless", "the same, shapeless");
-        // 2.2 keeps this in a block state for a while, and has already moved it off on the
-        // 1.21.1 line; no released build has it, so no saved world holds one.
-        String box = "the Sifting Box's batch, a state until the bud tiers move it off, as on the 1.21.1 line";
-        for (Chemotype chemotype : ChemotypeBlocks.CHEMOTYPE.getPossibleValues()) {
-            exempt.put("state hempdustry:sifting_box chemotype=" + chemotype.getSerializedName(), box);
-        }
-        for (int share : SiftingBoxBlock.THC_SHARE.getPossibleValues()) {
-            exempt.put("state hempdustry:sifting_box thc_share=" + share, box);
-        }
         return Map.copyOf(exempt);
     }
 
