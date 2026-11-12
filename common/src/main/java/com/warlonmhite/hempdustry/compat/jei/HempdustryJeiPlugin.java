@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.compat.jei;
 
+import java.util.Optional;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
@@ -134,6 +137,8 @@ public class HempdustryJeiPlugin implements IModPlugin {
         // JEI's built-in "move ingredients into the grid" work on it without a transfer handler of
         // our own. See ViewerRecipes#packing.
         registration.addRecipes(RecipeTypes.CRAFTING, packingAsCrafting(client.level.registryAccess()));
+        // The Stash Jar's upgrades the same way, as shaped 3 x 3 rows. See ViewerRecipes#stashJarUpgrades.
+        registration.addRecipes(RecipeTypes.CRAFTING, upgradesAsCrafting(client.level.registryAccess()));
     }
 
     /**
@@ -158,6 +163,25 @@ public class HempdustryJeiPlugin implements IModPlugin {
             }
             out.add(new RecipeHolder<>(packing.id(),
                     new ShapelessRecipe("", CraftingBookCategory.MISC, packing.output(), ingredients)));
+        }
+        return out;
+    }
+
+    /**
+     * Each Stash Jar upgrade as a plain shaped recipe, display-only like the packing rows: the real
+     * {@code hempdustry:stash_jar_upgrade} special recipe is what crafts. The display carries the
+     * stacks, so the jar in the middle and the result both show the stash that comes along.
+     */
+    private static List<RecipeHolder<CraftingRecipe>> upgradesAsCrafting(HolderLookup.Provider registries) {
+        List<RecipeHolder<CraftingRecipe>> out = new ArrayList<>();
+        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(registries)) {
+            // As the packing rows: an Ingredient over the slot's own stacks shows them as they are.
+            NonNullList<Ingredient> ingredients = NonNullList.withSize(upgrade.inputs().size(), Ingredient.EMPTY);
+            for (int i = 0; i < upgrade.inputs().size(); i++) {
+                ingredients.set(i, Ingredient.of(upgrade.inputs().get(i).stream()));
+            }
+            out.add(new RecipeHolder<>(upgrade.id(), new ShapedRecipe("", CraftingBookCategory.MISC,
+                    new ShapedRecipePattern(3, 3, ingredients, Optional.empty()), upgrade.output())));
         }
         return out;
     }

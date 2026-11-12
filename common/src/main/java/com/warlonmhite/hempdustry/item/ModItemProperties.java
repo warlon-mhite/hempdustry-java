@@ -55,6 +55,12 @@ public final class ModItemProperties {
         return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "item/" + id.getPath() + "_in_hand");
     }
 
+    /** {@code hempdustry:stash_fill} — a Stash Jar's fill level, 0 to 3 (see {@code StashFillProperty}). */
+    public static final ResourceLocation STASH_FILL = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_fill");
+
+    /** {@code hempdustry:stash_piece} — one stash piece's colour, a tint source (see {@code StashPieceTintSource}). */
+    public static final ResourceLocation STASH_PIECE = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_piece");
+
     /**
      * The tint index carrying the strain's colour, and therefore <b>which texture layer gets tinted</b>.
      *

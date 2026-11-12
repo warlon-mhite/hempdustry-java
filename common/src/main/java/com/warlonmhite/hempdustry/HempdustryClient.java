@@ -1,5 +1,11 @@
 package com.warlonmhite.hempdustry;
 
+import com.warlonmhite.hempdustry.block.custom.stash.StashPieces;
+import net.minecraft.client.multiplayer.ClientLevel;
+import com.warlonmhite.hempdustry.block.custom.stash.StashFill;
+import com.warlonmhite.hempdustry.item.custom.StashJarItem;
+import com.warlonmhite.hempdustry.client.StashJarTooltip;
+import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
@@ -86,6 +92,10 @@ public class HempdustryClient {
         client.blockLayer(ModBlocks.WHITE_WIDOW_FLOWER, RenderType.cutout());
         client.blockLayer(ModBlocks.POTTED_WHITE_WIDOW_FLOWER, RenderType.cutout());
         client.blockLayer(ModBlocks.DUD_WEED_CROP, RenderType.cutout());
+        // The Stash Jars' glass is clear between its streaks.
+        client.blockLayer(ModBlocks.STASH_JAR, RenderType.cutout());
+        client.blockLayer(ModBlocks.GILDED_STASH_JAR, RenderType.cutout());
+        client.blockLayer(ModBlocks.DIAMOND_STASH_JAR, RenderType.cutout());
         // The chains the Grow Lamp hangs from are see-through between the links.
         client.blockLayer(ModBlocks.GROW_LAMP, RenderType.cutout());
         // The compost crumbs over the pot's soil are drawn with see-through pixels.
@@ -127,6 +137,8 @@ public class HempdustryClient {
         registerItemColors(client);
 
         registerBlockColors(client);
+        registerStashJarTints(client);
+        registerStashJarItems(client);
 
         // A bong's bubbling is played here, per client, so it can stop when the drawer lets go.
         SmokingDeviceItem.drawSound = drawer -> Minecraft.getInstance().getSoundManager()
@@ -217,6 +229,66 @@ public class HempdustryClient {
     }
 
     private static final int PLACED_LOAD = 0x6F8F3A;
+
+    /**
+     * A placed Stash Jar's stash pieces: tint indices 0 to 4 are the five pieces' bodies (bud green, or
+     * schwag's brown), 5 to 9 their pistils, in the colour of the strain each piece is a share of. Read from the jar's block entity when the chunk section is built (the section's
+     * copy of it, so a section compiled off the main thread reads a settled value); the jar rebuilds
+     * its section whenever its contents change, so nothing is drawn per frame. Only the block entity
+     * is asked, and only through {@code instanceof}: a break particle, coloured after the block went,
+     * finds none there and takes the default bud green.
+     */
+    /**
+     * A carried Stash Jar: its item model switches on {@code hempdustry:stash_fill} (empty, low, mid,
+     * full, as the placed jar's fill level reads), and tint indices 1 to 10 are its pieces, two to a
+     * piece, body then pistils, in the colour of the strain each piece is a share of; every other face
+     * is drawn as it is. A piece past what the jar holds takes the plain bud's colours. The stash's
+     * tooltip is a component of its own.
+     */
+    private static void registerStashJarItems(ClientRegistration client) {
+        Item[] jars = {ModBlocks.STASH_JAR.asItem(), ModBlocks.GILDED_STASH_JAR.asItem(), ModBlocks.DIAMOND_STASH_JAR.asItem()};
+        for (Item jar : jars) {
+            client.itemProperty(jar, ModItemProperties.STASH_FILL, (stack, world, entity, seed) ->
+                    stack.getItem() instanceof StashJarItem item
+                            ? StashFill.of(StashJarItem.contentsOf(stack).count(), item.capacity()).ordinal() : 0.0F);
+        }
+        client.itemColor((stack, tintIndex) -> {
+            if (tintIndex < 1) {
+                return -1;
+            }
+            int piece = (tintIndex - 1) / 2;
+            boolean pistils = (tintIndex - 1) % 2 == 1;
+            int fallback = pistils ? StashPieces.PLAIN_PISTILS : StashPieces.BUD_GREEN;
+            if (!(stack.getItem() instanceof StashJarItem jar)) {
+                return FastColor.ARGB32.opaque(fallback);
+            }
+            ClientLevel world = Minecraft.getInstance().level;
+            StashPieces.Colours colours = StashJarItem.contentsOf(stack).pieceColours(jar.capacity(),
+                    world == null ? null : world.registryAccess());
+            if (piece >= colours.count()) {
+                return FastColor.ARGB32.opaque(fallback);
+            }
+            return FastColor.ARGB32.opaque(pistils ? colours.pistils()[piece] : colours.bodies()[piece]);
+        }, jars);
+        client.tooltipComponent(StashJarItem.StashTooltip.class, StashJarTooltip::new);
+    }
+
+    private static void registerStashJarTints(ClientRegistration client) {
+        client.blockColor((state, view, pos, tintIndex) -> {
+            if (tintIndex < 0 || tintIndex >= 10) {
+                return NO_TINT;
+            }
+            int index = tintIndex % 5;
+            boolean pistils = tintIndex >= 5;
+            if (view != null && pos != null && view.getBlockEntity(pos) instanceof StashJarBlockEntity jar) {
+                StashPieces.Colours colours = jar.pieceColours();
+                if (index < colours.count()) {
+                    return FastColor.ARGB32.opaque(pistils ? colours.pistils()[index] : colours.bodies()[index]);
+                }
+            }
+            return FastColor.ARGB32.opaque(pistils ? StashPieces.PLAIN_PISTILS : StashPieces.BUD_GREEN);
+        }, ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR);
+    }
 
     /**
      * {@code grassColor} blended towards white by {@code 1 - client.biomeTintStrength}.

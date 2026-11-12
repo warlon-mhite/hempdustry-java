@@ -137,6 +137,14 @@ public class HempdustryEmiPlugin implements EmiPlugin {
                         ViewerRecipes.synthetic(packing.id()),
                         true));
             }
+            // The Stash Jar's upgrades the same way, as shaped 3 x 3 rows. See ViewerRecipes#stashJarUpgrades.
+            for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(registries)) {
+                registry.addRecipe(new EmiCraftingRecipe(
+                        upgrade.inputs().stream().map(HempdustryEmiPlugin::ingredient).toList(),
+                        EmiStack.of(upgrade.output()),
+                        ViewerRecipes.synthetic(upgrade.id()),
+                        false));
+            }
         }
     }
 

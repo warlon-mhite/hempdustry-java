@@ -1,6 +1,9 @@
 package com.warlonmhite.hempdustry.fabric.client;
 
 import com.warlonmhite.hempdustry.mixin.client.ModelPredicateProviderRegistryAccessor;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import com.warlonmhite.hempdustry.platform.client.ClientRegistration;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
@@ -117,6 +120,12 @@ public final class FabricClientRegistration implements ClientRegistration {
             }
             return compose.apply(model, parts.stream().map(part -> bake.baker().bake(part, bake.settings())).toList());
         }));
+    }
+
+    @Override
+    public <T extends TooltipComponent> void tooltipComponent(Class<T> type,
+                                                              Function<? super T, ? extends ClientTooltipComponent> factory) {
+        TooltipComponentCallback.EVENT.register(data -> type.isInstance(data) ? factory.apply(type.cast(data)) : null);
     }
 
     @Override

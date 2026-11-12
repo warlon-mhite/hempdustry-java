@@ -16,6 +16,12 @@ public class ModRecipes {
             ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "packing"),
             new SimpleCraftingRecipeSerializer<>(PackingRecipe::new));
 
+    /** A Stash Jar one size up with its contents kept (see {@link StashJarUpgradeRecipe}). */
+    public static final RecipeSerializer<StashJarUpgradeRecipe> STASH_JAR_UPGRADE = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_jar_upgrade"),
+            new SimpleCraftingRecipeSerializer<>(StashJarUpgradeRecipe::new));
+
     /**
      * Shapeless, but the ingredients' containers travel into the result rather than being handed
      * back. Bhang needs it: a milk bucket's remainder plus a bucket returned on drinking is one
