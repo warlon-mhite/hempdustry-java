@@ -98,6 +98,9 @@ public class ModComponents {
      */
     public static final ModComponent<PotencyBand> POTENCY_BAND = register("potency_band", PotencyBand.CODEC);
 
+    /** What a Stash Jar holds, on the item and in the placed block's entity. See {@link StashContents}. */
+    public static final ModComponent<StashContents> STASH_CONTENTS = register("stash_contents", StashContents.CODEC);
+
     /**
      * Puts {@code value} on {@code stack} so that a default never costs a slot: the default removes
      * the key, any other value sets it. A stack holding no key of ours is the plain one 2.1 made, and

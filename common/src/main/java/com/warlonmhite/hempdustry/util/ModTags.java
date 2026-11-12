@@ -138,6 +138,12 @@ public class ModTags {
         public static final TagKey<Item> SHEARS = createTag("shears");
         /** Bone meal and every mod's fertiliser, the same way: what feeds a Grow Pot. */
         public static final TagKey<Item> FERTILIZERS = createTag("fertilizers");
+
+        /**
+         * What a Stash Jar takes: every bud and schwag. The jar's only filter, on every way in (a click,
+         * a hopper, a pipe); a datapack strain or a pack adds its own buds here.
+         */
+        public static final TagKey<Item> STASH_JAR_STORABLE = createTag("stash_jar_storable");
         private static TagKey<Item> createTag(String name) {
             return TagKey.create(Registries.ITEM, new ResourceLocation(Hempdustry.MOD_ID, name));
         }

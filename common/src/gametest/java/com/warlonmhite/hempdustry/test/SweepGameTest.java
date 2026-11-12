@@ -5,6 +5,7 @@ import net.minecraft.world.level.storage.loot.LootDataManager;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.resources.RegistryOps;
 import com.warlonmhite.hempdustry.block.entity.NamedMachineBlockEntity;
+import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -924,6 +925,11 @@ public final class SweepGameTest {
             } else if (recipe instanceof PackingRecipe) {
                 // A special recipe lists no ingredients; the rows the recipe viewers draw are every load it packs.
                 for (ViewerRecipes.Packing row : ViewerRecipes.packing(world.registryAccess())) {
+                    grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
+                }
+            } else if (recipe instanceof StashJarUpgradeRecipe) {
+                // Special too: the viewers' rows are each step, a jar in a ring of eight.
+                for (ViewerRecipes.Upgrade row : ViewerRecipes.stashJarUpgrades(world.registryAccess())) {
                     grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
                 }
             } else if (recipe instanceof AbstractCookingRecipe || recipe instanceof SingleItemRecipe

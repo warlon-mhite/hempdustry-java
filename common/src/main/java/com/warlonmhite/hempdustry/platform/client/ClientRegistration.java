@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.platform.client;
 
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.screens.Screen;
@@ -79,6 +81,9 @@ public interface ClientRegistration {
      */
     void composedModel(ResourceLocation id, List<ResourceLocation> parts,
                        BiFunction<BakedModel, List<BakedModel>, BakedModel> compose);
+
+    /** How a tooltip component of ours draws: {@code factory} for every {@code type} an item hands the tooltip. */
+    <T extends TooltipComponent> void tooltipComponent(Class<T> type, Function<? super T, ? extends ClientTooltipComponent> factory);
 
     /** Each time the player joins a world or a server. */
     void onJoinWorld(Runnable listener);

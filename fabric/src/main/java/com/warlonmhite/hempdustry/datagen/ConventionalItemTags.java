@@ -28,10 +28,15 @@ final class ConventionalItemTags {
     static final TagKey<Item> MUSIC_DISCS = c("music_discs");
     static final TagKey<Item> SHEAR_TOOLS = c("tools/shear");
     static final TagKey<Item> FERTILIZERS = c("fertilizers");
+    static final TagKey<Item> COLORLESS_GLASS_BLOCKS = c("glass_blocks/colorless");
+    static final TagKey<Item> GOLD_INGOTS = c("ingots/gold");
+    static final TagKey<Item> DIAMOND_GEMS = c("gems/diamond");
 
     /** Fabric's own names before 1.20.5, which Fabric API 0.92 declares. */
     static final TagKey<Item> OLD_MILK_BUCKETS = c("milk_buckets");
     static final TagKey<Item> OLD_SHEARS = c("shears");
+    static final TagKey<Item> OLD_GOLD_INGOTS = c("gold_ingots");
+    static final TagKey<Item> OLD_DIAMONDS = c("diamonds");
 
     /** Forge's names on 1.20.1 ({@code net.minecraftforge.common.Tags}). */
     static final TagKey<Item> FORGE_CROPS = forge("crops");
@@ -45,6 +50,9 @@ final class ConventionalItemTags {
     static final TagKey<Item> FORGE_FERTILIZERS = forge("fertilizers");
     static final TagKey<Item> FORGE_SEEDS = forge("seeds");
     static final TagKey<Item> FORGE_FIBER_HEMP = forge("fiber_hemp");
+    static final TagKey<Item> FORGE_COLORLESS_GLASS = forge("glass/colorless");
+    static final TagKey<Item> FORGE_GOLD_INGOTS = forge("ingots/gold");
+    static final TagKey<Item> FORGE_DIAMOND_GEMS = forge("gems/diamond");
 
     private ConventionalItemTags() {
     }

@@ -37,6 +37,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.FinishedRecipe;
@@ -976,6 +977,21 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // Pack an empty device with a strain's buds in the crafting grid. Special recipe so the
         // device's durability + enchantments carry over onto the packed result (see PackingRecipe).
         SpecialRecipeBuilder.special(ModRecipes.PACKING).save(exporter, id("packing").toString());
+
+        // The Stash Jar: a glass bottle's shape with a hemp planks slab for a lid. The slab is named by
+        // id, so no other mod's jar (glass under its own slab) can share the grid. Its cost sits beside
+        // a vanilla bundle's: three glass and a slab.
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.STASH_JAR)
+                .pattern(" S ")
+                .pattern("G G")
+                .pattern(" G ")
+                .define('S', ModBlocks.HEMP_PLANKS_SLAB)
+                .define('G', TagKey.create(Registries.ITEM, new ResourceLocation("c", "glass_blocks/colorless")))
+                .unlockedBy(getHasName(ModBlocks.HEMP_PLANKS_SLAB), has(ModBlocks.HEMP_PLANKS_SLAB))
+                .save(exporter, id("stash_jar"));
+        // One size up with its stash kept: a ring of eight gold ingots, then of diamonds around the
+        // Gilded jar. Special, because the result carries the jar's contents (StashJarUpgradeRecipe).
+        SpecialRecipeBuilder.special(ModRecipes.STASH_JAR_UPGRADE).save(exporter, id("stash_jar_upgrade").toString());
 
         // ---------------------------------------------------------------------
         // Hemp fiber armor set

@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.forge.client;
 
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import com.warlonmhite.hempdustry.HempdustryClient;
 import com.warlonmhite.hempdustry.mixin.client.ModelPredicateProviderRegistryAccessor;
 import com.warlonmhite.hempdustry.forge.Pending;
@@ -39,6 +41,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
+import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -70,6 +73,7 @@ public final class ForgeClientRegistration implements ClientRegistration {
     private final Pending<RegisterColorHandlersEvent.Item> itemColors = new Pending<>("item colours");
     private final List<ResourceLocation> extraModels = new ArrayList<>();
     private final List<Consumer<Map<ResourceLocation, BakedModel>>> bakedModels = new ArrayList<>();
+    private final Pending<RegisterClientTooltipComponentFactoriesEvent> tooltips = new Pending<>("tooltip components");
     private boolean registered;
 
     /** Listens for every event the client's registrations go to; called by the client's entry point. */
@@ -85,6 +89,7 @@ public final class ForgeClientRegistration implements ClientRegistration {
         modBus.addListener((RegisterColorHandlersEvent.Item event) -> init().itemColors.handOver(event));
         modBus.addListener((ModelEvent.RegisterAdditional event) -> init().extraModels.forEach(event::register));
         modBus.addListener((ModelEvent.ModifyBakingResult event) -> init().bakedModels.forEach(each -> each.accept(event.getModels())));
+        modBus.addListener((RegisterClientTooltipComponentFactoriesEvent event) -> init().tooltips.handOver(event));
     }
 
     private synchronized ForgeClientRegistration init() {
@@ -176,6 +181,12 @@ public final class ForgeClientRegistration implements ClientRegistration {
                         parts.stream().map(models::get).toList()));
             }
         });
+    }
+
+    @Override
+    public <T extends TooltipComponent> void tooltipComponent(Class<T> type,
+                                                              Function<? super T, ? extends ClientTooltipComponent> factory) {
+        tooltips.add(event -> event.register(type, factory));
     }
 
     @Override

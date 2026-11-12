@@ -1,0 +1,23 @@
+{
+  "parent": "hempdustry:item/stash_jar_empty",
+  "overrides": [
+    {
+      "predicate": {
+        "hempdustry:stash_fill": 1
+      },
+      "model": "hempdustry:item/stash_jar_low"
+    },
+    {
+      "predicate": {
+        "hempdustry:stash_fill": 2
+      },
+      "model": "hempdustry:item/stash_jar_mid"
+    },
+    {
+      "predicate": {
+        "hempdustry:stash_fill": 3
+      },
+      "model": "hempdustry:item/stash_jar_full"
+    }
+  ]
+}

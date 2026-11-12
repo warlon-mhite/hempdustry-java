@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import net.minecraftforge.registries.RegistryManager;
 import net.minecraftforge.registries.ForgeRegistry;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.forge.data.ForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.Direction;
@@ -20,6 +21,7 @@ import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.common.util.NonNullSupplier;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -92,28 +94,37 @@ public final class HempdustryForge {
      * Every block entity of the mod that holds items answers a pipe, a hopper or a storage network the
      * way a vanilla container does, sided where it says so. Fabric's transfer API wraps every container
      * on its own; Forge's only vanilla's, so the mod's own are given the capability here, by namespace
-     * rather than by name, so a new machine is covered the day it registers.
+     * rather than by name, so a new machine is covered the day it registers. The Stash Jar is no container
+     * (its entries are a list that grows and shrinks) and answers through a handler of its own.
      */
     private static void exposeContainers(AttachCapabilitiesEvent<BlockEntity> event) {
         BlockEntity blockEntity = event.getObject();
         ResourceLocation type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
-        if (type == null || !type.getNamespace().equals(Hempdustry.MOD_ID) || !(blockEntity instanceof Container container)) {
+        if (type == null || !type.getNamespace().equals(Hempdustry.MOD_ID)) {
             return;
         }
-        ItemHandlers handlers = new ItemHandlers(container);
+        ItemHandlers handlers;
+        if (blockEntity instanceof StashJarBlockEntity jar) {
+            handlers = new ItemHandlers(null, () -> new ForgeStashJarHandler(jar));
+        } else if (blockEntity instanceof Container container) {
+            handlers = new ItemHandlers(container instanceof WorldlyContainer worldly ? worldly : null,
+                    () -> new InvWrapper(container));
+        } else {
+            return;
+        }
         event.addCapability(ITEM_HANDLER, handlers);
         event.addListener(handlers::invalidate);
     }
 
-    /** The item handlers of one container: one per side when it is sided, one for all otherwise. */
+    /** The item handlers of one block entity: one per side when it is sided, one for all otherwise. */
     private static final class ItemHandlers implements ICapabilityProvider {
-        private final Container container;
+        private final @Nullable WorldlyContainer worldly;
         private final Map<Direction, LazyOptional<IItemHandler>> sided = new EnumMap<>(Direction.class);
-        private LazyOptional<IItemHandler> unsided;
+        private final LazyOptional<IItemHandler> unsided;
 
-        ItemHandlers(Container container) {
-            this.container = container;
-            this.unsided = LazyOptional.of(() -> new InvWrapper(container));
+        ItemHandlers(@Nullable WorldlyContainer worldly, NonNullSupplier<IItemHandler> unsided) {
+            this.worldly = worldly;
+            this.unsided = LazyOptional.of(unsided);
         }
 
         @Override
@@ -121,7 +132,7 @@ public final class HempdustryForge {
             if (capability != ForgeCapabilities.ITEM_HANDLER) {
                 return LazyOptional.empty();
             }
-            if (side != null && container instanceof WorldlyContainer worldly) {
+            if (side != null && worldly != null) {
                 return sided.computeIfAbsent(side, face -> LazyOptional.of(() -> new SidedInvWrapper(worldly, face))).cast();
             }
             return unsided.cast();

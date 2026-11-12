@@ -1,5 +1,9 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.component.ModComponents;
+import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
+import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
+import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
 import com.warlonmhite.hempdustry.loot.SetChemotypeFunction;
 import com.warlonmhite.hempdustry.loot.SetPotencyFunction;
 import com.warlonmhite.hempdustry.strain.Chemotype;
@@ -233,6 +237,18 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
             add(bong, LootTable.lootTable().withPool(applyExplosionCondition(bong, LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(bong.asItem())))));
+        }
+        // A Stash Jar drops itself with everything inside, whatever broke it, an explosion and a piston
+        // included: the shulker box's table, with no explosion condition, so a stash is never lost.
+        // The contents come back under the component's own key and the anvil name with them, as this
+        // version's shulker box table copies its own.
+        for (Block jar : new Block[] {ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR}) {
+            add(jar, LootTable.lootTable().withPool(LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .add(LootItem.lootTableItem(jar.asItem())
+                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
+                            .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
+                                    .copy("contents", "\"" + ModComponents.STASH_CONTENTS.key() + "\"")))));
         }
         add(ModBlocks.CHARAS_BALL, createSingleItemTable(ModBlocks.CHARAS_BALL).apply(SetChemotypeFunction.fromBlock()));
         add(ModBlocks.HASHISH_BAR, hashishBarDrops(ModBlocks.HASHISH_BAR, ModItems.HASHISH)

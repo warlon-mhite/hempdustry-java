@@ -182,6 +182,16 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 flower.add(strain.buds());
             }
         }
+        // What a Stash Jar takes: every bud that grew on a plant, and schwag. Off the strain registry like
+        // the screen's, so a new strain's buds go in the day it exists.
+        var storable = getOrCreateTagBuilder(ModTags.Items.STASH_JAR_STORABLE);
+        for (ResourceKey<Strain> key : ModStrains.BUILT_IN) {
+            Strain strain = strains.getOrThrow(key).value();
+            if (strain.wildFlower().isPresent()) {
+                storable.add(strain.buds());
+            }
+        }
+        storable.add(ModItems.SCHWAG);
         getOrCreateTagBuilder(ModTags.Items.SIFTABLE_RESINOUS)
                 .add(ModItems.BELDIA_BUDS);
         getOrCreateTagBuilder(ModTags.Items.SIFTABLE_TRIM)
@@ -276,6 +286,22 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(Items.BONE_MEAL)
                 .addOptionalTag(ConventionalItemTags.FERTILIZERS)
                 .addOptionalTag(ConventionalItemTags.FORGE_FERTILIZERS);
+
+        // The Stash Jar's recipes name the c: tags of Minecraft 1.20.5 on, as on the newer lines, so their
+        // files are the same everywhere. On 1.20.1 no loader fills those three, so the mod does: vanilla's
+        // own item outright, so a recipe can never go empty, then Fabric's older name and Forge's, each
+        // optional, for another mod's glass, gold or diamonds.
+        getOrCreateTagBuilder(ConventionalItemTags.COLORLESS_GLASS_BLOCKS)
+                .add(Items.GLASS)
+                .addOptionalTag(ConventionalItemTags.FORGE_COLORLESS_GLASS);
+        getOrCreateTagBuilder(ConventionalItemTags.GOLD_INGOTS)
+                .add(Items.GOLD_INGOT)
+                .addOptionalTag(ConventionalItemTags.OLD_GOLD_INGOTS)
+                .addOptionalTag(ConventionalItemTags.FORGE_GOLD_INGOTS);
+        getOrCreateTagBuilder(ConventionalItemTags.DIAMOND_GEMS)
+                .add(Items.DIAMOND)
+                .addOptionalTag(ConventionalItemTags.OLD_DIAMONDS)
+                .addOptionalTag(ConventionalItemTags.FORGE_DIAMOND_GEMS);
 
         // What the other mods of a big pack read, in the c: names of Minecraft 1.20.5 on. Each is
         // only a door: the recipes behind it are theirs.
