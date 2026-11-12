@@ -10,34 +10,44 @@ import java.util.List;
 /**
  * A placed Stash Jar to NeoForge's item handlers, and so to a hopper (NeoForge moves a hopper's items
  * through the capability when the block is no container) and to every pipe. In: only what
- * {@code #hempdustry:stash_jar_storable} takes, as many as the jar has room for. Out: newest first, the
- * order an empty hand takes them.
+ * {@code #hempdustry:stash_jar_storable} takes, as many as the jar has room for, blended into its
+ * strain. Out: newest strain first and its best buds first, the order an empty hand takes them.
  *
- * <p>The handler's slots are the jar's entries, newest first, plus one empty slot past them for a new
- * kind. An insert lands wherever the jar puts it, whatever slot it names: the jar keeps its own order.
- * A simulated move runs on the contents, one immutable value, and puts them back; a real one tells the
- * world at once, as this version's handlers have no transaction to wait for.
+ * <p>The handler's slots are the stacks each strain would give back, newest strain first, plus one
+ * empty slot past them holding the room left: each stack's slot holds just what it has, so the limits
+ * add up to the jar's and never more. An insert lands wherever the jar puts it, whatever slot it names:
+ * the jar keeps its own order. A simulated move runs on the contents, one immutable value, and puts them
+ * back; a real one tells the world at once, as this version's handlers have no transaction to wait for.
  */
 final class NeoForgeStashJarHandler implements IItemHandler {
     private final StashJarBlockEntity jar;
+    // The parts of the contents value last asked about. A pipe or a storage bus asks slot by slot,
+    // and the value never changes, only gets replaced, so one layout serves the whole scan.
+    private StashContents laidOut;
+    private List<ItemStack> parts = List.of();
 
     NeoForgeStashJarHandler(StashJarBlockEntity jar) {
         this.jar = jar;
     }
 
-    private List<ItemStack> entries() {
-        return jar.contents().items();
+    private List<ItemStack> parts() {
+        StashContents contents = jar.contents();
+        if (contents != laidOut) {
+            parts = contents.parts();
+            laidOut = contents;
+        }
+        return parts;
     }
 
     @Override
     public int getSlots() {
-        return entries().size() + 1;
+        return parts().size() + 1;
     }
 
     @Override
     public ItemStack getStackInSlot(int slot) {
-        List<ItemStack> entries = entries();
-        return slot >= 0 && slot < entries.size() ? entries.get(slot).copy() : ItemStack.EMPTY;
+        List<ItemStack> parts = parts();
+        return slot >= 0 && slot < parts.size() ? parts.get(slot).copy() : ItemStack.EMPTY;
     }
 
     @Override
@@ -81,7 +91,10 @@ final class NeoForgeStashJarHandler implements IItemHandler {
 
     @Override
     public int getSlotLimit(int slot) {
-        return 64;
+        // A stack's slot holds what it has; the last, empty one holds the room left.
+        List<ItemStack> parts = parts();
+        return slot >= 0 && slot < parts.size() ? parts.get(slot).getCount()
+                : Math.max(0, jar.capacity() - jar.contents().count());
     }
 
     @Override
