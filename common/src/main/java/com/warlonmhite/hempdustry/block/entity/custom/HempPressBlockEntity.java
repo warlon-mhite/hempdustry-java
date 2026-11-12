@@ -157,7 +157,8 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
             return ItemStack.EMPTY;
         }
         SingleRecipeInput input = new SingleRecipeInput(stack);
-        // Pressed resin keeps its chemotype: CBD kief presses into CBD hashish.
+        // Pressed resin keeps its chemotype and its tier: CBD kief presses into CBD hashish, Top Shelf kief
+        // into Top Shelf hashish.
         Chemotype chemotype = Chemotype.ofMatter(stack, world.registryAccess());
         // Cannabinoid-free resin is no resin: the press takes none (a retted stem never reads so).
         if (chemotype == Chemotype.CANNABINOID_FREE) {
@@ -165,7 +166,10 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
         }
         return world.getRecipeManager()
                 .getRecipeFor(ModRecipes.PRESSING_TYPE, input, world)
-                .map(entry -> Stamping.apply(entry.value().assemble(input, world.registryAccess()), chemotype))
+                .map(entry -> {
+                    ItemStack pressed = Stamping.apply(entry.value().assemble(input, world.registryAccess()), chemotype);
+                    return Stamping.resinTierOf(stack).map(tier -> Stamping.applyTier(pressed, tier)).orElse(pressed);
+                })
                 .orElse(ItemStack.EMPTY);
     }
 

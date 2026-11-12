@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.block.entity.custom.HempBedBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.SiftingBoxBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -67,6 +68,12 @@ public class ModBlockEntities {
                     ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_jar"),
                     BlockEntityType.Builder.of(StashJarBlockEntity::new,
                             ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR).build(null));
+
+    // A Sifting Box's batch: what its levels are made of (see SiftingBoxBlockEntity).
+    public static final BlockEntityType<SiftingBoxBlockEntity> SIFTING_BOX =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting_box"),
+                    BlockEntityType.Builder.of(SiftingBoxBlockEntity::new, ModBlocks.SIFTING_BOX).build(null));
 
     public static void registerBlockEntities() {
         Hempdustry.LOGGER.info("Registering Block Entities for " + Hempdustry.MOD_ID);
