@@ -251,8 +251,8 @@ public class IndicaCropBlock extends CropBlock implements EntityBlock {
     }
 
     /**
-     * Whether a light at night stresses the plant, and a lost light a stage early: the light leak
-     * ({@link PlantStress#touchyStep}). White Widow only.
+     * Whether a light at night stresses the plant: the light leak ({@link PlantStress#touchyStep}), every
+     * plant of the strain alike. White Widow only, the one strain whose most likely light step is very weak.
      */
     protected boolean leaksAtNight() {
         return false;
@@ -349,7 +349,7 @@ public class IndicaCropBlock extends CropBlock implements EntityBlock {
         // state early-outs in LevelChunk#setBlockState) but each still paid a chunk lookup.
         // isShapeSettled answers the same question in one block read.
         if (grown != age || !this.isShapeSettled(world, pos, age, state.getValue(GrowLight.PROPERTY))) {
-            this.setAge(world, pos, world.getBlockState(pos), grown, 0.0F, random);
+            this.setAge(world, pos, world.getBlockState(pos), grown, StressCause.NONE, random);
         }
         // Told from the age written, not the roll: a plant held back by its headroom rolls as often as
         // any other while writeAge keeps it where it is, and a listener paid per growth (Ars Nouveau's
@@ -450,7 +450,7 @@ public class IndicaCropBlock extends CropBlock implements EntityBlock {
             BlockPos rootPos = raised ? TallHemp.rootOf(this, world, pos, old) : null;
             if (rootPos != null) {
                 BlockState root = world.getBlockState(rootPos);
-                this.setAge(world, rootPos, root, this.getAge(state), 0.0F, world.getRandom());
+                this.setAge(world, rootPos, root, this.getAge(state), StressCause.NONE, world.getRandom());
             }
             return;
         }
@@ -471,7 +471,7 @@ public class IndicaCropBlock extends CropBlock implements EntityBlock {
         if (replanted) {
             this.removeTip(world, pos);
         }
-        this.setAge(world, pos, replanted ? state : old, age, 0.0F, world.getRandom());
+        this.setAge(world, pos, replanted ? state : old, age, StressCause.NONE, world.getRandom());
     }
 
     /**
@@ -528,7 +528,7 @@ public class IndicaCropBlock extends CropBlock implements EntityBlock {
      * <p>{@code current} is the plant the step starts from: the block at {@code pos}, except when
      * {@link #onPlace} replays a raw write, where it is the state that write replaced.
      */
-    private void setAge(Level world, BlockPos pos, BlockState current, int newAge, float extraStress,
+    private void setAge(Level world, BlockPos pos, BlockState current, int newAge, StressCause extraStress,
                         RandomSource random) {
         TallHemp.ownWrite(() -> {
             this.writeAge(world, pos, current, newAge, extraStress, random);
@@ -536,7 +536,7 @@ public class IndicaCropBlock extends CropBlock implements EntityBlock {
         });
     }
 
-    private void writeAge(Level world, BlockPos pos, BlockState current, int newAge, float extraStress,
+    private void writeAge(Level world, BlockPos pos, BlockState current, int newAge, StressCause extraStress,
                           RandomSource random) {
         int currentAge = current.is(this) && this.isRoot(current) ? this.getAge(current) : 0;
         newAge = Math.min(newAge, this.getMaxAge());
