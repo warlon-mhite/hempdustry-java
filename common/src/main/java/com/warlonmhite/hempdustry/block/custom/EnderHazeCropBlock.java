@@ -288,7 +288,7 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, EntityBloc
             }
         }
         if (grown != age || !this.isShapeSettled(world, pos, age, state.getValue(GrowLight.PROPERTY))) {
-            this.setAge(world, pos, world.getBlockState(pos), grown, 0.0F, random);
+            this.setAge(world, pos, world.getBlockState(pos), grown, StressCause.NONE, random);
         }
         // Told from the age written, not the roll, as on the other tall plants: a plant held back by its
         // headroom rolls while writeAge keeps it where it is.
@@ -358,7 +358,7 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, EntityBloc
      * <p>{@code current} is the plant the step starts from: the block at {@code pos}, except when
      * {@link #onPlace} replays a raw write, where it is the state that write replaced.
      */
-    private void setAge(Level world, BlockPos pos, BlockState current, int newAge, float extraStress,
+    private void setAge(Level world, BlockPos pos, BlockState current, int newAge, StressCause extraStress,
                         RandomSource random) {
         TallHemp.ownWrite(() -> {
             this.writeAge(world, pos, current, newAge, extraStress, random);
@@ -366,7 +366,7 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, EntityBloc
         });
     }
 
-    private void writeAge(Level world, BlockPos pos, BlockState current, int newAge, float extraStress,
+    private void writeAge(Level world, BlockPos pos, BlockState current, int newAge, StressCause extraStress,
                           RandomSource random) {
         int currentAge = current.is(this) && isRoot(current) ? this.getAge(current) : 0;
         newAge = Math.min(newAge, this.getMaxAge());
@@ -568,7 +568,7 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, EntityBloc
             BlockPos rootPos = raised ? TallHemp.rootOf(this, world, pos, old) : null;
             if (rootPos != null) {
                 BlockState root = world.getBlockState(rootPos);
-                this.setAge(world, rootPos, root, this.getAge(state), 0.0F, world.getRandom());
+                this.setAge(world, rootPos, root, this.getAge(state), StressCause.NONE, world.getRandom());
             }
             return;
         }
@@ -589,7 +589,7 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, EntityBloc
         if (replanted) {
             this.removeSegmentsAbove(world, pos);
         }
-        this.setAge(world, pos, replanted ? state : old, age, 0.0F, world.getRandom());
+        this.setAge(world, pos, replanted ? state : old, age, StressCause.NONE, world.getRandom());
     }
 
     /**

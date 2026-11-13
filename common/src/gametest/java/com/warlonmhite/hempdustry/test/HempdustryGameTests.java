@@ -90,6 +90,7 @@ public final class HempdustryGameTests {
             PotencyGameTest.class,
             RawWritesGameTest.class,
             RebalanceGameTest.class,
+            ResistanceGameTest.class,
             RuderalisGameTest.class,
             SchwagGameTest.class,
             ScorchedHempGameTest.class,
