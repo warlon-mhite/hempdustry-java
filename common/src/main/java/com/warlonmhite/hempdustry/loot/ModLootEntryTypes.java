@@ -47,6 +47,10 @@ public class ModLootEntryTypes {
     public static final LootItemFunctionType SET_TIER = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
             new ResourceLocation(Hempdustry.MOD_ID, "set_tier"), new LootItemFunctionType(new SetTierFunction.Serializer()));
 
+    /** {@code hempdustry:set_resin}: a harvested bud takes its plant's resin step. */
+    public static final LootItemFunctionType SET_RESIN = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_resin"), new LootItemFunctionType(new SetResinFunction.Serializer()));
+
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
     }

@@ -566,6 +566,7 @@ public final class StashJarGameTest {
             entry.putInt("count", count);
             entry.putInt("tier_sum", count);
             entry.putInt("band_sum", 0);
+            entry.putInt("resin_sum", 0);
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
             list.add(entry);
             ItemStack sent = new ItemStack(ModBlocks.STASH_JAR);
