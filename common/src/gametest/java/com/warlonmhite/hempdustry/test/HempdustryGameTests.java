@@ -107,7 +107,8 @@ public final class HempdustryGameTests {
             VaporizerGameTest.class,
             ViewerGameTest.class,
             WarpedKushGameTest.class,
-            WhiteWidowGameTest.class);
+            WhiteWidowGameTest.class,
+            WildPlantChunkGameTest.class);
 
     private HempdustryGameTests() {
     }

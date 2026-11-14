@@ -19,7 +19,8 @@
 		"LlamaMixin",
 		"LootDataManagerMixin",
 		"RecipeManagerMixin",
-		"VillagerSeedPickupMixin"
+		"VillagerSeedPickupMixin",
+		"WorldGenRegionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
