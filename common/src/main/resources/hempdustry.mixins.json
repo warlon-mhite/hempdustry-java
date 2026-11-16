@@ -5,6 +5,7 @@
 	"mixins": [
 		"BeeGrowCropsGoalMixin",
 		"CreeperEntityMixin",
+		"DrownedMixin",
 		"EnderManMixin",
 		"ExperienceOrbAccessor",
 		"ItemStackComponentizationFixMixin",
@@ -13,6 +14,7 @@
 		"Schema1460Mixin",
 		"SculkBlockMixin",
 		"SniffingMixin",
+		"SpongeBlockMixin",
 		"VibrationListenerMixin",
 		"WorldGenRegionMixin"
 	],
