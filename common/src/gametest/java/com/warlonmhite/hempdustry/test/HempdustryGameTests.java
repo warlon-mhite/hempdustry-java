@@ -98,6 +98,7 @@ public final class HempdustryGameTests {
             SchwagGameTest.class,
             ScorchedHempGameTest.class,
             SiftingBoxGameTest.class,
+            SmokeUnderWaterGameTest.class,
             StampedMatterGameTest.class,
             StashJarGameTest.class,
             SweepGameTest.class,
