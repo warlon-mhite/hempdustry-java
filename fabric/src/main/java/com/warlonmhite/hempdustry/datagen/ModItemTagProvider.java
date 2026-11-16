@@ -25,6 +25,12 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         var hempSeeds = getOrCreateTagBuilder(ModTags.Items.HEMP_SEEDS);
         ModItems.hempSeeds().forEach(hempSeeds::add);
 
+        // Grown only where the world puts them, never in another mod's pot machine: White Widow (its light leak
+        // and timer are the strain) and Maui Wowie (the sea is its home).
+        getOrCreateTagBuilder(ModTags.Items.FIELD_ONLY_SEEDS)
+                .add(ModItems.WHITE_WIDOW_SEEDS)
+                .add(ModItems.MAUI_WOWIE_SEEDS);
+
         // Striders eat warped fungus, and only that; Warped Kush grows beside it, so its seeds join the
         // strider's food and the items it follows. 1.20.1 has no #minecraft:strider_food: the strider keeps
         // both in fields of its own, which ModAnimalFood widens. Seeds rather than buds, the way chickens
@@ -224,6 +230,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .add(ModItems.WHITE_WIDOW_BUDS)
                 .add(ModItems.DUD_WEED_BUDS)
                 .add(ModItems.ECHO_OG_BUDS)
+                .add(ModItems.MAUI_WOWIE_BUDS)
                 .add(ModItems.HEMP_LEAF);
         getOrCreateTagBuilder(ConventionalItemTags.CROPS)
                 .addOptionalTag(ModTags.Conventional.HEMP_CROPS);

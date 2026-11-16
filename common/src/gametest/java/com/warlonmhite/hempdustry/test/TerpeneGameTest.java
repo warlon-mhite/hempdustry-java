@@ -60,15 +60,16 @@ public final class TerpeneGameTest {
         COLOURS.put(Terpene.HUMULENE, 0xB3AE5C);
         COLOURS.put(Terpene.NEROLIDOL, 0xB0835A);
         COLOURS.put(Terpene.BORNEOL, 0x009295);
+        COLOURS.put(Terpene.OCIMENE, 0x4A7BD8);
     }
 
-    /** The eleven load with their colours; each plant strain names its own; schwag and hash do not. */
+    /** The twelve load with their colours; each plant strain names its own; schwag and hash do not. */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void everyPlantStrainSmellsOfItsOwnTerpene(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         HolderLookup.Provider registries = world.registryAccess();
 
-        Line.equal(context, registries.lookupOrThrow(Terpene.REGISTRY_KEY).listElements().count(), 11L,
+        Line.equal(context, registries.lookupOrThrow(Terpene.REGISTRY_KEY).listElements().count(), 12L,
                 "the terpenes loaded");
         COLOURS.forEach((key, colour) -> {
             Optional<Terpene> terpene = Terpene.resolve(registries, key);
@@ -102,7 +103,7 @@ public final class TerpeneGameTest {
         for (ResourceKey<Strain> plain : List.of(ModStrains.HASHISH, ModStrains.CHARAS, ModStrains.FILTERED_HASHISH,
                 ModStrains.ROSIN, ModStrains.SCORCHED_HEMP)) {
             Line.equal(context, strain(world, plain).value().smokeTint(registries), Optional.<Integer>empty(),
-                    plain.location() + "'s smoke tint");
+                    plain + "'s smoke tint");
         }
 
         // The buds' tooltip names it, in its colour, after the chemotype word.

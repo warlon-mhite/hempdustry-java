@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.datagen;
 
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.entity.ModEntities;
 import com.warlonmhite.hempdustry.advancement.EdibleKicksInCriterion;
 import com.warlonmhite.hempdustry.advancement.HarvestHempCriterion;
 import com.warlonmhite.hempdustry.advancement.ModCriteria;
@@ -37,8 +38,12 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.advancements.critereon.MobEffectsPredicate;
 import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.resources.ResourceKey;
+import com.warlonmhite.hempdustry.strain.Strain;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -316,6 +321,18 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("smoked_dud_weed", SmokeCriterion.Conditions.of(ModStrains.DUD_WEED, 0))
                 .parent(firstContact)
                 .save(consumer, Hempdustry.MOD_ID + ":damp_squib");
+
+        // Hidden: Deep Purple's riff, done properly -- smoke Maui Wowie on the water, riding a hemp boat or a
+        // hemp chest boat. The ocean strain, the sailors' hemp under you, and the smoke over the water. The
+        // song's title stays English in every language. Under First Contact, as every smoke joke is. One
+        // criterion per boat, either one granting it.
+        Advancement.Builder.advancement()
+                .display(display(ModItems.MAUI_WOWIE_BUDS, "smoke_on_the_water", FrameType.TASK, true))
+                .addCriterion("smoked_maui_wowie_on_a_hemp_boat", smokedAboard(ModEntities.HEMP_BOAT, ModStrains.MAUI_WOWIE))
+                .addCriterion("smoked_maui_wowie_on_a_hemp_chest_boat", smokedAboard(ModEntities.HEMP_CHEST_BOAT, ModStrains.MAUI_WOWIE))
+                .requirements(RequirementsStrategy.OR)
+                .parent(firstContact)
+                .save(consumer, Hempdustry.MOD_ID + ":smoke_on_the_water");
 
         // Hidden: vanilla's Sneak 100 is a sculk sensor or a Warden letting a vibration go because you were
         // sneaking; this is the same, because you were Hushed. Echo OG is a smoke, so it hangs under First
@@ -625,5 +642,12 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                     InventoryChangeTrigger.TriggerInstance.hasItems(resin));
         }
         aroundTheWorld.save(consumer, Hempdustry.MOD_ID + ":around_the_world_in_80_grams");
+    }
+
+    /** A hit of {@code strain} taken while riding a {@code vehicle}. */
+    private static SmokeCriterion.Conditions smokedAboard(EntityType<?> vehicle, ResourceKey<Strain> strain) {
+        ContextAwarePredicate aboard = EntityPredicate.wrap(EntityPredicate.Builder.entity()
+                .vehicle(EntityPredicate.Builder.entity().of(vehicle).build()).build());
+        return new SmokeCriterion.Conditions(aboard, Optional.empty(), Optional.empty(), Optional.of(strain), Optional.empty());
     }
 }

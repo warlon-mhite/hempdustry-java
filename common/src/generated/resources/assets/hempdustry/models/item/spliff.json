@@ -74,9 +74,15 @@
       }
     },
     {
-      "model": "hempdustry:item/spliff_tinted",
+      "model": "hempdustry:item/spliff_maui_wowie",
       "predicate": {
         "hempdustry:strain": 16
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted",
+      "predicate": {
+        "hempdustry:strain": 17
       }
     }
   ],

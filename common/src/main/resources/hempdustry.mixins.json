@@ -8,6 +8,7 @@
 		"BeeGrowCropsGoalMixin",
 		"BlockEntityTypeAccessor",
 		"CreeperEntityMixin",
+		"DrownedMixin",
 		"EnderManMixin",
 		"ExperienceOrbAccessor",
 		"GoatBreedsOnHempLeafMixin",
@@ -22,6 +23,7 @@
 		"RecipeManagerMixin",
 		"SculkBlockMixin",
 		"SniffingMixin",
+		"SpongeBlockMixin",
 		"VibrationListenerMixin",
 		"VillagerSeedPickupMixin",
 		"WorldGenRegionMixin"

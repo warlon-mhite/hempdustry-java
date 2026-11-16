@@ -84,6 +84,7 @@ public final class HempdustryGameTests {
             InfuserPourGameTest.class,
             LangGameTest.class,
             LootGameTest.class,
+            MauiWowieGameTest.class,
             OtherModsGameTest.class,
             PackingGameTest.class,
             PlantStressGameTest.class,
