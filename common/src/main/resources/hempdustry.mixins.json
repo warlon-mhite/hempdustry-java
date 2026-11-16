@@ -9,6 +9,7 @@
 		"BlockEntityTypeAccessor",
 		"CreeperEntityMixin",
 		"EnderManMixin",
+		"ExperienceOrbAccessor",
 		"GoatBreedsOnHempLeafMixin",
 		"GoatFoodMixin",
 		"HoglinFoodMixin",
@@ -19,6 +20,9 @@
 		"LlamaMixin",
 		"LootDataManagerMixin",
 		"RecipeManagerMixin",
+		"SculkBlockMixin",
+		"SniffingMixin",
+		"VibrationListenerMixin",
 		"VillagerSeedPickupMixin",
 		"WorldGenRegionMixin"
 	],

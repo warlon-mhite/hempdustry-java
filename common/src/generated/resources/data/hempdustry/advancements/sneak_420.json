@@ -1,0 +1,31 @@
+{
+  "parent": "hempdustry:first_contact",
+  "criteria": {
+    "hush_avoided_vibration": {
+      "conditions": {},
+      "trigger": "hempdustry:hush_avoided_vibration"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.sneak_420.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "hempdustry:echo_og_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.sneak_420.title"
+    }
+  },
+  "requirements": [
+    [
+      "hush_avoided_vibration"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

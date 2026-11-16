@@ -99,11 +99,8 @@ public final class WildPlantChunkGameTest {
     /** Places {@code feature} in a fresh proto-chunk at {@code at} as chunk generation does, then makes it live. */
     private static void generateAndLoad(GameTestHelper context, ServerLevel level,
             ConfiguredFeature<?, ?> feature, String name, ChunkPos at) {
-        ProtoChunk proto = new ProtoChunk(at, UpgradeData.EMPTY, level,
-                level.registryAccess().registryOrThrow(Registries.BIOME), null);
-        proto.setStatus(ChunkStatus.FEATURES.getParent());
-        // A region of the one chunk, writable at its centre only, as chunk generation hands a feature its chunk.
-        WorldGenRegion region = new WorldGenRegion(level, List.of(proto), ChunkStatus.FEATURES, 0);
+        ProtoChunk proto = protoChunk(level, at);
+        WorldGenRegion region = regionOf(level, proto);
         BlockPos origin = at.getMiddleBlockPosition(100);
         context.assertTrue(feature.place(region, level.getChunkSource().getGenerator(), region.getRandom(), origin),
                 "the wild " + name + " feature placed nothing in an empty chunk");
@@ -131,5 +128,22 @@ public final class WildPlantChunkGameTest {
                     "the wild " + name + "'s " + (isRoot ? "root has no record" : "block at " + pos + " has " + entity)
                             + " once its chunk is live");
         }
+    }
+
+    /** A fresh proto-chunk at {@code at}, one step short of its features, as chunk generation hands it over. */
+    static ProtoChunk protoChunk(ServerLevel level, ChunkPos at) {
+        ProtoChunk proto = new ProtoChunk(at, UpgradeData.EMPTY, level,
+                level.registryAccess().registryOrThrow(Registries.BIOME), null);
+        proto.setStatus(ChunkStatus.FEATURES.getParent());
+        return proto;
+    }
+
+    /**
+     * Vanilla's {@link WorldGenRegion} for the features step of {@code proto} alone: what a feature and its
+     * placement see while that chunk generates. Its neighbours are out of reach.
+     */
+    static WorldGenRegion regionOf(ServerLevel level, ProtoChunk proto) {
+        // The one chunk as a list, writable at its centre only, as this version's chunk generation hands it over.
+        return new WorldGenRegion(level, List.of(proto), ChunkStatus.FEATURES, 0);
     }
 }
