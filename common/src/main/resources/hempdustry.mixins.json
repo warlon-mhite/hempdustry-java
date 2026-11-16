@@ -6,10 +6,14 @@
 		"BeeGrowCropsGoalMixin",
 		"CreeperEntityMixin",
 		"EnderManMixin",
+		"ExperienceOrbAccessor",
 		"ItemStackComponentizationFixMixin",
 		"PointOfInterestTypesAccessor",
 		"ReloadableServerRegistriesMixin",
 		"Schema1460Mixin",
+		"SculkBlockMixin",
+		"SniffingMixin",
+		"VibrationListenerMixin",
 		"WorldGenRegionMixin"
 	],
 	"injectors": {

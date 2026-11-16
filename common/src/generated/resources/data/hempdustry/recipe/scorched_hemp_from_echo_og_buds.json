@@ -1,0 +1,15 @@
+{
+  "type": "hempdustry:stamped_smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "hempdustry:echo_og_buds"
+  },
+  "result": {
+    "components": {
+      "hempdustry:chemotype": "cbg_dominant"
+    },
+    "id": "hempdustry:scorched_hemp"
+  }
+}

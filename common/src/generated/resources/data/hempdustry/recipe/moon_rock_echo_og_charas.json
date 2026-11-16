@@ -1,0 +1,34 @@
+{
+  "type": "hempdustry:stamped_shapeless",
+  "category": "misc",
+  "group": "moon_rock",
+  "ingredients": [
+    {
+      "item": "hempdustry:echo_og_buds"
+    },
+    {
+      "item": "hempdustry:rosin"
+    },
+    {
+      "item": "hempdustry:charas"
+    }
+  ],
+  "result": {
+    "components": {
+      "hempdustry:smoke_contents": {
+        "entries": [
+          {
+            "count": 3,
+            "strain": "hempdustry:echo_og"
+          },
+          {
+            "count": 1,
+            "strain": "hempdustry:charas"
+          }
+        ]
+      }
+    },
+    "count": 1,
+    "id": "hempdustry:moon_rock"
+  }
+}

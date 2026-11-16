@@ -92,6 +92,7 @@ public class HempdustryClient {
         client.blockLayer(ModBlocks.WHITE_WIDOW_FLOWER, RenderType.cutout());
         client.blockLayer(ModBlocks.POTTED_WHITE_WIDOW_FLOWER, RenderType.cutout());
         client.blockLayer(ModBlocks.DUD_WEED_CROP, RenderType.cutout());
+        client.blockLayer(ModBlocks.ECHO_OG_CROP, RenderType.cutout());
         // The Stash Jars' glass is clear between its streaks.
         client.blockLayer(ModBlocks.STASH_JAR, RenderType.cutout());
         client.blockLayer(ModBlocks.GILDED_STASH_JAR, RenderType.cutout());
