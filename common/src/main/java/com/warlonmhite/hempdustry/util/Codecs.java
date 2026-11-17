@@ -2,9 +2,15 @@ package com.warlonmhite.hempdustry.util;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -24,6 +30,42 @@ public final class Codecs {
                 ? DataResult.error(() -> "expected " + (min == max ? String.valueOf(min) : min + " to " + max)
                         + " entries, got " + list.size())
                 : DataResult.success(list));
+    }
+
+    /**
+     * An optional field as newer DataFixerUpper reads one: absent is empty, but a value that is there and does
+     * not parse is an error. 1.20.1's {@code optionalFieldOf} drops that error and reads the field as absent, so a
+     * wrong value in a file would quietly become the default.
+     */
+    public static <A> MapCodec<Optional<A>> optionalField(Codec<A> codec, String name) {
+        return new MapCodec<>() {
+            @Override
+            public <T> Stream<T> keys(DynamicOps<T> ops) {
+                return Stream.of(ops.createString(name));
+            }
+
+            @Override
+            public <T> DataResult<Optional<A>> decode(DynamicOps<T> ops, MapLike<T> input) {
+                T value = input.get(name);
+                return value == null ? DataResult.success(Optional.empty()) : codec.parse(ops, value).map(Optional::of);
+            }
+
+            @Override
+            public <T> RecordBuilder<T> encode(Optional<A> input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+                return input.isPresent() ? prefix.add(name, codec.encodeStart(ops, input.get())) : prefix;
+            }
+
+            @Override
+            public String toString() {
+                return "StrictOptionalField[" + name + ": " + codec + "]";
+            }
+        };
+    }
+
+    /** {@link #optionalField(Codec, String)} with a default, left out on encode as {@code optionalFieldOf} leaves it. */
+    public static <A> MapCodec<A> optionalField(Codec<A> codec, String name, A fallback) {
+        return optionalField(codec, name).xmap(value -> value.orElse(fallback),
+                value -> Objects.equals(value, fallback) ? Optional.empty() : Optional.of(value));
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.strain;
 
 import com.mojang.serialization.Codec;
+import com.warlonmhite.hempdustry.util.Codecs;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -38,7 +39,7 @@ public record Resistances(ResistanceOdds dryGround, ResistanceOdds overwatering,
      * from a sheet names all four even where they are neutral.
      */
     private static MapCodec<ResistanceOdds> phenomenon(String key) {
-        return ResistanceOdds.CODEC.optionalFieldOf(key).xmap(odds -> odds.orElse(UNNAMED), Optional::of);
+        return Codecs.optionalField(ResistanceOdds.CODEC, key).xmap(odds -> odds.orElse(UNNAMED), Optional::of);
     }
 
     /** A sheet of most likely steps, each spread by the shared spread: how every built-in strain is written. */

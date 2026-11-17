@@ -168,6 +168,18 @@ public final class ResistanceGameTest {
         Line.equal(context, written.toString(),
                 "{\"dry_ground\":\"neutral\",\"overwatering\":\"resistant\",\"light\":\"neutral\",\"mildew\":\"weak\"}",
                 "a sheet written back");
+        // And a plant's sheet that is neutral on all four is still written, though it is the default.
+        JsonElement plantWritten = encode(Strain.Plant.CODEC, new Strain.Plant(GrowQuality.DEFAULT, unnamed,
+                touchy.resin()));
+        context.assertTrue(plantWritten.getAsJsonObject().has("resistances"),
+                "a plant neutral on all four was written with no resistances: " + plantWritten);
+        // Weights that add up to nothing are no odds: an error, not a plant that is always neutral.
+        context.assertTrue(Resistances.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"mildew\": {}}")).error().isPresent(),
+                "a phenomenon written as no weights at all was read");
+        // And the error reaches the strain's file: a plant's fields that are there and wrong are not read as left out.
+        context.assertTrue(Strain.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"translation_key\":\"x\",\"color\":1,"
+                        + "\"buds\":\"minecraft:wheat\",\"plant\":{\"resistances\":{\"mildew\":{}}}}")).error().isPresent(),
+                "a strain file whose mildew is written as no weights at all was read");
         Line.equal(context, touchy.quality(), GrowQuality.DEFAULT, "a plant object naming no quality");
         context.succeed();
     }
