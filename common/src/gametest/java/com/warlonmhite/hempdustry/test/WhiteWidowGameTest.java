@@ -127,6 +127,11 @@ public final class WhiteWidowGameTest {
         for (net.minecraft.world.effect.MobEffect effect : List.of(MobEffects.HEALTH_BOOST, MobEffects.HUNGER, MobEffects.UNLUCK)) {
             context.assertTrue(smoker.hasEffect(effect), "a White Widow pipe gave no " + net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect));
         }
+        // Health Boost stays at I whatever the dose: vanilla gives a survival player none at all, and +4 hearts
+        // from a renewable crop would outclass a golden apple.
+        context.assertTrue(widow.value().smokeEffects().stream().filter(e -> e.effect() == MobEffects.HEALTH_BOOST)
+                        .allMatch(e -> e.maxAmplifier() == 0),
+                "White Widow's Health Boost may rise above level I: " + widow.value().smokeEffects());
         context.succeed();
     }
 
