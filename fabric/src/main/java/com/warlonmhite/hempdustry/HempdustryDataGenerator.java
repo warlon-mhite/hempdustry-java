@@ -28,6 +28,11 @@ public class HempdustryDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(ModStrainProvider::new);
 		pack.addProvider(ModBalanceProvider::new);
 		pack.addProvider(ModAdvancementProvider::new);
+		// Not every tag comes from here. Hand-written under resources/: the worldgen tags (every *_gen
+		// biome tag and echo_og_structures), and a few short tags of registries none of these providers
+		// writes (game_events/hush_silences, mob_effect/counts_as_harmful, banner_pattern/pattern_item/hemp_leaf,
+		// painting_variant/placeable), plus items/hash_cutters and blocks/concrete_powder. A provider for one
+		// of those registries would take its tags over.
 	}
 
 	@Override
