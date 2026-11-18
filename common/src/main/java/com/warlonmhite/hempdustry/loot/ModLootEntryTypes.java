@@ -51,6 +51,10 @@ public class ModLootEntryTypes {
     public static final LootItemFunctionType SET_RESIN = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
             new ResourceLocation(Hempdustry.MOD_ID, "set_resin"), new LootItemFunctionType(new SetResinFunction.Serializer()));
 
+    /** {@code hempdustry:roll_genetics}: a bud found as loot rolls a grown bud's band, tier and resin from its strain. */
+    public static final LootItemFunctionType ROLL_GENETICS = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "roll_genetics"), new LootItemFunctionType(new RollGeneticsFunction.Serializer()));
+
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
     }
