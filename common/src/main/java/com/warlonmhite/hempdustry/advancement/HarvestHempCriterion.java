@@ -5,6 +5,7 @@ import com.google.gson.JsonSyntaxException;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import java.util.Optional;
 import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
 import net.minecraft.advancements.critereon.BlockPredicate;
@@ -47,7 +48,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * block under the LOWER segment — so a datapack can ask for a Hydro Tray, a Grow Pot, or a tray that
  * was fed, in the same vocabulary as {@code minecraft:location}; and the {@code strain} the plant is,
  * a key in the datapack strain registry, read off the plant's block ({@link Strain#ofPlant}) so a
- * strain a pack adds can be asked for exactly as the mod's own are.
+ * strain a pack adds can be asked for exactly as the mod's own are; and {@code saw_night}, whether the plant stood
+ * through a dark night while flowering, read off its plant record ({@link PlantRecordBlockEntity#sawNight}), so a
+ * harvest can ask that a lamp went out at night and not that the plant was rushed through one day.
  */
 public class HarvestHempCriterion extends SimpleCriterionTrigger<HarvestHempCriterion.Conditions> {
     static final ResourceLocation ID = new ResourceLocation(Hempdustry.MOD_ID, "harvest_hemp");
@@ -61,8 +64,9 @@ public class HarvestHempCriterion extends SimpleCriterionTrigger<HarvestHempCrit
         Optional<GrowLight> light = lowerState.getOptionalValue(GrowLight.PROPERTY);
         BlockPos bedPos = lowerPos.below();
         Block plant = lowerState.getBlock();
+        boolean sawNight = world.getBlockEntity(lowerPos) instanceof PlantRecordBlockEntity record && record.sawNight();
         ModCriteria.HARVEST_HEMP.trigger(serverPlayer,
-                conditions -> conditions.matches(cuts, light, world, bedPos, plant));
+                conditions -> conditions.matches(cuts, light, world, bedPos, plant, sawNight));
     }
 
     @Override
@@ -85,32 +89,42 @@ public class HarvestHempCriterion extends SimpleCriterionTrigger<HarvestHempCrit
                 json.has("bed") ? Optional.of(BlockPredicate.fromJson(json.get("bed"))) : Optional.empty(),
                 json.has("strain")
                         ? Optional.of(ResourceKey.create(Strain.REGISTRY_KEY, new ResourceLocation(GsonHelper.getAsString(json, "strain"))))
-                        : Optional.empty());
+                        : Optional.empty(),
+                json.has("saw_night") ? Optional.of(GsonHelper.getAsBoolean(json, "saw_night")) : Optional.empty());
     }
 
     /**
-     * The optional fields are additive: a criterion written before {@code condition}, {@code bed} and
-     * {@code strain} existed decodes with all three empty and means exactly what it meant.
+     * The optional fields are additive: a criterion written before {@code condition}, {@code bed}, {@code strain}
+     * and {@code saw_night} existed decodes with them empty and means exactly what it meant.
      */
     public static class Conditions extends AbstractCriterionTriggerInstance {
         private final MinMaxBounds.Ints cuts;
         private final Optional<GrowLight> light;
         private final Optional<BlockPredicate> bed;
         private final Optional<ResourceKey<Strain>> strain;
+        private final Optional<Boolean> sawNight;
 
         public Conditions(ContextAwarePredicate player, MinMaxBounds.Ints cuts, Optional<GrowLight> light,
-                          Optional<BlockPredicate> bed, Optional<ResourceKey<Strain>> strain) {
+                          Optional<BlockPredicate> bed, Optional<ResourceKey<Strain>> strain,
+                          Optional<Boolean> sawNight) {
             super(ID, player);
             this.cuts = cuts;
             this.light = light;
             this.bed = bed;
             this.strain = strain;
+            this.sawNight = sawNight;
         }
 
         /** The four fields before {@code strain}, for a criterion that asks no strain. */
         public Conditions(ContextAwarePredicate player, MinMaxBounds.Ints cuts, Optional<GrowLight> light,
                           Optional<BlockPredicate> bed) {
-            this(player, cuts, light, bed, Optional.empty());
+            this(player, cuts, light, bed, Optional.empty(), Optional.empty());
+        }
+
+        /** The five fields before {@code saw_night}, for a criterion that asks nothing of the plant's nights. */
+        public Conditions(ContextAwarePredicate player, MinMaxBounds.Ints cuts, Optional<GrowLight> light,
+                          Optional<BlockPredicate> bed, Optional<ResourceKey<Strain>> strain) {
+            this(player, cuts, light, bed, strain, Optional.empty());
         }
 
         public MinMaxBounds.Ints cuts() {
@@ -129,12 +143,23 @@ public class HarvestHempCriterion extends SimpleCriterionTrigger<HarvestHempCrit
             return strain;
         }
 
+        public Optional<Boolean> sawNight() {
+            return sawNight;
+        }
+
         /**
          * A plant with no light record (a crop without the property) never matches a light filter, nor
          * a plant no strain names (Industrial Hemp) a strain filter.
          */
         public boolean matches(int cuts, Optional<GrowLight> light, ServerLevel world, BlockPos bedPos, Block plant) {
+            return matches(cuts, light, world, bedPos, plant, false);
+        }
+
+        /** As above, for a plant that has ({@code sawNight}) or has not stood through a dark night while flowering. */
+        public boolean matches(int cuts, Optional<GrowLight> light, ServerLevel world, BlockPos bedPos, Block plant,
+                               boolean sawNight) {
             return this.cuts.matches(cuts)
+                    && (this.sawNight.isEmpty() || this.sawNight.get() == sawNight)
                     && (this.light.isEmpty() || this.light.equals(light))
                     && (this.bed.isEmpty() || this.bed.get().matches(world, bedPos))
                     && (this.strain.isEmpty() || Strain.ofPlant(plant, world.registryAccess())
@@ -150,6 +175,7 @@ public class HarvestHempCriterion extends SimpleCriterionTrigger<HarvestHempCrit
             light.ifPresent(value -> json.addProperty("condition", value.getSerializedName()));
             bed.ifPresent(predicate -> json.add("bed", predicate.serializeToJson()));
             strain.ifPresent(key -> json.addProperty("strain", key.location().toString()));
+            sawNight.ifPresent(value -> json.addProperty("saw_night", value));
             return json;
         }
 
@@ -168,6 +194,13 @@ public class HarvestHempCriterion extends SimpleCriterionTrigger<HarvestHempCrit
         /** Only counts {@code strain}, kept under {@code light} all the way to harvest, by a harvester matching {@code player}. */
         public static Conditions strainGrownUnder(ResourceKey<Strain> strain, GrowLight light, ContextAwarePredicate player) {
             return new Conditions(player, MinMaxBounds.Ints.ANY, Optional.of(light), Optional.empty(), Optional.of(strain));
+        }
+
+        /** As {@link #strainGrownUnder}, and only a plant that stood through a dark night while flowering. */
+        public static Conditions strainGrownUnderThroughANight(ResourceKey<Strain> strain, GrowLight light,
+                                                               ContextAwarePredicate player) {
+            return new Conditions(player, MinMaxBounds.Ints.ANY, Optional.of(light), Optional.empty(),
+                    Optional.of(strain), Optional.of(true));
         }
 
         public static Conditions create(MinMaxBounds.Ints cuts, Optional<GrowLight> light, Optional<BlockPredicate> bed) {
