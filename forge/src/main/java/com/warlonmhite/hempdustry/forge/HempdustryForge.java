@@ -105,7 +105,7 @@ public final class HempdustryForge {
         }
         ItemHandlers handlers;
         if (blockEntity instanceof StashJarBlockEntity jar) {
-            handlers = new ItemHandlers(null, () -> new ForgeStashJarHandler(jar));
+            handlers = new ItemHandlers(null, () -> jar.transferHandler(ForgeStashJarHandler::new));
         } else if (blockEntity instanceof Container container) {
             handlers = new ItemHandlers(container instanceof WorldlyContainer worldly ? worldly : null,
                     () -> new InvWrapper(container));

@@ -9,6 +9,12 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraft.world.level.block.ComposterBlock;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.api.AfterEatEvent;
 import com.warlonmhite.hempdustry.api.AfterInfuseEvent;
@@ -125,5 +131,20 @@ public final class ForgeTestPlatform implements TestPlatform {
 
     private static List<Path> roots(String modId) {
         return List.of(ModList.get().getModFileById(modId).getFile().getSecureJar().getRootPath());
+    }
+
+    @Override
+    public int[] insertThroughTwoLookupsAndAbort(ServerLevel level, BlockPos pos, Direction side, ItemStack first,
+                                                 ItemStack second, boolean nested) {
+        // Forge 47's item handlers keep no transaction to roll back: a move a storage network gives up is
+        // one it only simulated. So both lookups insert simulated, root or nested alike, and the jar is to be
+        // left as it was.
+        return new int[]{simulatedInsert(level, pos, side, first), simulatedInsert(level, pos, side, second)};
+    }
+
+    private static int simulatedInsert(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
+        IItemHandler handler = level.getBlockEntity(pos).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
+                .orElseThrow(() -> new IllegalStateException("no item handler at " + pos));
+        return stack.getCount() - handler.insertItem(handler.getSlots() - 1, stack.copy(), true).getCount();
     }
 }
