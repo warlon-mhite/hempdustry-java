@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.item;
 
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
 import com.warlonmhite.hempdustry.block.ModBlocks;
@@ -60,9 +61,9 @@ public class ModItems {
 
     public static final Item INDICA_SEEDS = registerItem("indica_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.INDICA_CROP, settings));
     public static final Item INDICA_BUDS = registerItem("indica_buds", StrainPlantItem.Buds::new);
-    /** Every hemp seed of the mod, the one list #hempdustry:hemp_seeds and the birds' food are built from. */
+    /** Every hemp seed of the mod, from {@link ModCrops}: what the parrots and chickens of this version eat, beside #hempdustry:hemp_seeds. */
     public static List<Item> hempSeeds() {
-        return List.of(INDICA_SEEDS, SATIVA_SEEDS, BELDIA_SEEDS, INDUSTRIAL_HEMP_SEEDS, WARPED_KUSH_SEEDS, RUDERALIS_SEEDS, CRIMSON_SEEDS, ENDER_HAZE_SEEDS, CHERRY_WINE_SEEDS, WHITE_WIDOW_SEEDS, DUD_WEED_SEEDS, ECHO_OG_SEEDS, MAUI_WOWIE_SEEDS);
+        return ModCrops.ALL.stream().map(ModCrops.Crop::seeds).toList();
     }
 
     public static final Item SATIVA_SEEDS = registerItem("sativa_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.SATIVA_CROP, settings));

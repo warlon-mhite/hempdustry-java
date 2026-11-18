@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.strain.Chemotype;
@@ -22,8 +23,8 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
-        var hempSeeds = getOrCreateTagBuilder(ModTags.Items.HEMP_SEEDS);
-        ModItems.hempSeeds().forEach(hempSeeds::add);
+        getOrCreateTagBuilder(ModTags.Items.HEMP_SEEDS)
+                .add(ModCrops.ALL.stream().map(ModCrops.Crop::seeds).toArray(Item[]::new));
 
         // Grown only where the world puts them, never in another mod's pot machine: White Widow (its light leak
         // and timer are the strain) and Maui Wowie (the sea is its home).
@@ -219,18 +220,7 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // means a stripped-down Fabric API that omits one cannot take the whole tag down with it
         // (one unresolvable *required* entry drops every other entry in the file).
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_CROPS)
-                .add(ModItems.INDICA_BUDS)
-                .add(ModItems.SATIVA_BUDS)
-                .add(ModItems.BELDIA_BUDS)
-                .add(ModItems.WARPED_KUSH_BUDS)
-                .add(ModItems.RUDERALIS_BUDS)
-                .add(ModItems.CRIMSON_BUDS)
-                .add(ModItems.ENDER_HAZE_BUDS)
-                .add(ModItems.CHERRY_WINE_BUDS)
-                .add(ModItems.WHITE_WIDOW_BUDS)
-                .add(ModItems.DUD_WEED_BUDS)
-                .add(ModItems.ECHO_OG_BUDS)
-                .add(ModItems.MAUI_WOWIE_BUDS)
+                .add(ModCrops.ALL.stream().flatMap(crop -> crop.buds().stream()).toArray(Item[]::new))
                 .add(ModItems.HEMP_LEAF);
         getOrCreateTagBuilder(ConventionalItemTags.CROPS)
                 .addOptionalTag(ModTags.Conventional.HEMP_CROPS);
