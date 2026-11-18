@@ -63,7 +63,7 @@ public final class HempdustryNeoForge {
 
     private static <T extends BlockEntity> void expose(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (blockEntity, side) ->
-                blockEntity instanceof StashJarBlockEntity jar ? new NeoForgeStashJarHandler(jar)
+                blockEntity instanceof StashJarBlockEntity jar ? jar.transferHandler(NeoForgeStashJarHandler::new)
                         : blockEntity instanceof WorldlyContainer sided ? new SidedInvWrapper(sided, side)
                         : blockEntity instanceof Container container ? new InvWrapper(container)
                         : null);
