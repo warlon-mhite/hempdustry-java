@@ -389,7 +389,7 @@ public final class PotencyGameTest {
         // Written to a stack, a mid load is what 2.1 wrote; a high one keeps its band.
         Tag mid = SmokeContents.CODEC.encodeStart(RegistryOps.create(NbtOps.INSTANCE, registries),
                 SmokeContents.of(kush, 2)).getOrThrow(false, error -> { });
-        context.assertTrue(!mid.toString().contains("potency"), "a mid load wrote its band: " + mid);
+        context.assertTrue(!mid.toString().contains("band_offset"), "a mid load wrote its band: " + mid);
         SmokeContents highLoad = SmokeContents.of(kush, 2, com.warlonmhite.hempdustry.strain.Chemotype.THC_DOMINANT, PotencyBand.HIGH);
         Tag high = SmokeContents.CODEC.encodeStart(RegistryOps.create(NbtOps.INSTANCE, registries), highLoad).getOrThrow(false, error -> { });
         Line.equal(context, SmokeContents.CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, registries), high).getOrThrow(false, error -> { }),

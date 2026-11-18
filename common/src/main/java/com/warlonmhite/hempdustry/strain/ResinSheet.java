@@ -25,7 +25,7 @@ public record ResinSheet(int veryLow, int low, int average, int rich, int veryRi
             Codecs.optionalField(Codec.intRange(0, 1000), "average", 0).forGetter(ResinSheet::average),
             Codecs.optionalField(Codec.intRange(0, 1000), "rich", 0).forGetter(ResinSheet::rich),
             Codecs.optionalField(Codec.intRange(0, 1000), "very_rich", 0).forGetter(ResinSheet::veryRich),
-            Codecs.optionalField(ResinTexture.CODEC, "texture", ResinTexture.EVEN).forGetter(ResinSheet::texture)
+            FileFields.written(ResinTexture.CODEC, "texture", ResinTexture.EVEN).forGetter(ResinSheet::texture)
     ).apply(instance, ResinSheet::new));
 
     /** The weight of {@code step} among the five. */
