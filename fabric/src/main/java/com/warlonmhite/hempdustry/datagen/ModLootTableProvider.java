@@ -244,7 +244,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         // included: the shulker box's table, with no explosion condition, so a stash is never lost.
         // The contents come back under the component's own key and the anvil name with them, as this
         // version's shulker box table copies its own.
-        for (Block jar : new Block[] {ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR}) {
+        for (Block jar : ModBlocks.STASH_JARS) {
             add(jar, LootTable.lootTable().withPool(LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(jar.asItem())
