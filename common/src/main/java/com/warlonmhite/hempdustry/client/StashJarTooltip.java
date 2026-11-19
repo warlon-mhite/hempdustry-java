@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,6 +34,8 @@ public final class StashJarTooltip implements ClientTooltipComponent {
     private static final int LINE_HEIGHT = 10;
     private static final int TEXT_WIDTH = 96;
     private static final Component EMPTY_DESCRIPTION = Component.translatable("item.hempdustry.stash_jar.empty.description");
+    private static final Component NO_FREE_SLOT = Component.translatable("item.hempdustry.stash_jar.no_free_slot")
+            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
 
     private final StashContents contents;
     private final int capacity;
@@ -41,9 +44,14 @@ public final class StashJarTooltip implements ClientTooltipComponent {
     public StashJarTooltip(StashJarItem.StashTooltip tooltip) {
         this.contents = tooltip.contents();
         this.capacity = tooltip.capacity();
-        this.lines = contents.entries().stream()
+        List<Component> lines = new ArrayList<>(contents.entries().stream()
                 .map(entry -> (Component) StashJarItem.entryLine(entry).copy().withStyle(ChatFormatting.GRAY))
-                .toList();
+                .toList());
+        // Room left, but only for what is already inside: every slot holds some kind.
+        if (!contents.isEmpty() && contents.count() < capacity && contents.freeSlots(capacity) == 0) {
+            lines.add(NO_FREE_SLOT);
+        }
+        this.lines = List.copyOf(lines);
     }
 
     @Override
