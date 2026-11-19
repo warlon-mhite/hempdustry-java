@@ -105,6 +105,7 @@ public class HempdustryClient {
         client.blockLayer(ModBlocks.STASH_JAR, RenderType.cutout());
         client.blockLayer(ModBlocks.GILDED_STASH_JAR, RenderType.cutout());
         client.blockLayer(ModBlocks.DIAMOND_STASH_JAR, RenderType.cutout());
+        client.blockLayer(ModBlocks.NETHERITE_STASH_JAR, RenderType.cutout());
         // The chains the Grow Lamp hangs from are see-through between the links.
         client.blockLayer(ModBlocks.GROW_LAMP, RenderType.cutout());
         // The compost crumbs over the pot's soil are drawn with see-through pixels.
@@ -270,7 +271,8 @@ public class HempdustryClient {
      * tooltip is a component of its own.
      */
     private static void registerStashJarItems(ClientRegistration client) {
-        Item[] jars = {ModBlocks.STASH_JAR.asItem(), ModBlocks.GILDED_STASH_JAR.asItem(), ModBlocks.DIAMOND_STASH_JAR.asItem()};
+        Item[] jars = {ModBlocks.STASH_JAR.asItem(), ModBlocks.GILDED_STASH_JAR.asItem(), ModBlocks.DIAMOND_STASH_JAR.asItem(),
+                ModBlocks.NETHERITE_STASH_JAR.asItem()};
         for (Item jar : jars) {
             client.itemProperty(jar, ModItemProperties.STASH_FILL, (stack, world, entity, seed) ->
                     stack.getItem() instanceof StashJarItem item
@@ -311,7 +313,7 @@ public class HempdustryClient {
                 }
             }
             return FastColor.ARGB32.opaque(pistils ? StashPieces.PLAIN_PISTILS : StashPieces.BUD_GREEN);
-        }, ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR);
+        }, ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR, ModBlocks.NETHERITE_STASH_JAR);
     }
 
     /**

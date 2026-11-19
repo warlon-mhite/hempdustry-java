@@ -76,6 +76,8 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
@@ -110,6 +112,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -926,6 +929,24 @@ public final class SweepGameTest {
                 for (ViewerRecipes.Upgrade row : ViewerRecipes.stashJarUpgrades(world.registryAccess())) {
                     grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
                 }
+            } else if (recipe instanceof SmithingRecipe smithing) {
+                // Template, base and addition, each slot's first choice, and with everyChoice one input per
+                // other item a slot takes. This version's smithing recipe names its slots only by a test.
+                List<List<ItemStack>> parts = List.of(takes(smithing::isTemplateIngredient),
+                        takes(smithing::isBaseIngredient), takes(smithing::isAdditionIngredient));
+                if (parts.stream().anyMatch(List::isEmpty)) {
+                    findings.putIfAbsent(id.toString(), "has an ingredient nothing satisfies");
+                    continue;
+                }
+                samples.add(new Sample(entry, new SmithingRecipeInput(parts.get(0).getFirst(), parts.get(1).getFirst(),
+                        parts.get(2).getFirst())));
+                for (int i = 0; everyChoice && i < 3; i++) {
+                    for (ItemStack other : parts.get(i).subList(1, parts.get(i).size())) {
+                        ItemStack[] three = {parts.get(0).getFirst(), parts.get(1).getFirst(), parts.get(2).getFirst()};
+                        three[i] = other;
+                        samples.add(new Sample(entry, new SmithingRecipeInput(three[0], three[1], three[2])));
+                    }
+                }
             } else if (recipe instanceof AbstractCookingRecipe || recipe instanceof SingleItemRecipe
                     || recipe instanceof DecarboxylatingRecipe || recipe instanceof PressingRecipe
                     || recipe instanceof InfusingRecipe) {
@@ -949,6 +970,17 @@ public final class SweepGameTest {
         // An Ingredient over a tag nobody filled shows a barrier ("Empty Tag"), which is no choice.
         return Arrays.stream(ingredient.getItems()).filter(stack -> !stack.is(Items.BARRIER))
                 .limit(CHOICES).map(stack -> new ItemStack(stack.getItem())).toList();
+    }
+
+    /** Every item a smithing slot's test takes, or the empty slot when it takes no item and nothing. */
+    private static List<ItemStack> takes(Predicate<ItemStack> slot) {
+        List<ItemStack> out = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            ItemStack stack = new ItemStack(item);
+            if (!stack.isEmpty() && slot.test(stack) && out.size() < CHOICES) out.add(stack);
+        }
+        if (out.isEmpty() && slot.test(ItemStack.EMPTY)) out.add(ItemStack.EMPTY);
+        return out;
     }
 
     /** The grid made of each slot's first choice, and with {@code everyChoice} a grid per other choice. */
@@ -978,6 +1010,17 @@ public final class SweepGameTest {
     private static RecipeInput stacked(RecipeInput input) {
         if (input instanceof SingleRecipeInput single) {
             return single.item().getMaxStackSize() > 1 ? new SingleRecipeInput(single.item().copyWithCount(2)) : null;
+        }
+        if (input instanceof SmithingRecipeInput smithing) {
+            ItemStack[] three = {smithing.template(), smithing.base(), smithing.addition()};
+            boolean any = false;
+            for (int i = 0; i < 3; i++) {
+                if (!three[i].isEmpty() && three[i].getMaxStackSize() > 1) {
+                    three[i] = three[i].copyWithCount(2);
+                    any = true;
+                }
+            }
+            return any ? new SmithingRecipeInput(three[0], three[1], three[2]) : null;
         }
         CraftingInput grid = (CraftingInput) input;
         boolean any = false;

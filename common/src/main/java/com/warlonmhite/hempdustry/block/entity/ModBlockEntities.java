@@ -59,12 +59,12 @@ public class ModBlockEntities {
                     ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "plant_record"),
                     BlockEntityType.Builder.of(PlantRecordBlockEntity::new, ModCrops.blocks()).build(null));
 
-    // A placed Stash Jar's contents, one type for the three jars.
+    // A placed Stash Jar's contents, one type for every jar.
     public static final BlockEntityType<StashJarBlockEntity> STASH_JAR =
             Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
                     ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_jar"),
                     BlockEntityType.Builder.of(StashJarBlockEntity::new,
-                            ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR).build(null));
+                            ModBlocks.STASH_JARS.toArray(Block[]::new)).build(null));
 
     // A Sifting Box's batch: what its levels are made of (see SiftingBoxBlockEntity).
     public static final BlockEntityType<SiftingBoxBlockEntity> SIFTING_BOX =
