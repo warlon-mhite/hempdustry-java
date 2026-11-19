@@ -104,6 +104,7 @@ public final class HempdustryGameTests {
             StampedMatterGameTest.class,
             StashJarGameTest.class,
             StrictDataGameTest.class,
+            StashPuffGameTest.class,
             StrainOverridesGameTest.class,
             SweepGameTest.class,
             TagBackedBehaviourGameTest.class,
