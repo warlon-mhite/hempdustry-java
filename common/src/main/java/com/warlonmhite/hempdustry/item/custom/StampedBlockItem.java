@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.item.custom;
 
+import com.warlonmhite.hempdustry.strain.internal.Bands;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.warlonmhite.hempdustry.block.custom.ChemotypeBlocks;
 import java.util.List;
 import com.warlonmhite.hempdustry.block.custom.HempLeavesBlock;
@@ -25,12 +28,12 @@ public class StampedBlockItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, 
                                 List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(ChemotypeBlocks.ofBlockItem(stack).tooltipLine());
-        if (HempLeavesBlock.markOfBlockItem(stack).marksLeaf()) {
-            tooltip.add(PotencyBand.HIGH.tooltipLine());
+        tooltip.add(Chemotypes.tooltipLine(ChemotypeBlocks.ofBlockItem(stack)));
+        if (Bands.marksLeaf(HempLeavesBlock.markOfBlockItem(stack))) {
+            tooltip.add(Bands.tooltipLine(PotencyBand.HIGH));
         }
         if (TierBlocks.holdsTier(stack)) {
-            tooltip.add(TierBlocks.ofBlockItem(stack).tooltipLine());
+            tooltip.add(Tiers.tooltipLine(TierBlocks.ofBlockItem(stack)));
         }
         super.appendHoverText(stack, context, tooltip, flag);
     }
