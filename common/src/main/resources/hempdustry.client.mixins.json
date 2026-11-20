@@ -6,9 +6,14 @@
 	"refmap": "hempdustry.refmap.json",
 	"client": [
 		"DrawContextMixin",
+		"HumanoidModelMixin",
+		"ItemInHandLayerMixin",
+		"ItemInHandRendererMixin",
 		"ItemRendererMixin",
 		"LlamaDecorFeatureRendererMixin",
-		"ModelPredicateProviderRegistryAccessor"
+		"ModelPredicateProviderRegistryAccessor",
+		"PlayerModelMixin",
+		"PlayerRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

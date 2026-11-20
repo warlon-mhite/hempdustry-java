@@ -41,3 +41,10 @@ accessible field net/minecraft/world/entity/monster/Strider FOOD_ITEMS Lnet/mine
 mutable field net/minecraft/world/entity/monster/Strider FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
 accessible field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
 mutable field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+
+# Forge's network sends a gesture to each player tracking an entity whose client took the channel,
+# asking each first, from vanilla's own table of trackers, private on 1.20.1. (Fabric's goes through
+# Fabric API's lookup.)
+accessible field net/minecraft/server/level/ChunkMap entityMap Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+accessible class net/minecraft/server/level/ChunkMap$TrackedEntity
+accessible field net/minecraft/server/level/ChunkMap$TrackedEntity seenBy Ljava/util/Set;

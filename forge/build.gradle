@@ -126,6 +126,11 @@ dependencies {
 	compileOnly "me.shedaniel.cloth:basic-math:${basic_math_version}"
 	modCompileOnly("dev.architectury:architectury-forge:${architectury_version}") { transitive = false }
 
+	// The animation mods' APIs, for common's client/anim/compat (compile-only).
+	modCompileOnly "maven.modrinth:not-enough-animations:${nea_forge_version}"
+	modCompileOnly "maven.modrinth:entity-model-features:${emf_forge_version}"
+	modCompileOnly "maven.modrinth:entitytexturefeatures:${etf_forge_version}"
+
 	// One viewer at a time, as on Fabric:
 	//   ./gradlew :forge:runClient                  # EMI on the runtime (default)
 	//   ./gradlew :forge:runClient -Pviewer=jei     # JEI instead

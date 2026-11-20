@@ -316,7 +316,7 @@ public final class CherryWineGameTest {
         ModComponents.CHARGES.set(pipe, DeviceType.PIPE.builtInBowl().hits());
         player.setItemInHand(InteractionHand.MAIN_HAND, pipe);
         player.getCooldowns().removeCooldown(ModItems.WOODEN_PIPE);
-        player.gameMode.useItem(player, world, pipe, InteractionHand.MAIN_HAND);
+        Players.smoke(player, InteractionHand.MAIN_HAND);
     }
 
     private static com.google.gson.JsonElement encode(ServerLevel world, ResourceLocation key) {

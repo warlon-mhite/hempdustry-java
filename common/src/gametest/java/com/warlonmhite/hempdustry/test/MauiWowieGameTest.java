@@ -593,7 +593,7 @@ public final class MauiWowieGameTest {
         ModComponents.CHARGES.set(pipe, DeviceType.PIPE.builtInBowl().hits());
         smoker.setItemInHand(InteractionHand.MAIN_HAND, pipe);
         smoker.getCooldowns().removeCooldown(ModItems.WOODEN_PIPE);
-        smoker.gameMode.useItem(smoker, smoker.level(), pipe, InteractionHand.MAIN_HAND);
+        Players.smoke(smoker, InteractionHand.MAIN_HAND);
     }
 
     private static MobEffectInstance find(List<MobEffectInstance> effects, net.minecraft.world.effect.MobEffect effect) {

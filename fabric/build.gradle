@@ -63,6 +63,15 @@ dependencies {
 	modCompileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}"
 	compileOnly "me.shedaniel.cloth:basic-math:${basic_math_version}"
 	modCompileOnly "dev.architectury:architectury-fabric:${architectury_version}"
+	// The animation mods' APIs, for common's client/anim/compat, compile-only. Their Forge builds, as they
+	// are: their Fabric builds for 1.20.1 were made with a newer Loom than this one (1.15), which this Loom
+	// refuses to remap. Forge's names on 1.20.1 are Mojang's for every class and differ only in members, and
+	// what the mod calls is the mods' own API, whose names are the same in both builds. The shipped jar is
+	// remapped as a whole, so its calls into the mods name Minecraft's types in intermediary, as the mods'
+	// Fabric builds do.
+	compileOnly "maven.modrinth:not-enough-animations:${nea_forge_version}"
+	compileOnly "maven.modrinth:entity-model-features:${emf_forge_version}"
+	compileOnly "maven.modrinth:entitytexturefeatures:${etf_forge_version}"
 
 	// ONE VIEWER AT A TIME IN DEV, and this is not a preference -- it is the only way to test JEI.
 	//

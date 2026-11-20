@@ -48,6 +48,13 @@ dependencies {
 	// What REI's API names without bringing along -- see gradle.properties.
 	compileOnly "me.shedaniel.cloth:basic-math:${basic_math_version}"
 	modCompileOnly("dev.architectury:architectury-forge:${architectury_version}") { transitive = false }
+
+	// The animation mods' APIs (client/anim/compat), compile-only as the viewers are: a player with
+	// neither never loads a line of it. Their Forge builds here, for REI's reason above, remapped from
+	// Forge's names into Mojang's: common speaks Mojang's names, and the Fabric jars speak intermediary.
+	modCompileOnly "maven.modrinth:not-enough-animations:${nea_forge_version}"
+	modCompileOnly "maven.modrinth:entity-model-features:${emf_forge_version}"
+	modCompileOnly "maven.modrinth:entitytexturefeatures:${etf_forge_version}"
 }
 
 // What the loaders' projects take from here: the sources, and the resources -- hand-written and

@@ -48,6 +48,7 @@ public final class HempdustryForge {
 
     public HempdustryForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ForgeNetwork.register();
         ForgeRegistration registration = (ForgeRegistration) Services.REGISTRATION;
         // Forge asks for the datapack registries before any registry event.
         modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> {

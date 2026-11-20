@@ -42,7 +42,7 @@ public final class ModItemProperties {
     public static final ResourceLocation STRAIN = new ResourceLocation(Hempdustry.MOD_ID, "strain");
     /** 1 while this stack is the one being drawn on, as the bow's {@code pulling}. */
     public static final ResourceLocation DRAWING = new ResourceLocation(Hempdustry.MOD_ID, "drawing");
-    /** How far into a bong's draw, 0 to 1 — the bow's {@code pull}, against the draw's own length. */
+    /** How far into a draw, 0 to 1 — the bow's {@code pull}, against the draw's own length: a bong's stages, a spliff's and a pipe's ember. */
     public static final ResourceLocation DRAW = new ResourceLocation(Hempdustry.MOD_ID, "draw");
 
     /**

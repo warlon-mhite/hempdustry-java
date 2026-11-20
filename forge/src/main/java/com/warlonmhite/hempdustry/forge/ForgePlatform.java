@@ -26,6 +26,11 @@ public final class ForgePlatform implements Platform {
     }
 
     @Override
+    public boolean isModLoaded(String id) {
+        return ModList.get().isLoaded(id);
+    }
+
+    @Override
     public Path configDir() {
         return FMLPaths.CONFIGDIR.get();
     }

@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.LootDataType;
 import com.google.gson.JsonObject;
-import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.BeldiaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
@@ -24,7 +23,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -372,7 +370,7 @@ public final class BeldiaGameTest {
         ModComponents.CHARGES.set(pipe, DeviceType.PIPE.builtInBowl().hits());
         player.setItemInHand(InteractionHand.MAIN_HAND, pipe);
         player.getCooldowns().removeCooldown(ModItems.WOODEN_PIPE);
-        player.gameMode.useItem(player, world, pipe, InteractionHand.MAIN_HAND);
+        Players.smoke(player, InteractionHand.MAIN_HAND);
     }
 
     private static BlockState ripe(Block crop) {

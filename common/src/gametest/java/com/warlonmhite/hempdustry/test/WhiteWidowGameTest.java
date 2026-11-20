@@ -125,7 +125,7 @@ public final class WhiteWidowGameTest {
         ModComponents.CHARGES.set(pipe, DeviceType.PIPE.builtInBowl().hits());
         smoker.setItemInHand(InteractionHand.MAIN_HAND, pipe);
         smoker.getCooldowns().removeCooldown(ModItems.WOODEN_PIPE);
-        smoker.gameMode.useItem(smoker, world, pipe, InteractionHand.MAIN_HAND);
+        Players.smoke(smoker, InteractionHand.MAIN_HAND);
         for (net.minecraft.world.effect.MobEffect effect : List.of(MobEffects.HEALTH_BOOST, MobEffects.HUNGER, MobEffects.UNLUCK)) {
             context.assertTrue(smoker.hasEffect(effect), "a White Widow pipe gave no " + net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect));
         }

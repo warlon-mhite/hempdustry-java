@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hempdustry:item/beldia_spliff",
+    "layer1": "hempdustry:item/spliff_load",
+    "layer2": "hempdustry:item/spliff_ember_1"
+  }
+}
