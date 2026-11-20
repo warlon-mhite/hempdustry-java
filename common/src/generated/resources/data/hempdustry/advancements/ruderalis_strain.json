@@ -1,0 +1,39 @@
+{
+  "parent": "hempdustry:kif_country",
+  "criteria": {
+    "has_ruderalis_buds": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:ruderalis_buds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.ruderalis_strain.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "hempdustry:ruderalis_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.ruderalis_strain.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_ruderalis_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

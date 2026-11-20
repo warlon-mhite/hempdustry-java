@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "has_buds": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "hempdustry:buds"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "minecraft:textures/block/farmland_moist.png",
+    "description": {
+      "translate": "advancements.hempdustry.strain_gauge.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "hempdustry:sativa_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.strain_gauge.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

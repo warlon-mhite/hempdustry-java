@@ -1,0 +1,39 @@
+{
+  "parent": "hempdustry:strain_gauge",
+  "criteria": {
+    "has_warped_kush_buds": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:warped_kush_buds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.warped_kush_strain.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "hempdustry:warped_kush_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.warped_kush_strain.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_warped_kush_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

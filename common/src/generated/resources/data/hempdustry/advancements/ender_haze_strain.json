@@ -1,0 +1,39 @@
+{
+  "parent": "hempdustry:crimson_strain",
+  "criteria": {
+    "has_ender_haze_buds": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:ender_haze_buds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.ender_haze_strain.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "hempdustry:ender_haze_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.ender_haze_strain.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_ender_haze_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

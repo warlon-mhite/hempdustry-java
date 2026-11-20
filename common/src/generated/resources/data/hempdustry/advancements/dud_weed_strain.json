@@ -1,0 +1,39 @@
+{
+  "parent": "hempdustry:ruderalis_strain",
+  "criteria": {
+    "has_dud_weed_buds": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:dud_weed_buds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.dud_weed_strain.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "hempdustry:dud_weed_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.dud_weed_strain.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_dud_weed_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

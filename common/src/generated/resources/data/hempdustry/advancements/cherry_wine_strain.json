@@ -1,0 +1,39 @@
+{
+  "parent": "hempdustry:strain_gauge",
+  "criteria": {
+    "has_cherry_wine_buds": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:cherry_wine_buds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.cherry_wine_strain.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "hempdustry:cherry_wine_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.cherry_wine_strain.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_cherry_wine_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

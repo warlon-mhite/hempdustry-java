@@ -1,0 +1,39 @@
+{
+  "parent": "hempdustry:white_widow_strain",
+  "criteria": {
+    "has_maui_wowie_buds": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:maui_wowie_buds"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.maui_wowie_strain.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "hempdustry:maui_wowie_buds"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.hempdustry.maui_wowie_strain.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_maui_wowie_buds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
