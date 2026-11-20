@@ -32,6 +32,7 @@ import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.client.render.HempBoatEntityRenderer;
 import com.warlonmhite.hempdustry.client.render.HempBedBlockEntityRenderer;
 import com.warlonmhite.hempdustry.client.render.HempPressBlockEntityRenderer;
+import com.warlonmhite.hempdustry.client.render.StashJarLidRenderer;
 import com.warlonmhite.hempdustry.client.render.CompositeItemModel;
 import com.warlonmhite.hempdustry.client.render.FlipFlopsModel;
 import com.warlonmhite.hempdustry.client.render.HempBeanieRenderer;
@@ -138,6 +139,10 @@ public class HempdustryClient {
         client.extraModels(HempPressBlockEntityRenderer.PARTS);
         client.extraModels(ModItems.bongs().stream().map(ModItemProperties::inHandModel).toList());
         client.extraModels(List.of(HempBeanieRenderer.BAND, HempBeanieRenderer.CROWN));
+        // A Stash Jar's lid lifts when a hand opens the jar, so a renderer draws it rather than the block
+        // model, from lid models no block state names either.
+        client.blockEntityRenderer(ModBlockEntities.STASH_JAR, StashJarLidRenderer::new);
+        client.extraModels(StashJarLidRenderer.LIDS);
         // The press's icon is its four part models at rest, put together as it bakes -- the
         // composite item model the 1.21.11 build names in data. Its own model, which parents the
         // frame's, gives the display transforms.
