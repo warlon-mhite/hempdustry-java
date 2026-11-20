@@ -1,5 +1,9 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.resources.RegistryOps;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Bands;
+import com.google.gson.JsonParser;
 import com.warlonmhite.hempdustry.balance.EdibleBundle;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.ChemotypeBlocks;
@@ -80,18 +84,18 @@ public final class StampedMatterGameTest {
         }
         // The default stamped on a plain stack. (A raw component set writes the tag here: with no
         // prototype there is nothing to fold the default into, so the mod writes through stamp.)
-        ItemStack set = Chemotype.stamp(new ItemStack(ModItems.KIEF), Chemotype.THC_DOMINANT);
+        ItemStack set = Chemotypes.stamp(new ItemStack(ModItems.KIEF), Chemotype.THC_DOMINANT);
         context.assertTrue(!set.hasTag(), "kief set to THC-dominant carries " + set.getTag());
 
         // Stamped one way and back: nothing left behind, not even an empty tag.
-        ItemStack leaf = PotencyBand.stamp(Chemotype.stamp(new ItemStack(ModItems.HEMP_LEAF), Chemotype.CBD_DOMINANT), PotencyBand.HIGH);
-        Chemotype.stamp(leaf, Chemotype.THC_DOMINANT);
-        PotencyBand.stamp(leaf, PotencyBand.MID);
+        ItemStack leaf = Bands.stamp(Chemotypes.stamp(new ItemStack(ModItems.HEMP_LEAF), Chemotype.CBD_DOMINANT), PotencyBand.HIGH);
+        Chemotypes.stamp(leaf, Chemotype.THC_DOMINANT);
+        Bands.stamp(leaf, PotencyBand.MID);
         context.assertTrue(!leaf.hasTag(), "a leaf stamped and unstamped carries " + leaf.getTag());
-        ItemStack bud = PotencyBand.stamp(PotencyBand.stamp(new ItemStack(ModItems.INDICA_BUDS), PotencyBand.HIGH), PotencyBand.MID);
+        ItemStack bud = Bands.stamp(Bands.stamp(new ItemStack(ModItems.INDICA_BUDS), PotencyBand.HIGH), PotencyBand.MID);
         context.assertTrue(!bud.hasTag(), "a bud banded and unbanded carries " + bud.getTag());
         // An item that never carries a band still writes nothing for mid.
-        ItemStack decarb = PotencyBand.stamp(new ItemStack(ModItems.DECARBOXYLATED_HEMP), PotencyBand.MID);
+        ItemStack decarb = Bands.stamp(new ItemStack(ModItems.DECARBOXYLATED_HEMP), PotencyBand.MID);
         context.assertTrue(!decarb.hasTag(), "mid on decarboxylated hemp wrote " + decarb.getTag());
         // A bud and a seed never carry a chemotype: their strain is their chemotype.
         context.assertTrue(!ModComponents.CHEMOTYPE.has(new ItemStack(ModItems.BELDIA_BUDS))
@@ -143,12 +147,12 @@ public final class StampedMatterGameTest {
     public static void bhangRefusesHempWithoutThcOrCbd(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         for (Chemotype chemotype : Chemotype.values()) {
-            ItemStack hemp = Chemotype.stamp(new ItemStack(ModItems.DECARBOXYLATED_HEMP), chemotype);
+            ItemStack hemp = Chemotypes.stamp(new ItemStack(ModItems.DECARBOXYLATED_HEMP), chemotype);
             CraftingInput grid = CraftingInput.of(2, 2, List.of(hemp, hemp.copy(), new ItemStack(Items.MILK_BUCKET),
                     new ItemStack(Items.SUGAR)));
             ItemStack bhang = world.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, world)
                     .map(recipe -> recipe.assemble(grid, world.registryAccess())).orElse(ItemStack.EMPTY);
-            context.assertTrue(bhang.is(ModItems.BHANG_BUCKET) == chemotype.infusable(),
+            context.assertTrue(bhang.is(ModItems.BHANG_BUCKET) == Chemotypes.infusable(chemotype),
                     "two " + chemotype + " decarboxylated hemp and milk made " + bhang);
         }
         context.succeed();
@@ -175,9 +179,9 @@ public final class StampedMatterGameTest {
             context.assertTrue(smelting.getIngredients().get(0).getItems().length == 1,
                     recipe.getId() + " takes more than its own bud, so its result cannot say its chemotype");
             ItemStack copied = smelting.template();
-            context.assertTrue(copied.is(ModItems.SCORCHED_HEMP) && Chemotype.of(copied) == strain.value().chemotype(),
+            context.assertTrue(copied.is(ModItems.SCORCHED_HEMP) && Chemotype.of(copied) == strain.value().traits().chemotype(),
                     recipe.getId() + "'s own result is " + Chemotype.of(copied) + " scorched hemp, the bud is "
-                            + strain.value().chemotype());
+                            + strain.value().traits().chemotype());
             context.assertTrue(ItemStack.isSameItemSameTags(copied, smelting.assemble(input, world.registryAccess())),
                     recipe.getId() + "'s assembled result differs from its own");
             seen++;

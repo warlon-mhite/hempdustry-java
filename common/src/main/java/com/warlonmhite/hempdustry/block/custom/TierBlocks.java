@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;

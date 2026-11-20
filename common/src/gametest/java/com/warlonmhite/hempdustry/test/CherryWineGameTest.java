@@ -1,6 +1,8 @@
 package com.warlonmhite.hempdustry.test;
 
 import net.minecraft.world.level.storage.loot.LootDataType;
+import com.warlonmhite.hempdustry.strain.internal.Dosing;
+import java.util.function.Predicate;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
@@ -116,9 +118,9 @@ public final class CherryWineGameTest {
     public static void cherryWineSmokesCbdOnly(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         Holder<Strain> cherryWine = strain(world, ModStrains.CHERRY_WINE);
-        context.assertTrue(cherryWine.value().chemotype() == Chemotype.CBD_DOMINANT, "Cherry Wine is not CBD-dominant");
+        context.assertTrue(cherryWine.value().traits().chemotype() == Chemotype.CBD_DOMINANT, "Cherry Wine is not CBD-dominant");
         SmokeContents one = SmokeContents.of(cherryWine, 1);
-        Line.equal(context, one.thcDose(), 0, "a Cherry Wine bud's THC dose");
+        Line.equal(context, Dosing.thcDose(one), 0, "a Cherry Wine bud's THC dose");
 
         ServerPlayer smoker = Players.survival(context);
         smoke(smoker, world, cherryWine);

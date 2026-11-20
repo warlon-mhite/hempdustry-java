@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.datagen;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import java.util.LinkedHashMap;
 import com.google.gson.JsonObject;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.custom.Quality;
@@ -557,14 +558,14 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // would be a page in a viewer that the machine refuses.
         for (ResourceKey<Strain> key : ModStrains.BUILT_IN) {
             Strain strain = strains.getOrThrow(key).value();
-            if (strain.wildFlower().isEmpty() || !strain.chemotype().infusable()) {
+            if (strain.wildFlower().isEmpty() || !Chemotypes.infusable(strain.traits().chemotype())) {
                 continue;
             }
             // A mid bud's worth is the strain's potency base (4 for every strain the mod ships,
             // Ruderalis included), read off the strain at the oven so the bowl and the oven share one
             // number; the count written here is what a viewer or another mod reading the file sees. A
             // bud's band moves it at the oven, on top.
-            ItemStack budResult = new ItemStack(ModItems.DECARBOXYLATED_HEMP, strain.potency().base());
+            ItemStack budResult = new ItemStack(ModItems.DECARBOXYLATED_HEMP, strain.traits().potency().base());
             RecipeExport.machine(exporter, ModRecipes.DECARBOXYLATING,
                     id("decarboxylating/" + BuiltInRegistries.ITEM.getKey(strain.buds()).getPath()), json -> {
                         json.addProperty("count_from_strain", true);
@@ -619,7 +620,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         for (ResourceKey<Strain> key : ModStrains.BUILT_IN) {
             Strain strain = strains.getOrThrow(key).value();
             if (strain.wildFlower().isPresent()) {
-                offerScorching(exporter, strain.buds(), strain.chemotype());
+                offerScorching(exporter, strain.buds(), strain.traits().chemotype());
             }
         }
 
@@ -1221,7 +1222,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .rewards(AdvancementRewards.Builder.recipe(recipeId))
                 .requirements(net.minecraft.advancements.RequirementsStrategy.OR);
         RecipeExport.cooking(exporter, ModRecipes.STAMPED_SMELTING, recipeId, Ingredient.of(bud),
-                Chemotype.stamp(new ItemStack(ModItems.SCORCHED_HEMP), chemotype), 0.1F, 200, unlock, "misc");
+                Chemotypes.stamp(new ItemStack(ModItems.SCORCHED_HEMP), chemotype), 0.1F, 200, unlock, "misc");
     }
 
     /**

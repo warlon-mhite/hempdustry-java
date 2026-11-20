@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.advancement;
 
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.strain.internal.Dosing;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.Strain;
@@ -98,7 +99,7 @@ public class SmokeCriterion extends SimpleCriterionTrigger<SmokeCriterion.Condit
                 return false;
             }
             if (thcDose.isPresent() && !thcDose.get().matches(
-                    ModComponents.SMOKE_CONTENTS.getOrDefault(stack, SmokeContents.EMPTY).thcDose())) {
+                    Dosing.thcDose(ModComponents.SMOKE_CONTENTS.getOrDefault(stack, SmokeContents.EMPTY)))) {
                 return false;
             }
             if (strain.isPresent() && ModComponents.SMOKE_CONTENTS.getOrDefault(stack, SmokeContents.EMPTY)

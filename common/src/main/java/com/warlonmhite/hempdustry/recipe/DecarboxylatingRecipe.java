@@ -76,7 +76,7 @@ public record DecarboxylatingRecipe(ResourceLocation id, Ingredient ingredient, 
     private static Optional<Integer> strainBase(Item item, HolderLookup.Provider registries) {
         return Strain.fromBuds(registries, item)
                 .filter(strain -> strain.value().wildFlower().isPresent())
-                .map(strain -> strain.value().potency().base());
+                .map(strain -> strain.value().traits().potency().base());
     }
 
     /**

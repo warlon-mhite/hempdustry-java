@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.Hempdustry;
 import java.util.ArrayList;
 import com.warlonmhite.hempdustry.strain.Chemotype;
@@ -159,7 +160,7 @@ public class ModLootEntryTypes {
             }
             if (spoiled > 0) {
                 // Spoiled bud is still its plant's matter: schwag from a CBD plant is CBD schwag.
-                lootConsumer.accept(Chemotype.stamp(new ItemStack(into, spoiled),
+                lootConsumer.accept(Chemotypes.stamp(new ItemStack(into, spoiled),
                         Chemotype.ofMatter(stack, context.getLevel().registryAccess())));
                 stack.shrink(spoiled);
             }

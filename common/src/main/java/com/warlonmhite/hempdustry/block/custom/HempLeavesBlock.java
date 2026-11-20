@@ -1,6 +1,8 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import net.minecraft.world.level.BlockGetter;
+import com.warlonmhite.hempdustry.strain.internal.Bands;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +51,7 @@ public class HempLeavesBlock extends StampedBlock {
 
     /** Marks a block item to place high or not; unmarked writes nothing, so it stacks with 2.1's. */
     public static ItemStack markBlockItem(ItemStack stack, PotencyBand band) {
-        if (band.marksLeaf()) {
+        if (Bands.marksLeaf(band)) {
             stack.getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG).putString(HIGH_POTENCY.getName(), "true");
             return stack;
         }

@@ -2,6 +2,9 @@ package com.warlonmhite.hempdustry.item.custom;
 
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.Level;
+import com.warlonmhite.hempdustry.strain.internal.Bands;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Chemotype;
@@ -32,18 +35,18 @@ public class StampedItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
         appendStamp(stack, tooltip);
         if (this instanceof Resin) {
-            tooltip.add(BudTier.of(stack).tooltipLine());
+            tooltip.add(Tiers.tooltipLine(BudTier.of(stack)));
         }
         super.appendHoverText(stack, context, tooltip, flag);
     }
 
     /** The chemotype's line, and a leaf's band: what every piece of stamped matter's tooltip says. */
     static void appendStamp(ItemStack stack, List<Component> tooltip) {
-        tooltip.add(Chemotype.of(stack).tooltipLine());
+        tooltip.add(Chemotypes.tooltipLine(Chemotype.of(stack)));
         // A leaf of a high or extra-high plant: its one mark. Nothing else stamped carries a band, and
         // a stack naming mid is no mark either, so the question is the value, never whether it is there.
         if (PotencyBand.of(stack) != PotencyBand.MID) {
-            tooltip.add(PotencyBand.of(stack).tooltipLine());
+            tooltip.add(Bands.tooltipLine(PotencyBand.of(stack)));
         }
     }
 
@@ -85,7 +88,7 @@ public class StampedItem extends Item {
 
         @Override
         public Rarity getRarity(ItemStack stack) {
-            return BudTier.of(stack).rarity(super.getRarity(stack));
+            return Tiers.rarity(BudTier.of(stack), super.getRarity(stack));
         }
     }
 }
