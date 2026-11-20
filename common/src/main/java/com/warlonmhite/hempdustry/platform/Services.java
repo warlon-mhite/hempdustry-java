@@ -19,6 +19,7 @@ public final class Services {
     public static final ItemTransfer TRANSFER = load(ItemTransfer.class);
     public static final PlayerData PLAYER_DATA = load(PlayerData.class);
     public static final AddonEvents ADDON_EVENTS = load(AddonEvents.class);
+    public static final Network NETWORK = load(Network.class);
 
     private Services() {
     }

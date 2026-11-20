@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.neoforge;
 
+import com.warlonmhite.hempdustry.network.PlayerGesture;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -42,6 +44,11 @@ public final class HempdustryNeoForge {
             }
         });
         modBus.addListener(BlockEntityTypeAddBlocksEvent.class, registration::onAddBlocks);
+        // Optional, so a connection without the channel is not refused for it; NeoForgeNetwork never sends there.
+        // The handler is the client's (NeoForgeNetwork.onGesture), run on the client's main thread.
+        modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
+                .playToClient(PlayerGesture.TYPE, PlayerGesture.CODEC,
+                        (payload, context) -> NeoForgeNetwork.onGesture.accept(payload)));
         modBus.addListener(RegisterCapabilitiesEvent.class, HempdustryNeoForge::exposeContainers);
         modBus.addListener(GatherDataEvent.class, NeoForgeData::gather);
     }

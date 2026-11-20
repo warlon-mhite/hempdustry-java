@@ -2,8 +2,53 @@
   "parent": "minecraft:item/generated",
   "overrides": [
     {
+      "model": "hempdustry:item/spliff_tinted_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_indica",
       "predicate": {
+        "hempdustry:strain": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_indica_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_indica_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_indica_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 1
       }
     },
@@ -14,8 +59,56 @@
       }
     },
     {
+      "model": "hempdustry:item/spliff_sativa_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 2
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_sativa_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 2
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_sativa_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 2
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_tinted",
       "predicate": {
+        "hempdustry:strain": 3
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 3
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 3
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 3
       }
     },
@@ -26,8 +119,56 @@
       }
     },
     {
+      "model": "hempdustry:item/spliff_beldia_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 7
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_beldia_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 7
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_beldia_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 7
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_warped_kush",
       "predicate": {
+        "hempdustry:strain": 8
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_warped_kush_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 8
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_warped_kush_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 8
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_warped_kush_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 8
       }
     },
@@ -38,8 +179,56 @@
       }
     },
     {
+      "model": "hempdustry:item/spliff_ruderalis_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 9
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_ruderalis_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 9
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_ruderalis_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 9
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_crimson",
       "predicate": {
+        "hempdustry:strain": 10
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_crimson_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 10
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_crimson_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 10
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_crimson_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 10
       }
     },
@@ -50,8 +239,56 @@
       }
     },
     {
+      "model": "hempdustry:item/spliff_ender_haze_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 11
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_ender_haze_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 11
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_ender_haze_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 11
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_cherry_wine",
       "predicate": {
+        "hempdustry:strain": 12
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_cherry_wine_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 12
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_cherry_wine_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 12
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_cherry_wine_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 12
       }
     },
@@ -62,8 +299,56 @@
       }
     },
     {
+      "model": "hempdustry:item/spliff_white_widow_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 13
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_white_widow_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 13
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_white_widow_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 13
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_dud_weed",
       "predicate": {
+        "hempdustry:strain": 14
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_dud_weed_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 14
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_dud_weed_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 14
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_dud_weed_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 14
       }
     },
@@ -74,14 +359,86 @@
       }
     },
     {
+      "model": "hempdustry:item/spliff_echo_og_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 15
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_echo_og_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 15
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_echo_og_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 15
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_maui_wowie",
       "predicate": {
         "hempdustry:strain": 16
       }
     },
     {
+      "model": "hempdustry:item/spliff_maui_wowie_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 16
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_maui_wowie_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 16
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_maui_wowie_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 16
+      }
+    },
+    {
       "model": "hempdustry:item/spliff_tinted",
       "predicate": {
+        "hempdustry:strain": 17
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 17
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:strain": 17
+      }
+    },
+    {
+      "model": "hempdustry:item/spliff_tinted_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
         "hempdustry:strain": 17
       }
     }

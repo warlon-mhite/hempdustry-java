@@ -223,9 +223,23 @@ public class ModModelProvider extends FabricModelProvider {
             }
         }
         spliffOverrides.sort(Comparator.comparingDouble(override -> override.predicates().get(STRAIN_PREDICATE).doubleValue()));
+        // The ember, on every look a spliff has: the tinted one's stages (the base model's too, which is
+        // the same picture), and each bespoke art's own. Each override is followed by its stages, and the
+        // base's come first, so the last match is the strain's look at the stage the draw has reached.
+        withEmber(itemModelGenerator, "spliff", spliffTinted, texture(ModStrains.id(plantStrains.get(0)) + "_spliff"),
+                texture("spliff_load"));
+        for (ResourceKey<Strain> strain : plantStrains) {
+            withEmber(itemModelGenerator, "spliff", spliffModel(strain), texture(ModStrains.id(strain) + "_spliff"),
+                    texture("spliff_load"));
+        }
+        List<ModelOverride> spliffDrawn = new ArrayList<>(emberOverrides(spliffTinted));
+        for (ModelOverride override : spliffOverrides) {
+            spliffDrawn.add(override);
+            spliffDrawn.addAll(emberOverrides(override.model(), STRAIN_PREDICATE, override.predicates().get(STRAIN_PREDICATE)));
+        }
         uploadTintable(itemModelGenerator, ModelLocationUtils.getModelLocation(ModItems.SPLIFF),
                 texture(ModStrains.id(plantStrains.get(0)) + "_spliff"),
-                texture("spliff_load"), spliffOverrides);
+                texture("spliff_load"), spliffDrawn);
 
         // The devices share one packed texture, which they always did. The override is on "packed at
         // all", so giving a strain its own packed art later is one more entry here — keyed on
@@ -350,8 +364,14 @@ public class ModModelProvider extends FabricModelProvider {
         ResourceLocation packedModel = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "item/" + packedModelName);
         ModelTemplates.TWO_LAYERED_ITEM.create(packedModel,
                 TextureMapping.layered(texture(art), texture(loadTexture)), generator.output);
-        uploadWithOverrides(generator, ModelLocationUtils.getModelLocation(item),
-                texture(art), List.of(new ModelOverride(PACKED_PREDICATE, 1, packedModel)));
+        List<ModelOverride> flat = new ArrayList<>();
+        flat.add(new ModelOverride(PACKED_PREDICATE, 1, packedModel));
+        if (item == ModItems.WOODEN_PIPE) {
+            // Only a packed pipe is drawn, so its ember stages are the packed model's.
+            withEmber(generator, "pipe", packedModel, texture(art), texture(loadTexture));
+            flat.addAll(emberOverrides(packedModel, PACKED_PREDICATE, 1));
+        }
+        uploadWithOverrides(generator, ModelLocationUtils.getModelLocation(item), texture(art), flat);
         String name = BuiltInRegistries.ITEM.getKey(item).getPath();
         if (!ModBlocks.DEVICE_BLOCKS.containsKey(name)) {
             return;
@@ -374,6 +394,47 @@ public class ModModelProvider extends FabricModelProvider {
         }
         uploadParented(generator, ModItemProperties.inHandModel(item),
                 ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "block/" + name), overrides);
+    }
+
+    /** The ember's stages: an overlay at a quarter, a half and three quarters of the draw. */
+    private static final int EMBER_STAGES = 3;
+
+    /**
+     * {@code model} with its lit end brightening over a draw: an overlay at a quarter, a half and
+     * three quarters of it ({@code item/<name>_ember_1..3}), the bow's pulling grammar again, as the
+     * bong's draw stages are. Nothing over it while it is not being drawn.
+     *
+     * <p>A model here cannot lay one model over another, so each stage is the drawn model again with
+     * the overlay as its third layer, {@code <model>_ember_<stage>}, which {@link #emberOverrides} switches
+     * to. Third, so no tint reaches it ({@link ModItemProperties#LOAD_TINT_INDEX} is the second): the load
+     * mask stays under it as the second layer, and the overlay covers the mask's pixels, so a model with no
+     * load of its own (a strain's bespoke spliff) looks the same with it.
+     */
+    private static void withEmber(ItemModelGenerators generator, String name, ResourceLocation model,
+                                  ResourceLocation art, ResourceLocation load) {
+        for (int stage = 1; stage <= EMBER_STAGES; stage++) {
+            ModelTemplates.THREE_LAYERED_ITEM.create(model.withSuffix("_ember_" + stage),
+                    TextureMapping.layered(art, load, texture(name + "_ember_" + stage)), generator.output);
+        }
+    }
+
+    /**
+     * The overrides that put {@code model}'s ember stages ({@link #withEmber}) on while it is drawn: each
+     * holds what {@code model}'s own override holds ({@code when}, property and threshold pairs), and
+     * the draw's fraction, the bong's {@link ModItemProperties#DRAW}. Listed right after that override,
+     * since the last matching one wins.
+     */
+    private static List<ModelOverride> emberOverrides(ResourceLocation model, Object... when) {
+        List<ModelOverride> stages = new ArrayList<>(EMBER_STAGES);
+        for (int stage = 1; stage <= EMBER_STAGES; stage++) {
+            Object[] predicates = java.util.Arrays.copyOf(when, when.length + 4);
+            predicates[when.length] = ModItemProperties.DRAWING;
+            predicates[when.length + 1] = 1;
+            predicates[when.length + 2] = ModItemProperties.DRAW;
+            predicates[when.length + 3] = stage / (EMBER_STAGES + 1f);
+            stages.add(ModelOverride.of(model.withSuffix("_ember_" + stage), predicates));
+        }
+        return stages;
     }
 
     // The placed bong, hand-written once as block/bong_template.json and re-textured per glass.

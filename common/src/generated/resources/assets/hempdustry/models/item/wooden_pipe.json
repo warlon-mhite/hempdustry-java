@@ -6,6 +6,30 @@
       "predicate": {
         "hempdustry:packed": 1
       }
+    },
+    {
+      "model": "hempdustry:item/packed_pipe_ember_1",
+      "predicate": {
+        "hempdustry:draw": 0.25,
+        "hempdustry:drawing": 1,
+        "hempdustry:packed": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/packed_pipe_ember_2",
+      "predicate": {
+        "hempdustry:draw": 0.5,
+        "hempdustry:drawing": 1,
+        "hempdustry:packed": 1
+      }
+    },
+    {
+      "model": "hempdustry:item/packed_pipe_ember_3",
+      "predicate": {
+        "hempdustry:draw": 0.75,
+        "hempdustry:drawing": 1,
+        "hempdustry:packed": 1
+      }
     }
   ],
   "textures": {

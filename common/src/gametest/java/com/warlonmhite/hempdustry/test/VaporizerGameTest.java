@@ -264,7 +264,7 @@ public final class VaporizerGameTest {
             player.getCooldowns().removeCooldown(device);
         }
         player.getCooldowns().removeCooldown(ModItems.SPLIFF);
-        player.gameMode.useItem(player, world, player.getItemInHand(hand), hand);
+        Players.smoke(player, hand);
     }
 
     /** A 3x3 grid holding the device and {@code budCount} buds, as the crafting table would. */

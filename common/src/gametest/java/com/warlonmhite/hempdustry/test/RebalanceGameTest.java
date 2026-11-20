@@ -347,10 +347,7 @@ public final class RebalanceGameTest {
     private static void smoke(GameTestHelper context, ServerPlayer player, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         stack.getItem().use(context.getLevel(), player, InteractionHand.MAIN_HAND);
-        // A bong's hit lands at the end of its draw, not on the click: finish the draw.
-        if (stack.getUseDuration(player) > 0) {
-            stack.getItem().finishUsingItem(stack, context.getLevel(), player);
-        }
+        Players.finishDraw(player);
     }
 
     private static void smokeUntilClean(GameTestHelper context, ServerPlayer player, Item device,
