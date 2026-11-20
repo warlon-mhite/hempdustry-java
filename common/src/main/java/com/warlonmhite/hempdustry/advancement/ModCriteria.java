@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.advancement;
 
 import com.warlonmhite.hempdustry.Hempdustry;
+import net.minecraft.advancements.critereon.ItemSubPredicate;
 import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +38,15 @@ public class ModCriteria {
             BuiltInRegistries.TRIGGER_TYPES,
             ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "hush_avoided_vibration"),
             new PlayerTrigger());
+
+    /**
+     * What a Stash Jar holds, as an item predicate reads it: vanilla's {@code bundle_contents} predicate in the
+     * jar's terms ({@link StashContentsPredicate}). Apothecary asks it for a jar holding each strain's buds.
+     */
+    public static final ItemSubPredicate.Type<StashContentsPredicate> STASH_CONTENTS = Registry.register(
+            BuiltInRegistries.ITEM_SUB_PREDICATE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_contents"),
+            new ItemSubPredicate.Type<>(StashContentsPredicate.CODEC));
 
     public static void registerCriteria() {
         Hempdustry.LOGGER.info("Registering Advancement Criteria for " + Hempdustry.MOD_ID);
