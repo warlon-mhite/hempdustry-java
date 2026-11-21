@@ -6,6 +6,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.api.AfterEatEvent;
@@ -14,9 +17,7 @@ import com.warlonmhite.hempdustry.api.AfterSmokeEvent;
 import com.warlonmhite.hempdustry.api.AllowSmokeEvent;
 import com.warlonmhite.hempdustry.test.TestPlatform;
 import net.minecraft.resources.RegistryDataLoader;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -140,5 +141,22 @@ public final class NeoForgeTestPlatform implements TestPlatform {
     private static int simulatedInsert(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
         IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
         return stack.getCount() - handler.insertItem(handler.getSlots() - 1, stack.copy(), true).getCount();
+    }
+
+    @Override
+    public int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort) {
+        // A bottle is a third of NeoForge's thousand-millibucket bucket; three ask for the whole bucket. This version's
+        // handlers have no transaction: a rolled-back move is a simulated one.
+        int asked = bottles >= 3 ? 1000 * (bottles / 3) : bottles * 333;
+        long taken = 0;
+        for (int i = 0; i < lookups; i++) {
+            IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+            if (handler == null) {
+                return -1;
+            }
+            taken += handler.drain(new FluidStack(Fluids.WATER, asked),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
+        }
+        return (int) (taken * 3 / 1000);
     }
 }
