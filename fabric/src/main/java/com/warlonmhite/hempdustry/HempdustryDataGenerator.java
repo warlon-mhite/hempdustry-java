@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.strain.internal.Terpenes;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
 import com.warlonmhite.hempdustry.balance.EdibleBundle;
 import com.warlonmhite.hempdustry.balance.GreenOut;
+import com.warlonmhite.hempdustry.balance.GrowClimate;
 import com.warlonmhite.hempdustry.datagen.*;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
@@ -45,6 +46,7 @@ public class HempdustryDataGenerator implements DataGeneratorEntrypoint {
 		registryBuilder.add(DeviceStats.REGISTRY_KEY, DeviceStats::bootstrap);
 		registryBuilder.add(EdibleBundle.REGISTRY_KEY, EdibleBundle::bootstrap);
 		registryBuilder.add(GreenOut.REGISTRY_KEY, GreenOut::bootstrap);
+		registryBuilder.add(GrowClimate.REGISTRY_KEY, GrowClimate::bootstrap);
 		registryBuilder.add(Registries.CONFIGURED_FEATURE, ModConfiguredFeatures::bootstrap);
 		registryBuilder.add(Registries.PLACED_FEATURE, ModPlacedFeatures::bootstrap);
 	}
