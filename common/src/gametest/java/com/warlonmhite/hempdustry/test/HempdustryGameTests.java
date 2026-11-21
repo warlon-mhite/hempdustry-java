@@ -341,6 +341,7 @@ public final class HempdustryGameTests {
         register("a_dehumidifier_fills_from_the_plants_it_dries", GrowClimateGameTest::aDehumidifierFillsFromThePlantsItDries);
         register("a_dehumidifier_empties_as_a_cauldron_does", GrowClimateGameTest::aDehumidifierEmptiesAsACauldronDoes);
         register("a_pipe_takes_a_dehumidifiers_water", GrowClimateGameTest::aPipeTakesADehumidifiersWater);
+        register("a_dispenser_with_shears_trims_hemp", GrowClimateGameTest::aDispenserWithShearsTrimsHemp);
         register("the_resistance_spread_is_the_agreed_table", ResistanceGameTest::theResistanceSpreadIsTheAgreedTable);
         register("every_strain_carries_its_resistance_profile", ResistanceGameTest::everyStrainCarriesItsResistanceProfile);
         register("a_plant_rolls_its_resistances_at_planting", ResistanceGameTest::aPlantRollsItsResistancesAtPlanting);
