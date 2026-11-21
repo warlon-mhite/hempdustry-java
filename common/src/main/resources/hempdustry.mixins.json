@@ -14,6 +14,8 @@
 		"GoatBreedsOnHempLeafMixin",
 		"GoatFoodMixin",
 		"HoglinFoodMixin",
+		"LivingEntityVisibilityMixin",
+		"PlayerSmellMixin",
 		"PointOfInterestTypesAccessor",
 		"ReloadableServerResourcesMixin",
 		"Schema1460Mixin",
@@ -24,6 +26,7 @@
 		"SculkBlockMixin",
 		"SniffingMixin",
 		"SpongeBlockMixin",
+		"TargetGoalMixin",
 		"VibrationListenerMixin",
 		"VillagerSeedPickupMixin",
 		"WorldGenRegionMixin"
