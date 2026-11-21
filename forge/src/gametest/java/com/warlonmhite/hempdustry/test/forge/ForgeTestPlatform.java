@@ -15,6 +15,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.api.AfterEatEvent;
 import com.warlonmhite.hempdustry.api.AfterInfuseEvent;
@@ -23,7 +27,6 @@ import com.warlonmhite.hempdustry.api.AllowSmokeEvent;
 import com.warlonmhite.hempdustry.test.TestPlatform;
 import com.google.gson.JsonElement;
 import net.minecraft.resources.RegistryDataLoader;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -146,5 +149,24 @@ public final class ForgeTestPlatform implements TestPlatform {
         IItemHandler handler = level.getBlockEntity(pos).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
                 .orElseThrow(() -> new IllegalStateException("no item handler at " + pos));
         return stack.getCount() - handler.insertItem(handler.getSlots() - 1, stack.copy(), true).getCount();
+    }
+
+    @Override
+    public int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort) {
+        // A bottle is a third of Forge's thousand-millibucket bucket; three ask for the whole bucket. This version's
+        // handlers have no transaction: a rolled-back move is a simulated one.
+        int asked = bottles >= 3 ? 1000 * (bottles / 3) : bottles * 333;
+        long taken = 0;
+        for (int i = 0; i < lookups; i++) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            IFluidHandler handler = blockEntity == null ? null
+                    : blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null);
+            if (handler == null) {
+                return -1;
+            }
+            taken += handler.drain(new FluidStack(Fluids.WATER, asked),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
+        }
+        return (int) (taken * 3 / 1000);
     }
 }

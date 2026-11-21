@@ -9,9 +9,7 @@ import com.google.gson.JsonElement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.RegistryDataLoader;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -169,4 +167,12 @@ public interface TestPlatform {
      */
     int[] insertThroughTwoLookupsAndAbort(ServerLevel level, BlockPos pos, Direction side, ItemStack first,
                                           ItemStack second, boolean nested);
+
+    /**
+     * Takes water out of the fluid storage the block at {@code pos} exposes on {@code side}, through the loader's own
+     * fluid API: {@code lookups} lookups in one root transaction, each asking for {@code bottles} bottles' worth (a
+     * third of a bucket each; three is a whole bucket on any loader), then commits, or rolls back if {@code abort}.
+     * Answers the water taken in all, in bottles, or -1 when nothing there exposes a fluid storage.
+     */
+    int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort);
 }

@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.forge;
 
+import com.warlonmhite.hempdustry.block.entity.custom.DehumidifierBlockEntity;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import java.util.List;
 import java.util.ArrayList;
@@ -45,6 +47,7 @@ import java.util.Map;
 @Mod(Hempdustry.MOD_ID)
 public final class HempdustryForge {
     private static final ResourceLocation ITEM_HANDLER = new ResourceLocation(Hempdustry.MOD_ID, "items");
+    private static final ResourceLocation FLUID_HANDLER = new ResourceLocation(Hempdustry.MOD_ID, "fluids");
 
     public HempdustryForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -102,6 +105,18 @@ public final class HempdustryForge {
         BlockEntity blockEntity = event.getObject();
         ResourceLocation type = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
         if (type == null || !type.getNamespace().equals(Hempdustry.MOD_ID)) {
+            return;
+        }
+        if (blockEntity instanceof DehumidifierBlockEntity tank) {
+            // A Dehumidifier's tank gives its water to a pipe, as a water cauldron does.
+            LazyOptional<IFluidHandler> handler = LazyOptional.of(() -> tank.transferHandler(ForgeDehumidifierHandler::new));
+            event.addCapability(FLUID_HANDLER, new ICapabilityProvider() {
+                @Override
+                public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
+                    return capability == ForgeCapabilities.FLUID_HANDLER ? handler.cast() : LazyOptional.empty();
+                }
+            });
+            event.addListener(handler::invalidate);
             return;
         }
         ItemHandlers handlers;
