@@ -203,7 +203,8 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.HEMP_PRESS)
                 .add(ModBlocks.GROW_LAMP)
                 .add(ModBlocks.GROW_POT)
-                .add(ModBlocks.HYDRO_TRAY);
+                .add(ModBlocks.HYDRO_TRAY)
+                .add(ModBlocks.GROW_FAN);
 
         getOrCreateTagBuilder(ModTags.Blocks.GROW_LAMPS).add(ModBlocks.GROW_LAMP);
         // Empty on purpose, so the file exists for a datapack or an addon crop to join: see Mildew.

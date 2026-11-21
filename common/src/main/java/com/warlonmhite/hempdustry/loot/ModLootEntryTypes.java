@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
@@ -51,6 +52,10 @@ public class ModLootEntryTypes {
     /** {@code hempdustry:roll_genetics}: a bud found as loot rolls a grown bud's band, tier and resin from its strain. */
     public static final LootItemFunctionType<RollGeneticsFunction> ROLL_GENETICS = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
             ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "roll_genetics"), new LootItemFunctionType<>(RollGeneticsFunction.CODEC));
+
+    /** {@code hempdustry:ventilated}: a ripe plant that grew in a Grow Fan's wind; its table pays it a stem more. */
+    public static final LootItemConditionType VENTILATED = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "ventilated"), new LootItemConditionType(VentilatedCondition.CODEC));
 
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
