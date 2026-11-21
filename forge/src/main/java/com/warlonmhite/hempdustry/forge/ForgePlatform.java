@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.forge;
 
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.EnderMan;
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -98,5 +99,10 @@ public final class ForgePlatform implements Platform {
             }
             return sum;
         }
+    }
+
+    @Override
+    public Biome.ClimateSettings climateOf(Biome biome) {
+        return biome.getModifiedClimateSettings();
     }
 }

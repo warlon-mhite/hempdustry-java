@@ -48,3 +48,9 @@ mutable field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecr
 accessible field net/minecraft/server/level/ChunkMap entityMap Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
 accessible class net/minecraft/server/level/ChunkMap$TrackedEntity
 accessible field net/minecraft/server/level/ChunkMap$TrackedEntity seenBy Ljava/util/Set;
+
+# A biome's rainfall, which the grow climate reads (a swamp is damp, a desert dry): vanilla keeps the
+# climate private and gives only the temperature a getter. Forge reads its own modified copy through a
+# getter instead, so its access transformer opens the class only (the field must stay private there).
+accessible class net/minecraft/world/level/biome/Biome$ClimateSettings
+accessible field net/minecraft/world/level/biome/Biome climateSettings Lnet/minecraft/world/level/biome/Biome$ClimateSettings;
