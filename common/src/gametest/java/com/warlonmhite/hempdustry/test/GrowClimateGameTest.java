@@ -1,5 +1,12 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.Unpooled;
+import com.warlonmhite.hempdustry.particle.ModParticles;
+import com.warlonmhite.hempdustry.particle.FanPuffOption;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.StringReader;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.ModDispenserBehaviors;
@@ -14,7 +21,11 @@ import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -26,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -142,6 +154,130 @@ public final class GrowClimateGameTest {
         fan(context, at, facing, face, true);
         context.assertTrue(Climate.ventilated(context.getLevel(), root) == expected, "a running fan " + face + " at "
                 + at.subtract(PLANT) + " from the root, blowing " + facing + (expected ? ", misses it" : ", reaches it"));
+        clearFan(context, at);
+    }
+
+    /**
+     * A puff reaches a client and a command as it was sent: on this version the particle writes itself to the wire
+     * and to a command's text by hand, so each is read back for a puff of every level direction, at the ends of the
+     * ranges and between, and a command out of range or blowing up is turned down.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY)
+    public static void aFanPuffCrossesTheWireWhole(GameTestHelper context) {
+        String id = String.valueOf(net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.getKey(ModParticles.FAN_PUFF));
+        for (Direction blows : Direction.Plane.HORIZONTAL) {
+            for (float[] at : new float[][]{{0.0F, -16.0F, 0.0F}, {1.0F, 16.0F, 32.0F}, {0.375F, -2.5F, 9.0F}}) {
+                FanPuffOption sent = new FanPuffOption(blows, at[0], at[1], at[2]);
+                FriendlyByteBuf wire = new FriendlyByteBuf(Unpooled.buffer());
+                sent.writeToNetwork(wire);
+                FanPuffOption read = FanPuffOption.DESERIALIZER.fromNetwork(ModParticles.FAN_PUFF, wire);
+                context.assertTrue(read.equals(sent) && wire.readableBytes() == 0,
+                        "a puff " + sent + " came off the wire as " + read + " with " + wire.readableBytes() + " bytes left");
+                String text = sent.writeToString();
+                FanPuffOption typed;
+                try {
+                    StringReader reader = new StringReader(text);
+                    reader.setCursor(text.indexOf(' '));
+                    typed = FanPuffOption.DESERIALIZER.fromCommand(ModParticles.FAN_PUFF, reader);
+                } catch (CommandSyntaxException refused) {
+                    throw new GameTestAssertException("the command " + text + " was turned down: " + refused.getMessage());
+                }
+                context.assertTrue(typed.equals(sent), "the command " + text + " made " + typed);
+            }
+        }
+        for (String wrong : new String[]{" up 0.5 2 9", " north 1.5 2 9", " north 0.5 17 9", " north 0.5 2 33", " sideways 0.5 2 9"}) {
+            boolean refused = false;
+            try {
+                FanPuffOption.DESERIALIZER.fromCommand(ModParticles.FAN_PUFF, new StringReader(wrong));
+            } catch (CommandSyntaxException expected) {
+                refused = true;
+            }
+            context.assertTrue(refused, "the command " + id + wrong + " made a puff");
+        }
+        context.succeed();
+    }
+
+    /**
+     * A running fan's puffs draw the lane its wind reaches, and nothing past it. In every placement, facing every
+     * way, a puff leaves the front of the housing and is gone at the lane's far edge, inside its width. And in a
+     * room, standing, on a wall and hung, blowing west and east: every block a puff passes through past the fan's
+     * own is one a plant rooted there is ventilated in ({@link Climate#ventilated}), and every block of the lane at
+     * the fan's height has a puff pass through it. Every puff the game can pick is walked: the three numbers that
+     * place it at their ends and across their range.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aFansPuffsDrawItsLane(GameTestHelper context) {
+        GrowClimate.Fan lane = GrowClimate.of(context.getLevel().registryAccess()).fan();
+        for (AttachFace face : AttachFace.values()) {
+            for (Direction facing : Direction.Plane.HORIZONTAL) {
+                BlockState state = ModBlocks.GROW_FAN.defaultBlockState().setValue(GrowFanBlock.FACING, facing)
+                        .setValue(GrowFanBlock.FACE, face).setValue(GrowFanBlock.POWERED, true);
+                AABB housing = state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).bounds();
+                Vec3 ahead = Vec3.atLowerCornerOf(facing.getNormal());
+                Vec3 across = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
+                for (double to : new double[] {-1.0, 0.0, 1.0}) {
+                    GrowFanBlock.Puff puff = GrowFanBlock.puff(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, lane,
+                            0.0, 0.0, to);
+                    String where = "a fan " + face + " blowing " + facing + "'s puff to " + to;
+                    context.assertTrue(housing.contains(puff.from().subtract(ahead.scale(0.01)))
+                                    && !housing.contains(puff.from().add(ahead.scale(0.01))),
+                            where + " leaves from " + puff.from() + ", not the front of its housing " + housing);
+                    Vec3 end = puff.from().add(puff.path().offset(puff.path().reach()))
+                            .subtract(Vec3.atCenterOf(BlockPos.ZERO));
+                    double far = end.dot(ahead);
+                    double side = end.dot(across);
+                    context.assertTrue(far > lane.ahead() + 0.4 && far < lane.ahead() + 0.5,
+                            where + " is gone " + far + " blocks ahead of the fan's middle, not at the lane's far edge, "
+                                    + (lane.ahead() + 0.5));
+                    context.assertTrue(Math.abs(side) < lane.side() + 0.5,
+                            where + " ends " + side + " blocks to the side, outside the lane's " + (2 * lane.side() + 1));
+                }
+            }
+        }
+
+        BlockPos west = new BlockPos(12, 3, 3);
+        BlockPos east = new BlockPos(2, 3, 3);
+        for (AttachFace face : AttachFace.values()) {
+            puffsDrawTheLane(context, lane, west, Direction.WEST, face);
+            puffsDrawTheLane(context, lane, east, Direction.EAST, face);
+        }
+        context.succeed();
+    }
+
+    /** The puffs of a running fan at {@code at}, fixed as {@code face} and blowing {@code facing}, draw its lane. */
+    private static void puffsDrawTheLane(GameTestHelper context, GrowClimate.Fan lane, BlockPos at, Direction facing,
+                                         AttachFace face) {
+        ServerLevel world = context.getLevel();
+        fan(context, at, facing, face, true);
+        BlockPos fan = context.absolutePos(at);
+        BlockState state = world.getBlockState(fan);
+        Map<BlockPos, Boolean> ventilated = new HashMap<>();
+        Set<BlockPos> passed = new HashSet<>();
+        double[] ends = {-1.0, 0.0, 1.0};
+        for (double side : ends) {
+            for (double up : ends) {
+                for (int step = -24; step <= 24; step++) {
+                    GrowFanBlock.Puff puff = GrowFanBlock.puff(state, world, fan, lane, side, up, step / 24.0);
+                    for (double travelled = 0.0; travelled <= puff.path().reach(); travelled += 0.05) {
+                        BlockPos in = BlockPos.containing(puff.from().add(puff.path().offset(travelled)));
+                        if (in.equals(fan) || !passed.add(in)) {
+                            continue;
+                        }
+                        boolean reached = ventilated.computeIfAbsent(in, pos -> Climate.ventilated(world, pos));
+                        context.assertTrue(reached, "a fan " + face + " blowing " + facing + " puffs through "
+                                + in.subtract(fan) + " from it, where its wind does not reach");
+                    }
+                }
+            }
+        }
+        Direction across = facing.getClockWise();
+        for (int ahead = 1; ahead <= lane.ahead(); ahead++) {
+            for (int side = -lane.side(); side <= lane.side(); side++) {
+                BlockPos block = fan.relative(facing, ahead).relative(across, side);
+                context.assertTrue(passed.contains(block), "no puff of a fan " + face + " blowing " + facing
+                        + " passes through " + block.subtract(fan) + " from it, in the lane its wind reaches");
+            }
+        }
         clearFan(context, at);
     }
 

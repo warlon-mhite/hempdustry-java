@@ -36,6 +36,18 @@ public class ModParticles {
                 }
             });
 
+    /**
+     * A running Grow Fan's air: a faint puff that leaves the grille and drifts down the lane the fan blows on,
+     * to its far edge ({@link FanPuffOption}). Spawned on the client by the fan, as a damp plant's drips are.
+     */
+    public static final ParticleType<FanPuffOption> FAN_PUFF = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "fan_puff"), new ParticleType<FanPuffOption>(false, FanPuffOption.DESERIALIZER) {
+                @Override
+                public Codec<FanPuffOption> codec() {
+                    return FanPuffOption.CODEC;
+                }
+            });
+
     private static SimpleParticleType registerParticle(String name, SimpleParticleType type) {
         return Registry.register(BuiltInRegistries.PARTICLE_TYPE, new ResourceLocation(Hempdustry.MOD_ID, name), type);
     }
