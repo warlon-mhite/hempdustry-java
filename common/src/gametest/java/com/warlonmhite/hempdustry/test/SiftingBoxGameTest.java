@@ -1,6 +1,10 @@
 package com.warlonmhite.hempdustry.test;
 
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
+import com.warlonmhite.hempdustry.strain.ResinStep;
+import com.warlonmhite.hempdustry.strain.internal.Resins;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DynamicOps;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
@@ -429,10 +433,26 @@ public final class SiftingBoxGameTest {
                 SiftingBoxBlock.Content.PLANT, 1.0F, Optional.empty());
         SiftingRecipe high = new SiftingRecipe(id("b"), Ingredient.of(ModItems.BELDIA_BUDS),
                 SiftingBoxBlock.Content.PLANT, 2.0F, Optional.empty());
-        Line.equal(context, Optional.of(high), SiftingRecipe.pick(List.of(low, high), beldia),
+        net.minecraft.core.HolderLookup.Provider registries = world.registryAccess();
+        Line.equal(context, Optional.of(high), SiftingRecipe.pick(List.of(low, high), beldia, registries),
                 "a bud two recipes name took the one with fewer levels");
-        Line.equal(context, Optional.empty(), SiftingRecipe.pick(List.of(), beldia),
+        Line.equal(context, Optional.empty(), SiftingRecipe.pick(List.of(), beldia, registries),
                 "with no sifting recipe the box still sifts something");
+        // A bud with a resin step ranks the recipes naming it by what it would sieve at by each: under the mod's one
+        // level a step and a pack's flat 1.2, a rich bud (1.25) keeps the mod's, a very low one (0.5) and a bare one (1)
+        // take the pack's.
+        SiftingRecipe stepped = new SiftingRecipe(id("c"), Ingredient.of(ModItems.INDICA_BUDS),
+                SiftingBoxBlock.Content.PLANT, 1.0F, Optional.of(1.0F));
+        SiftingRecipe flat = new SiftingRecipe(id("d"), Ingredient.of(ModItems.INDICA_BUDS),
+                SiftingBoxBlock.Content.PLANT, 1.2F, Optional.empty());
+        Line.equal(context, Optional.of(stepped), SiftingRecipe.pick(List.of(stepped, flat),
+                        Resins.stamp(new ItemStack(ModItems.INDICA_BUDS), ResinStep.RICH), registries),
+                "a rich bud's recipe, of one reading its step and a flat one");
+        Line.equal(context, Optional.of(flat), SiftingRecipe.pick(List.of(stepped, flat),
+                        Resins.stamp(new ItemStack(ModItems.INDICA_BUDS), ResinStep.VERY_LOW), registries),
+                "a very low bud's recipe, of one reading its step and a flat one");
+        Line.equal(context, Optional.of(flat),
+                SiftingRecipe.pick(List.of(stepped, flat), new ItemStack(ModItems.INDICA_BUDS), registries), "a bare bud's recipe, of one reading its step and a flat one");
 
         List<ViewerRecipes.Entry> rows = ViewerRecipes.sifting(world.getRecipeManager(), world.registryAccess()).stream()
                 .filter(row -> Sweep.ours(row.id())).toList();
@@ -441,6 +461,14 @@ public final class SiftingBoxGameTest {
         for (ViewerRecipes.Entry row : rows) {
             Object count = ((TranslatableContents) row.notes().get(0).getContents()).getArgs()[0];
             Line.equal(context, want.get(row.id().toString()).perBatch(), count, row.id() + "'s pieces per batch");
+            // A row whose recipe reads a bud's step tells the stepped buds' own counts, from its resin_levels: about
+            // 4 to 14 at one level a step, the resinous row's very rich dry Beldía included, never its levels' 2 to 8.
+            List<String> resin = row.notes().stream().map(Component::getContents)
+                    .filter(contents -> contents instanceof TranslatableContents translatable
+                            && translatable.getKey().equals("hempdustry.category.sifting.resin"))
+                    .map(contents -> List.of(((TranslatableContents) contents).getArgs()).toString()).toList();
+            Line.equal(context, want.get(row.id().toString()).resinLevels().isPresent() ? List.of("[4, 14]") : List.of(), resin,
+                    row.id() + "'s stepped buds per batch");
         }
         context.succeed();
     }
@@ -453,6 +481,18 @@ public final class SiftingBoxGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void aDatapackSiftingRecipeMovesTheBox(GameTestHelper context) {
         ServerLevel world = context.getLevel();
+        // The pack's dead bush recipe moves the screen no levels, plain or stepped: the box refuses it and says why,
+        // and the viewers give it no row.
+        context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState());
+        Players.Watched watched = Players.watched(context);
+        watched.sent();
+        Players.click(context, watched.player(), BOX, new ItemStack(Items.DEAD_BUSH, 2));
+        Line.equal(context, 0, context.getBlockState(BOX).getValue(SiftingBoxBlock.LEVEL), "a dead bush at no levels moved the screen");
+        context.assertTrue(watched.sent().stream().anyMatch(packet -> packet.toString().contains("hempdustry.sifting_box.too_little_resin")),
+                "a piece at no levels was refused without a word");
+        context.assertFalse(ViewerRecipes.sifting(world.getRecipeManager(), world.registryAccess()).stream().anyMatch(row -> row.id().getPath().endsWith("no_resin")),
+                "a recipe at no levels has a row");
+
         Line.equal(context, 7.0F, SiftingBoxBlock.sieveChance(new ItemStack(Items.WHEAT), world),
                 "the test pack's wheat recipe");
         context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState());
