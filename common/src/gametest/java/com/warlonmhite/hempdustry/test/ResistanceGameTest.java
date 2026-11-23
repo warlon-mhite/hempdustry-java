@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.strain.internal.Hardiness;
 import com.warlonmhite.hempdustry.strain.internal.Rolls;
 import com.google.gson.JsonElement;
@@ -76,13 +77,13 @@ public final class ResistanceGameTest {
         float[] factors = {2.0F, 1.5F, 1.0F, 0.5F, 0.25F};
         int[] lossAges = {3, 3, 4, 4, 4};
         for (Resistance step : Resistance.values()) {
-            context.assertValueEqual(factors[step.ordinal()], Hardiness.factor(step), step + "'s factor");
-            context.assertValueEqual(lossAges[step.ordinal()], Hardiness.lightLossAge(step), step + "'s light loss age");
+            context.assertValueEqual(factors[step.ordinal()], Hardiness.factor(Genetics.BUILT_IN, step), step + "'s factor");
+            context.assertValueEqual(lossAges[step.ordinal()], Hardiness.lightLossAge(Genetics.BUILT_IN, step), step + "'s light loss age");
             context.assertValueEqual(step.ordinal() - 2, step.score(), step + "'s place on the hardiness scale");
         }
-        context.assertValueEqual(2.0F / 3, Hardiness.apply(Resistance.VERY_WEAK, 1.0F / 3), "a very weak plant in a dry bed");
-        context.assertValueEqual(1.0F / 12, Hardiness.apply(Resistance.VERY_RESISTANT, 1.0F / 3), "a very resistant plant in a dry bed");
-        context.assertValueEqual(1.0F, Hardiness.apply(Resistance.VERY_WEAK, 0.75F), "a doubled chance past certain");
+        context.assertValueEqual(2.0F / 3, Hardiness.apply(Genetics.BUILT_IN, Resistance.VERY_WEAK, 1.0F / 3), "a very weak plant in a dry bed");
+        context.assertValueEqual(1.0F / 12, Hardiness.apply(Genetics.BUILT_IN, Resistance.VERY_RESISTANT, 1.0F / 3), "a very resistant plant in a dry bed");
+        context.assertValueEqual(1.0F, Hardiness.apply(Genetics.BUILT_IN, Resistance.VERY_WEAK, 0.75F), "a doubled chance past certain");
 
         int[][] rows = {{60, 25, 15, 0, 0}, {19, 62, 12, 7, 0}, {7, 12, 62, 12, 7}, {0, 7, 12, 62, 19}, {0, 0, 15, 25, 60}};
         for (Resistance step : Resistance.values()) {
@@ -96,18 +97,18 @@ public final class ResistanceGameTest {
                 "an always-neutral phenomenon reads as the spread around neutral, so it would write as one");
 
         // A lost light: a resistant plant ignores it 1 time in 2, a very resistant one 3 in 4; one draw for those, none for the rest.
-        context.assertTrue(Hardiness.ignoresLostLight(Resistance.RESISTANT, decided(0.49F))
-                        && !Hardiness.ignoresLostLight(Resistance.RESISTANT, decided(0.51F))
-                        && Hardiness.ignoresLostLight(Resistance.VERY_RESISTANT, decided(0.74F))
-                        && !Hardiness.ignoresLostLight(Resistance.VERY_RESISTANT, decided(0.76F))
-                        && !Hardiness.ignoresLostLight(Resistance.NEUTRAL, decided(0.0F))
-                        && !Hardiness.ignoresLostLight(Resistance.WEAK, decided(0.0F)),
+        context.assertTrue(Hardiness.ignoresLostLight(Genetics.BUILT_IN, Resistance.RESISTANT, decided(0.49F))
+                        && !Hardiness.ignoresLostLight(Genetics.BUILT_IN, Resistance.RESISTANT, decided(0.51F))
+                        && Hardiness.ignoresLostLight(Genetics.BUILT_IN, Resistance.VERY_RESISTANT, decided(0.74F))
+                        && !Hardiness.ignoresLostLight(Genetics.BUILT_IN, Resistance.VERY_RESISTANT, decided(0.76F))
+                        && !Hardiness.ignoresLostLight(Genetics.BUILT_IN, Resistance.NEUTRAL, decided(0.0F))
+                        && !Hardiness.ignoresLostLight(Genetics.BUILT_IN, Resistance.WEAK, decided(0.0F)),
                 "a lost light is ignored at other odds than resistant 1 in 2, very resistant 3 in 4, nobody else");
         for (Resistance step : Resistance.values()) {
             long seed = new Random(20261113L + step.ordinal()).nextLong();
             RandomSource rolled = RandomSource.create(seed);
             RandomSource counted = RandomSource.create(seed);
-            Hardiness.ignoresLostLight(step, rolled);
+            Hardiness.ignoresLostLight(Genetics.BUILT_IN, step, rolled);
             if (step.compareTo(Resistance.RESISTANT) >= 0) {
                 counted.nextFloat();
             }
