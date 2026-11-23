@@ -106,6 +106,21 @@ public class ModRecipes {
             new PressingRecipe.Serializer());
 
     /**
+     * What the Sifting Box takes and how far each piece moves its screen. The box is a vessel, not a machine,
+     * and has no screen or slot; its rates are recipes so a datapack or a pack script can set them and a
+     * recipe viewer can read them. See {@link SiftingRecipe}.
+     */
+    public static final RecipeType<SiftingRecipe> SIFTING_TYPE = Registry.register(
+            BuiltInRegistries.RECIPE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting"),
+            recipeType("sifting"));
+
+    public static final RecipeSerializer<SiftingRecipe> SIFTING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting"),
+            new SiftingRecipe.Serializer());
+
+    /**
      * A bare {@code RecipeType}, ready to be registered.
      *
      * <p><b>{@code RecipeType.register} cannot be used here</b>: it builds its own id with

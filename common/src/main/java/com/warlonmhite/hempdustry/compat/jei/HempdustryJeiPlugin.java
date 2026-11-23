@@ -129,8 +129,8 @@ public class HempdustryJeiPlugin implements IModPlugin {
         registration.addRecipes(infusing.getRecipeType(), infusing.fitted(ViewerRecipes.infusing(recipes)));
         registration.addRecipes(cauldron.getRecipeType(), cauldron.fitted(ViewerRecipes.cauldron()));
         registration.addRecipes(pressing.getRecipeType(), pressing.fitted(ViewerRecipes.pressing(recipes)));
-        registration.addRecipes(sifting.getRecipeType(), sifting.fitted(ViewerRecipes.sifting(client.level.registryAccess())));
-        registration.addRecipes(iceOLator.getRecipeType(), iceOLator.fitted(ViewerRecipes.iceOLator(client.level.registryAccess())));
+        registration.addRecipes(sifting.getRecipeType(), sifting.fitted(ViewerRecipes.sifting(recipes, client.level.registryAccess())));
+        registration.addRecipes(iceOLator.getRecipeType(), iceOLator.fitted(ViewerRecipes.iceOLator(recipes, client.level.registryAccess())));
         registration.addRecipes(world.getRecipeType(), world.fitted(ViewerRecipes.world(client.level.registryAccess())));
         ViewerRecipes.info(client.level.registryAccess()).forEach((item, text) -> registration.addIngredientInfo(item, text));
 

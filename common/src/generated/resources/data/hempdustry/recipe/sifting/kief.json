@@ -1,0 +1,8 @@
+{
+  "type": "hempdustry:sifting",
+  "ingredient": {
+    "tag": "hempdustry:siftable/kief"
+  },
+  "levels": 0.25,
+  "screen": "kief"
+}

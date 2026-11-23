@@ -1,0 +1,35 @@
+{
+	"keys": [
+		{
+			"name": "ingredient",
+			"role": "input",
+			"type": "ingredient"
+		},
+		{
+			"name": "levels",
+			"role": "input",
+			"type": {
+				"type": "float",
+				"min": 0.0,
+				"max": 7.0
+			}
+		},
+		{
+			"name": "resin_levels",
+			"role": "input",
+			"type": {
+				"type": "float",
+				"min": 0.0,
+				"max": 7.0
+			},
+			"optional": 0.0,
+			"alwaysWrite": false
+		},
+		{
+			"name": "screen",
+			"type": "string",
+			"optional": "plant"
+		}
+	],
+	"unique": ["ingredient"]
+}

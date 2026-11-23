@@ -1,0 +1,9 @@
+{
+  "type": "hempdustry:sifting",
+  "ingredient": {
+    "tag": "hempdustry:siftable/resinous"
+  },
+  "levels": 2.0,
+  "resin_levels": 1.0,
+  "screen": "plant"
+}
