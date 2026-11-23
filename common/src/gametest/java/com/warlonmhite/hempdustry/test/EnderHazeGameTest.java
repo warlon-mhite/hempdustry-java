@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.test;
 
 import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.resources.ResourceLocation;
+import com.warlonmhite.hempdustry.config.ModGameRules;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
@@ -386,6 +387,12 @@ public final class EnderHazeGameTest {
             standRipe(context);
             Players.breakAs(context, player, ROOT);
             context.assertTrue(!calm.isAngryAt(player), "the off switch did not stop the harvest waking the endermen");
+        });
+        GameRuleGameTest.withRule(context, ModGameRules.CREEPERS_SEEK_HEMP, false, () -> {
+            standRipe(context);
+            Players.breakAs(context, player, ROOT);
+            context.assertTrue(!calm.isAngryAt(player),
+                    "the creepers_seek_hemp game rule off did not stop the harvest waking the endermen");
         });
         standRipe(context);
         Players.breakAs(context, player, ROOT);

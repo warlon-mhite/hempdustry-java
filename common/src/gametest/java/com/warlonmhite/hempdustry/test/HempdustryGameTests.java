@@ -75,6 +75,7 @@ public final class HempdustryGameTests {
             FakePlayerUseGameTest.class,
             FrozenSurfaceGameTest.class,
             FurnitureGameTest.class,
+            GameRuleGameTest.class,
             GeneticsGameTest.class,
             GlassBongGameTest.class,
             GrowClimateGameTest.class,
