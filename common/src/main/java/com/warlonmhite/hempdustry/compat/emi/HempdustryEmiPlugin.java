@@ -103,15 +103,16 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         for (ViewerRecipes.Entry entry : ViewerRecipes.pressing(registry.getRecipeManager())) {
             registry.addRecipe(new EntryEmiRecipe(PRESSING, entry));
         }
-        for (ViewerRecipes.Entry entry : ViewerRecipes.sifting()) {
-            registry.addRecipe(new EntryEmiRecipe(SIFTING, entry));
-        }
-        for (ViewerRecipes.Entry entry : ViewerRecipes.iceOLator()) {
-            registry.addRecipe(new EntryEmiRecipe(ICE_O_LATOR, entry));
-        }
         // The oven, In the World, the info pages and packing all read the strain registry, which only a joined world has.
         HolderLookup.Provider registries = registries();
         if (registries != null) {
+            // The sieve and the wash say what a bud's resin does, which is the world's genetics.
+            for (ViewerRecipes.Entry entry : ViewerRecipes.sifting(registries)) {
+                registry.addRecipe(new EntryEmiRecipe(SIFTING, entry));
+            }
+            for (ViewerRecipes.Entry entry : ViewerRecipes.iceOLator(registries)) {
+                registry.addRecipe(new EntryEmiRecipe(ICE_O_LATOR, entry));
+            }
             // The info pages too: the grow gear's reach is the climate's, which is read from the registry.
             ViewerRecipes.info(registries).forEach((item, text) -> registry.addRecipe(new EmiInfoRecipe(
                     List.of(EmiStack.of(item)), List.of(text),

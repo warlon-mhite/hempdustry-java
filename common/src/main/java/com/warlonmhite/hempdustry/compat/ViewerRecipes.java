@@ -8,7 +8,9 @@ import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
+import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.strain.internal.Resins;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.ModCauldronBehaviors;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
@@ -45,6 +47,7 @@ import com.warlonmhite.hempdustry.util.ModTags;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -204,22 +207,22 @@ public final class ViewerRecipes {
      * <p>Two categories rather than one, because <b>the water changes what comes out</b> and a
      * single page could not say that without lying about one of the two.
      */
-    public static List<Entry> sifting() {
+    public static List<Entry> sifting(HolderLookup.Provider registries) {
         return List.of(
-                screen(ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE,
+                screen(registries, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE,
                         ModItems.KIEF, "flower"),
-                screen(ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE,
+                screen(registries, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE,
                         ModItems.KIEF, "resinous"),
-                screen(ModTags.Items.SIFTABLE_TRIM, SiftingBoxBlock.TRIM_CHANCE,
+                screen(registries, ModTags.Items.SIFTABLE_TRIM, SiftingBoxBlock.TRIM_CHANCE,
                         ModItems.KIEF, "trim"),
                 // The re-sift, which is the one row a player will not guess: the same box, a second
                 // pass, and a different product out. Its cost is the whole reason the ice room is
                 // worth building, so it has to be visible rather than discovered.
-                screen(ModTags.Items.SIFTABLE_KIEF, SiftingBoxBlock.KIEF_CHANCE,
+                screen(registries, ModTags.Items.SIFTABLE_KIEF, SiftingBoxBlock.KIEF_CHANCE,
                         ModItems.FILTERED_KIEF, "kief"));
     }
 
-    private static Entry screen(TagKey<Item> input, float chance, Item output, String name) {
+    private static Entry screen(HolderLookup.Provider registries, TagKey<Item> input, float chance, Item output, String name) {
         return new Entry(ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting/" + name),
                 List.of(ofTag(input)),
                 new ItemStack(output, SiftingBoxBlock.YIELD),
@@ -229,7 +232,7 @@ public final class ViewerRecipes {
                                 Math.round(SiftingBoxBlock.FULL_LEVEL / chance)))
                         : List.of(Component.translatable("hempdustry.category.sifting.info",
                                         Math.round(SiftingBoxBlock.FULL_LEVEL / chance)),
-                                Component.translatable("hempdustry.category.sifting.resin")),
+                                sieveResin(Genetics.of(registries))),
                 true);
     }
 
@@ -240,19 +243,49 @@ public final class ViewerRecipes {
      * that showed only "plant in, powder out" would be hiding the one thing a player has to know.
      * The counts are the same arithmetic the block runs: {@code FULL_LEVEL} over the rate.
      */
-    public static List<Entry> iceOLator() {
+    public static List<Entry> iceOLator(HolderLookup.Provider registries) {
         return List.of(
-                wash(Items.BLUE_ICE, SiftingBoxBlock.BLUE_ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
-                wash(Items.PACKED_ICE, SiftingBoxBlock.PACKED_ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
-                wash(Items.ICE, SiftingBoxBlock.ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
+                wash(registries, Items.BLUE_ICE, SiftingBoxBlock.BLUE_ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
+                wash(registries, Items.PACKED_ICE, SiftingBoxBlock.PACKED_ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
+                wash(registries, Items.ICE, SiftingBoxBlock.ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
                 // The same three jackets for resinous buds, so the wash page shows what Beldía costs
                 // rather than leaving it off the page.
-                wash(Items.BLUE_ICE, SiftingBoxBlock.BLUE_ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"),
-                wash(Items.PACKED_ICE, SiftingBoxBlock.PACKED_ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"),
-                wash(Items.ICE, SiftingBoxBlock.ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"));
+                wash(registries, Items.BLUE_ICE, SiftingBoxBlock.BLUE_ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"),
+                wash(registries, Items.PACKED_ICE, SiftingBoxBlock.PACKED_ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"),
+                wash(registries, Items.ICE, SiftingBoxBlock.ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"));
     }
 
-    private static Entry wash(Item jacket, float rate, TagKey<Item> buds, float budChance, String idPrefix) {
+    /**
+     * The sieve pages' resin line: the lowest and the highest factor a bud's resin step gives its rate in
+     * {@code genetics}, the world's, for any texture (×0.5 to ×2 built in), so a datapack that moves the steps moves
+     * the page with them. Both viewers build their pages from here.
+     */
+    public static Component sieveResin(Genetics genetics) {
+        float[] range = Resins.sieveRange(genetics);
+        return Component.translatable("hempdustry.category.sifting.resin", decimal(range[0]), decimal(range[1]));
+    }
+
+    /** The rubbing page's resin line: the worst and the best odds of a charas in {@code genetics} (1 in 8 to 1 in 2). */
+    public static Component rubResin(Genetics genetics) {
+        float[] range = Resins.rubRange(genetics);
+        return Component.translatable("hempdustry.category.world.rubbing.resin",
+                Math.round(1.0F / range[0]), Math.round(1.0F / range[1]));
+    }
+
+    /**
+     * {@code value} to two places as the reader's language writes a decimal ({@code hempdustry.number.decimal}: 0.5 in
+     * English, 0,5 in French), a whole number as it is.
+     */
+    static Object decimal(float value) {
+        int hundredths = Math.round(value * 100.0F);
+        if (hundredths % 100 == 0) {
+            return hundredths / 100;
+        }
+        String fraction = String.format(Locale.ROOT, "%02d", hundredths % 100).replaceAll("0+$", "");
+        return Component.translatable("hempdustry.number.decimal", hundredths / 100, fraction);
+    }
+
+    private static Entry wash(HolderLookup.Provider registries, Item jacket, float rate, TagKey<Item> buds, float budChance, String idPrefix) {
         int budCount = Math.round(SiftingBoxBlock.FULL_LEVEL / (budChance * rate));
         int leaves = Math.round(SiftingBoxBlock.FULL_LEVEL / (SiftingBoxBlock.TRIM_CHANCE * rate));
         return new Entry(ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "ice_o_lator/" + idPrefix + BuiltInRegistries.ITEM.getKey(jacket).getPath()),
@@ -263,7 +296,7 @@ public final class ViewerRecipes {
                 List.of(Component.translatable("hempdustry.category.ice_o_lator.jacket")
                                 .withStyle(ChatFormatting.DARK_GRAY),
                         Component.translatable("hempdustry.category.ice_o_lator.info", budCount, leaves),
-                        Component.translatable("hempdustry.category.sifting.resin")),
+                        sieveResin(Genetics.of(registries))),
                 true);
     }
 
@@ -330,7 +363,7 @@ public final class ViewerRecipes {
                     Component.translatable("hempdustry.category.world.rubbing", Defoliation.CHARAS_CHANCE_ONE_IN),
                     Component.translatable("hempdustry.category.world.rubbing.lamps",
                             Defoliation.CHARAS_CHANCE_ONE_IN_UNDER_LIGHTS),
-                    Component.translatable("hempdustry.category.world.rubbing.resin")));
+                    rubResin(Genetics.of(registries))));
             out.add(inWorld("schwag", List.of(plant), new ItemStack(ModItems.SCHWAG),
                     Component.translatable("hempdustry.category.world.schwag"),
                     Component.translatable("hempdustry.category.world.schwag.fortune")));
