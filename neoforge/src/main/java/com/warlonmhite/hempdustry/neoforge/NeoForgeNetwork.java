@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.neoforge;
 
 import com.warlonmhite.hempdustry.network.PlayerGesture;
+import com.warlonmhite.hempdustry.network.ServerSettings;
 import com.warlonmhite.hempdustry.platform.Network;
 import java.util.function.Consumer;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
@@ -17,6 +18,9 @@ public final class NeoForgeNetwork implements Network {
      */
     public static Consumer<PlayerGesture> onGesture = gesture -> {};
 
+    /** The same for the server's displayed settings: what a client shows is its own half, set by its entry point. */
+    public static Consumer<ServerSettings> onSettings = settings -> {};
+
     @Override
     public void sendToTracking(Entity entity, CustomPacketPayload payload, boolean andSelf) {
         if (!(entity.level() instanceof ServerLevel level)) {
@@ -30,8 +34,15 @@ public final class NeoForgeNetwork implements Network {
                 player.connection.send(new ClientboundCustomPayloadPacket(payload));
             }
         }
-        if (andSelf && entity instanceof ServerPlayer self && hears(self, payload)) {
-            self.connection.send(new ClientboundCustomPayloadPacket(payload));
+        if (andSelf && entity instanceof ServerPlayer self) {
+            sendTo(self, payload);
+        }
+    }
+
+    @Override
+    public void sendTo(ServerPlayer player, CustomPacketPayload payload) {
+        if (hears(player, payload)) {
+            player.connection.send(new ClientboundCustomPayloadPacket(payload));
         }
     }
 

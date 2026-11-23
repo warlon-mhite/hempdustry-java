@@ -3,6 +3,7 @@
 	"package": "com.warlonmhite.hempdustry.mixin.client",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"ClientConfigurationPacketListenerImplMixin",
 		"DrawContextMixin",
 		"HumanoidModelMixin",
 		"ItemInHandLayerMixin",

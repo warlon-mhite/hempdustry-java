@@ -2,6 +2,8 @@ package com.warlonmhite.hempdustry.neoforge.client;
 
 import com.warlonmhite.hempdustry.client.anim.Gestures;
 import com.warlonmhite.hempdustry.neoforge.NeoForgeNetwork;
+import com.warlonmhite.hempdustry.config.ShownConfig;
+import com.warlonmhite.hempdustry.network.ServerSettings;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.item.ModItems;
@@ -29,6 +31,7 @@ public final class HempdustryNeoForgeClient {
         // The player gestures the server sends play on this client; NeoForge 21.1 takes a payload's
         // handler where it is registered, on both sides, so the client hands it its half here.
         NeoForgeNetwork.onGesture = Gestures::receive;
+        NeoForgeNetwork.onSettings = ShownConfig::receive;
         // The flip-flops and the tam are drawn by a layer of the mod's, in place of their armour pieces.
         modBus.addListener(RegisterClientExtensionsEvent.class, event -> {
             event.registerItem(new OutfitExtensions(), ModItems.FLIP_FLOPS, ModItems.HEMP_BEANIE);

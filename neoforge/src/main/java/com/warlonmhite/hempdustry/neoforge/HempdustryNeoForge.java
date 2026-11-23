@@ -1,6 +1,9 @@
 package com.warlonmhite.hempdustry.neoforge;
 
 import com.warlonmhite.hempdustry.network.PlayerGesture;
+import com.warlonmhite.hempdustry.network.ServerSettings;
+import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 
@@ -49,7 +52,17 @@ public final class HempdustryNeoForge {
         // The handler is the client's (NeoForgeNetwork.onGesture), run on the client's main thread.
         modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
                 .playToClient(PlayerGesture.TYPE, PlayerGesture.CODEC,
-                        (payload, context) -> NeoForgeNetwork.onGesture.accept(payload)));
+                        (payload, context) -> NeoForgeNetwork.onGesture.accept(payload))
+                .commonToClient(ServerSettings.TYPE, ServerSettings.CODEC,
+                        (payload, context) -> NeoForgeNetwork.onSettings.accept(payload)));
+        // The server's displayed values go out while the connection is configured, before the recipe viewers build
+        // their pages, and again in play after /hempdustry reload.
+        modBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
+            if (event.getListener().hasChannel(ServerSettings.TYPE)) {
+                event.register(ServerSettings.task(() -> ((ServerConfigurationPacketListenerImpl) event.getListener())
+                        .finishCurrentTask(ServerSettings.CONFIGURATION_STEP)));
+            }
+        });
         modBus.addListener(RegisterCapabilitiesEvent.class, HempdustryNeoForge::exposeContainers);
         modBus.addListener(GatherDataEvent.class, NeoForgeData::gather);
     }
