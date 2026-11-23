@@ -109,13 +109,13 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         for (ViewerRecipes.Entry entry : ViewerRecipes.iceOLator()) {
             registry.addRecipe(new EntryEmiRecipe(ICE_O_LATOR, entry));
         }
-        ViewerRecipes.info().forEach((item, text) -> registry.addRecipe(new EmiInfoRecipe(
-                List.of(EmiStack.of(item)), List.of(text),
-                ViewerRecipes.synthetic(ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "info/" + BuiltInRegistries.ITEM.getKey(item).getPath())))));
-
-        // The oven, In the World and packing all read the strain registry, which only a joined world has.
+        // The oven, In the World, the info pages and packing all read the strain registry, which only a joined world has.
         HolderLookup.Provider registries = registries();
         if (registries != null) {
+            // The info pages too: the grow gear's reach is the climate's, which is read from the registry.
+            ViewerRecipes.info(registries).forEach((item, text) -> registry.addRecipe(new EmiInfoRecipe(
+                    List.of(EmiStack.of(item)), List.of(text),
+                    ViewerRecipes.synthetic(ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "info/" + BuiltInRegistries.ITEM.getKey(item).getPath())))));
             // The oven's pages too: a bud's page shows what its strain pays a mid one.
             for (ViewerRecipes.Entry entry : ViewerRecipes.decarboxylating(registry.getRecipeManager(), registries)) {
                 registry.addRecipe(new EntryEmiRecipe(DECARBOXYLATING, entry));

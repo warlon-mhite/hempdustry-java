@@ -139,7 +139,7 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         add(registry, SIFTING, ViewerRecipes.sifting());
         add(registry, ICE_O_LATOR, ViewerRecipes.iceOLator());
         add(registry, WORLD, ViewerRecipes.world(client.level.registryAccess()));
-        ViewerRecipes.info().forEach((item, text) -> BuiltinClientPlugin.getInstance()
+        ViewerRecipes.info(client.level.registryAccess()).forEach((item, text) -> BuiltinClientPlugin.getInstance()
                 .registerInformation(EntryStacks.of(item), item.getDescription(), lines -> {
                     lines.add(text);
                     return lines;
