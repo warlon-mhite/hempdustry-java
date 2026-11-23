@@ -31,7 +31,7 @@ public final class ModGameRules {
 
     public static final GameRules.Key<GameRules.BooleanValue> EFFECTS = register("effects");
     public static final GameRules.Key<GameRules.BooleanValue> GREEN_OUTS = register("green_outs");
-    public static final GameRules.Key<GameRules.BooleanValue> CREEPERS_SEEK_HEMP = register("creepers_seek_hemp");
+    public static final GameRules.Key<GameRules.BooleanValue> MOBS_DRAWN_TO_HEMP = register("mobs_drawn_to_hemp");
     public static final GameRules.Key<GameRules.BooleanValue> MILDEW = register("mildew");
     public static final GameRules.Key<GameRules.BooleanValue> PLANT_STRESS = register("plant_stress");
 
@@ -48,7 +48,7 @@ public final class ModGameRules {
     public enum Switch {
         EFFECTS("effects.enabled", config -> config.effects().enabled()),
         GREEN_OUTS("effects.greenOut", config -> config.effects().greenOut()),
-        CREEPERS_SEEK_HEMP("world.creepersSeekHemp", config -> config.world().creepersSeekHemp()),
+        MOBS_DRAWN_TO_HEMP("world.creepersSeekHemp", config -> config.world().creepersSeekHemp()),
         MILDEW("world.mildew", config -> config.world().mildew()),
         PLANT_STRESS("world.plantStress", config -> config.world().plantStress());
 
@@ -70,7 +70,7 @@ public final class ModGameRules {
             return switch (this) {
                 case EFFECTS -> ModGameRules.EFFECTS;
                 case GREEN_OUTS -> ModGameRules.GREEN_OUTS;
-                case CREEPERS_SEEK_HEMP -> ModGameRules.CREEPERS_SEEK_HEMP;
+                case MOBS_DRAWN_TO_HEMP -> ModGameRules.MOBS_DRAWN_TO_HEMP;
                 case MILDEW -> ModGameRules.MILDEW;
                 case PLANT_STRESS -> ModGameRules.PLANT_STRESS;
             };
