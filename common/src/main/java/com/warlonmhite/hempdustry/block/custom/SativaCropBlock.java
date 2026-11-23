@@ -300,6 +300,7 @@ public class SativaCropBlock extends CropBlock implements ItemUse, Mildew.Host, 
             Services.PLATFORM.cropGrew(world, pos, state);
         }
         Mildew.randomTick(world, pos, random);
+        PlantStress.randomTick(world, pos, Direction.UP);
     }
 
     /** The divisor in the growth roll; {@link IndustrialHempCropBlock} grows at vanilla's 25. */

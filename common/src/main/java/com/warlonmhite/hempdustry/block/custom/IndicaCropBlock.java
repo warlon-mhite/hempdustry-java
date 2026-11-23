@@ -369,6 +369,7 @@ public class IndicaCropBlock extends CropBlock implements ItemUse, Mildew.Host, 
             Services.PLATFORM.cropGrew(world, pos, state);
         }
         Mildew.randomTick(world, pos, random);
+        PlantStress.randomTick(world, pos, this.growth());
     }
 
     /**
