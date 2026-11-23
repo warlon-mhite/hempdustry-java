@@ -26,7 +26,7 @@ import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.item.ModItemProperties;
-import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.config.ClientConfig;
 
 import com.warlonmhite.hempdustry.client.UpdateChecker;
 import com.warlonmhite.hempdustry.client.particle.AromaParticle;
@@ -75,6 +75,8 @@ public class HempdustryClient {
     /** Everything the client registers, in order; each loader's client entry point calls it once. */
     public static void init() {
         ClientRegistration client = ClientServices.CLIENT;
+        // The game's own preferences first: the update check right below reads them.
+        ClientConfig.load();
         UpdateChecker.init();
 
         client.blockLayer(ModBlocks.HEMP_PLANKS_DOOR, RenderType.cutout());
@@ -397,7 +399,7 @@ public class HempdustryClient {
      */
     private static int biomeTint(int grassColor) {
         return FastColor.ARGB32.lerp(
-                (float) HempdustryConfig.get().client().biomeTintStrength(),
+                (float) ClientConfig.get().biomeTintStrength(),
                 NO_TINT,
                 grassColor);
     }
