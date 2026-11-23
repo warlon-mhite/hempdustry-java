@@ -4,12 +4,12 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"BeeGrowCropsGoalMixin",
-		"CreeperEntityMixin",
 		"DrownedMixin",
 		"EnderManMixin",
 		"ExperienceOrbAccessor",
 		"ItemStackComponentizationFixMixin",
 		"LivingEntityVisibilityMixin",
+		"MobGoalsMixin",
 		"PlayerSmellMixin",
 		"PointOfInterestTypesAccessor",
 		"ReloadableServerRegistriesMixin",
