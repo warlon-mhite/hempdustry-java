@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.world.level.block.SignBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -37,9 +40,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SignBlock;
-import net.minecraft.world.level.block.WallHangingSignBlock;
-import net.minecraft.world.level.block.WallSignBlock;
+import com.warlonmhite.hempdustry.config.ModGameRules;
 
 /**
  * Every string in every lang file is one the game actually asks for — <b>and this test exists
@@ -137,6 +138,12 @@ public final class LangGameTest {
                 read.add("tag.entity_type." + id.getNamespace() + "." + id.getPath().replace('/', '.'));
             }
         });
+
+        // A game rule's name and its description, as the Game Rules screen asks for them.
+        for (ModGameRules.Switch on : ModGameRules.Switch.values()) {
+            read.add(on.rule().getDescriptionId());
+            read.add(on.rule().getDescriptionId() + ".description");
+        }
 
         Set<String> literals = new HashSet<>();
         Set<String> langKeys = new TreeSet<>();
