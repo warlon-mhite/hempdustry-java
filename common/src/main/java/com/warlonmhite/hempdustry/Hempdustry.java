@@ -7,6 +7,7 @@ import com.warlonmhite.hempdustry.balance.DeviceStats;
 import com.warlonmhite.hempdustry.balance.EdibleBundle;
 import com.warlonmhite.hempdustry.balance.GreenOut;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.balance.ModBalance;
 import com.warlonmhite.hempdustry.block.ModBannerPatterns;
 import com.warlonmhite.hempdustry.block.ModBlocks;
@@ -69,6 +70,7 @@ public class Hempdustry {
 		registration.registerSyncedDynamicRegistry(EdibleBundle.REGISTRY_KEY, EdibleBundle.CODEC);
 		registration.registerSyncedDynamicRegistry(GreenOut.REGISTRY_KEY, GreenOut.CODEC);
 		registration.registerSyncedDynamicRegistry(GrowClimate.REGISTRY_KEY, GrowClimate.CODEC);
+		registration.registerSyncedDynamicRegistry(Genetics.REGISTRY_KEY, Genetics.CODEC);
 	}
 
 	/**
