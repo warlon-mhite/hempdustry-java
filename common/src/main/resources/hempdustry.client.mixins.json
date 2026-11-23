@@ -5,6 +5,7 @@
 	"client": [
 		"AbstractContainerScreenMixin",
 		"AvatarRendererMixin",
+		"ClientConfigurationPacketListenerImplMixin",
 		"DrawContextMixin",
 		"ItemInHandRendererMixin",
 		"HumanoidModelMixin",
