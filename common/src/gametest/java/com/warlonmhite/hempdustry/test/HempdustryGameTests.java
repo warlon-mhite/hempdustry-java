@@ -331,6 +331,7 @@ public final class HempdustryGameTests {
         register("kief_and_hash_carry_their_batches_tier", TierGameTest::kiefAndHashCarryTheirBatchesTier);
         register("a_box_from_a_2_1_world_sifts_as_it_did_there", TierGameTest::aBoxFromA21WorldSiftsAsItDidThere);
         register("the_grow_climate_is_the_agreed_one", MildewGameTest::theGrowClimateIsTheAgreedOne);
+        register("a_partial_grow_climate_loads", MildewGameTest::aPartialGrowClimateLoads);
         register("mildew_follows_the_air", MildewGameTest::mildewFollowsTheAir);
         register("mildew_follows_the_damp", MildewGameTest::mildewFollowsTheDamp);
         register("water_and_trims_keep_mildew_off", MildewGameTest::waterAndTrimsKeepMildewOff);
