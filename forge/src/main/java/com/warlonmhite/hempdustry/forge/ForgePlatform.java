@@ -105,4 +105,11 @@ public final class ForgePlatform implements Platform {
     public Biome.ClimateSettings climateOf(Biome biome) {
         return biome.getModifiedClimateSettings();
     }
+
+    @Override
+    public boolean isOwnPack(String packId) {
+        // Forge 47 names a mod's pack after the mod's file: the jar's name, or the source set's folder in a
+        // development run.
+        return ModList.get().getModFileById(Hempdustry.MOD_ID).getFile().getFileName().equals(packId);
+    }
 }

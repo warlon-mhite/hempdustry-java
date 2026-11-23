@@ -63,4 +63,10 @@ public interface Platform {
      * modifier puts its change. Read by the grow climate, which makes a swamp damp and a desert dry.
      */
     Biome.ClimateSettings climateOf(Biome biome);
+
+    /**
+     * Whether the pack {@code packId} names is this mod's own data pack, the one its jar brings: the pack a data
+     * file says it came from ({@code Resource#sourcePackId}), as each loader names a mod's pack.
+     */
+    boolean isOwnPack(String packId);
 }

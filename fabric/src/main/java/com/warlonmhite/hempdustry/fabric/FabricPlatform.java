@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -62,6 +63,12 @@ public final class FabricPlatform implements Platform {
     @Override
     public Biome.ClimateSettings climateOf(Biome biome) {
         return biome.climateSettings;
+    }
+
+    @Override
+    public boolean isOwnPack(String packId) {
+        // Fabric API on this version names each mod's pack by the mod's id.
+        return packId.equals(Hempdustry.MOD_ID);
     }
 
     /** Never made: a crop only for the right to call vanilla's protected growth odds. */
