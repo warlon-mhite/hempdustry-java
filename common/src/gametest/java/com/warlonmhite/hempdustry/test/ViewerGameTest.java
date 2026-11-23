@@ -97,8 +97,8 @@ public final class ViewerGameTest {
                 ViewerRecipes.INFUSING, ViewerRecipes.infusing(world.getRecipeManager()),
                 ViewerRecipes.PRESSING, ViewerRecipes.pressing(world.getRecipeManager()),
                 ViewerRecipes.CAULDRON, ViewerRecipes.cauldron(),
-                ViewerRecipes.SIFTING, ViewerRecipes.sifting(world.registryAccess()),
-                ViewerRecipes.ICE_O_LATOR, ViewerRecipes.iceOLator(world.registryAccess()),
+                ViewerRecipes.SIFTING, ViewerRecipes.sifting(world.getRecipeManager(), world.registryAccess()),
+                ViewerRecipes.ICE_O_LATOR, ViewerRecipes.iceOLator(world.getRecipeManager(), world.registryAccess()),
                 ViewerRecipes.WORLD, ViewerRecipes.world(world.registryAccess()));
         List<String> over = new ArrayList<>();
         int seen = 0;

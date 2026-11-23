@@ -5,6 +5,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
@@ -27,7 +33,9 @@ import net.minecraft.resources.RegistryOps;
  *
  * <p>Swept, not named: every file the mod ships in the four registries a data pack writes (strains, devices,
  * edibles, green-out) has each of its values, at every depth, replaced in turn by a value of another kind, and
- * must then fail to parse. A field added later is held to it the day a shipped file carries it.
+ * must then fail to parse. A field added later is held to it the day a shipped file carries it. The Sifting Box's
+ * recipes are held to the same: their reader is the mod's own here, where vanilla reads a recipe by codec on the
+ * newer versions.
  */
 public class StrictDataGameTest {
 
@@ -37,6 +45,25 @@ public class StrictDataGameTest {
             "device", DeviceStats.CODEC,
             "edible", EdibleBundle.CODEC,
             "green_out", GreenOut.CODEC);
+
+    /**
+     * The Sifting Box's recipes as the recipe manager reads one: its {@code type} names the serializer (a file
+     * whose type is wrong is not this recipe at all), which reads the rest.
+     */
+    private static final Codec<SiftingRecipe> SIFTING = ExtraCodecs.JSON.comapFlatMap(json -> {
+        try {
+            JsonObject object = json.getAsJsonObject();
+            if (!object.has("type") || !object.get("type").isJsonPrimitive()
+                    || !"hempdustry:sifting".equals(object.get("type").getAsString())) {
+                return DataResult.error(() -> "not a hempdustry:sifting recipe");
+            }
+            return DataResult.success(ModRecipes.SIFTING.fromJson(new ResourceLocation(Hempdustry.MOD_ID, "sifting"), object));
+        } catch (RuntimeException e) {
+            return DataResult.error(e::getMessage);
+        }
+    }, recipe -> {
+        throw new UnsupportedOperationException("read only");
+    });
 
     @GameTest(template = HempdustryGameTests.EMPTY)
     public static void aWrongValueInADataFileIsRefused(GameTestHelper context) {
@@ -65,6 +92,9 @@ public class StrictDataGameTest {
 
     /** The codec a file of the mod's data-pack registries is read with, or {@code null} for any other file. */
     private static Codec<?> codecOf(String path) {
+        if (path.startsWith("data/hempdustry/recipes/sifting/") && path.endsWith(".json")) {
+            return SIFTING;
+        }
         for (Map.Entry<String, Codec<?>> folder : FOLDERS.entrySet()) {
             if (path.startsWith("data/hempdustry/hempdustry/" + folder.getKey() + "/") && path.endsWith(".json")) {
                 return folder.getValue();

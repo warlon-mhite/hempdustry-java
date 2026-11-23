@@ -1,0 +1,8 @@
+{
+  "type": "hempdustry:sifting",
+  "ingredient": {
+    "item": "minecraft:wheat"
+  },
+  "screen": "plant",
+  "levels": 7.0
+}

@@ -107,10 +107,10 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         HolderLookup.Provider registries = registries();
         if (registries != null) {
             // The sieve and the wash say what a bud's resin does, which is the world's genetics.
-            for (ViewerRecipes.Entry entry : ViewerRecipes.sifting(registries)) {
+            for (ViewerRecipes.Entry entry : ViewerRecipes.sifting(registry.getRecipeManager(), registries)) {
                 registry.addRecipe(new EntryEmiRecipe(SIFTING, entry));
             }
-            for (ViewerRecipes.Entry entry : ViewerRecipes.iceOLator(registries)) {
+            for (ViewerRecipes.Entry entry : ViewerRecipes.iceOLator(registry.getRecipeManager(), registries)) {
                 registry.addRecipe(new EntryEmiRecipe(ICE_O_LATOR, entry));
             }
             // The info pages too: the grow gear's reach is the climate's, which is read from the registry.

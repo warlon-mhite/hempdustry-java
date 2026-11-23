@@ -1,0 +1,8 @@
+{
+  "type": "hempdustry:sifting",
+  "ingredient": {
+    "tag": "hempdustry:siftable/trim"
+  },
+  "levels": 0.15,
+  "screen": "plant"
+}
