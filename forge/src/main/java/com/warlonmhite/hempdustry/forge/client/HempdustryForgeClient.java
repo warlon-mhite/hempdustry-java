@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.forge.client;
 
+import com.warlonmhite.hempdustry.config.ShownConfig;
 import com.warlonmhite.hempdustry.client.anim.Gestures;
 import com.warlonmhite.hempdustry.forge.ForgeNetwork;
 import com.warlonmhite.hempdustry.forge.ForgeRegistration;
@@ -24,6 +25,7 @@ public final class HempdustryForgeClient {
         // The player gestures the server sends play on this client; a channel's handler is registered
         // with it, on both sides, so the client hands it its half here.
         ForgeNetwork.onGesture = Gestures::receive;
+        ForgeNetwork.onSettings = ShownConfig::receive;
         // The flip-flops and the tam are drawn by a layer of the mod's, in place of their armour pieces.
         modBus.addListener((EntityRenderersEvent.AddLayers event) -> addOutfitLayer(event));
         // A sign draws its wood type's texture, which the client looks up from a table of its own.

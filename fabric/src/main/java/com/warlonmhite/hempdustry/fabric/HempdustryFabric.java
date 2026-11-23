@@ -1,5 +1,11 @@
 package com.warlonmhite.hempdustry.fabric;
 
+import net.minecraft.network.FriendlyByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.network.ServerSettings;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import net.fabricmc.api.ModInitializer;
@@ -13,6 +19,16 @@ public class HempdustryFabric implements ModInitializer {
         Hempdustry.registerDynamicRegistries();
         Hempdustry.init();
         Hempdustry.setup();
+        // The server's displayed values go out while the connection logs in, before the recipe viewers build their
+        // pages (this version has no configuration phase), and again in play after /hempdustry reload. A login
+        // query is always answered, by a client without the mod as not understood; the answer carries nothing.
+        ServerLoginConnectionEvents.QUERY_START.register((handler, server, sender, synchronizer) -> {
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            ServerSettings.of(HempdustryConfig.get()).write(buf);
+            sender.sendPacket(ServerSettings.ID, buf);
+        });
+        ServerLoginNetworking.registerGlobalReceiver(ServerSettings.ID,
+                (server, handler, understood, buf, synchronizer, responseSender) -> { });
         // Every other block entity of the mod is a container, which the transfer API wraps on its own;
         // the Stash Jar is not, so it says what it is.
         ItemStorage.SIDED.registerForBlockEntity((jar, side) -> jar.transferHandler(FabricStashJarStorage::new), ModBlockEntities.STASH_JAR);

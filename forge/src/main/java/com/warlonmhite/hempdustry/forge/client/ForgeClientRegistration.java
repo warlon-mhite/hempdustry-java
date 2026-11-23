@@ -193,4 +193,9 @@ public final class ForgeClientRegistration implements ClientRegistration {
     public void onJoinWorld(Runnable listener) {
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> listener.run());
     }
+
+    @Override
+    public void onLeaveWorld(Runnable listener) {
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> listener.run());
+    }
 }

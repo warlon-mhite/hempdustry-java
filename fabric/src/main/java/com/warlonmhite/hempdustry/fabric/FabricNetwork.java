@@ -14,15 +14,16 @@ public final class FabricNetwork implements Network {
     public void sendToTracking(Entity entity, Payload payload, boolean andSelf) {
         // Fabric's lookup leaves a player out of the players tracking it.
         for (ServerPlayer player : PlayerLookup.tracking(entity)) {
-            send(player, payload);
+            sendTo(player, payload);
         }
         if (andSelf && entity instanceof ServerPlayer self) {
-            send(self, payload);
+            sendTo(self, payload);
         }
     }
 
     /** Only to a client that registered the channel: on this version a client says which it listens on. */
-    private static void send(ServerPlayer player, Payload payload) {
+    @Override
+    public void sendTo(ServerPlayer player, Payload payload) {
         if (ServerPlayNetworking.canSend(player, payload.id())) {
             FriendlyByteBuf buf = PacketByteBufs.create();
             payload.write(buf);

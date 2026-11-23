@@ -1,7 +1,12 @@
 package com.warlonmhite.hempdustry.fabric.client;
 
+import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
 import com.warlonmhite.hempdustry.client.anim.Gestures;
 import com.warlonmhite.hempdustry.network.PlayerGesture;
+import com.warlonmhite.hempdustry.config.ShownConfig;
+import com.warlonmhite.hempdustry.network.ServerSettings;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.warlonmhite.hempdustry.HempdustryClient;
 import com.warlonmhite.hempdustry.block.ModBlocks;
@@ -22,6 +27,13 @@ public class HempdustryFabricClient implements ClientModInitializer {
             PlayerGesture gesture = PlayerGesture.read(buf);
             client.execute(() -> Gestures.receive(gesture));
         });
+        // The server's displayed values, while logging in and again in play; held apart from the client's own file.
+        ClientLoginNetworking.registerGlobalReceiver(ServerSettings.ID, (client, handler, buf, listenerAdder) -> {
+            ShownConfig.receive(ServerSettings.read(buf));
+            return CompletableFuture.completedFuture(PacketByteBufs.empty());
+        });
+        ClientPlayNetworking.registerGlobalReceiver(ServerSettings.ID,
+                (client, handler, buf, sender) -> ShownConfig.receive(ServerSettings.read(buf)));
         // Fabric's armour hook draws the flip-flops in place of the boots layer, and the beanie as a
         // slouchy tam in place of the helmet.
         ArmorRenderer.register(new FlipFlopsRenderer(), ModItems.FLIP_FLOPS);

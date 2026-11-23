@@ -102,6 +102,7 @@ public final class HempdustryGameTests {
             RuderalisGameTest.class,
             SchwagGameTest.class,
             ScorchedHempGameTest.class,
+            ServerSettingsGameTest.class,
             SiftingBoxGameTest.class,
             SmokeUnderWaterGameTest.class,
             StampedMatterGameTest.class,
