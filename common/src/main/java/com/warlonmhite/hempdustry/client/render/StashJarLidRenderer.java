@@ -91,8 +91,11 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
 
     @Override
     public int getViewDistance() {
-        // Twice a chest's 64: a jar without its lid would show from further off than a chest without its own.
-        return 128;
+        // The jar's body is a block model, drawn as far as the chunks are; a lid drawn only to the 64 blocks a block
+        // entity renderer takes by default (BlockEntityRenderer#getViewDistance) left lidless jars past it. A chest
+        // vanishes whole at 64: its renderer draws all of it.
+        Minecraft client = Minecraft.getInstance();
+        return Math.max(64, client.options.getEffectiveRenderDistance() * 16);
     }
 
     /**
