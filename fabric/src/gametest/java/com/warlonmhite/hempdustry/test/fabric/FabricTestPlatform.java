@@ -89,6 +89,27 @@ public final class FabricTestPlatform implements TestPlatform {
     }
 
     @Override
+    public boolean wearOnTheBack(ServerPlayer player, ItemStack stack) {
+        if (!FabricLoader.getInstance().isModLoaded("trinkets")) {
+            return false;
+        }
+        dev.emi.trinkets.api.TrinketsApi.getTrinketComponent(player).orElseThrow()
+                .getInventory().get("chest").get("back").setItem(0, stack);
+        return true;
+    }
+
+    @Override
+    public boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack) {
+        if (!FabricLoader.getInstance().isModLoaded("travelersbackpack")) {
+            return false;
+        }
+        // Straight into the slot: the mod's own equipBackpack takes nothing but its backpacks.
+        ((com.tiviacz.travelersbackpack.component.TravelersBackpackComponent) com.tiviacz.travelersbackpack.component.ComponentUtils
+                .getComponentOptional(player).orElseThrow()).backpack = stack;
+        return true;
+    }
+
+    @Override
     public synchronized AddonProbe addonProbe() {
         if (probe == null) {
             AddonProbe p = new AddonProbe();

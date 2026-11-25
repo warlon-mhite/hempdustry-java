@@ -105,6 +105,11 @@ tasks.named('jar', Jar) {
 	}
 }
 
+// The game tests' own remapped mods (the worn-bag test equips through Curios and Traveler's Backpack): MDG remaps
+// only main's mod* configurations by itself; these make modGametestCompileOnly and modGametestRuntimeOnly.
+obfuscation.createRemappingConfiguration(configurations.gametestCompileOnly)
+obfuscation.createRemappingConfiguration(configurations.gametestRuntimeOnly)
+
 dependencies {
 	// The mixin annotation processor, for the refmap above; MixinExtras, which Forge 47 does not ship,
 	// carried inside the jar (Fabric Loader ships its own).
@@ -130,6 +135,24 @@ dependencies {
 	modCompileOnly "maven.modrinth:not-enough-animations:${nea_forge_version}"
 	modCompileOnly "maven.modrinth:entity-model-features:${emf_forge_version}"
 	modCompileOnly "maven.modrinth:entitytexturefeatures:${etf_forge_version}"
+
+	// The accessory slots a worn backpack is read from (compile-only), for forge/compat: Curios and Traveler's
+	// Backpack's own back slot.
+	modCompileOnly "maven.modrinth:curios:${curios_version}"
+	modCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_forge_version}"
+	// ...and the worn-bag game test equips through them, remapped for the game tests' own source set
+	modGametestCompileOnly "maven.modrinth:curios:${curios_version}"
+	modGametestCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_forge_version}"
+
+	//   ./gradlew :forge:runClient -Pbackpacks          # ...and Curios and Traveler's Backpack
+	//   ./gradlew :forge:runGameTestServer -Pbackpacks  # the game tests with them, so the worn-bag test reads them
+	if (project.hasProperty("backpacks")) {
+		for (def mod : ["maven.modrinth:curios:${curios_version}",
+				"maven.modrinth:travelersbackpack:${travelers_backpack_forge_version}"]) {
+			modRuntimeOnly mod
+			modGametestRuntimeOnly mod
+		}
+	}
 
 	// One viewer at a time, as on Fabric:
 	//   ./gradlew :forge:runClient                  # EMI on the runtime (default)
@@ -184,6 +207,12 @@ def expectedGametestLog = [
 	// the test world is made anew every run, and Forge fills in its per-world config the first time
 	~/\[net\.minecraftforge\.common\.ForgeConfigSpec\/CORE\]: (Configuration file \.\/world\/serverconfig\/forge-server\.toml is not correct\. Correcting|Incorrect key server(\.\w+)? was corrected from null to its default)/,
 ]
+if (project.hasProperty("backpacks")) {
+	expectedGametestLog += [
+		// Curios and Traveler's Backpack fill in their own config files the same way, the world's every run
+		~/\[net\.minecraftforge\.common\.ForgeConfigSpec\/CORE\]: (Configuration file \S*\/(curios|travelersbackpack)-(common|server)\.toml is not correct\. Correcting|Incorrect key \S+ was corrected from null to its default)/,
+	]
+}
 def gametestLog = file('build/gametest/logs/latest.log')
 // Forge 47's test server is the dedicated server's Main with GameTestServer swapped in: it takes its
 // world from server.properties, a normal noise world by default, so the tests ran in deepslate with no

@@ -96,6 +96,27 @@ public final class ForgeTestPlatform implements TestPlatform {
     }
 
     @Override
+    public boolean wearOnTheBack(ServerPlayer player, ItemStack stack) {
+        if (!ModList.get().isLoaded("curios")) {
+            return false;
+        }
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).resolve().orElseThrow()
+                .setEquippedCurio("back", 0, stack);
+        return true;
+    }
+
+    @Override
+    public boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack) {
+        if (!ModList.get().isLoaded("travelersbackpack")) {
+            return false;
+        }
+        // Straight into the slot: the mod's own equipBackpack takes nothing but its backpacks.
+        ((com.tiviacz.travelersbackpack.capability.TravelersBackpackWearable) com.tiviacz.travelersbackpack.capability.CapabilityUtils
+                .getCapability(player).resolve().orElseThrow()).backpack = stack;
+        return true;
+    }
+
+    @Override
     public synchronized AddonProbe addonProbe() {
         if (probe == null) {
             AddonProbe p = new AddonProbe();

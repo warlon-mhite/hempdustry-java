@@ -4,7 +4,10 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.EnderMan;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.forge.compat.CuriosSlots;
+import com.warlonmhite.hempdustry.forge.compat.TravelersBackSlot;
 import com.warlonmhite.hempdustry.platform.Platform;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -18,6 +21,7 @@ import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.IPlantable;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 public final class ForgePlatform implements Platform {
     /** Forge's own form of the stare test's disguise, which asks every mask, and its anger event. */
@@ -112,4 +116,15 @@ public final class ForgePlatform implements Platform {
         // development run.
         return ModList.get().getModFileById(Hempdustry.MOD_ID).getFile().getFileName().equals(packId);
     }
+
+    @Override
+    public void wornAccessories(Player player, Consumer<ItemStack> out) {
+        if (ModList.get().isLoaded("curios")) {
+            CuriosSlots.wornBy(player, out);
+        }
+        if (ModList.get().isLoaded("travelersbackpack")) {
+            TravelersBackSlot.wornBy(player, out);
+        }
+    }
+
 }

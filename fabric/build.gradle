@@ -72,6 +72,28 @@ dependencies {
 	compileOnly "maven.modrinth:not-enough-animations:${nea_forge_version}"
 	compileOnly "maven.modrinth:entity-model-features:${emf_forge_version}"
 	compileOnly "maven.modrinth:entitytexturefeatures:${etf_forge_version}"
+	// The accessory slots a worn backpack is read from, for fabric/compat (compile-only): the Fabric builds, remapped
+	// like the viewers above. Trinkets 3.7 carries Cardinal Components 5.2 inside its jar, and its API extends
+	// that version's ComponentV3, which javac wants to read, and Traveler's Backpack's own slot is one of its entity
+	// components.
+	modCompileOnly "maven.modrinth:trinkets:${trinkets_version}"
+	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
+	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
+	modCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+
+	//   ./gradlew :fabric:runClient -Pbackpacks      # ...and Trinkets with Traveler's Backpack
+	//   ./gradlew :fabric:runGametest -Pbackpacks    # the game tests with them, so the worn-bag test reads them
+	if (project.hasProperty("backpacks")) {
+		modLocalRuntime "maven.modrinth:trinkets:${trinkets_version}"
+		modLocalRuntime "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+		// ...and what the two need: Cardinal Components (inside Trinkets' jar, which a dev run does not open) and,
+		// for Traveler's Backpack, Cloth Config
+		modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-base:5.2.0"
+		modLocalRuntime "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
+		modLocalRuntime("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
+			exclude group: "net.fabricmc.fabric-api"
+		}
+	}
 
 	// ONE VIEWER AT A TIME IN DEV, and this is not a preference -- it is the only way to test JEI.
 	//
@@ -175,6 +197,12 @@ def expectedGametestLog = [
 	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
 	~/\(hempdustry\) Config \S+ was NaN, not a number/,
 ]
+if (project.hasProperty("backpacks")) {
+	expectedGametestLog += [
+		// vanilla's, as Traveler's Backpack builds a block entity type under no name, as it loads
+		~/\(Minecraft\) No data fixer registered for $/,
+	]
+}
 def gametestLog = file("build/gametest/logs/latest.log")
 // Vanilla's test server opens the world it finds in build/gametest and only makes one when there is
 // none, so a world was kept from run to run: mobs and drops an earlier run left stood where a later

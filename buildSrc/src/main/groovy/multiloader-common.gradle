@@ -60,6 +60,11 @@ repositories {
 		url = 'https://api.modrinth.com/maven'
 		content { includeGroup('maven.modrinth') }
 	}
+	maven {
+		name = 'Ladysnake'               // Cardinal Components, which Trinkets' API extends
+		url = 'https://maven.ladysnake.org/releases'
+		content { includeGroup('dev.onyxstudios.cardinal-components-api') }
+	}
 	mavenCentral()
 }
 

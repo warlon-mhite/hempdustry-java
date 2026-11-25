@@ -3,12 +3,14 @@ package com.warlonmhite.hempdustry.platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 /** Facts about the running game that only the loader knows. */
 public interface Platform {
@@ -69,4 +71,11 @@ public interface Platform {
      * file says it came from ({@code Resource#sourcePackId}), as each loader names a mod's pack.
      */
     boolean isOwnPack(String packId);
+
+    /**
+     * Hands {@code out} what {@code player} wears in the slots this loader's mods add outside the inventory:
+     * Trinkets and Traveler's Backpack's own back slot on Fabric, Curios and Traveler's Backpack's on Forge. Read
+     * for the smell of a worn backpack ({@code WornSlots}).
+     */
+    void wornAccessories(Player player, Consumer<ItemStack> out);
 }

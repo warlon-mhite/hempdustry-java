@@ -1,6 +1,8 @@
 package com.warlonmhite.hempdustry.fabric;
 
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.fabric.compat.TravelersBackSlot;
+import com.warlonmhite.hempdustry.fabric.compat.TrinketsSlots;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
@@ -8,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -15,6 +18,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 public final class FabricPlatform implements Platform {
     @Override
@@ -69,6 +73,16 @@ public final class FabricPlatform implements Platform {
     public boolean isOwnPack(String packId) {
         // Fabric API on this version names each mod's pack by the mod's id.
         return packId.equals(Hempdustry.MOD_ID);
+    }
+
+    @Override
+    public void wornAccessories(Player player, Consumer<ItemStack> out) {
+        if (FabricLoader.getInstance().isModLoaded("trinkets")) {
+            TrinketsSlots.wornBy(player, out);
+        }
+        if (FabricLoader.getInstance().isModLoaded("travelersbackpack")) {
+            TravelersBackSlot.wornBy(player, out);
+        }
     }
 
     /** Never made: a crop only for the right to call vanilla's protected growth odds. */
