@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import java.util.concurrent.CompletableFuture;
@@ -257,6 +258,27 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(ModTags.Items.STASH_JAR_STORABLE)
                 .addTag(ModTags.Items.BUDS)
                 .add(ModItems.SCHWAG);
+        // What holds the smell of buds in while carried (StashSmell); every other carrier of items leaks. Vanilla's
+        // boxes by name and by tag, and other mods' chests and barrels through the convention tags, if any.
+        valueLookupBuilder(ModTags.Items.HOLDS_THE_SMELL)
+                .add(ModBlocks.STASH_JAR.asItem())
+                .add(ModBlocks.GILDED_STASH_JAR.asItem())
+                .add(ModBlocks.DIAMOND_STASH_JAR.asItem())
+                .add(ModBlocks.NETHERITE_STASH_JAR.asItem())
+                .add(Items.CHEST)
+                .add(Items.TRAPPED_CHEST)
+                .add(Items.BARREL)
+                .add(Items.COPPER_CHEST)
+                .add(Items.EXPOSED_COPPER_CHEST)
+                .add(Items.WEATHERED_COPPER_CHEST)
+                .add(Items.OXIDIZED_COPPER_CHEST)
+                .add(Items.WAXED_COPPER_CHEST)
+                .add(Items.WAXED_EXPOSED_COPPER_CHEST)
+                .add(Items.WAXED_WEATHERED_COPPER_CHEST)
+                .add(Items.WAXED_OXIDIZED_COPPER_CHEST)
+                .forceAddTag(ItemTags.SHULKER_BOXES)
+                .addOptionalTag(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "chests")))
+                .addOptionalTag(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "barrels")));
         valueLookupBuilder(ModTags.Items.SIFTABLE_RESINOUS)
                 .add(ModItems.BELDIA_BUDS);
         valueLookupBuilder(ModTags.Items.SIFTABLE_TRIM)
