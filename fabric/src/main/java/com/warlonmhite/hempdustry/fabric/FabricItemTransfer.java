@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.fabric;
 
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import com.warlonmhite.hempdustry.platform.ItemTransfer;
+import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
@@ -10,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -19,10 +21,27 @@ import java.util.List;
 public final class FabricItemTransfer implements ItemTransfer {
     @Override
     public List<ItemStack> contents(ItemStack container) {
+        if (container.isEmpty()) {
+            return List.of();
+        }
         // This version's Transfer API has no storage of an item stack (its item lookup only reaches fluids), so what a
         // carried container holds is read from its saved block entity, which a shulker box and the backpacks that keep
         // their items the same way carry. A backpack that keeps them in an API of its own is not seen.
         return ItemTransfer.savedItems(container);
+    }
+
+    @Override
+    public List<ItemStack> contents(Level level, BlockPos pos) {
+        Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, null);
+        List<ItemStack> inside = new ArrayList<>();
+        if (storage != null) {
+            for (StorageView<ItemVariant> view : storage) {
+                if (!view.isResourceBlank() && view.getAmount() > 0) {
+                    inside.add(view.getResource().toStack((int) Math.min(view.getAmount(), Integer.MAX_VALUE)));
+                }
+            }
+        }
+        return inside;
     }
 
     @Override

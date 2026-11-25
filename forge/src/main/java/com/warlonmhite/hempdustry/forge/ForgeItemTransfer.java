@@ -28,9 +28,18 @@ public final class ForgeItemTransfer implements ItemTransfer {
         // A backpack, and on Forge 47 a shulker box, answers through the stack's item handler; another block item
         // with none is read from its saved block entity, as on Fabric.
         IItemHandler handler = container.getCapability(ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
-        if (handler == null) {
-            return ItemTransfer.savedItems(container);
-        }
+        return handler == null ? ItemTransfer.savedItems(container) : read(handler);
+    }
+
+    @Override
+    public List<ItemStack> contents(Level level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        IItemHandler handler = blockEntity == null ? null
+                : blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, null).resolve().orElse(null);
+        return handler == null ? List.of() : read(handler);
+    }
+
+    private static List<ItemStack> read(IItemHandler handler) {
         List<ItemStack> inside = new ArrayList<>();
         for (int slot = 0; slot < handler.getSlots(); slot++) {
             ItemStack stack = handler.getStackInSlot(slot);
