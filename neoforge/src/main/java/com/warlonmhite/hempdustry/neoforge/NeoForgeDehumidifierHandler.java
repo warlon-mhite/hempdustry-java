@@ -7,10 +7,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * A Dehumidifier's tank as NeoForge's fluid handlers see it: a bucket of water a pipe may take out once the tank is
- * full, three levels to the bucket as a water cauldron's. Nothing goes in: its water comes from the plants it dries.
- * One per tank, kept by the block entity. A drain writes the levels at once (this version's handlers have no
- * transaction to wait for); a simulated one only answers.
+ * A Dehumidifier's tank as NeoForge's fluid handlers see it: water a pipe may take out a level at a time, three levels
+ * to the bucket as a water cauldron's, so 333 mB a level and the whole bucket for all three. A pipe that asked for a
+ * full bucket only could never empty a tank whose pull is smaller, and a full tank stops drying; Fabric's side takes
+ * a bottle a level the same way. Nothing goes in: its water comes from the plants it dries. One per tank, kept by the
+ * block entity. A drain writes the levels at once (this version's handlers have no transaction to wait for); a
+ * simulated one only answers.
  */
 final class NeoForgeDehumidifierHandler implements IFluidHandler {
     private static final int BUCKET = 1000;
@@ -21,8 +23,9 @@ final class NeoForgeDehumidifierHandler implements IFluidHandler {
         this.tank = tank;
     }
 
-    private boolean full() {
-        return tank.levels() == DehumidifierBlock.MAX_LEVEL;
+    /** The water in {@code levels} levels: 333 mB each, the whole bucket for a full tank. */
+    private static int amountOf(int levels) {
+        return levels * BUCKET / DehumidifierBlock.MAX_LEVEL;
     }
 
     @Override
@@ -32,7 +35,8 @@ final class NeoForgeDehumidifierHandler implements IFluidHandler {
 
     @Override
     public FluidStack getFluidInTank(int index) {
-        return index == 0 && full() ? new FluidStack(Fluids.WATER, BUCKET) : FluidStack.EMPTY;
+        int levels = tank.levels();
+        return index == 0 && levels > 0 ? new FluidStack(Fluids.WATER, amountOf(levels)) : FluidStack.EMPTY;
     }
 
     @Override
@@ -57,12 +61,17 @@ final class NeoForgeDehumidifierHandler implements IFluidHandler {
 
     @Override
     public FluidStack drain(int maxDrain, FluidAction action) {
-        if (maxDrain < BUCKET || !full()) {
+        int now = tank.levels();
+        int taken = now;
+        while (taken > 0 && amountOf(taken) > maxDrain) {
+            taken--;
+        }
+        if (taken == 0) {
             return FluidStack.EMPTY;
         }
         if (action.execute()) {
-            tank.setLevels(0);
+            tank.setLevels(now - taken);
         }
-        return new FluidStack(Fluids.WATER, BUCKET);
+        return new FluidStack(Fluids.WATER, amountOf(taken));
     }
 }
