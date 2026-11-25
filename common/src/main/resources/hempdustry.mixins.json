@@ -3,6 +3,7 @@
 	"package": "com.warlonmhite.hempdustry.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AbstractContainerMenuMixin",
 		"BeeGrowCropsGoalMixin",
 		"EnderManMixin",
 		"ExperienceOrbAccessor",
@@ -14,6 +15,7 @@
 		"ReloadableServerRegistriesMixin",
 		"Schema1460Mixin",
 		"SculkBlockMixin",
+		"ServerPlayerGameModeMixin",
 		"SniffingMixin",
 		"SpongeBlockMixin",
 		"VibrationListenerMixin",

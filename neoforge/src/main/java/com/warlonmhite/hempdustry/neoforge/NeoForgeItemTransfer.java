@@ -21,10 +21,15 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 public final class NeoForgeItemTransfer implements ItemTransfer {
     @Override
     public List<ItemStack> contents(ItemStack container) {
-        if (container.isEmpty()) {
-            return List.of();
-        }
-        IItemHandler handler = container.getCapability(Capabilities.ItemHandler.ITEM);
+        return container.isEmpty() ? List.of() : read(container.getCapability(Capabilities.ItemHandler.ITEM));
+    }
+
+    @Override
+    public List<ItemStack> contents(Level level, BlockPos pos) {
+        return read(level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null));
+    }
+
+    private static List<ItemStack> read(IItemHandler handler) {
         if (handler == null) {
             return List.of();
         }
