@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
 import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.FrameType;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.ConsumeItemTrigger;
@@ -48,7 +49,6 @@ import com.warlonmhite.hempdustry.strain.Strain;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -62,6 +62,22 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 public class ModAdvancementProvider extends FabricAdvancementProvider {
+    // Every challenge pays experience on vanilla's scale, as every vanilla challenge but two does (26.3's
+    // data/minecraft/advancement: 40 to 50 for a skill or timing feat or a small collection, Blowback 40,
+    // Bullseye and A Complete Catalogue 50; 100 for a long collection, A Balanced Diet and Two by Two).
+    /** Every strain's buds in a Stash Jar: a long collection, as A Balanced Diet. */
+    private static final int APOTHECARY_XP = 100;
+    /** Five resins from three chains: a small collection, as A Complete Catalogue. */
+    private static final int AROUND_THE_WORLD_XP = 50;
+    /** A flawless batch: a precise feat, as Bullseye. */
+    private static final int PERFECT_BATCH_XP = 50;
+    /** A hit at the right minute of the day: a timed feat, easy once known, as Blowback. */
+    private static final int TIMED_HIT_XP = 40;
+
+    private static AdvancementRewards.Builder challenge(int experience) {
+        return AdvancementRewards.Builder.experience(experience);
+    }
+
 
     /**
      * Background for every advancement in the tree: the hempcrete powder block, tiled the way
@@ -255,6 +271,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
         // its tag ({@link #holding}), where the stash is kept.
         Advancement.Builder apothecary = Advancement.Builder.advancement()
                 .display(display(ModBlocks.GILDED_STASH_JAR, "apothecary", FrameType.CHALLENGE))
+                .rewards(challenge(APOTHECARY_XP))
                 .parent(goodStash);
         for (ResourceKey<Strain> key : budStrains(registryLookup)) {
             Item buds = Strain.registry(registryLookup).getOrThrow(key).value().buds();
@@ -455,6 +472,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
         Advancement.Builder.advancement()
                 .display(display(Items.CLOCK, "blaze_it", FrameType.CHALLENGE, true))
                 .addCriterion("smoked_at_420", SmokeCriterion.Conditions.during(10123L, 10543L))
+                .rewards(challenge(TIMED_HIT_XP))
                 .parent(firstContact)
                 .save(consumer, Hempdustry.MOD_ID + ":blaze_it");
 
@@ -465,6 +483,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
         Advancement.Builder.advancement()
                 .display(display(Items.RED_BED, "wake_and_bake", FrameType.CHALLENGE, true))
                 .addCriterion("smoked_at_dawn", SmokeCriterion.Conditions.during(0L, 420L))
+                .rewards(challenge(TIMED_HIT_XP))
                 .parent(firstContact)
                 .save(consumer, Hempdustry.MOD_ID + ":wake_and_bake");
 
@@ -643,6 +662,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                                 .of(ModItems.CANNABUTTER)
                                 .hasNbt(perfect())
                                 .build()))
+                .rewards(challenge(PERFECT_BATCH_XP))
                 .parent(cannabutter)
                 .save(consumer, Hempdustry.MOD_ID + ":perfect_batch");
 
@@ -740,6 +760,7 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
         // TriggerInstance.hasItems(a, b, c…) would demand all five in the inventory at once instead.
         Advancement.Builder aroundTheWorld = Advancement.Builder.advancement()
                 .display(display(Items.COMPASS, "around_the_world_in_80_grams", FrameType.CHALLENGE))
+                .rewards(challenge(AROUND_THE_WORLD_XP))
                 .parent(itsNotPollen);
         for (Item resin : List.of(ModItems.CHARAS, ModItems.HASHISH, ModItems.FILTERED_HASHISH,
                 ModItems.BUBBLE_HASH, ModItems.ROSIN)) {

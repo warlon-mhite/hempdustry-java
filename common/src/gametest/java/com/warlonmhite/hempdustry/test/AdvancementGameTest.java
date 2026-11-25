@@ -432,6 +432,39 @@ public final class AdvancementGameTest {
     }
 
     /** Fetches a loaded advancement and checks where it hangs, which is half of what it teaches. */
+    /**
+     * Every challenge of the mod pays experience on vanilla's scale, the numbers agreed: Apothecary 100, Around the
+     * World in 80 Grams 50, Perfect Batch 50, Blaze It! and Wake and Bake 40; and nothing else of the mod pays any,
+     * as no vanilla advancement but a challenge does.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void everyChallengePaysExperience(GameTestHelper context) {
+        java.util.Map<String, Integer> agreed = java.util.Map.of("apothecary", 100, "around_the_world_in_80_grams", 50,
+                "perfect_batch", 50, "blaze_it", 40, "wake_and_bake", 40);
+        int challenges = 0;
+        for (Advancement entry : context.getLevel().getServer().getAdvancements().getAllAdvancements()) {
+            if (!entry.getId().getNamespace().equals("hempdustry")) {
+                continue;
+            }
+            boolean challenge = entry.getDisplay() != null
+                    && entry.getDisplay().getFrame() == net.minecraft.advancements.FrameType.CHALLENGE;
+            // This version's rewards keep their experience to themselves; their JSON names it when it is not 0.
+            com.google.gson.JsonElement rewards = entry.getRewards().serializeToJson();
+            int experience = rewards.isJsonObject() && rewards.getAsJsonObject().has("experience")
+                    ? rewards.getAsJsonObject().get("experience").getAsInt() : 0;
+            if (challenge) {
+                challenges++;
+                Integer want = agreed.get(entry.getId().getPath());
+                context.assertTrue(want != null && experience == want, entry.getId() + " is a challenge paying "
+                        + experience + " experience, not the agreed " + want);
+            } else {
+                context.assertTrue(experience == 0, entry.getId() + " is no challenge and pays " + experience + " experience");
+            }
+        }
+        context.assertTrue(challenges == agreed.size(), "the mod has " + challenges + " challenges, not " + agreed.size());
+        context.succeed();
+    }
+
     private static Advancement loaded(GameTestHelper context, String id, String parent) {
         Advancement entry = context.getLevel().getServer().getAdvancements()
                 .getAdvancement(new ResourceLocation("hempdustry", id));
