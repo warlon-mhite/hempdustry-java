@@ -72,6 +72,20 @@ dependencies {
 	compileOnly "maven.modrinth:not-enough-animations:${nea_neoforge_version}"
 	compileOnly "maven.modrinth:entity-model-features:${emf_neoforge_version}"
 	compileOnly "maven.modrinth:entitytexturefeatures:${etf_neoforge_version}"
+	// The accessory slots a worn backpack is read from, for fabric/compat (compile-only): the Fabric builds, remapped
+	// like the viewers above.
+	modCompileOnly "maven.modrinth:trinkets:${trinkets_version}"
+	// ...whose API extends Cardinal Components' ComponentV3, which javac wants to read.
+	modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:6.1.3"
+	modCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+
+	//   ./gradlew :fabric:runClient -Pbackpacks      # ...and Trinkets with Traveler's Backpack
+	//   ./gradlew :fabric:runGametest -Pbackpacks    # the game tests with them, so the worn-bag test reads them
+	if (project.hasProperty("backpacks")) {
+		modLocalRuntime "maven.modrinth:trinkets:${trinkets_version}"
+		modLocalRuntime "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+		// what the two need at run time on this version (their libraries) has not been measured here
+	}
 
 	// ONE VIEWER AT A TIME IN DEV, and this is not a preference -- it is the only way to test JEI.
 	//
@@ -175,6 +189,14 @@ def expectedGametestLog = [
 	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
 	~/\(hempdustry\) Config \S+ was NaN, not a number/,
 ]
+if (project.hasProperty("backpacks")) {
+	expectedGametestLog += [
+		// Forge Config API Port, which Traveler's Backpack needs, recommends Mod Menu, which the run leaves out
+		~/\(FabricLoader\/Resolution\) Warnings were found!/,
+		// Fabric API's note on the other mods' item tags: every one of ours is named (lang_coverage.py)
+		~/\(TranslationConventionLogWarnings\) $/,
+	]
+}
 def gametestLog = file("build/gametest/logs/latest.log")
 tasks.matching { it.name == "runGametest" }.configureEach {
 	doLast {

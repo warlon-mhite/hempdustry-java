@@ -89,6 +89,30 @@ public final class NeoForgeTestPlatform implements TestPlatform {
     }
 
     @Override
+    public boolean wearOnTheBack(ServerPlayer player, ItemStack stack) {
+        if (!ModList.get().isLoaded("curios")) {
+            return false;
+        }
+        top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).orElseThrow()
+                .setEquippedCurio("back", 0, stack);
+        return true;
+    }
+
+    @Override
+    public boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack) {
+        if (!ModList.get().isLoaded("travelersbackpack")) {
+            return false;
+        }
+        var own = com.tiviacz.travelersbackpack.capability.AttachmentUtils.getAttachment(player).orElseThrow();
+        if (stack.isEmpty()) {
+            own.removeWearable();
+        } else {
+            own.equipBackpack(stack);
+        }
+        return true;
+    }
+
+    @Override
     public synchronized AddonProbe addonProbe() {
         if (probe == null) {
             AddonProbe p = new AddonProbe();
