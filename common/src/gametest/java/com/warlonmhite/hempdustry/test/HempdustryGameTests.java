@@ -437,7 +437,7 @@ public final class HempdustryGameTests {
         register("a_player_breaking_any_block_harvests_the_plant_once",
                 TallPlantBreakGameTest::aPlayerBreakingAnyBlockHarvestsThePlantOnce);
         register("a_player_with_no_connection_opens_a_jar", FakePlayerUseGameTest::aPlayerWithNoConnectionOpensAJar);
-        register("a_box_holds_the_smell_in_and_a_bag_lets_it_out", StashSmellGameTest::aBoxHoldsTheSmellInAndABagLetsItOut);
+        register("only_a_bag_lets_the_smell_out", StashSmellGameTest::onlyABagLetsTheSmellOut);
     }
 
     /** Registers {@code test} as {@code name}, which must have a {@code test_instance} JSON of its own. */
