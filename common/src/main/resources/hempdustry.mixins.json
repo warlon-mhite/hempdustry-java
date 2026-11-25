@@ -25,7 +25,6 @@
 		"SculkBlockMixin",
 		"SniffingMixin",
 		"SpongeBlockMixin",
-		"TargetGoalMixin",
 		"VibrationListenerMixin",
 		"VillagerSeedPickupMixin",
 		"WorldGenRegionMixin"
