@@ -295,6 +295,7 @@ public final class HempdustryGameTests {
                 SweepGameTest::everyEnchantableItemTakesAnEnchantment);
         register("every_building_piece_holds_like_vanillas", SweepGameTest::everyBuildingPieceHoldsLikeVanillas);
         register("every_building_piece_is_tagged_like_vanillas", SweepGameTest::everyBuildingPieceIsTaggedLikeVanillas);
+        register("no_loot_of_ours_decays_twice", SweepGameTest::noLootOfOursDecaysTwice);
         register("carry_on_never_lifts_a_plant", OtherModsGameTest::carryOnNeverLiftsAPlant);
         register("every_sound_is_mono_and_on_disk", SweepGameTest::everySoundIsMonoAndOnDisk);
         register("the_frozen_surface_holds", FrozenSurfaceGameTest::theFrozenSurfaceHolds);
