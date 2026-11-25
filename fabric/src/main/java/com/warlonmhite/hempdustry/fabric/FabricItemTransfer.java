@@ -1,7 +1,7 @@
 package com.warlonmhite.hempdustry.fabric;
 
-import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
@@ -10,11 +10,21 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+
 /**
  * Fabric's Transfer API, which also wraps every ordinary {@code Container} on its own. A partial
  * insert is simply never committed: closing the transaction without committing rolls it back.
  */
 public final class FabricItemTransfer implements ItemTransfer {
+    @Override
+    public List<ItemStack> contents(ItemStack container) {
+        // This version's Transfer API has no storage of an item stack (its item lookup only reaches fluids), so what a
+        // carried container holds is read from its saved block entity, which a shulker box and the backpacks that keep
+        // their items the same way carry. A backpack that keeps them in an API of its own is not seen.
+        return ItemTransfer.savedItems(container);
+    }
+
     @Override
     public Result insertWhole(Level level, BlockPos pos, Direction side, ItemStack stack) {
         Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, side);

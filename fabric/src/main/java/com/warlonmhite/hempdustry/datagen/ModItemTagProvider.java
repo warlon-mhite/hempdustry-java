@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import java.util.concurrent.CompletableFuture;
@@ -201,6 +202,37 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ModTags.Items.STASH_JAR_STORABLE)
                 .addTag(ModTags.Items.BUDS)
                 .add(ModItems.SCHWAG);
+        // What holds the smell of buds in while carried (StashSmell); every other carrier of items leaks. Vanilla's
+        // boxes by name (this version has no shulker box item tag), and other mods' chests and barrels through the convention tags, if any.
+        getOrCreateTagBuilder(ModTags.Items.HOLDS_THE_SMELL)
+                .add(ModBlocks.STASH_JAR.asItem())
+                .add(ModBlocks.GILDED_STASH_JAR.asItem())
+                .add(ModBlocks.DIAMOND_STASH_JAR.asItem())
+                .add(ModBlocks.NETHERITE_STASH_JAR.asItem())
+                .add(Items.CHEST)
+                .add(Items.TRAPPED_CHEST)
+                .add(Items.BARREL)
+                .add(Items.SHULKER_BOX)
+                .add(Items.WHITE_SHULKER_BOX)
+                .add(Items.ORANGE_SHULKER_BOX)
+                .add(Items.MAGENTA_SHULKER_BOX)
+                .add(Items.LIGHT_BLUE_SHULKER_BOX)
+                .add(Items.YELLOW_SHULKER_BOX)
+                .add(Items.LIME_SHULKER_BOX)
+                .add(Items.PINK_SHULKER_BOX)
+                .add(Items.GRAY_SHULKER_BOX)
+                .add(Items.LIGHT_GRAY_SHULKER_BOX)
+                .add(Items.CYAN_SHULKER_BOX)
+                .add(Items.PURPLE_SHULKER_BOX)
+                .add(Items.BLUE_SHULKER_BOX)
+                .add(Items.BROWN_SHULKER_BOX)
+                .add(Items.GREEN_SHULKER_BOX)
+                .add(Items.RED_SHULKER_BOX)
+                .add(Items.BLACK_SHULKER_BOX)
+                .addOptionalTag(new net.minecraft.resources.ResourceLocation("c", "chests"))
+                .addOptionalTag(new net.minecraft.resources.ResourceLocation("c", "barrels"))
+                .addOptionalTag(new net.minecraft.resources.ResourceLocation("forge", "chests"))
+                .addOptionalTag(new net.minecraft.resources.ResourceLocation("forge", "barrels"));
         getOrCreateTagBuilder(ModTags.Items.SIFTABLE_RESINOUS)
                 .add(ModItems.BELDIA_BUDS);
         getOrCreateTagBuilder(ModTags.Items.SIFTABLE_TRIM)
