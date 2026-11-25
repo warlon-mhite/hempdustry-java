@@ -219,6 +219,43 @@ public final class StashSmellGameTest {
     }
 
     /**
+     * A bag is read wherever it keeps its buds on the stack: in its own list of stacks as a bundle keeps them, in a
+     * saved block entity as a shulker box keeps its own, or in a tag of another mod's own shape (a backpack keeping
+     * its inventory under a key of its own), each counted with the others; and through the loader's item API when
+     * it keeps none there. A bag of nothing gives nothing away.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aBagIsReadWhereverItKeepsItsBuds(GameTestHelper context) {
+        ServerPlayer player = Players.survival(context);
+        ItemStack bag = new ItemStack(Items.BUNDLE);
+        give(player, bag);
+        expect(context, player, "an empty bundle", 1.0);
+        net.minecraft.core.NonNullList<ItemStack> slots = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);
+        slots.set(0, new ItemStack(ModItems.INDICA_BUDS, 63));
+        net.minecraft.world.item.BlockItem.setBlockEntityData(bag,
+                net.minecraft.world.level.block.entity.BlockEntityType.SHULKER_BOX,
+                net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), slots));
+        give(player, bag);
+        expect(context, player, "a bag keeping 63 buds in a saved block entity", StashSmell.SOME_BUDS);
+        ListTag held = new ListTag();
+        held.add(new ItemStack(ModItems.SCHWAG, 1).save(new CompoundTag()));
+        bag.getOrCreateTag().put("Items", held);
+        give(player, bag);
+        expect(context, player, "a bag keeping 63 buds in one place and a schwag in another", StashSmell.A_STACK);
+
+        // A backpack mod keeping its contents on the stack in a shape of its own: a list under a key of its own.
+        ItemStack backpack = new ItemStack(Items.BUNDLE);
+        ListTag inventory = new ListTag();
+        inventory.add(new ItemStack(ModItems.SATIVA_BUDS, 64).save(new CompoundTag()));
+        CompoundTag own = new CompoundTag();
+        own.put("Stacks", inventory);
+        backpack.getOrCreateTag().put("Inventory", own);
+        give(player, backpack);
+        expect(context, player, "a bag keeping 64 buds under a key of its own", StashSmell.A_STACK);
+        context.succeed();
+    }
+
+    /**
      * The smell gives away a player vanilla sees less of, and never takes a creeper's reach past its follow range:
      * a creeper with a 4-block reach notices a sneaking player (3.2) 3.5 off only with a bud on them, at the full 4
      * with a bud or a stack, never 4.5 off whatever they carry, and never through a wall. Behind a creeper head

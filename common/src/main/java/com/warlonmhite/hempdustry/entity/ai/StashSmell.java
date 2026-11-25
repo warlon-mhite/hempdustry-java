@@ -19,11 +19,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.world.item.BundleItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -46,12 +45,12 @@ import org.jetbrains.annotations.Nullable;
  * Buds and schwag, the things a Stash Jar takes ({@link StashContents#storable}), anywhere in a player's
  * inventory: the hotbar, the offhand, the armour slots, the stack on the cursor, and inside a carried bag
  * ({@code #hempdustry:leaks_the_smell}): a bundle, which is cloth, or another mod's backpack, read one level deep
- * through the loader's item API. Bags are listed, never guessed: anything else carried that holds items holds the
- * smell in, a chest, a barrel or a shulker box carried as an item, or a crate of a mod no one listed. A Stash Jar's
- * glass holds it in too, but its contents count while it is open, for {@link #OPEN_TICKS} after a hand last took
- * buds out of it from the player's own inventory or cursor, and then with the loose buds. A jar in a bag stays shut:
- * only the buds loose in the bag leak. Putting buds in opens nothing. Packed smokeables, hash, kief and edibles are
- * none of these and never count.
+ * off the stack or through the loader's item API ({@link #budsIn}). Bags are listed, never guessed: anything else
+ * carried that holds items holds the smell in, a chest, a barrel or a shulker box carried as an item, or a crate of
+ * a mod no one listed. A Stash Jar's glass holds it in too, but its contents count while it is open, for
+ * {@link #OPEN_TICKS} after a hand last took buds out of it from the player's own inventory or cursor, and then
+ * with the loose buds. A jar in a bag stays shut: only the buds loose in the bag leak. Putting buds in opens
+ * nothing. Packed smokeables, hash, kief and edibles are none of these and never count.
  *
  * <h2>How far</h2>
  *
@@ -178,27 +177,61 @@ public final class StashSmell {
         if (!stack.is(ModTags.Items.LEAKS_THE_SMELL)) {
             return 0;
         }
-        int buds = 0;
-        // This version's bundle keeps its stacks in its tag, under Items, where vanilla's BundleItem reads them.
-        CompoundTag tag = stack.getTag();
-        if (stack.getItem() instanceof BundleItem) {
-            ListTag items = tag == null ? new ListTag() : tag.getList("Items", Tag.TAG_COMPOUND);
-            for (int i = 0; i < items.size(); i++) {
-                ItemStack inside = ItemStack.of(items.getCompound(i));
-                if (StashContents.storable(inside)) {
-                    buds += inside.getCount();
-                }
-            }
-            return buds;
+        return budsIn(stack);
+    }
+
+    /**
+     * The buds loose inside {@code bag}, one level deep: a jar inside it keeps its own smell. Read off any component
+     * of the stack that holds items, as vanilla's bundle and container ones are ({@link BundleContents}, {@link ItemContainerContents}, which
+     * is also what another mod's backpack keeps its contents in when it keeps them on the stack); a bag with none
+     * is asked through its loader's item API, as a backpack keeping its contents elsewhere answers.
+     */
+    private static int budsIn(ItemStack bag) {
+        // This version keeps everything a stack holds in its tag: a bundle's stacks under Items, a shulker box's in
+        // its saved block entity, another mod's backpack wherever it puts them. Every list of item stacks there is
+        // read, one level deep (a jar or a box inside keeps its own smell), and summed.
+        int[] buds = {0};
+        boolean onTheStack = bag.getTag() != null && budsIn(bag.getTag(), TAG_DEPTH, buds);
+        if (onTheStack) {
+            return buds[0];
         }
-        // Any other bag, as its loader's item API shows it, one level deep: a jar inside it keeps its own smell,
-        // the buds loose in it do not.
-        for (ItemStack inside : Services.TRANSFER.contents(stack)) {
+        for (ItemStack inside : Services.TRANSFER.contents(bag)) {
             if (StashContents.storable(inside)) {
-                buds += inside.getCount();
+                buds[0] += inside.getCount();
             }
         }
-        return buds;
+        return buds[0];
+    }
+
+    /** How far into a stack's tag a list of item stacks is looked for. */
+    private static final int TAG_DEPTH = 4;
+
+    /** Adds the buds in every list of item stacks under {@code tag} to {@code buds}; whether there was any such list. */
+    private static boolean budsIn(CompoundTag tag, int depth, int[] buds) {
+        boolean found = false;
+        for (String key : tag.getAllKeys()) {
+            Tag value = tag.get(key);
+            if (value instanceof ListTag list && list.getElementType() == Tag.TAG_COMPOUND) {
+                for (int i = 0; i < list.size(); i++) {
+                    CompoundTag entry = list.getCompound(i);
+                    if (isStack(entry)) {
+                        found = true;
+                        ItemStack each = ItemStack.of(entry);
+                        if (StashContents.storable(each)) {
+                            buds[0] += each.getCount();
+                        }
+                    }
+                }
+            } else if (value instanceof CompoundTag inner && depth > 0 && !isStack(inner)) {
+                found |= budsIn(inner, depth - 1, buds);
+            }
+        }
+        return found;
+    }
+
+    /** Whether {@code tag} is a saved item stack: an id and a count. */
+    private static boolean isStack(CompoundTag tag) {
+        return tag.contains("id", Tag.TAG_STRING) && tag.contains("Count", Tag.TAG_ANY_NUMERIC);
     }
 
     /** Whether the jars {@code player} carries are open: a hand took buds out of one in the last two minutes. */
