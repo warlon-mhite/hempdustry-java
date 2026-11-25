@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.stash.StashNose;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -47,7 +48,6 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
     private static final float PIVOT_Y = 11.75F / 16.0F - 0.5F;
 
     private final ItemModelResolver itemModels;
-
     public StashJarLidRenderer(BlockEntityRendererProvider.Context context) {
         this.itemModels = context.itemModelResolver();
     }
@@ -116,8 +116,11 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
 
     @Override
     public int getViewDistance() {
-        // Twice a chest's 64: a jar without its lid would show from further off than a chest without its own.
-        return 128;
+        // The jar's body is a block model, drawn as far as the chunks are; a lid drawn only to the 64 blocks a block
+        // entity renderer takes by default (BlockEntityRenderer#getViewDistance) left lidless jars past it. A chest
+        // vanishes whole at 64: its renderer draws all of it.
+        Minecraft client = Minecraft.getInstance();
+        return Math.max(64, client.options.getEffectiveRenderDistance() * 16);
     }
 
     /**
