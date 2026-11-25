@@ -134,6 +134,8 @@ def expectedGametestLog = [
 	~/\[net\.minecraft\.commands\.Commands\/\]: Ambiguity between arguments \[teleport, /,
 	// and vanilla reads its own assets out of NeoForge's union filesystem, a scheme it does not expect
 	~/\[net\.minecraft\.server\.packs\.VanillaPackResourcesBuilder\/\]: Assets URL 'union:.*' uses unexpected schema/,
+	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
+	~/\[hempdustry\/\]: Config \S+ was NaN, not a number/,
 ]
 def gametestLog = file('build/gametest/logs/latest.log')
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
