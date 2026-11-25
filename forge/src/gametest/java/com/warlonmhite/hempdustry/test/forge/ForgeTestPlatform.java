@@ -137,6 +137,22 @@ public final class ForgeTestPlatform implements TestPlatform {
     }
 
     @Override
+    public long emptyRoom(ServerLevel level, BlockPos pos, Direction side) {
+        net.minecraft.world.level.block.entity.BlockEntity blockEntity = level.getBlockEntity(pos);
+        IItemHandler handler = blockEntity == null ? null
+                : blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve().orElse(null);
+        long room = 0;
+        if (handler != null) {
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                if (handler.getStackInSlot(slot).isEmpty()) {
+                    room += handler.getSlotLimit(slot);
+                }
+            }
+        }
+        return room;
+    }
+
+    @Override
     public int[] insertThroughTwoLookupsAndAbort(ServerLevel level, BlockPos pos, Direction side, ItemStack first,
                                                  ItemStack second, boolean nested) {
         // Forge 47's item handlers keep no transaction to roll back: a move a storage network gives up is
