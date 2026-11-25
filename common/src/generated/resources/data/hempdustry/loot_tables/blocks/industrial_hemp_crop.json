@@ -267,11 +267,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:explosion_decay"
-            }
-          ],
           "name": "hempdustry:hemp_stem"
         }
       ],
