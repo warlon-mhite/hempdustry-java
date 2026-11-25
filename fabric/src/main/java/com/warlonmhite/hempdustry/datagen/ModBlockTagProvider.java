@@ -181,6 +181,13 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .addOptionalTag(ModTags.Conventional.HEMP_STORAGE_BLOCKS_BLOCK);
         getOrCreateTagBuilder(ConventionalBlockTags.CONCRETES).add(ModBlocks.HEMPCRETE_BLOCK);
 
+        // Carry On lifts any block that keeps a block entity, unless it is listed here; of the rest it refuses
+        // only a door's half. Every three- and five-tall plant keeps its record on the root, so the root came away
+        // from under its other blocks, genetics and all. A tag in another mod's namespace loads as nothing where
+        // that mod is not installed. The Stash Jar stays liftable: carrying a full jar is what Carry On is for.
+        getOrCreateTagBuilder(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist")))
+                .forceAddTag(ModTags.Blocks.HEMP_CROPS);
+
         // HEMP_LEAVES joins the vanilla leaves tag, which is the only route to shears' 15x mining
         // rule — that rule names this tag rather than a block list (ShearsItem#createToolComponent).
         // #minecraft:sword_efficient includes this tag, so that comes along; the cost that also comes

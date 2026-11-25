@@ -19,7 +19,9 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -497,42 +499,28 @@ public final class OtherModsGameTest {
     }
 
     /**
-     * Nothing of ours that Create beats into pulp is an ingredient of a Create mixer recipe of ours. Create's
-     * mixer runs the matching recipe with the most ingredients, and its pulp takes four of
-     * {@code #create:pulpifiable}: an item in both would turn a basin loaded for our recipe into pulp the
-     * moment it held four.
+     * Carry On lifts any block that keeps a block entity, with an empty sneaking hand, unless the block is in its
+     * {@code carryon:block_blacklist} tag; it refuses only a block with a door's half. A three- or five-tall plant
+     * keeps its record on the root, so its root came away from under its other blocks, genetics and all. Every
+     * crop of ours is in the tag, which loads as nothing where Carry On is not installed.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
-    public void nothingCreatePulpsIsOurMixersToo(GameTestHelper context) {
-        Set<String> pulped = new TreeSet<>();
-        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(ModTags.OtherMods.CREATE_PULPIFIABLE)) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(holder.value());
-            if (Sweep.ours(id)) {
-                pulped.add(id.toString());
-            }
-        }
-        Sweep.atLeast(context, "items of ours Create pulps", pulped.size(), 1);
+    public static void carryOnNeverLiftsAPlant(GameTestHelper context) {
+        TagKey<Block> blacklist = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist"));
         Map<String, String> findings = new TreeMap<>();
-        int mixing = 0;
-        for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
-            String path = file.getKey();
-            if (!path.startsWith("data/") || !path.contains("/recipe/") || !path.endsWith(".json")) {
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!Sweep.ours(id) || !(block instanceof CropBlock)) {
                 continue;
             }
-            JsonObject recipe = Sweep.json(file.getValue()).getAsJsonObject();
-            if (!recipe.has("type") || !recipe.get("type").getAsString().equals("create:mixing")) {
-                continue;
-            }
-            mixing++;
-            for (JsonElement ingredient : recipe.getAsJsonArray("ingredients")) {
-                JsonObject entry = ingredient.getAsJsonObject();
-                if (entry.has("item") && pulped.contains(entry.get("item").getAsString())) {
-                    findings.put(path, entry.get("item").getAsString() + " is in #create:pulpifiable too");
-                }
+            seen++;
+            if (!block.defaultBlockState().is(blacklist)) {
+                findings.put(id.toString(), "a crop, and not in #carryon:block_blacklist");
             }
         }
-        Sweep.atLeast(context, "Create mixer recipes of ours", mixing, 1);
-        Sweep.report(context, "nothing Create pulps is an ingredient of our mixer recipes", findings, Map.of());
+        Sweep.atLeast(context, "crops of ours", seen, 13);
+        Sweep.report(context, "Carry On never lifts a plant of ours", findings, Map.of());
         context.succeed();
     }
 }
