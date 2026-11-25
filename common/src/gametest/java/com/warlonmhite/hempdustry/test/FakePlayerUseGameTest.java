@@ -2,12 +2,21 @@ package com.warlonmhite.hempdustry.test;
 
 import com.mojang.authlib.GameProfile;
 import com.warlonmhite.hempdustry.network.PlayerGesture;
+import com.warlonmhite.hempdustry.block.ModBlocks;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.BlockPos;
+import com.warlonmhite.hempdustry.component.StashContents;
+import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
+import java.util.UUID;
+import com.mojang.authlib.GameProfile;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.DeviceType;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
+import java.util.List;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -77,5 +86,31 @@ public final class FakePlayerUseGameTest {
                     "the fake player's exhale blinded the player whose UUID it carries");
             context.succeed();
         });
+    }
+
+    /**
+     * A fake player with no connection at all, as some mods make one, opens a Stash Jar with an empty hand and keeps
+     * the stack it took. The sniff it leans into is sent to the players watching and to itself; asking whether a player
+     * with no connection listens threw on Fabric, after the jar had given the stack up and before the hand took it.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aPlayerWithNoConnectionOpensAJar(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        ServerPlayer bare = new ServerPlayer(world.getServer(), world,
+                new GameProfile(UUID.randomUUID(), "bare-fake-player"));
+        context.assertTrue(bare.connection == null, "test setup: the bare player has a connection");
+        BlockPos floor = new BlockPos(3, 1, 3);
+        context.setBlock(floor, Blocks.STONE);
+        context.setBlock(floor.above(), ModBlocks.STASH_JAR);
+        StashJarBlockEntity jar = (StashJarBlockEntity) world.getBlockEntity(context.absolutePos(floor.above()));
+        StashContents.Mutable stash = StashContents.EMPTY.mutable();
+        stash.insert(new ItemStack(ModItems.INDICA_BUDS, 5), 128);
+        jar.setContents(stash.toImmutable());
+        Players.click(context, bare, floor.above(), ItemStack.EMPTY);
+        context.assertTrue(bare.getMainHandItem().is(ModItems.INDICA_BUDS) && bare.getMainHandItem().getCount() == 5
+                        && jar.contents().isEmpty(),
+                "a player with no connection opening a jar holds " + bare.getMainHandItem() + ", the jar "
+                        + jar.contents().count());
+        context.succeed();
     }
 }

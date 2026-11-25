@@ -21,10 +21,14 @@ public final class FabricNetwork implements Network {
         }
     }
 
-    /** Only to a client that registered the channel: on this version a client says which it listens on. */
+    /**
+     * Sends to {@code player} if its client listens on the channel: on this version a client says which it listens on.
+     * A player with no connection at all (a bare fake player another mod makes) hears nothing: Fabric's own check
+     * reads the connection and would throw.
+     */
     @Override
     public void sendTo(ServerPlayer player, Payload payload) {
-        if (ServerPlayNetworking.canSend(player, payload.id())) {
+        if (player.connection != null && ServerPlayNetworking.canSend(player, payload.id())) {
             FriendlyByteBuf buf = PacketByteBufs.create();
             payload.write(buf);
             ServerPlayNetworking.send(player, payload.id(), buf);
