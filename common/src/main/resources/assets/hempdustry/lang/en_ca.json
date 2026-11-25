@@ -535,5 +535,5 @@
   "gamerule.hempdustry:plant_stress.description": "Whether flowering hemp can be stressed into seeding its own buds: overfed, overwatered, a dry bed, still water, a lost light. Off, a stressed plant heals on its next random tick. Can only turn off what the server's config leaves on.",
   "gamerule.hempdustry:mobs_drawn_to_hemp": "Mobs drawn to hemp",
   "gamerule.hempdustry:mobs_drawn_to_hemp.description": "Whether mobs are drawn to hemp: creepers wander into grown hemp fields, endermen into Ender Haze and drowned to ripe Maui Wowie; harvesting Ender Haze angers the endermen near it; an opened Stash Jar draws creepers, and the smell of loose buds gives a player away to them, even sneaking. Which mobs come to the fields and to a stash is set by the entity tags hempdustry:drawn_to_hemp and hempdustry:drawn_to_stash. Can only turn off what the server's config leaves on.",
-  "tag.item.hempdustry.holds_the_smell": "Holds the Smell In"
+  "tag.item.hempdustry.leaks_the_smell": "Leaks the Smell"
 }

@@ -535,5 +535,5 @@
   "gamerule.hempdustry:plant_stress.description": "Le chanvre en fleur peut être stressé au point de faire des graines dans ses fleurs : trop d'engrais, trop d'eau, un lit sec, une eau stagnante, une lumière perdue. Désactivé, un plant stressé guérit à son prochain tick aléatoire. Ne peut désactiver que ce que la configuration du serveur laisse activé.",
   "gamerule.hempdustry:mobs_drawn_to_hemp": "Créatures attirées par le chanvre",
   "gamerule.hempdustry:mobs_drawn_to_hemp.description": "Les créatures sont attirées par le chanvre : les Creepers s'aventurent dans les champs de chanvre mûrs, les Endermen dans l'Ender Haze et les noyés vers la Maui Wowie mûre ; récolter l'Ender Haze met en colère les Endermen proches ; un bocal à beuh ouvert attire les Creepers, et l'odeur des fleurs en vrac trahit un joueur, même accroupi. Les tags d'entités hempdustry:drawn_to_hemp et hempdustry:drawn_to_stash décident quelles créatures viennent aux champs et à une réserve. Ne peut désactiver que ce que la configuration du serveur laisse activé.",
-  "tag.item.hempdustry.holds_the_smell": "Garde l'odeur"
+  "tag.item.hempdustry.leaks_the_smell": "Laisse filer l'odeur"
 }
