@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_bars",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    "minecraft:mangrove_roots",
+    {
+      "id": "#c:fences",
+      "required": false
+    },
+    {
+      "id": "#c:fence_gates",
+      "required": false
+    },
+    {
+      "id": "#forge:fences",
+      "required": false
+    },
+    {
+      "id": "#forge:fence_gates",
+      "required": false
+    }
+  ]
+}

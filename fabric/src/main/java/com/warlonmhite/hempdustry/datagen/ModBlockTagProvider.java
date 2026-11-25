@@ -106,6 +106,21 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.MAUI_WOWIE_CROP)
                 .add(ModBlocks.MAUI_WOWIE_FLOWER);
 
+        // Open work a Grow Fan's wind blows through, though the shape covers the face: joined iron bars (this version has no bars tag), a joined fence
+        // and a closed gate (their collision is 24 pixels tall and spans the block) and mangrove roots (a full
+        // collision cube, an open tangle); this version has no copper grates. Our fences and gates come in through
+        // #minecraft:wooden_fences and #minecraft:fence_gates; other mods' through the optional #c: tags, and on
+        // Forge its own #forge: ones.
+        var passes = getOrCreateTagBuilder(ModTags.Blocks.FAN_PASSES_THROUGH)
+                .add(Blocks.IRON_BARS)
+                .forceAddTag(BlockTags.FENCES)
+                .forceAddTag(BlockTags.FENCE_GATES);
+        passes.add(Blocks.MANGROVE_ROOTS)
+                .addOptionalTag(new ResourceLocation("c", "fences"))
+                .addOptionalTag(new ResourceLocation("c", "fence_gates"))
+                .addOptionalTag(new ResourceLocation("forge", "fences"))
+                .addOptionalTag(new ResourceLocation("forge", "fence_gates"));
+
         // The wild flowers were in no tag at all, so a sword took as long over one as a fist did and
         // an enderman walked past them. Both of these are joined DIRECTLY rather than by way of
         // #minecraft:small_flowers, and that is the whole point of the entry:
