@@ -76,6 +76,15 @@ public interface TestPlatform {
      */
     ServerPlayer fakePlayer(ServerLevel level, GameProfile profile);
 
+    /**
+     * Puts {@code stack} in {@code player}'s back slot of the loader's accessory mod (Trinkets Updated on Fabric,
+     * Curios on NeoForge), for the worn-bag test; false when it is not loaded.
+     */
+    boolean wearOnTheBack(ServerPlayer player, ItemStack stack);
+
+    /** Puts {@code stack} in Traveler's Backpack's own back slot of {@code player}; false when it is not loaded. */
+    boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack);
+
     /** What the addon events carried, as another mod's listener would have heard it. */
     final class AddonProbe {
         private final List<Heard> heard = new ArrayList<>();
