@@ -41,7 +41,7 @@ public final class CreeperSeeksHempGameTest {
     /** The longest lurk is 120 ticks. */
     private static final int LURK_OVER_BY_TICK = 140;
 
-    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 400)
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 400, batch = "creepers")
     public void creeperSeeksHempCrop(GameTestHelper context) {
         floor(context);
         openSky(context);
@@ -146,7 +146,7 @@ public final class CreeperSeeksHempGameTest {
      * flowering one, all for a ripe one, read off the plant the glance lands on; a ripe field holds two
      * creepers, a third switches it off.
      */
-    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 100)
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 100, batch = "creepers")
     public static void ripeHempDrawsMoreCreepers(GameTestHelper context) {
         // Who cares for what, off the UUID's two low bits.
         int[] needed = {SeekHempCropGoal.GROWN, SeekHempCropGoal.FLOWERING, SeekHempCropGoal.GROWN, SeekHempCropGoal.RIPE};
@@ -201,7 +201,7 @@ public final class CreeperSeeksHempGameTest {
      * in, it notices. A pig the tag lists is made with the walk and takes it; out of the tag again, the walk it was
      * given never starts, and a pig no tag lists is given none.
      */
-    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200, batch = "creepers")
     public static void onlyAMobDrawnToHempSeeksIt(GameTestHelper context) {
         floor(context);
         openSky(context);
