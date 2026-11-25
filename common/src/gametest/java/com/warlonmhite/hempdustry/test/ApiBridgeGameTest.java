@@ -86,7 +86,7 @@ public final class ApiBridgeGameTest {
     public static void aStrainWithNoIdSmokesLikeItsTwin(GameTestHelper context) {
         HolderLookup.RegistryLookup<Strain> strains = context.getLevel().registryAccess().lookupOrThrow(Strain.REGISTRY_KEY);
         for (ResourceKey<Strain> key : List.of(ModStrains.SATIVA, ModStrains.BELDIA, ModStrains.CHERRY_WINE,
-                ModStrains.HASHISH)) {
+                ModStrains.HASHISH, ModStrains.SCHWAG)) {
             Holder<Strain> named = strains.getOrThrow(key);
             Holder<Strain> unnamed = Holder.direct(named.value());
             context.assertTrue(unnamed.unwrapKey().isEmpty(), "a direct holder has an id");
@@ -98,10 +98,12 @@ public final class ApiBridgeGameTest {
                 context.assertValueEqual(describe(bred.effects(700, exhale, () -> 0L)),
                         describe(twin.effects(700, exhale, () -> 0L)), key.location() + " with no id, exhale " + exhale);
             }
-            context.assertValueEqual(bred.loadName(), twin.loadName(), key.location() + "'s name with no id");
-            context.assertValueEqual(bred.color(), twin.color(), key.location() + "'s colour with no id");
-            context.assertValueEqual(bred.entries().getFirst().chemotype(), twin.entries().getFirst().chemotype(),
+            context.assertValueEqual(twin.loadName(), bred.loadName(), key.location() + "'s name with no id");
+            context.assertValueEqual(twin.color(), bred.color(), key.location() + "'s colour with no id");
+            context.assertValueEqual(twin.entries().getFirst().chemotype(), bred.entries().getFirst().chemotype(),
                     key.location() + "'s chemotype with no id");
+            context.assertValueEqual(ModStrains.isPlantMatter(named), ModStrains.isPlantMatter(unnamed),
+                    key.location() + " is plant matter with no id");
         }
         context.succeed();
     }
