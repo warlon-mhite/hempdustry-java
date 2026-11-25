@@ -310,6 +310,11 @@ public final class HempdustryGameTests {
         register("every_tooltip_names_a_real_key", LangGameTest::everyTooltipNamesARealKey);
         register("every_translation_keeps_its_placeholders",
                 LangGameTest::everyTranslationKeepsItsPlaceholders);
+        register("the_wind_stops_at_three_quarters", GrowClimateGameTest::theWindStopsAtThreeQuarters);
+        register("a_wall_stops_a_fans_wind", GrowClimateGameTest::aWallStopsAFansWind);
+        register("a_block_cuts_only_its_own_line", GrowClimateGameTest::aBlockCutsOnlyItsOwnLine);
+        register("a_fans_puffs_stop_where_its_wind_stops", GrowClimateGameTest::aFansPuffsStopWhereItsWindStops);
+        register("the_wind_reads_every_block_state", GrowClimateGameTest::theWindReadsEveryBlockState);
         register("every_route_keeps_the_chemotype", ChemotypeGameTest::everyRouteKeepsTheChemotype);
         register("nine_leaves_make_a_block_of_their_kind", ChemotypeGameTest::nineLeavesMakeABlockOfTheirKind);
         register("crops_drop_their_chemotype", ChemotypeGameTest::cropsDropTheirChemotype);
