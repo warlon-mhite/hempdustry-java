@@ -130,6 +130,20 @@ public final class NeoForgeTestPlatform implements TestPlatform {
     }
 
     @Override
+    public long emptyRoom(ServerLevel level, BlockPos pos, Direction side) {
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        long room = 0;
+        if (handler != null) {
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                if (handler.getStackInSlot(slot).isEmpty()) {
+                    room += handler.getSlotLimit(slot);
+                }
+            }
+        }
+        return room;
+    }
+
+    @Override
     public int[] insertThroughTwoLookupsAndAbort(ServerLevel level, BlockPos pos, Direction side, ItemStack first,
                                                  ItemStack second, boolean nested) {
         // NeoForge 21.1's item handlers keep no transaction to roll back: a move a storage network gives up is
