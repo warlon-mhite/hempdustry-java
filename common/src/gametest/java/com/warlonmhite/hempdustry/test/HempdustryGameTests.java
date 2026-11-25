@@ -434,6 +434,7 @@ public final class HempdustryGameTests {
                 TallPlantBreakGameTest::aTopAnExplosionReachesTakesTheRootAsTheExplosion);
         register("a_player_breaking_any_block_harvests_the_plant_once",
                 TallPlantBreakGameTest::aPlayerBreakingAnyBlockHarvestsThePlantOnce);
+        register("a_player_with_no_connection_opens_a_jar", FakePlayerUseGameTest::aPlayerWithNoConnectionOpensAJar);
     }
 
     /** Registers {@code test} as {@code name}, which must have a {@code test_instance} JSON of its own. */
