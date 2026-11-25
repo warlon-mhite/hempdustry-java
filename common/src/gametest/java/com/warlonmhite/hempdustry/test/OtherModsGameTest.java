@@ -24,6 +24,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -504,6 +505,32 @@ public final class OtherModsGameTest {
         }
         Sweep.atLeast(context, "recipes for other mods' machines", seen, 1);
         Sweep.report(context, "every recipe for another mod's machine loads only with that mod", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * Carry On lifts any block that keeps a block entity, with an empty sneaking hand, unless the block is in its
+     * {@code carryon:block_blacklist} tag; it refuses only a block with a door's half. A three- or five-tall plant
+     * keeps its record on the root, so its root came away from under its other blocks, genetics and all. Every
+     * crop of ours is in the tag, which loads as nothing where Carry On is not installed.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void carryOnNeverLiftsAPlant(GameTestHelper context) {
+        TagKey<Block> blacklist = TagKey.create(Registries.BLOCK, new ResourceLocation("carryon", "block_blacklist"));
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!Sweep.ours(id) || !(block instanceof CropBlock)) {
+                continue;
+            }
+            seen++;
+            if (!block.defaultBlockState().is(blacklist)) {
+                findings.put(id.toString(), "a crop, and not in #carryon:block_blacklist");
+            }
+        }
+        Sweep.atLeast(context, "crops of ours", seen, 13);
+        Sweep.report(context, "Carry On never lifts a plant of ours", findings, Map.of());
         context.succeed();
     }
 
