@@ -440,6 +440,8 @@ public final class HempdustryGameTests {
         register("only_a_bag_lets_the_smell_out", StashSmellGameTest::onlyABagLetsTheSmellOut);
         register("a_bag_is_read_wherever_it_keeps_its_buds", StashSmellGameTest::aBagIsReadWhereverItKeepsItsBuds);
         register("a_worn_bag_gives_its_buds_away", StashSmellGameTest::aWornBagGivesItsBudsAway);
+        register("taking_buds_out_of_a_chest_lets_its_smell_out", StorageSmellGameTest::takingBudsOutOfAChestLetsItsSmellOut);
+        register("only_a_hand_lets_storage_smell", StorageSmellGameTest::onlyAHandLetsStorageSmell);
     }
 
     /** Registers {@code test} as {@code name}, which must have a {@code test_instance} JSON of its own. */
