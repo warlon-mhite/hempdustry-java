@@ -78,6 +78,20 @@ dependencies {
 	// ...whose API extends Cardinal Components' ComponentV3, which javac wants to read.
 	modCompileOnly "org.ladysnake.cardinal-components-api:cardinal-components-base:7.3.2"
 	modCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+	// The block-info overlays, for common's compat/jade and compat/wthit (compile-only), their NeoForge builds for
+	// the same reason as the animation mods'.
+	compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
+	compileOnly "maven.modrinth:wthit:${wthit_neoforge_version}"
+
+	//   ./gradlew :fabric:runClient -Pjade           # ...and Jade, to read a plant's grow climate under the crosshair
+	//   ./gradlew :fabric:runClient -Pwthit          # ...or WTHIT (with Bad Packets, which it needs)
+	if (project.hasProperty("jade")) {
+		modLocalRuntime "maven.modrinth:jade:${jade_fabric_version}"
+	}
+	if (project.hasProperty("wthit")) {
+		modLocalRuntime "maven.modrinth:wthit:${wthit_fabric_version}"
+		modLocalRuntime "maven.modrinth:badpackets:${badpackets_fabric_version}"
+	}
 
 	//   ./gradlew :fabric:runClient -Pbackpacks      # ...and Trinkets Updated with Traveler's Backpack
 	//   ./gradlew :fabric:runGametest -Pbackpacks    # the game tests with them, so the worn-bag test reads them
