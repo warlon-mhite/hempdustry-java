@@ -121,6 +121,7 @@ public final class HempdustryGameTests {
             TallPlantLootGameTest.class,
             TerpeneGameTest.class,
             TierGameTest.class,
+            UvcLampGameTest.class,
             VaporizerGameTest.class,
             ViewerGameTest.class,
             WarpedKushGameTest.class,
