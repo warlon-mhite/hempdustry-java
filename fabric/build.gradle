@@ -94,6 +94,17 @@ dependencies {
 		localRuntime "com.electronwill.night-config:toml:3.8.1"
 	}
 
+	//   ./gradlew :fabric:runClient -Psereneseasons  # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
+	if (project.hasProperty("sereneseasons")) {
+		modLocalRuntime "maven.modrinth:serene-seasons:${sereneseasons_fabric_version}"
+		modLocalRuntime "maven.modrinth:glitchcore:${glitchcore_fabric_version}"
+		// ...and what GlitchCore's Fabric jar nests inside it, which a dev run does not read from a nested jar:
+		// TypeTools and Night Config.
+		localRuntime "net.jodah:typetools:0.6.3"
+		localRuntime "com.electronwill.night-config:core:3.8.1"
+		localRuntime "com.electronwill.night-config:toml:3.8.1"
+	}
+
 	//   ./gradlew :fabric:runClient                  # JEI on the runtime (default)
 	//   ./gradlew :fabric:runClient -Pviewer=rei     # REI instead
 	//   ./gradlew :fabric:runClient -Pviewer=none    # no viewer

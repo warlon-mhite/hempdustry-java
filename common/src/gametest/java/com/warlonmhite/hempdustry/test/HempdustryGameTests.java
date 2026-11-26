@@ -299,6 +299,7 @@ public final class HempdustryGameTests {
         register("every_building_piece_is_tagged_like_vanillas", SweepGameTest::everyBuildingPieceIsTaggedLikeVanillas);
         register("no_loot_of_ours_decays_twice", SweepGameTest::noLootOfOursDecaysTwice);
         register("carry_on_never_lifts_a_plant", OtherModsGameTest::carryOnNeverLiftsAPlant);
+        register("every_crop_and_seed_keeps_its_seasons", OtherModsGameTest::everyCropAndSeedKeepsItsSeasons);
         register("every_sound_is_mono_and_on_disk", SweepGameTest::everySoundIsMonoAndOnDisk);
         register("the_frozen_surface_holds", FrozenSurfaceGameTest::theFrozenSurfaceHolds);
         register("old_data_still_loads", FrozenSurfaceGameTest::oldDataStillLoads);
