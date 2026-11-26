@@ -242,6 +242,7 @@ public class ModLootTableProvider extends FabricBlockLootTableProvider {
         dropSelf(ModBlocks.GROW_FAN);
         dropSelf(ModBlocks.DEHUMIDIFIER);
         dropSelf(ModBlocks.HYGROMETER);
+        dropSelf(ModBlocks.UVC_LAMP);
         add(ModBlocks.GROW_POT, growPotDrops());
         // The tray drops empty — you drain a reservoir before you move it — so it needs no
         // copy_state, unlike the pot, which keeps its soil.
