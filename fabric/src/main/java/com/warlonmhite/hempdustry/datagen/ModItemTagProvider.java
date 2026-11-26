@@ -11,6 +11,9 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -268,6 +271,13 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .addOptional(item("yyzsbackpack", "gold_backpack"))
                 .addOptional(item("yyzsbackpack", "diamond_backpack"))
                 .addOptional(item("yyzsbackpack", "netherite_backpack"));
+        // Serene Seasons names a seed's seasons in its tooltip from these: the same rule as the crops' block tags.
+        for (TagKey<Item> season : ModTags.SereneSeasons.GROWING_SEASON_SEEDS) {
+            var growing = getOrCreateTagBuilder(season);
+            ModCrops.ALL.stream().filter(crop -> !crop.seasons().yearRound()).forEach(crop -> growing.addOptional(BuiltInRegistries.ITEM.getKey(crop.seeds())));
+        }
+        var yearRound = getOrCreateTagBuilder(ModTags.SereneSeasons.YEAR_ROUND_SEEDS);
+        ModCrops.ALL.stream().filter(crop -> crop.seasons().yearRound()).forEach(crop -> yearRound.addOptional(BuiltInRegistries.ITEM.getKey(crop.seeds())));
         getOrCreateTagBuilder(ModTags.Items.SIFTABLE_RESINOUS)
                 .add(ModItems.BELDIA_BUDS);
         getOrCreateTagBuilder(ModTags.Items.SIFTABLE_TRIM)
@@ -454,5 +464,10 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
     private static ResourceLocation item(String namespace, String path) {
         return ResourceLocation.fromNamespaceAndPath(namespace, path);
     }
-    }
+    
 
+    /** An entry's key, which is what a tag entry written as optional is named by. */
+    private static <T> ResourceKey<T> keyOf(Registry<T> registry, T value) {
+        return ResourceKey.create(registry.key(), registry.getKey(value));
+    }
+}

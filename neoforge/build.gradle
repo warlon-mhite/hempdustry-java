@@ -111,6 +111,12 @@ dependencies {
 		}
 	}
 
+	//   ./gradlew :neoforge:runClient -Psereneseasons  # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
+	if (project.hasProperty("sereneseasons")) {
+		localRuntime "maven.modrinth:serene-seasons:${sereneseasons_neoforge_version}"
+		localRuntime "maven.modrinth:glitchcore:${glitchcore_neoforge_version}"
+	}
+
 	// One viewer at a time, as on Fabric:
 	//   ./gradlew :neoforge:runClient                  # EMI on the runtime (default)
 	//   ./gradlew :neoforge:runClient -Pviewer=jei     # JEI instead

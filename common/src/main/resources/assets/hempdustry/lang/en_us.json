@@ -536,5 +536,9 @@
   "gamerule.hempdustry:mobs_drawn_to_hemp": "Mobs drawn to hemp",
   "gamerule.hempdustry:mobs_drawn_to_hemp.description": "Whether mobs are drawn to hemp: creepers wander into grown hemp fields, endermen into Ender Haze and drowned to ripe Maui Wowie; harvesting Ender Haze angers the endermen near it; an opened Stash Jar draws creepers, and so does any storage a player takes buds out of; the smell of loose buds, or of buds in a bag, gives a player away to them, even sneaking. Which mobs come to the fields and to a stash is set by the entity tags hempdustry:drawn_to_hemp and hempdustry:drawn_to_stash. Can only turn off what the server's config leaves on.",
   "tag.item.hempdustry.leaks_the_smell": "Leaks the Smell",
-  "hempdustry.info.stash_jar": "Holds buds and schwag, put in by hand, hopper or pipe, and keeps their smell in while it is shut: a stash carried in a jar is one no creeper smells. Taking buds out of it, or out of any chest, barrel or other storage, lets the smell out for two minutes, and creepers come for it. A bundle or a backpack never holds the smell in."
+  "hempdustry.info.stash_jar": "Holds buds and schwag, put in by hand, hopper or pipe, and keeps their smell in while it is shut: a stash carried in a jar is one no creeper smells. Taking buds out of it, or out of any chest, barrel or other storage, lets the smell out for two minutes, and creepers come for it. A bundle or a backpack never holds the smell in.",
+  "tag.item.sereneseasons.spring_crops": "Spring Crops",
+  "tag.item.sereneseasons.summer_crops": "Summer Crops",
+  "tag.item.sereneseasons.autumn_crops": "Autumn Crops",
+  "tag.item.sereneseasons.year_round_crops": "Year-Round Crops"
 }

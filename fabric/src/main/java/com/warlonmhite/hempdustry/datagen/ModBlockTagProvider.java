@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -205,6 +208,21 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         getOrCreateTagBuilder(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist")))
                 .forceAddTag(ModTags.Blocks.HEMP_CROPS);
 
+        // Serene Seasons: every hemp crop grows in spring, summer and autumn and rests in winter, as the vanilla crops
+        // beside it do, unless ModCrops names its reason to grow all year (Ruderalis, which flowers by age; the
+        // Nether's and the End's strains, which have no seasons at home). Each entry optional, as the seeds' below.
+        for (TagKey<Block> season : ModTags.SereneSeasons.GROWING_SEASON) {
+            var growing = getOrCreateTagBuilder(season);
+            ModCrops.ALL.stream().filter(crop -> !crop.seasons().yearRound()).forEach(crop -> growing.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
+        }
+        var yearRound = getOrCreateTagBuilder(ModTags.SereneSeasons.YEAR_ROUND);
+        ModCrops.ALL.stream().filter(crop -> crop.seasons().yearRound()).forEach(crop -> yearRound.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
+        // Its third setting breaks an out-of-season crop with no drops. Only a hemp plant's root random-ticks, at
+        // any age, so it would take every plant whole, a ripe one too, where vanilla's ripe crops (which stop
+        // ticking) are spared. Every hemp crop is listed: out of season hemp waits, as in its second setting.
+        var unbreakable = getOrCreateTagBuilder(ModTags.SereneSeasons.UNBREAKABLE);
+        ModCrops.ALL.forEach(crop -> unbreakable.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
+
         // HEMP_LEAVES joins the vanilla leaves tag, which is the only route to shears' 15x mining
         // rule — that rule names this tag rather than a block list (ShearsItem#createToolComponent).
         // #minecraft:sword_efficient includes this tag, so that comes along; the cost that also comes
@@ -349,5 +367,10 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         getOrCreateTagBuilder(BlockTags.ALL_SIGNS)
                 .add(ModBlocks.HEMP_PLANKS_SIGN, ModBlocks.HEMP_PLANKS_WALL_SIGN,
                         ModBlocks.HEMP_PLANKS_HANGING_SIGN, ModBlocks.HEMP_PLANKS_WALL_HANGING_SIGN);
+    }
+
+    /** An entry's key, which is what a tag entry written as optional is named by. */
+    private static <T> ResourceKey<T> keyOf(Registry<T> registry, T value) {
+        return ResourceKey.create(registry.key(), registry.getKey(value));
     }
 }

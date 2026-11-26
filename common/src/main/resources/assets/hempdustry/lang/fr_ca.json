@@ -536,5 +536,9 @@
   "gamerule.hempdustry:mobs_drawn_to_hemp": "Créatures attirées par le chanvre",
   "gamerule.hempdustry:mobs_drawn_to_hemp.description": "Les créatures sont attirées par le chanvre : les Creepers s'aventurent dans les champs de chanvre mûrs, les Endermen dans l'Ender Haze et les noyés vers la Maui Wowie mûre ; récolter l'Ender Haze met en colère les Endermen proches ; un bocal à beuh ouvert attire les Creepers, tout comme un conteneur dont un joueur retire des fleurs ; l'odeur des fleurs en vrac, ou dans un sac, trahit un joueur, même accroupi. Les tags d'entités hempdustry:drawn_to_hemp et hempdustry:drawn_to_stash décident quelles créatures viennent aux champs et à une réserve. Ne peut désactiver que ce que la configuration du serveur laisse activé.",
   "tag.item.hempdustry.leaks_the_smell": "Laisse filer l'odeur",
-  "hempdustry.info.stash_jar": "Range les fleurs et la mauvaise herbe, à la main, par entonnoir ou par tuyau, et en garde l'odeur tant qu'il est fermé : une réserve transportée dans un bocal, aucun Creeper ne la sent. Retirer des fleurs du bocal, ou de tout coffre, tonneau ou autre conteneur, laisse filer l'odeur pendant deux minutes, et les Creepers accourent. Un sac ou un sac à dos ne garde jamais l'odeur."
+  "hempdustry.info.stash_jar": "Range les fleurs et la mauvaise herbe, à la main, par entonnoir ou par tuyau, et en garde l'odeur tant qu'il est fermé : une réserve transportée dans un bocal, aucun Creeper ne la sent. Retirer des fleurs du bocal, ou de tout coffre, tonneau ou autre conteneur, laisse filer l'odeur pendant deux minutes, et les Creepers accourent. Un sac ou un sac à dos ne garde jamais l'odeur.",
+  "tag.item.sereneseasons.spring_crops": "Cultures printanières",
+  "tag.item.sereneseasons.summer_crops": "Cultures estivales",
+  "tag.item.sereneseasons.autumn_crops": "Cultures automnales",
+  "tag.item.sereneseasons.year_round_crops": "Cultures permanentes"
 }

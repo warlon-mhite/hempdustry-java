@@ -87,6 +87,17 @@ dependencies {
 		// what the two need at run time on this version (their libraries) has not been measured here
 	}
 
+	//   ./gradlew :fabric:runClient -Psereneseasons  # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
+	if (project.hasProperty("sereneseasons")) {
+		modLocalRuntime "maven.modrinth:serene-seasons:${sereneseasons_fabric_version}"
+		modLocalRuntime "maven.modrinth:glitchcore:${glitchcore_fabric_version}"
+		// ...and what GlitchCore's Fabric jar nests inside it, which a dev run does not read from a nested jar:
+		// TypeTools and Night Config.
+		localRuntime "net.jodah:typetools:0.6.3"
+		localRuntime "com.electronwill.night-config:core:3.6.7"
+		localRuntime "com.electronwill.night-config:toml:3.6.7"
+	}
+
 	// ONE VIEWER AT A TIME IN DEV, and this is not a preference -- it is the only way to test JEI.
 	//
 	// With EMI also installed, JEI still starts, still finds this mod's plugin through the
