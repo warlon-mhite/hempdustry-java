@@ -38,6 +38,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *       kills a plant.</li>
  *   <li><b>Shears clear it</b> in a trim window: the cut is that window's trim, and the diseased
  *       leaf is thrown away ({@link Defoliation#tryCut}).</li>
+ *   <li><b>A lit UV-C Lamp</b> over a plant in the dark takes half off the odds of catching it and of its being
+ *       reached, and clears a mildewed one at one in sixteen of its random ticks, at any age ({@link UvcLampBlock}).</li>
  *   <li><b>Vanilla's sulfur gas clears and prevents it</b> on the Minecraft versions that have it
  *       (26.2 on). This one has no potent sulfur, so {@link #gassed} never answers yes and no plant
  *       is ever {@link #SULFURED}; the record keeps the value so a world moved to a newer Minecraft
@@ -111,6 +113,11 @@ public enum Mildew implements StringRepresentable {
             return;
         }
         if (now == MILDEWED) {
+            // A lit UV-C Lamp over a plant in the dark clears it, ripe or not, to clean: residue (SULFURED) it leaves.
+            if (UvcLampBlock.cures(world, lower, plant, random)) {
+                write(world, lower, CLEAN);
+                return;
+            }
             spread(world, lower, random);
         }
     }
@@ -225,13 +232,13 @@ public enum Mildew implements StringRepresentable {
             return false;
         }
         BlockPos.MutableBlockPos at = lower.mutable();
-        if (world.getFluidState(lower).isEmpty() && !world.getBlockState(at.setY(top - 1)).is(ModTags.Blocks.GROW_LAMPS)) {
+        if (world.getFluidState(lower).isEmpty() && !hungOverPlants(world.getBlockState(at.setY(top - 1)))) {
             return true;
         }
         // A plant that holds water (Maui Wowie): the heightmap counts every fluid as well, so the sea over it
-        // would roof it. Or a Grow Lamp is the highest block over it. Only a block the heightmap counts for
-        // itself -- one that stops movement and is not leaves -- between the plant and that height is a roof,
-        // and no Grow Lamp.
+        // would roof it. Or a Grow Lamp or a UV-C Lamp is the highest block over it. Only a block the heightmap
+        // counts for itself -- one that stops movement and is not leaves -- between the plant and that height is
+        // a roof, and no lamp.
         for (int y = lower.getY() + 1; y < top; y++) {
             if (isRoof(world.getBlockState(at.setY(y)))) {
                 return true;
@@ -242,10 +249,18 @@ public enum Mildew implements StringRepresentable {
 
     /**
      * A block that roofs a plant under it: one the heightmap counts for itself -- it stops movement and is not
-     * leaves -- and no Grow Lamp, a light hung over a plant and not a ceiling.
+     * leaves -- and no lamp hung over a plant, which is not a ceiling.
      */
     public static boolean isRoof(BlockState state) {
-        return state.blocksMotion() && !(state.getBlock() instanceof LeavesBlock) && !state.is(ModTags.Blocks.GROW_LAMPS);
+        return state.blocksMotion() && !(state.getBlock() instanceof LeavesBlock) && !hungOverPlants(state);
+    }
+
+    /**
+     * A Grow Lamp or a UV-C Lamp: hung over a plant, not a ceiling. This line's heightmap counts every block that
+     * stops movement, so the lamps are left out here by name.
+     */
+    private static boolean hungOverPlants(BlockState state) {
+        return state.is(ModTags.Blocks.GROW_LAMPS) || state.getBlock() instanceof UvcLampBlock;
     }
 
     /**

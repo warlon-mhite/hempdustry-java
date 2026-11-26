@@ -552,5 +552,7 @@
   "hempdustry.grow_climate.mildew.sulfured": "Sulfured",
   "hempdustry.grow_climate.mildew.mildewed": "Powdery Mildew",
   "config.jade.plugin_hempdustry.grow_climate": "Grow Climate",
-  "config.waila.plugin_hempdustry.grow_climate": "Grow Climate"
+  "config.waila.plugin_hempdustry.grow_climate": "Grow Climate",
+  "block.hempdustry.uvc_lamp": "UV-C Lamp",
+  "hempdustry.info.uvc_lamp": "Power it, hung up to three blocks over full-grown hemp. At night, in the dark, the %1$s×%1$s plants below catch mildew half as often and a mildewed one slowly comes clean, even ripe. It gives no light, and any lit light over a plant spoils it."
 }

@@ -552,5 +552,7 @@
   "hempdustry.grow_climate.mildew.sulfured": "Soufré",
   "hempdustry.grow_climate.mildew.mildewed": "Moisissure blanche",
   "config.jade.plugin_hempdustry.grow_climate": "Climat de culture",
-  "config.waila.plugin_hempdustry.grow_climate": "Climat de culture"
+  "config.waila.plugin_hempdustry.grow_climate": "Climat de culture",
+  "block.hempdustry.uvc_lamp": "Lampe UV-C",
+  "hempdustry.info.uvc_lamp": "Alimentée, suspendue à trois blocs au plus au-dessus du chanvre adulte, elle protège la nuit, dans le noir, les %1$s×%1$s plants dessous : moitié moins de moisissure blanche, et un plant atteint guérit peu à peu, même mûr. Elle n'éclaire pas ; toute lumière allumée la défait."
 }
