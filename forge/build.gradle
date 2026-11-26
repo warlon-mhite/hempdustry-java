@@ -144,6 +144,12 @@ dependencies {
 	modGametestCompileOnly "maven.modrinth:curios:${curios_version}"
 	modGametestCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_forge_version}"
 
+	//   ./gradlew :forge:runClient -Psereneseasons      # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
+	if (project.hasProperty("sereneseasons")) {
+		modRuntimeOnly "maven.modrinth:serene-seasons:${sereneseasons_forge_version}"
+		modRuntimeOnly "maven.modrinth:glitchcore:${glitchcore_forge_version}"
+	}
+
 	//   ./gradlew :forge:runClient -Pbackpacks          # ...and Curios and Traveler's Backpack
 	//   ./gradlew :forge:runGameTestServer -Pbackpacks  # the game tests with them, so the worn-bag test reads them
 	if (project.hasProperty("backpacks")) {
