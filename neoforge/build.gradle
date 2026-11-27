@@ -100,13 +100,17 @@ dependencies {
 	gametestCompileOnly "maven.modrinth:curios:${curios_version}"
 	gametestCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}"
 
-	//   ./gradlew :neoforge:runClient -Pbackpacks   # ...and Curios and the backpack mods
+	//   ./gradlew :neoforge:runClient -Pbackpacks -Pneo_version=21.1.265   # ...and Curios and the backpack mods
 	// The client only: each of them sends every player it sees a payload, and NeoForge throws on one sent to a game
 	// test's player, which has no connection to take it (99 tests failed so). Fabric's game tests take Trinkets
 	// and Traveler's Backpack; the NeoForge slots are read in a client.
 	if (project.hasProperty("backpacks")) {
+		// None of the four needs a library beyond NeoForge, but Curios 9.6.1 wants NeoForge 21.1.265 and Sophisticated
+		// 21.1.229, above this project's floor: with them, run -Pneo_version=21.1.265 (measured in a client so).
 		for (def mod : ["maven.modrinth:curios:${curios_version}",
-				"maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}"]) {
+				"maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}",
+				"maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}",
+				"maven.modrinth:sophisticated-core:${sophisticated_core_version}"]) {
 			localRuntime mod
 		}
 	}
