@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.fabric;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.fabric.compat.TravelersBackSlot;
 import com.warlonmhite.hempdustry.fabric.compat.TrinketsSlots;
+import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
@@ -80,12 +81,16 @@ public final class FabricPlatform implements Platform {
     @Override
     public void wornAccessories(Player player, Consumer<ItemStack> out) {
         if (FabricLoader.getInstance().isModLoaded("trinkets")) {
-            TrinketsSlots.wornBy(player, out);
+            TRINKETS.read(() -> TrinketsSlots.wornBy(player, out));
         }
         if (FabricLoader.getInstance().isModLoaded("travelersbackpack")) {
-            TravelersBackSlot.wornBy(player, out);
+            TRAVELERS_SLOT.read(() -> TravelersBackSlot.wornBy(player, out));
         }
     }
+
+    // Each compiled against one build of its mod: another build that lacks what they call is left off (ModReader).
+    private static final ModReader TRINKETS = new ModReader("Trinkets");
+    private static final ModReader TRAVELERS_SLOT = new ModReader("Traveler's Backpack");
 
     /** Never made: a crop only for the right to call vanilla's protected growth odds. */
     private static final class VanillaCrop extends CropBlock {

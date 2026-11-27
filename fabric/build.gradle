@@ -199,6 +199,8 @@ def expectedGametestLog = [
 	~/\(hempdustry\) Config \S+ was (-?1000000000|-?1\.0E9|1\.0E-9), clamped to/,
 	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
 	~/\(hempdustry\) Config \S+ was NaN, not a number/,
+	// a_reader_of_another_build_is_left_off feeds a reader a missing method on purpose
+	~/\(hempdustry\) This build of a test mod is not the one the mod knows/,
 ]
 if (project.hasProperty("backpacks")) {
 	expectedGametestLog += [

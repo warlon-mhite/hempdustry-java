@@ -580,6 +580,24 @@ public final class StashSmellGameTest {
     }
 
     /** Puts {@code stack} in the first slot, and forgets the count kept for this tick. */
+    /**
+     * A reader of another mod's slots or bags is compiled against one build of it; another build that lacks what it
+     * calls throws a LinkageError on the server thread, which would stop the server. The reader catches it, warns
+     * once and is left off: the next call is not made at all.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 20)
+    public static void aReaderOfAnotherBuildIsLeftOff(GameTestHelper context) {
+        com.warlonmhite.hempdustry.platform.ModReader reader = new com.warlonmhite.hempdustry.platform.ModReader("a test mod");
+        reader.read(() -> {
+            throw new NoSuchMethodError("a method this build of the test mod lacks");
+        });
+        context.assertTrue(reader.failed(), "a reader whose call failed is still on");
+        boolean[] called = {false};
+        reader.read(() -> called[0] = true);
+        context.assertFalse(called[0], "a reader that failed once was called again");
+        context.succeed();
+    }
+
     private static void give(ServerPlayer player, ItemStack stack) {
         player.getInventory().setItem(0, stack);
         forget(player);
