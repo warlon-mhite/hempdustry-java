@@ -417,6 +417,7 @@ public final class HempdustryGameTests {
         register("only_an_opened_jar_draws_creepers", StashSmellGameTest::onlyAnOpenedJarDrawsCreepers);
         register("a_creeper_walks_to_an_opened_jar", StashSmellGameTest::aCreeperWalksToAnOpenedJar);
         register("only_a_mob_drawn_to_a_stash_smells_it", StashSmellGameTest::onlyAMobDrawnToAStashSmellsIt);
+        register("a_reader_of_another_build_is_left_off", StashSmellGameTest::aReaderOfAnotherBuildIsLeftOff);
         register("the_resistance_spread_is_the_agreed_table", ResistanceGameTest::theResistanceSpreadIsTheAgreedTable);
         register("every_strain_carries_its_resistance_profile", ResistanceGameTest::everyStrainCarriesItsResistanceProfile);
         register("a_plant_rolls_its_resistances_at_planting", ResistanceGameTest::aPlantRollsItsResistancesAtPlanting);
