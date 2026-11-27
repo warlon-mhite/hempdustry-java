@@ -213,7 +213,14 @@ public enum Mildew implements StringRepresentable {
      * instead, and only a block that stops movement roofs it.
      */
     public static boolean roofed(Level world, BlockPos lower) {
-        int top = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lower.getX(), lower.getZ());
+        return roofed(world, lower, world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, lower.getX(), lower.getZ()));
+    }
+
+    /**
+     * As {@link #roofed(Level, BlockPos)}, with {@code top} the column's {@code MOTION_BLOCKING_NO_LEAVES} height read
+     * some other way: a client is not sent that heightmap on this version, so it walks the column for it.
+     */
+    public static boolean roofed(Level world, BlockPos lower, int top) {
         if (top <= lower.getY()) {
             return false;
         }

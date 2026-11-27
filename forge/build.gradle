@@ -144,6 +144,20 @@ dependencies {
 	modGametestCompileOnly "maven.modrinth:curios:${curios_version}"
 	modGametestCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_forge_version}"
 
+	// The block-info overlays, for common's compat/jade and compat/wthit (compile-only).
+	modCompileOnly "maven.modrinth:jade:${jade_forge_version}"
+	modCompileOnly "maven.modrinth:wthit:${wthit_forge_version}"
+
+	//   ./gradlew :forge:runClient -Pjade               # ...and Jade, to read a plant's grow climate under the crosshair
+	//   ./gradlew :forge:runClient -Pwthit              # ...or WTHIT (with Bad Packets, which it needs)
+	if (project.hasProperty("jade")) {
+		modRuntimeOnly "maven.modrinth:jade:${jade_forge_version}"
+	}
+	if (project.hasProperty("wthit")) {
+		modRuntimeOnly "maven.modrinth:wthit:${wthit_forge_version}"
+		modRuntimeOnly "maven.modrinth:badpackets:${badpackets_forge_version}"
+	}
+
 	//   ./gradlew :forge:runClient -Psereneseasons      # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
 	if (project.hasProperty("sereneseasons")) {
 		modRuntimeOnly "maven.modrinth:serene-seasons:${sereneseasons_forge_version}"
