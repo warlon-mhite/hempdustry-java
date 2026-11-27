@@ -190,21 +190,15 @@ public final class StashSmellGameTest {
         give(player, bag);
         expect(context, player, "a bag keeping 63 buds in one component and a schwag in another", StashSmell.A_STACK);
 
-        // A backpack mod keeping its contents on the stack in a component of its own, when it is there to ask.
-        net.minecraft.resources.ResourceLocation travelers = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                "travelersbackpack", "standard");
-        if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(travelers)) {
-            ItemStack backpack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(travelers));
+        // A backpack mod keeping its contents on the stack in a component of its own type, when it is there to ask:
+        // Traveler's Backpack's storage, written as the mod writes it.
+        ItemStack backpack = TestPlatform.INSTANCE.travelersBackpack(List.of(new ItemStack(ModItems.SATIVA_BUDS, 64)));
+        if (!backpack.isEmpty()) {
             context.assertTrue(backpack.is(ModTags.Items.LEAKS_THE_SMELL), "Traveler's Backpack is not listed as a bag");
-            @SuppressWarnings("unchecked")
-            var inventory = (net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.ItemContainerContents>)
-                    net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.get(
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("travelersbackpack", "backpack_container"));
-            context.assertTrue(inventory != null, "Traveler's Backpack keeps no travelersbackpack:backpack_container");
-            backpack.set(inventory, net.minecraft.world.item.component.ItemContainerContents.fromItems(
-                    List.of(new ItemStack(ModItems.SATIVA_BUDS, 64))));
             give(player, backpack);
             expect(context, player, "a Traveler's Backpack of 64 buds", StashSmell.A_STACK);
+            give(player, TestPlatform.INSTANCE.travelersBackpack(List.of()));
+            expect(context, player, "an empty Traveler's Backpack", 1.0);
         }
         context.succeed();
     }
@@ -234,11 +228,23 @@ public final class StashSmellGameTest {
             expect(context, player, "a shulker box of 64 buds worn in an accessory slot", 1.0);
             TestPlatform.INSTANCE.wearOnTheBack(player, bag.copy());
             expect(context, player, "a bundle of 40 buds worn in an accessory slot", StashSmell.SOME_BUDS);
+            TestPlatform.INSTANCE.wearOnTheBack(player, new ItemStack(Items.BUNDLE));
+            expect(context, player, "an empty bundle worn in an accessory slot", 1.0);
+            ItemStack travelers = TestPlatform.INSTANCE.travelersBackpack(List.of(new ItemStack(ModItems.INDICA_BUDS, 40)));
+            if (!travelers.isEmpty()) {
+                TestPlatform.INSTANCE.wearOnTheBack(player, travelers);
+                expect(context, player, "a Traveler's Backpack of 40 buds worn in an accessory slot", StashSmell.SOME_BUDS);
+            }
             TestPlatform.INSTANCE.wearOnTheBack(player, ItemStack.EMPTY);
         }
         if (TestPlatform.INSTANCE.wearInTravelersSlot(player, bag.copy())) {
             asked.append(" Traveler's");
             expect(context, player, "a bundle of 40 buds worn in Traveler's Backpack's own slot", StashSmell.SOME_BUDS);
+            TestPlatform.INSTANCE.wearInTravelersSlot(player,
+                    TestPlatform.INSTANCE.travelersBackpack(List.of(new ItemStack(ModItems.INDICA_BUDS, 40))));
+            expect(context, player, "a Traveler's Backpack of 40 buds worn in its own slot", StashSmell.SOME_BUDS);
+            TestPlatform.INSTANCE.wearInTravelersSlot(player, TestPlatform.INSTANCE.travelersBackpack(List.of()));
+            expect(context, player, "an empty Traveler's Backpack worn in its own slot", 1.0);
             TestPlatform.INSTANCE.wearInTravelersSlot(player, ItemStack.EMPTY);
         }
         expect(context, player, "nothing worn any more", 1.0);

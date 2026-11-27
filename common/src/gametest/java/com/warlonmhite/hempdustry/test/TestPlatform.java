@@ -82,6 +82,12 @@ public interface TestPlatform {
     /** Puts {@code stack} in Traveler's Backpack's own back slot of {@code player}; false when it is not loaded. */
     boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack);
 
+    /**
+     * A Traveler's Backpack whose storage holds {@code inside}, written in the mod's own component type as the mod
+     * writes it; empty when the mod is not loaded.
+     */
+    ItemStack travelersBackpack(List<ItemStack> inside);
+
     /** What the addon events carried, as another mod's listener would have heard it. */
     final class AddonProbe {
         private final List<Heard> heard = new ArrayList<>();

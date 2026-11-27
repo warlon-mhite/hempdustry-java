@@ -103,6 +103,26 @@ public final class FabricTestPlatform implements TestPlatform {
     }
 
     @Override
+    public ItemStack travelersBackpack(java.util.List<ItemStack> inside) {
+        if (!FabricLoader.getInstance().isModLoaded("travelersbackpack")) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack backpack = new ItemStack(com.tiviacz.travelersbackpack.init.ModItems.STANDARD_TRAVELERS_BACKPACK);
+        backpack.set(com.tiviacz.travelersbackpack.init.ModDataComponents.BACKPACK_CONTAINER,
+                com.tiviacz.travelersbackpack.components.BackpackContainerContents.fromItems(27, storage(inside)));
+        return backpack;
+    }
+
+    /** {@code inside} as a storage of 27 slots: Traveler's Backpack reads one stack per slot, the empty ones too. */
+    private static java.util.List<ItemStack> storage(java.util.List<ItemStack> inside) {
+        java.util.List<ItemStack> slots = new java.util.ArrayList<>(inside);
+        while (slots.size() < 27) {
+            slots.add(ItemStack.EMPTY);
+        }
+        return slots;
+    }
+
+    @Override
     public synchronized AddonProbe addonProbe() {
         if (probe == null) {
             AddonProbe p = new AddonProbe();
