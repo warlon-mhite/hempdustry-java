@@ -540,5 +540,17 @@
   "tag.item.sereneseasons.spring_crops": "Spring Crops",
   "tag.item.sereneseasons.summer_crops": "Summer Crops",
   "tag.item.sereneseasons.autumn_crops": "Autumn Crops",
-  "tag.item.sereneseasons.year_round_crops": "Year-Round Crops"
+  "tag.item.sereneseasons.year_round_crops": "Year-Round Crops",
+  "hempdustry.grow_climate.line": "Air: %1$s · Humidity: %2$s",
+  "hempdustry.grow_climate.air.open": "Open",
+  "hempdustry.grow_climate.air.stirred": "Stirred",
+  "hempdustry.grow_climate.air.still": "Still",
+  "hempdustry.grow_climate.humidity.dry": "Dry",
+  "hempdustry.grow_climate.humidity.normal": "Normal",
+  "hempdustry.grow_climate.humidity.damp": "Damp",
+  "hempdustry.grow_climate.humidity.soaked": "Soaked",
+  "hempdustry.grow_climate.mildew.sulfured": "Sulfured",
+  "hempdustry.grow_climate.mildew.mildewed": "Powdery Mildew",
+  "config.jade.plugin_hempdustry.grow_climate": "Grow Climate",
+  "config.waila.plugin_hempdustry.grow_climate": "Grow Climate"
 }

@@ -92,6 +92,19 @@ dependencies {
 	compileOnly "maven.modrinth:not-enough-animations:${nea_neoforge_version}"
 	compileOnly "maven.modrinth:entity-model-features:${emf_neoforge_version}"
 	compileOnly "maven.modrinth:entitytexturefeatures:${etf_neoforge_version}"
+	// The block-info overlays, for common's compat/jade and compat/wthit (compile-only).
+	compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
+	compileOnly "maven.modrinth:wthit:${wthit_neoforge_version}"
+
+	//   ./gradlew :neoforge:runClient -Pjade        # ...and Jade, to read a plant's grow climate under the crosshair
+	//   ./gradlew :neoforge:runClient -Pwthit       # ...or WTHIT (with Bad Packets, which it needs)
+	if (project.hasProperty("jade")) {
+		localRuntime "maven.modrinth:jade:${jade_neoforge_version}"
+	}
+	if (project.hasProperty("wthit")) {
+		localRuntime "maven.modrinth:wthit:${wthit_neoforge_version}"
+		localRuntime "maven.modrinth:badpackets:${badpackets_neoforge_version}"
+	}
 	// The accessory slots a worn backpack is read from (compile-only), for neoforge/compat: Curios and Traveler's
 	// Backpack's own back slot.
 	compileOnly "maven.modrinth:curios:${curios_version}"

@@ -39,6 +39,9 @@
 		],
 		"rei_client": [
 			"com.warlonmhite.hempdustry.compat.rei.HempdustryReiPlugin"
+		],
+		"jade": [
+			"com.warlonmhite.hempdustry.compat.jade.HempdustryJadePlugin"
 		]
 	},
 	"accessWidener": "hempdustry.accesswidener",

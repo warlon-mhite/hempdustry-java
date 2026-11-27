@@ -540,5 +540,17 @@
   "tag.item.sereneseasons.spring_crops": "Cultures printanières",
   "tag.item.sereneseasons.summer_crops": "Cultures estivales",
   "tag.item.sereneseasons.autumn_crops": "Cultures automnales",
-  "tag.item.sereneseasons.year_round_crops": "Cultures permanentes"
+  "tag.item.sereneseasons.year_round_crops": "Cultures permanentes",
+  "hempdustry.grow_climate.line": "Air : %1$s · Humidité : %2$s",
+  "hempdustry.grow_climate.air.open": "libre",
+  "hempdustry.grow_climate.air.stirred": "brassé",
+  "hempdustry.grow_climate.air.still": "stagnant",
+  "hempdustry.grow_climate.humidity.dry": "sec",
+  "hempdustry.grow_climate.humidity.normal": "normal",
+  "hempdustry.grow_climate.humidity.damp": "humide",
+  "hempdustry.grow_climate.humidity.soaked": "détrempé",
+  "hempdustry.grow_climate.mildew.sulfured": "Soufré",
+  "hempdustry.grow_climate.mildew.mildewed": "Moisissure blanche",
+  "config.jade.plugin_hempdustry.grow_climate": "Climat de culture",
+  "config.waila.plugin_hempdustry.grow_climate": "Climat de culture"
 }

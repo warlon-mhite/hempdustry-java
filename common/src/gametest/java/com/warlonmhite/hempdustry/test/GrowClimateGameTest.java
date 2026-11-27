@@ -965,6 +965,89 @@ public final class GrowClimateGameTest {
         context.assertTrue(context.getBlockState(root).is(ModBlocks.INDICA_CROP), "test setup: no plant came up at " + root);
     }
 
+    /**
+     * The line a block-info overlay shows under a plant (GrowClimateLine) reads the plant's climate as its mildew does:
+     * the air and humidity of its root, whichever block of it is looked at, and its mildew when it has any. A
+     * three-block sativa under glass reads stirred air; a running fan blowing on it, the open's; water beside it, damp;
+     * a stone roof, once the light has settled, still air. A crop with no mildew state, ours or vanilla's, has no line.
+     * A client is not sent the heightmap a roof is read from on this version, so the line walks the column there: the
+     * column's height it walks to is the server's heightmap's, every time.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aPlantsClimateLineReadsItsRoot(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        fillBiome(context, CROP, "minecraft:plains");
+        context.setBlock(SOIL, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));
+        BlockState ripe = Defoliation.unworked(ModBlocks.SATIVA_CROP.defaultBlockState()).setValue(BlockStateProperties.AGE_7, 7);
+        context.setBlock(CROP, ripe.setValue(com.warlonmhite.hempdustry.block.custom.SativaCropBlock.SEGMENT,
+                com.warlonmhite.hempdustry.block.custom.TriplePlantSegment.LOWER));
+        context.setBlock(CROP.above(), ripe.setValue(com.warlonmhite.hempdustry.block.custom.SativaCropBlock.SEGMENT,
+                com.warlonmhite.hempdustry.block.custom.TriplePlantSegment.MIDDLE));
+        context.setBlock(CROP.above(2), ripe.setValue(com.warlonmhite.hempdustry.block.custom.SativaCropBlock.SEGMENT,
+                com.warlonmhite.hempdustry.block.custom.TriplePlantSegment.UPPER));
+        context.setBlock(ROOF, Blocks.GLASS);
+        BlockPos root = context.absolutePos(CROP);
+        Mildew.write(world, root, Mildew.CLEAN);
+
+        line(context, Climate.Air.STIRRED, Humidity.NORMAL, Mildew.CLEAN, "a sativa under glass");
+        fan(context, CROP.east(4), Direction.WEST, AttachFace.FLOOR, true);
+        line(context, Climate.Air.OPEN, Humidity.NORMAL, Mildew.CLEAN, "a sativa under glass with a running fan on it");
+        clearFan(context, CROP.east(4));
+        pool(context, CROP.east().south());
+        line(context, Climate.Air.STIRRED, Humidity.DAMP, Mildew.CLEAN, "a sativa under glass beside water");
+        Mildew.write(world, root, Mildew.MILDEWED);
+        line(context, Climate.Air.STIRRED, Humidity.DAMP, Mildew.MILDEWED, "a mildewed sativa under glass beside water");
+        List<net.minecraft.network.chat.Component> lines = com.warlonmhite.hempdustry.block.custom.GrowClimateLine.lines(
+                com.warlonmhite.hempdustry.block.custom.GrowClimateLine.of(world, root).orElseThrow());
+        context.assertTrue(lines.size() == 2, "a mildewed plant's line names its mildew on a line of its own: " + lines);
+        Mildew.write(world, root, Mildew.CLEAN);
+        context.assertTrue(com.warlonmhite.hempdustry.block.custom.GrowClimateLine.lines(
+                com.warlonmhite.hempdustry.block.custom.GrowClimateLine.of(world, root).orElseThrow()).size() == 1,
+                "a clean plant's line names mildew it does not have");
+
+        // Neither a crop of ours without a mildew state nor vanilla's wheat has a line.
+        BlockPos other = new BlockPos(5, 3, 5);
+        context.setBlock(other.below(), Blocks.FARMLAND);
+        for (Block crop : List.of(ModBlocks.RUDERALIS_CROP, Blocks.WHEAT)) {
+            context.setBlock(other, crop);
+            context.assertTrue(com.warlonmhite.hempdustry.block.custom.GrowClimateLine.of(world, context.absolutePos(other)).isEmpty(),
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(crop) + " has a grow climate line");
+        }
+
+        // A roof the sun does not reach: the top block's sky light moves a tick or two after the stone is set.
+        context.setBlock(ROOF, Blocks.STONE);
+        context.runAfterDelay(4, () -> {
+            line(context, Climate.Air.STILL, Humidity.DAMP, Mildew.CLEAN, "a sativa under stone beside water");
+            context.succeed();
+        });
+    }
+
+    /**
+     * The line on every block of the plant at {@link #CROP} is {@code air}, {@code humidity} and {@code mildew}, and is
+     * what the plant's own rules read at its root; and the column a client walks for the roof ends where the server's
+     * heightmap stands.
+     */
+    private static void line(GameTestHelper context, Climate.Air air, Humidity humidity, Mildew mildew, String where) {
+        ServerLevel world = context.getLevel();
+        BlockPos root = context.absolutePos(CROP);
+        int heightmap = world.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, root.getX(), root.getZ());
+        int walked = com.warlonmhite.hempdustry.block.custom.GrowClimateLine.columnTop(world, root);
+        context.assertTrue(walked == heightmap, where + ": the column walked to " + walked + ", the heightmap stands at " + heightmap);
+        boolean roofed = Mildew.roofed(world, root);
+        context.assertTrue(Mildew.roofed(world, root, walked) == roofed, where + ": the walked column roofs the plant otherwise");
+        com.warlonmhite.hempdustry.block.custom.GrowClimateLine.Reading rules = new com.warlonmhite.hempdustry.block.custom.GrowClimateLine.Reading(
+                Climate.air(world, root, 3, roofed), Climate.humidity(world, root, roofed, Climate.onTray(world, root)),
+                world.getBlockState(root).getValue(Mildew.PROPERTY));
+        com.warlonmhite.hempdustry.block.custom.GrowClimateLine.Reading expected =
+                new com.warlonmhite.hempdustry.block.custom.GrowClimateLine.Reading(air, humidity, mildew);
+        context.assertTrue(rules.equals(expected), "test setup: " + where + " reads " + rules + " by its own rules, not " + expected);
+        for (int y = 0; y < 3; y++) {
+            com.warlonmhite.hempdustry.block.custom.GrowClimateLine.Reading shown =
+                    com.warlonmhite.hempdustry.block.custom.GrowClimateLine.of(world, root.above(y)).orElse(null);
+            context.assertTrue(expected.equals(shown), where + ": its block " + y + " up shows " + shown + ", not " + expected);
+        }
+    }
+
     // ----- helpers -----
 
     private static void needle(GameTestHelper context, BlockPos dial, Humidity expected, String where) {

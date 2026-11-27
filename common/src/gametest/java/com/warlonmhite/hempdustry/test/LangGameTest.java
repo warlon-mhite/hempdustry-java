@@ -145,6 +145,22 @@ public final class LangGameTest {
             read.add(on.rule().getDescriptionId() + ".description");
         }
 
+        // The grow climate line a block-info overlay shows under a plant, every one it can show, and its switch in each
+        // overlay's settings, which Jade and WTHIT name from the line's id ("config.<mod>.plugin_<namespace>.<path>").
+        for (com.warlonmhite.hempdustry.block.custom.Climate.Air air : com.warlonmhite.hempdustry.block.custom.Climate.Air.values()) {
+            for (com.warlonmhite.hempdustry.block.custom.Climate.Humidity humidity
+                    : com.warlonmhite.hempdustry.block.custom.Climate.Humidity.values()) {
+                for (com.warlonmhite.hempdustry.block.custom.Mildew mildew : com.warlonmhite.hempdustry.block.custom.Mildew.values()) {
+                    com.warlonmhite.hempdustry.block.custom.GrowClimateLine.lines(
+                            new com.warlonmhite.hempdustry.block.custom.GrowClimateLine.Reading(air, humidity, mildew))
+                            .forEach(line -> keys(line, read));
+                }
+            }
+        }
+        for (String overlay : List.of("jade", "waila")) {
+            read.add("config." + overlay + ".plugin_" + Hempdustry.MOD_ID + "." + com.warlonmhite.hempdustry.block.custom.GrowClimateLine.ID);
+        }
+
         Set<String> literals = new HashSet<>();
         Set<String> langKeys = new TreeSet<>();
         Set<String> english = new HashSet<>();
