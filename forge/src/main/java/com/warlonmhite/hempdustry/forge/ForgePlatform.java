@@ -6,6 +6,7 @@ import net.minecraft.world.entity.monster.EnderMan;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.forge.compat.CuriosSlots;
 import com.warlonmhite.hempdustry.forge.compat.TravelersBackSlot;
+import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
@@ -120,11 +121,15 @@ public final class ForgePlatform implements Platform {
     @Override
     public void wornAccessories(Player player, Consumer<ItemStack> out) {
         if (ModList.get().isLoaded("curios")) {
-            CuriosSlots.wornBy(player, out);
+            CURIOS.read(() -> CuriosSlots.wornBy(player, out));
         }
         if (ModList.get().isLoaded("travelersbackpack")) {
-            TravelersBackSlot.wornBy(player, out);
+            TRAVELERS_SLOT.read(() -> TravelersBackSlot.wornBy(player, out));
         }
     }
+
+    // Each compiled against one build of its mod: another build that lacks what they call is left off (ModReader).
+    private static final ModReader CURIOS = new ModReader("Curios");
+    private static final ModReader TRAVELERS_SLOT = new ModReader("Traveler's Backpack");
 
 }
