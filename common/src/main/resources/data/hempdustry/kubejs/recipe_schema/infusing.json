@@ -23,7 +23,8 @@
 		{
 			"name": "scorched_hemp",
 			"role": "input",
-			"type": "ingredient"
+			"type": "ingredient",
+			"default_optional": true
 		}
 	],
 	"unique": [

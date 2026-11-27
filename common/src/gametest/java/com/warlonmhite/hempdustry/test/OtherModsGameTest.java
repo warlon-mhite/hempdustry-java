@@ -34,11 +34,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -310,15 +315,45 @@ public final class OtherModsGameTest {
         return key.toString();
     }
 
+    /** The fields KubeJS 2101.7's schema loader reads at the top of a schema; it passes over any other without a word. */
+    private static final Set<String> KUBEJS_SCHEMA_FIELDS = Set.of("parent", "override_type", "recipe_factory", "keys",
+            "constructors", "functions", "override_keys", "hidden", "mappings", "unique", "post_processors", "merge");
+    /** ...and in each key: a misspelt one ({@code alwaysWrite} for {@code always_write}) is passed over the same way. */
+    private static final Set<String> KUBEJS_KEY_FIELDS = Set.of("name", "role", "type", "optional", "default_optional",
+            "alternative_names", "excluded", "function_names", "always_write");
+    private static final Set<String> KUBEJS_ROLES = Set.of("input", "output", "other");
+    /** The component types KubeJS 2101.7 registers; a schema naming another fails to load. */
+    private static final Set<String> KUBEJS_COMPONENTS = Set.of("biome_tag", "block", "block_state", "block_state_string",
+            "block_tag", "boolean", "character", "cooking_book_category", "crafting_book_category", "custom_object",
+            "dimension_resource_key", "double", "either", "entity_type_tag", "enum", "filtered_item_stack",
+            "flat_sized_fluid_ingredient", "flat_sized_ingredient", "float", "fluid_ingredient", "fluid_stack", "fluid_tag",
+            "hashed_biome_tag", "hashed_block_tag", "hashed_entity_type_tag", "hashed_fluid_tag", "hashed_item_tag", "hours",
+            "id", "ignore", "ingredient", "int", "item_stack", "item_tag", "list", "long", "loot_table_resource_key", "map",
+            "minutes", "nested_recipe", "nested_sized_fluid_ingredient", "non_negative_double", "non_negative_float",
+            "non_negative_int", "non_negative_long", "optional_block", "optional_block_state", "optional_block_state_string",
+            "optional_flat_sized_fluid_ingredient", "optional_flat_sized_ingredient", "optional_fluid_ingredient",
+            "optional_fluid_stack", "optional_ingredient", "optional_item_stack", "optional_nested_sized_fluid_ingredient",
+            "optional_sized_ingredient", "optional_string", "pattern", "positive_double", "positive_float", "positive_int",
+            "positive_long", "registry_element", "resource_key", "seconds", "sized_ingredient", "string", "tag", "ticks");
+
     /**
      * Every recipe type of ours with fields has a KubeJS schema, and the schema names exactly the fields its
      * recipes are written with: without one a pack's scripts cannot rewrite our recipes, and a schema that
      * misses a field the format later gains would drop it from every recipe a script touches. A schema made
      * from vanilla's grid schemas names its parent instead.
+     *
+     * <p>The schema is also held to what KubeJS does with it, read through each of our recipes' own codec. KubeJS
+     * reads a key left out of a script's recipe as its {@code optional} value and leaves it out of the JSON it
+     * writes; so that value has to make the same recipe as leaving the key out, and a key whose absence means
+     * something of its own (a Sifting Box rate with no resin step) is {@code default_optional}, which holds no
+     * value. A key a recipe can do without is optional in the schema, or a script cannot make that recipe (KubeJS
+     * has no constructor without it). And every field is one the loader reads, every component one it knows, every
+     * enum one it can find, and the names it writes are the ones our codec reads.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everyRecipeTypeOfOursHasAKubeJsSchema(GameTestHelper context) {
         Map<String, Set<String>> fields = new TreeMap<>();
+        Map<String, List<JsonObject>> recipes = new TreeMap<>();
         Map<String, JsonObject> schemas = new TreeMap<>();
         for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
             String path = file.getKey();
@@ -331,6 +366,7 @@ public final class OtherModsGameTest {
                 if (type.startsWith(Hempdustry.MOD_ID + ":")) {
                     Set<String> keys = fields.computeIfAbsent(type, t -> new TreeSet<>());
                     recipe.keySet().stream().filter(k -> !k.equals("type") && !k.contains("conditions")).forEach(keys::add);
+                    recipes.computeIfAbsent(type, t -> new ArrayList<>()).add(recipe);
                 }
             }
         }
@@ -362,7 +398,145 @@ public final class OtherModsGameTest {
         }
         Sweep.atLeast(context, "recipe types of ours", fields.size(), 7);
         Sweep.report(context, "every recipe type of ours has a KubeJS schema naming its fields", findings, Map.of());
+
+        Map<String, String> unread = new TreeMap<>();
+        Map<String, String> wrong = new TreeMap<>();
+        RegistryOps<JsonElement> ops = context.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        int keysRead = 0;
+        int recipesRead = 0;
+        for (Map.Entry<String, JsonObject> entry : schemas.entrySet()) {
+            String type = entry.getKey();
+            JsonObject schema = entry.getValue();
+            for (String field : schema.keySet()) {
+                if (!KUBEJS_SCHEMA_FIELDS.contains(field)) {
+                    unread.put(type + " " + field, "a field the schema loader does not read");
+                }
+            }
+            if (!schema.has("keys")) {
+                continue;
+            }
+            List<JsonObject> keys = new ArrayList<>();
+            schema.getAsJsonArray("keys").forEach(k -> keys.add(k.getAsJsonObject()));
+            for (JsonObject key : keys) {
+                String name = type + " " + key.get("name").getAsString();
+                keysRead++;
+                for (String field : key.keySet()) {
+                    if (!KUBEJS_KEY_FIELDS.contains(field)) {
+                        unread.put(name + " " + field, "a key field the schema loader does not read");
+                    }
+                }
+                if (key.has("role") && !KUBEJS_ROLES.contains(key.get("role").getAsString())) {
+                    wrong.put(name, "role " + key.get("role") + " is none of " + KUBEJS_ROLES);
+                }
+                if (key.has("optional") && key.has("default_optional")) {
+                    wrong.put(name, "both optional and default_optional: the loader takes default_optional and drops the value");
+                }
+                checkComponent(key.get("type"), name, wrong);
+            }
+            RecipeSerializer<?> serializer = BuiltInRegistries.RECIPE_SERIALIZER.get(ResourceLocation.parse(type));
+            if (serializer == null) {
+                wrong.put(type, "a schema for a recipe type nobody registers");
+                continue;
+            }
+            for (JsonObject recipe : recipes.getOrDefault(type, List.of())) {
+                Optional<JsonElement> whole = roundTrip(serializer, ops, recipe);
+                if (whole.isEmpty()) {
+                    continue; // names another mod's item, not here
+                }
+                recipesRead++;
+                for (JsonObject key : keys) {
+                    String field = key.get("name").getAsString();
+                    if (field.startsWith("kubejs:")) {
+                        continue;
+                    }
+                    String name = type + " " + field;
+                    JsonObject without = recipe.deepCopy();
+                    without.remove(field);
+                    Optional<JsonElement> leftOut = roundTrip(serializer, ops, without);
+                    boolean optional = key.has("optional") || key.has("default_optional");
+                    if (optional && leftOut.isEmpty()) {
+                        wrong.put(name, "optional in the schema, but a recipe without it does not load");
+                    } else if (!optional && recipe.has(field) && leftOut.isPresent()) {
+                        wrong.put(name, "a recipe loads without it, but the schema makes a script give it"
+                                + " (default_optional, if leaving it out means something of its own)");
+                    } else if (key.has("optional") && leftOut.isPresent()) {
+                        JsonObject withDefault = without.deepCopy();
+                        withDefault.add(field, key.get("optional"));
+                        Optional<JsonElement> asDefault = roundTrip(serializer, ops, withDefault);
+                        if (!asDefault.equals(leftOut)) {
+                            wrong.put(name, "KubeJS reads it left out as " + key.get("optional") + ", but that makes "
+                                    + asDefault.map(JsonElement::toString).orElse("no recipe") + " where leaving it out makes "
+                                    + leftOut.get() + " (default_optional holds no value)");
+                        }
+                    }
+                }
+            }
+        }
+        Sweep.atLeast(context, "schema keys", keysRead, 30);
+        Sweep.atLeast(context, "recipes of ours read through their codec", recipesRead, 35);
+        // Both grid schemas were copied from KubeJS's own minecraft:shaped and minecraft:shapeless, which carry
+        // the same "factory": the loader reads "recipe_factory", so it is inert in theirs as in ours, and a recipe
+        // made by a script loads without it.
+        Map<String, String> held = new TreeMap<>(unread);
+        held.putAll(wrong);
+        Sweep.report(context, "every KubeJS schema of ours is read by its loader as our codecs read the recipe", held, Map.of(
+                "hempdustry:infused_shaped factory", "inert, as in KubeJS's own minecraft:shaped schema",
+                "hempdustry:infused_shapeless factory", "inert, as in KubeJS's own minecraft:shapeless schema"));
         context.succeed();
+    }
+
+    /** {@code json} read through {@code serializer}'s codec and written back, or empty if it does not read. */
+    private static <T extends net.minecraft.world.item.crafting.Recipe<?>> Optional<JsonElement> roundTrip(
+            RecipeSerializer<T> serializer, RegistryOps<JsonElement> ops, JsonObject json) {
+        return serializer.codec().codec().parse(ops, json).result()
+                .flatMap(recipe -> serializer.codec().codec().encodeStart(ops, recipe).result());
+    }
+
+    /**
+     * A schema key's component type: one KubeJS registers, the same for the components it is made of, and an
+     * {@code enum} one names a class KubeJS can find whose constants it can write. KubeJS matches an enum value to
+     * a constant's name, ignoring case, and writes it lowercase; our codecs read the serialized name, so the two
+     * must be the same word.
+     */
+    private static void checkComponent(JsonElement type, String name, Map<String, String> wrong) {
+        if (type == null) {
+            wrong.put(name, "no type");
+            return;
+        }
+        String id = type.isJsonObject() ? type.getAsJsonObject().get("type").getAsString() : type.getAsString();
+        String path = id.startsWith("kubejs:") ? id.substring("kubejs:".length()) : id;
+        if (!KUBEJS_COMPONENTS.contains(path)) {
+            wrong.put(name, "component " + id + " is not one KubeJS registers");
+            return;
+        }
+        if (!type.isJsonObject()) {
+            return;
+        }
+        JsonObject object = type.getAsJsonObject();
+        for (String part : List.of("component", "key", "spread")) {
+            if (object.has(part)) {
+                checkComponent(object.get(part), name, wrong);
+            }
+        }
+        if (path.equals("enum")) {
+            String className = object.has("enum") ? object.get("enum").getAsString() : "";
+            try {
+                Class<?> enumClass = Class.forName(className);
+                if (!enumClass.isEnum() || !StringRepresentable.class.isAssignableFrom(enumClass)) {
+                    wrong.put(name, className + " is not an enum our codecs can read by name");
+                    return;
+                }
+                for (Object constant : enumClass.getEnumConstants()) {
+                    String serialized = ((StringRepresentable) constant).getSerializedName();
+                    if (!((Enum<?>) constant).name().toLowerCase(java.util.Locale.ROOT).equals(serialized)) {
+                        wrong.put(name, className + "." + constant + " is written \"" + serialized
+                                + "\", which KubeJS would not write for it");
+                    }
+                }
+            } catch (ClassNotFoundException e) {
+                wrong.put(name, "names enum " + className + ", which is no class here");
+            }
+        }
     }
 
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)

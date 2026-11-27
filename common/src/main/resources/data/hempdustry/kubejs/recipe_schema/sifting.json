@@ -7,7 +7,6 @@
 		},
 		{
 			"name": "levels",
-			"role": "input",
 			"type": {
 				"type": "float",
 				"min": 0.0,
@@ -16,18 +15,19 @@
 		},
 		{
 			"name": "resin_levels",
-			"role": "input",
 			"type": {
 				"type": "float",
 				"min": 0.0,
 				"max": 7.0
 			},
-			"optional": 0.0,
-			"alwaysWrite": false
+			"default_optional": true
 		},
 		{
 			"name": "screen",
-			"type": "string",
+			"type": {
+				"type": "enum",
+				"enum": "com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock$Content"
+			},
 			"optional": "plant"
 		}
 	],
