@@ -20,6 +20,8 @@ public class HempdustryFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HempdustryClient.init();
+        // The glowing parts of a few block models (NeoForge reads them from the models' neoforge_data).
+        GlowingModels.register();
         ClientPlayNetworking.registerGlobalReceiver(PlayerGesture.TYPE, (payload, context) -> Gestures.receive(payload));
         ClientConfigurationNetworking.registerGlobalReceiver(ServerSettings.TYPE, (payload, context) -> ShownConfig.receive(payload));
         ClientPlayNetworking.registerGlobalReceiver(ServerSettings.TYPE, (payload, context) -> ShownConfig.receive(payload));

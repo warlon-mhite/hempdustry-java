@@ -1,6 +1,8 @@
 package com.warlonmhite.hempdustry.test;
 
 import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
+import com.warlonmhite.hempdustry.client.render.GlowingParts;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -1267,5 +1269,118 @@ public final class SweepGameTest {
             }
         }
         return -1;
+    }
+
+    /**
+     * Every model element of ours that glows carries its level for both loaders: {@code light_emission}, which this
+     * Minecraft does not read, beside NeoForge's {@code neoforge_data} {@code block_light}/{@code sky_light} at the
+     * same level, and a texture Fabric's glowing models know ({@link GlowingParts#TEXTURES}). A glowing element whose
+     * texture is not listed is drawn dark on Fabric only, which no test of the server sees.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everyGlowingPartGlowsOnBothLoaders(GameTestHelper context) {
+        String dir = "assets/hempdustry/models/block/";
+        Map<String, JsonObject> models = new TreeMap<>();
+        Sweep.modFiles().forEach((path, file) -> {
+            if (path.startsWith(dir) && path.endsWith(".json")) {
+                models.put("hempdustry:block/" + path.substring(dir.length(), path.length() - 5), Sweep.json(file).getAsJsonObject());
+            }
+        });
+        Map<String, String> findings = new TreeMap<>();
+        java.util.Set<net.minecraft.resources.ResourceLocation> seen = new java.util.HashSet<>();
+        int glowing = 0;
+        for (Map.Entry<String, JsonObject> model : models.entrySet()) {
+            JsonObject json = model.getValue();
+            if (!json.has("elements")) continue;
+            int index = 0;
+            for (JsonElement element : json.getAsJsonArray("elements")) {
+                JsonObject e = element.getAsJsonObject();
+                String where = model.getKey() + " element " + index++;
+                int level = e.has("light_emission") ? e.get("light_emission").getAsInt() : 0;
+                JsonObject neo = e.has("neoforge_data") ? e.getAsJsonObject("neoforge_data") : new JsonObject();
+                int block = neo.has("block_light") ? neo.get("block_light").getAsInt() : 0;
+                int sky = neo.has("sky_light") ? neo.get("sky_light").getAsInt() : 0;
+                if (block != level || sky != level) {
+                    findings.put(where, "light_emission " + level + " but neoforge_data block " + block + ", sky " + sky);
+                }
+                if (level > 0) glowing++;
+                for (Map.Entry<String, JsonElement> face : e.getAsJsonObject("faces").entrySet()) {
+                    String texture = face.getValue().getAsJsonObject().get("texture").getAsString();
+                    List<String> resolved = resolve(models, model.getKey(), texture);
+                    if (resolved.isEmpty() && level > 0) findings.put(where + " " + face.getKey(), texture + " names no texture");
+                    float top = topRow(e, face.getKey(), face.getValue().getAsJsonObject());
+                    for (String id : resolved) {
+                        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.parse(id);
+                        if (level > 0) seen.add(rl);
+                        int fabric = GlowingParts.level(rl, top);
+                        if (fabric != level) {
+                            findings.put(where + " " + face.getKey(), id + " glows at " + level + " on NeoForge and at "
+                                    + fabric + " on Fabric");
+                        }
+                    }
+                }
+            }
+        }
+        for (net.minecraft.resources.ResourceLocation listed : GlowingParts.TEXTURES) {
+            if (!seen.contains(listed)) findings.put(listed.toString(), "listed as glowing, and no glowing element draws it");
+        }
+        Sweep.atLeast(context, "glowing elements", glowing, 11);
+        Sweep.report(context, "Every glowing part glows on both loaders", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * The topmost texel row a model face reads: its {@code uv}, or the one the game gives a face without (the element's
+     * bounds on that face's plane, rows counted down from its top).
+     */
+    private static float topRow(JsonObject element, String direction, JsonObject face) {
+        if (face.has("uv")) {
+            JsonArray uv = face.getAsJsonArray("uv");
+            return Math.min(uv.get(1).getAsFloat(), uv.get(3).getAsFloat());
+        }
+        JsonArray from = element.getAsJsonArray("from");
+        JsonArray to = element.getAsJsonArray("to");
+        return switch (direction) {
+            case "up" -> from.get(2).getAsFloat();
+            case "down" -> 16.0F - to.get(2).getAsFloat();
+            default -> 16.0F - to.get(1).getAsFloat();
+        };
+    }
+
+    /**
+     * What {@code texture} names in {@code model}: one id when the model or a parent defines it, else one per child
+     * model (any depth) that does, as a parent such as {@code crop_glow} leaves its texture to its children.
+     */
+    private static List<String> resolve(Map<String, JsonObject> models, String model, String texture) {
+        String found = lookUp(models, model, texture, 0);
+        if (found != null) return List.of(found);
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, JsonObject> child : models.entrySet()) {
+            JsonObject json = child.getValue();
+            if (json.has("parent") && model.equals(qualified(json.get("parent").getAsString()))) {
+                out.addAll(resolve(models, child.getKey(), texture));
+            }
+        }
+        return out;
+    }
+
+    /** {@code texture} followed through {@code #} references in {@code model} and its parents, or null. */
+    private static String lookUp(Map<String, JsonObject> models, String model, String texture, int depth) {
+        if (!texture.startsWith("#")) return qualified(texture);
+        if (depth > 16) return null;
+        String key = texture.substring(1);
+        for (String at = model; at != null; ) {
+            JsonObject json = models.get(at);
+            if (json == null) return null;
+            if (json.has("textures") && json.getAsJsonObject("textures").has(key)) {
+                return lookUp(models, model, json.getAsJsonObject("textures").get(key).getAsString(), depth + 1);
+            }
+            at = json.has("parent") ? qualified(json.get("parent").getAsString()) : null;
+        }
+        return null;
+    }
+
+    private static String qualified(String id) {
+        return id.contains(":") ? id : "minecraft:" + id;
     }
 }
