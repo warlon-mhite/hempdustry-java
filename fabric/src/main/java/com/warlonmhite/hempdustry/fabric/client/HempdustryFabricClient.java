@@ -22,6 +22,8 @@ public class HempdustryFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HempdustryClient.init();
+        // The glowing parts of a few block models (Forge reads them from the models' forge_data).
+        GlowingModels.register();
         // A gesture is read where it arrives, on the network thread, and played on the client's own.
         ClientPlayNetworking.registerGlobalReceiver(PlayerGesture.ID, (client, handler, buf, sender) -> {
             PlayerGesture gesture = PlayerGesture.read(buf);
