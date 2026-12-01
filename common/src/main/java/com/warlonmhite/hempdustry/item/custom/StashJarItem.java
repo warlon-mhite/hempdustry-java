@@ -48,10 +48,11 @@ import java.util.Optional;
  * nothing; a shut jar keeps its carrier's smell in.
  */
 public class StashJarItem extends BlockItem {
-    // BundleItem's own colour, so a jar's bar reads as a bundle's. This version's bundle keeps one
-    // colour full or not, and so does the jar.
+    // BundleItem's own colour, so a jar's bar reads as a bundle's. This version's bundle keeps one colour
+    // full or not; the jar turns red when full, as the bundle of later versions does, so a full jar shows
+    // why it takes nothing more.
     private static final int BAR_COLOR = Mth.color(0.4F, 0.4F, 1.0F);
-    private static final int FULL_BAR_COLOR = BAR_COLOR;
+    private static final int FULL_BAR_COLOR = Mth.color(1.0F, 0.33F, 0.33F);
 
     public StashJarItem(Block block, Properties settings) {
         super(block, settings);
