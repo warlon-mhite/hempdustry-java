@@ -31,6 +31,13 @@ public class ModSounds {
      */
     public static final SoundEvent INFUSER_SIMMER = registerSoundEvent("infuser_simmer");
 
+    /**
+     * A full Stash Jar turning an item down, carried or placed: two dull knocks on packed glass. Later Minecraft
+     * versions give the bundle a refusal sound and the jar borrows it; this one has none, so the jar brings its own,
+     * subtitled as vanilla subtitles the bundle's ("Bundle full").
+     */
+    public static final SoundEvent STASH_JAR_INSERT_FAIL = registerSoundEvent("stash_jar_insert_fail");
+
     // Music discs, vanilla-style: the sound event is a normal registry entry, but the *song*
     // (length, comparator output, "Now Playing" label) is a datapack entry in the JUKEBOX_SONG
     // dynamic registry — see resources/data/hempdustry/jukebox_song/.

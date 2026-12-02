@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.block.custom.stash.StashJarBlock;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.entity.ai.StashSmell;
+import com.warlonmhite.hempdustry.sound.ModSounds;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
@@ -225,8 +226,9 @@ public class StashJarItem extends BlockItem {
         entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F);
     }
 
-    /** Nothing: this version's bundle has no refusal sound to borrow, and refuses in silence itself. */
+    /** The jar's own refusal: this version's bundle has none to borrow, and refuses in silence itself. */
     private static void playInsertFailSound(Entity entity) {
+        entity.playSound(ModSounds.STASH_JAR_INSERT_FAIL, 1.0F, 1.0F);
     }
 
     private static void broadcastChangesOnContainerMenu(Player player) {
