@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.entity.ai.StashSmell;
+import com.warlonmhite.hempdustry.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -154,7 +155,7 @@ public class StashJarBlock extends BaseEntityBlock implements SimpleWaterloggedB
                     0.8F + level.getRandom().nextFloat() * 0.4F);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         } else {
-            level.playSound(null, pos, SoundEvents.BUNDLE_INSERT_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, ModSounds.STASH_JAR_INSERT_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return InteractionResult.SUCCESS;
     }
