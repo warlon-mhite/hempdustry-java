@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.block.custom.stash.StashJarBlock;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.entity.ai.StashSmell;
+import com.warlonmhite.hempdustry.sound.ModSounds;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
@@ -217,7 +218,7 @@ public class StashJarItem extends BlockItem {
     }
 
     private static void playInsertFailSound(Entity entity) {
-        entity.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0F, 1.0F);
+        entity.playSound(ModSounds.STASH_JAR_INSERT_FAIL, 1.0F, 1.0F);
     }
 
     private static void broadcastChangesOnContainerMenu(Player player) {
