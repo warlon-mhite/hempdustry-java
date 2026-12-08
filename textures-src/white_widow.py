@@ -64,11 +64,12 @@ def plant(rgb, stressed=False, wilted=False):
     deg = h * 360
     if v < 0.14:
         return rgb  # outlines stay as drawn
-    if s > 0.12 and (deg >= 250 or deg < 8):
-        # violet bud bodies and wine-dark calyxes: frost white
+    if s > 0.12 and deg >= 250:
+        # violet bud bodies: frost white
         return _rgb(FROST_HUE, 0.03, 0.80 + v * 0.35)
-    if s > 0.35 and 8 <= deg < 62:
-        # orange and gold hairs, and the bud item's rust: resin orange, its dark end kept dark
+    if s > 0.35 and deg < 62:
+        # orange and gold hairs, and the bud item's rust down to the small front bud's red (hue 4):
+        # resin orange, its dark end kept dark
         return _rgb(RESIN_HUE, min(0.97, s * 1.05 + 0.05), v * 1.02)
     if stressed and deg < 90 and v > 0.45:
         # the stressed art's bleached leaves: dry straw, not the healthy plant's pale grey
