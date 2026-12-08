@@ -73,9 +73,10 @@ def kind(rgb):
     deg = h * 360
     if v < 0.14:
         return "outline"
-    if s > 0.12 and (deg >= 250 or deg < 8):
+    if s > 0.12 and deg >= 250:
         return "bud"
-    if s > 0.35 and 8 <= deg < 62:
+    # Hairs run from the bud item's red rust (hue 4, the small front bud's pistils) to gold.
+    if s > 0.35 and deg < 62:
         return "hair"
     if s > 0.10 and 62 <= deg < 210:
         return "leaf"
