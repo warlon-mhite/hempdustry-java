@@ -25,11 +25,11 @@ def move(rgb):
     r, g, b = (c / 255 for c in rgb)
     h, s, v = colorsys.rgb_to_hsv(r, g, b)
     deg = h * 360
-    if s > 0.12 and (deg >= 250 or deg < 8):
-        # violet and wine leaves and bud bodies: a pale, washed green, a little lighter
+    if s > 0.12 and deg >= 250:
+        # violet leaves and bud bodies: a pale, washed green, a little lighter
         h, s, v = 88 / 360, min(s, 0.55) * 0.75, min(1.0, v * 1.12 + 0.04)
-    elif s > 0.35 and 12 <= deg < 60:
-        # orange and gold hairs: pink, the geraniol of its smoke
+    elif s > 0.35 and deg < 60:
+        # orange and gold hairs, down to the bud item's red rust (the small front bud's, hue 4): pink, the geraniol of its smoke
         h, s, v = 338 / 360, min(0.62, s * 0.7), min(1.0, v * 1.04 + 0.06)
     r, g, b = colorsys.hsv_to_rgb(h, s, v)
     return round(r * 255), round(g * 255), round(b * 255)
