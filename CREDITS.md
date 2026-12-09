@@ -11,6 +11,7 @@ two of the licences below ask for attribution and attribution should travel with
 | Music — two tracks | **Nefuß** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 | Russian translation | **MargoxaTheGamer** | [AGPL-3.0-only](LICENSE), as data |
 | German translation | **Gülps'sch420** | [AGPL-3.0-only](LICENSE), as data |
+| Spanish translation | **Geanator** | [AGPL-3.0-only](LICENSE), as data |
 | Textures derived from Minecraft | Mojang | not ours to licence — see below |
 | The logo wordmark | several — see below | mixed; parts are not ours to licence |
 | People depicted in the paintings | themselves | not ours to licence — see below |
@@ -39,12 +40,17 @@ licence as the rest of it.
 **Gülps'sch420** — the German translation (`assets/hempdustry/lang/de_de.json`) and the Swiss
 German one (`de_ch.json`), translated by hand from English. Same licence, for the same reason.
 
+**Geanator** — the Spanish translation for Spain (`es_es.json`), Chile (`es_cl.json`), Argentina
+(`es_ar.json`), Mexico (`es_mx.json`) and Uruguay (`es_uy.json`), translated by hand from English and
+adapted to each country. Same licence, for the same reason.
+
 **Warlon Mhite** — American English (`en_us.json`) and French (`fr_fr.json`).
 
 The other regional locales were adapted with a Large Language Model and no native speaker has read
 them yet: British, Canadian, Australian and New Zealand English (`en_gb`, `en_ca`, `en_au`, `en_nz`)
 and Canadian and Swiss French (`fr_ca`, `fr_ch`) from Warlon Mhite's English and French, and Austrian
-German (`de_at`) from Gülps'sch420's German. Corrections from people who speak them are welcome.
+German (`de_at`) from Gülps'sch420's German, and Ecuadorian and Venezuelan Spanish (`es_ec`, `es_ve`)
+from Geanator's Spanish. Corrections from people who speak them are welcome.
 
 ## Code and data
 
