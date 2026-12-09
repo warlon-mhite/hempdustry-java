@@ -9,7 +9,12 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.1.1.
+### Added
+
+- **A Spanish translation**, by **Geanator** — Spanish for Spain, Chile, Argentina, Mexico and
+  Uruguay, translated by hand and adapted to each country. Ecuador and Venezuela get locales adapted
+  from his Spanish with a Large Language Model. Nineteen locales now ship: five English variants,
+  three French, three German, seven Spanish and Russian.
 
 ## [2.1.1] — 2026-11-13
 
