@@ -74,6 +74,8 @@ public final class HempdustryGameTests {
         register("one_rosin_fills_a_bong", ConcentrateGameTest::oneRosinFillsABong);
         register("moon_rock_packs_as_a_two_entry_bowl",
                 ConcentrateGameTest::moonRockPacksAsATwoEntryBowl);
+        register("moon_rocks_come_three_to_a_rosin", ConcentrateGameTest::moonRocksComeThreeToARosin);
+        register("moon_rocks_average_their_buds_and_coats", ConcentrateGameTest::moonRocksAverageTheirBudsAndCoats);
         register("lava_heats_the_infuser", TagBackedBehaviourGameTest::lavaHeatsTheInfuser);
         register("shears_mine_hemp_leaves_fast", TagBackedBehaviourGameTest::shearsMineHempLeavesFast);
         register("storage_blocks_compost", TagBackedBehaviourGameTest::storageBlocksCompost);

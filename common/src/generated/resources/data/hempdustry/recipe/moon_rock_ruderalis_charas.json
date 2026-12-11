@@ -3,7 +3,11 @@
   "group": "moon_rock",
   "ingredients": [
     "hempdustry:ruderalis_buds",
+    "hempdustry:ruderalis_buds",
+    "hempdustry:ruderalis_buds",
     "hempdustry:rosin",
+    "hempdustry:charas",
+    "hempdustry:charas",
     "hempdustry:charas"
   ],
   "result": {
@@ -21,6 +25,7 @@
         ]
       }
     },
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }
