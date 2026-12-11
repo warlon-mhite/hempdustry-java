@@ -883,6 +883,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // A bud, dipped in rosin, rolled in resin. Three tiers of the mod's own chain in one item,
         // and it needs no invention at all -- it is what a moon rock is.
         //
+        // ONE ROSIN COATS THREE. Three buds, one rosin and three pinches of coat make three moon
+        // rocks: a little oil goes over several nugs. Each rock carries what one always has (the
+        // plant at MOON_ROCK_DOSE, the coat at 1); only the rosin is shared. Seven items fit the grid.
+        //
         // THE COAT IS A CHOICE, AND IT IS THE ONLY ONE. Whatever you roll it in rides along in the
         // load as a second entry, so the coat decides the moon rock's signature while the plant
         // decides everything else. That is three recipes per strain and zero lines of code --
@@ -895,8 +899,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // counterweight: a loose coat saves exactly one press cycle and no material at all, which is
         // why none of them carries a penalty. There is nothing to penalise.
         //
-        // Shapeless, because you are coating a nug rather than laying anything out, and because a
-        // ShapelessRecipe built by hand can carry components on its result where the builder cannot.
+        // Shapeless, because you are coating a nug rather than laying anything out, as vanilla's
+        // waxing with honeycomb is shapeless; the stamped recipe carries the result's components.
         // Every multiset differs by the bud or by the coat, so none of them can collide.
         //
         // Unlocked by the rosin: by the time a player has any, they have had the buds and the resin
@@ -1318,10 +1322,24 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         exporter.accept(id("pressing/" + name), new PressingRecipe(input, result), null);
     }
 
+    /** {@link ModItems#MOON_ROCK_BATCH} buds of {@code strain}, one rosin and as many {@code coat}. */
+    private static NonNullList<Ingredient> moonRockIngredients(Holder.Reference<Strain> strain, Ingredient coat) {
+        NonNullList<Ingredient> ingredients = NonNullList.create();
+        for (int i = 0; i < ModItems.MOON_ROCK_BATCH; i++) {
+            ingredients.add(Ingredient.of(strain.value().buds()));
+        }
+        ingredients.add(Ingredient.of(ModItems.ROSIN));
+        for (int i = 0; i < ModItems.MOON_ROCK_BATCH; i++) {
+            ingredients.add(coat);
+        }
+        return ingredients;
+    }
+
     /**
-     * One strain's moon rock in one coat: its bud, one rosin and one pinch of {@code coat},
-     * shapeless, producing the coated nug with its {@code smoke_contents} already built — the plant
-     * at {@code ModItems.MOON_ROCK_DOSE} with the coat riding along at 1.
+     * One strain's moon rocks in one coat: {@link ModItems#MOON_ROCK_BATCH} of its buds, one rosin and
+     * as many pinches of {@code coat}, shapeless, producing as many coated nugs, each with its
+     * {@code smoke_contents} already built — the plant at {@code ModItems.MOON_ROCK_DOSE} with the coat
+     * riding along at 1. The rosin is the only thing shared.
      *
      * <p>{@code coatIngredient} is separate from {@code coat} because the two are different
      * questions: what may be <em>put in</em> the grid, and which strain entry the result <em>carries</em>.
@@ -1335,14 +1353,11 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     private static void offerMoonRock(RecipeOutput exporter, Holder.Reference<Strain> strain,
                                       Holder.Reference<Strain> coat, String coatName,
                                       Ingredient coatIngredient) {
-        ItemStack result = ModItems.moonRock(strain, coat);
+        ItemStack result = ModItems.moonRock(strain, coat).copyWithCount(ModItems.MOON_ROCK_BATCH);
         ResourceLocation recipeId = id("moon_rock_" + ModStrains.id(strain.key())
                 + "_" + coatName);
         ShapelessRecipe recipe = new StampedShapelessRecipe("moon_rock", CraftingBookCategory.MISC, result,
-                NonNullList.of(Ingredient.EMPTY,
-                        Ingredient.of(strain.value().buds()),
-                        Ingredient.of(ModItems.ROSIN),
-                        coatIngredient));
+                moonRockIngredients(strain, coatIngredient));
         exporter.accept(recipeId, recipe, exporter.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
                 .addCriterion(getHasName(ModItems.ROSIN), has(ModItems.ROSIN))

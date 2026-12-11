@@ -540,8 +540,11 @@ public final class TierGameTest {
                 Tiers.stamp(new ItemStack(ModItems.HASHISH), BudTier.TOP_SHELF))), registries);
         context.assertValueEqual(kiefPipe.getOrDefault(ModComponents.SMOKE_CONTENTS, SmokeContents.EMPTY).entries().getFirst().tier(),
                 BudTier.TOP_SHELF, "a pipe of Top Shelf hashish");
-        ItemStack moonRock = craft(world, CraftingInput.of(3, 1, List.of(bud(ModItems.INDICA_BUDS, BudTier.EPIC),
-                Tiers.stamp(new ItemStack(ModItems.ROSIN), BudTier.EPIC), Tiers.stamp(new ItemStack(ModItems.HASHISH), BudTier.TOP_SHELF))));
+        ItemStack topShelfHash = Tiers.stamp(new ItemStack(ModItems.HASHISH), BudTier.TOP_SHELF);
+        ItemStack moonRock = craft(world, CraftingInput.of(3, 3, List.of(bud(ModItems.INDICA_BUDS, BudTier.EPIC),
+                bud(ModItems.INDICA_BUDS, BudTier.EPIC), bud(ModItems.INDICA_BUDS, BudTier.EPIC),
+                Tiers.stamp(new ItemStack(ModItems.ROSIN), BudTier.EPIC),
+                topShelfHash, topShelfHash.copy(), topShelfHash.copy(), ItemStack.EMPTY, ItemStack.EMPTY)));
         SmokeContents rock = moonRock.getOrDefault(ModComponents.SMOKE_CONTENTS, SmokeContents.EMPTY);
         context.assertTrue(moonRock.is(ModItems.MOON_ROCK) && rock.entries().size() == 2
                         && rock.entries().get(0).tier() == BudTier.EPIC && rock.entries().get(1).tier() == BudTier.TOP_SHELF,

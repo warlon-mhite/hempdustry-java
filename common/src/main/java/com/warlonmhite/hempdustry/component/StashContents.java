@@ -355,7 +355,7 @@ public final class StashContents {
                 int n = cuts[i + 1] - from;
                 if (n > 0) {
                     parts.add(stamped(item, n, Tiers.ofRank(from < tierUp ? tier + 1 : tier),
-                            bandOf(from < bandUp ? band + 1 : band),
+                            Bands.ofOffset(from < bandUp ? band + 1 : band),
                             Resins.ofOffset(from < resinUp ? resin + 1 : resin)));
                 }
             }
@@ -406,15 +406,6 @@ public final class StashContents {
         Bands.stamp(stack, band);
         Resins.stamp(stack, resin);
         return stack;
-    }
-
-    private static PotencyBand bandOf(int offset) {
-        for (PotencyBand band : PotencyBand.values()) {
-            if (band.offset() == offset) {
-                return band;
-            }
-        }
-        return offset < PotencyBand.LOW.offset() ? PotencyBand.LOW : PotencyBand.EXTRA_HIGH;
     }
 
     /** A working copy: what the jar's every way in and out edits, then freezes back. */

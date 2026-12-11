@@ -7,8 +7,30 @@
       "item": "hempdustry:maui_wowie_buds"
     },
     {
+      "item": "hempdustry:maui_wowie_buds"
+    },
+    {
+      "item": "hempdustry:maui_wowie_buds"
+    },
+    {
       "item": "hempdustry:rosin"
     },
+    [
+      {
+        "item": "hempdustry:hashish"
+      },
+      {
+        "item": "hempdustry:kief"
+      }
+    ],
+    [
+      {
+        "item": "hempdustry:hashish"
+      },
+      {
+        "item": "hempdustry:kief"
+      }
+    ],
     [
       {
         "item": "hempdustry:hashish"
@@ -33,7 +55,7 @@
         ]
       }
     },
-    "count": 1,
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }

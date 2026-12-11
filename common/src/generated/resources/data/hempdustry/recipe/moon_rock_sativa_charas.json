@@ -7,7 +7,19 @@
       "item": "hempdustry:sativa_buds"
     },
     {
+      "item": "hempdustry:sativa_buds"
+    },
+    {
+      "item": "hempdustry:sativa_buds"
+    },
+    {
       "item": "hempdustry:rosin"
+    },
+    {
+      "item": "hempdustry:charas"
+    },
+    {
+      "item": "hempdustry:charas"
     },
     {
       "item": "hempdustry:charas"
@@ -28,7 +40,7 @@
         ]
       }
     },
-    "count": 1,
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }

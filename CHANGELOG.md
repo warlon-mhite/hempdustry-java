@@ -16,6 +16,13 @@ beta be told when the release lands.
   from his Spanish with a Large Language Model. Nineteen locales now ship: five English variants,
   three French, three German, seven Spanish and Russian.
 
+### Changed
+
+- **One rosin coats three moon rocks.** Three buds, a rosin and three pinches of coat now make
+  three moon rocks. Each rock smokes as one always has; the rosin goes three times as far. When the
+  three buds differ, every rock takes their band and tier averaged, rounded down, and its coat the
+  three coats' tier averaged the same way, never above the rosin's.
+
 ## [2.1.2+1.21.1] — 2026-11-22
 
 A hotfix for machines that act as a player, such as Create's deployer: on NeoForge one no longer crashes the

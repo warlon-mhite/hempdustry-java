@@ -123,15 +123,18 @@ public final class BandWorthGameTest {
     }
 
     /**
-     * A moon rock is one bud, a rosin and a coat: its plant entry carries the bud's band once, since
-     * the other two units are concentrate and carry none.
+     * A moon rock is one bud, a share of a rosin and a coat: its plant entry carries the bud's band once,
+     * since the other two units are concentrate and carry none. Three buds of one band over one rosin
+     * make three rocks, each at that band.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void aMoonRockCountsItsBandOnce(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         for (PotencyBand band : PotencyBand.values()) {
             ItemStack bud = Bands.stamp(new ItemStack(ModItems.ENDER_HAZE_BUDS), band);
-            CraftingInput grid = CraftingInput.of(3, 1, List.of(bud, new ItemStack(ModItems.ROSIN), new ItemStack(ModItems.HASHISH)));
+            ItemStack hashish = new ItemStack(ModItems.HASHISH);
+            CraftingInput grid = CraftingInput.of(3, 3, List.of(bud, bud.copy(), bud.copy(), new ItemStack(ModItems.ROSIN),
+                    hashish, hashish.copy(), hashish.copy(), ItemStack.EMPTY, ItemStack.EMPTY));
             ItemStack rock = world.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, world)
                     .map(entry -> entry.value().assemble(grid, world.registryAccess())).orElse(ItemStack.EMPTY);
             SmokeContents load = rock.getOrDefault(ModComponents.SMOKE_CONTENTS, SmokeContents.EMPTY);

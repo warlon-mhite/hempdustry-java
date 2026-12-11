@@ -7,8 +7,36 @@
       "item": "hempdustry:warped_kush_buds"
     },
     {
+      "item": "hempdustry:warped_kush_buds"
+    },
+    {
+      "item": "hempdustry:warped_kush_buds"
+    },
+    {
       "item": "hempdustry:rosin"
     },
+    [
+      {
+        "item": "hempdustry:filtered_hashish"
+      },
+      {
+        "item": "hempdustry:bubble_hash"
+      },
+      {
+        "item": "hempdustry:filtered_kief"
+      }
+    ],
+    [
+      {
+        "item": "hempdustry:filtered_hashish"
+      },
+      {
+        "item": "hempdustry:bubble_hash"
+      },
+      {
+        "item": "hempdustry:filtered_kief"
+      }
+    ],
     [
       {
         "item": "hempdustry:filtered_hashish"
@@ -36,7 +64,7 @@
         ]
       }
     },
-    "count": 1,
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }
