@@ -318,6 +318,9 @@ public final class TagBackedBehaviourGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void aFarmerPicksHempSeedUp(GameTestHelper context) {
         BlockPos at = new BlockPos(3, 1, 3);
+        // A kept test world still holds the villagers earlier runs spawned on this spot (a villager
+        // never despawns), and one of those takes the seeds before this farmer can.
+        Line.entities(context, EntityType.VILLAGER).forEach(Villager::discard);
         Villager librarian = context.spawn(EntityType.VILLAGER, at);
         librarian.setVillagerData(librarian.getVillagerData().setProfession(VillagerProfession.LIBRARIAN).setLevel(2));
         for (Item seed : List.of(ModItems.INDICA_SEEDS, ModItems.SATIVA_SEEDS)) {
