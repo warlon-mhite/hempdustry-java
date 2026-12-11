@@ -44,6 +44,16 @@ public final class Bands {
         return Math.max(1, potency.base() + offset(genetics, band));
     }
 
+    /** The band at {@code offset} on the ladder ({@link PotencyBand#offset}), held to the four. */
+    public static PotencyBand ofOffset(int offset) {
+        for (PotencyBand band : PotencyBand.values()) {
+            if (band.offset() == offset) {
+                return band;
+            }
+        }
+        return offset < PotencyBand.LOW.offset() ? PotencyBand.LOW : PotencyBand.EXTRA_HIGH;
+    }
+
     /** Whether a plant of {@code band} marks its leaves {@link PotencyBand#HIGH}. */
     public static boolean marksLeaf(PotencyBand band) {
         return band == PotencyBand.HIGH || band == PotencyBand.EXTRA_HIGH;

@@ -7,13 +7,26 @@
       "item": "hempdustry:ruderalis_buds"
     },
     {
+      "item": "hempdustry:ruderalis_buds"
+    },
+    {
+      "item": "hempdustry:ruderalis_buds"
+    },
+    {
       "item": "hempdustry:rosin"
+    },
+    {
+      "item": "hempdustry:charas"
+    },
+    {
+      "item": "hempdustry:charas"
     },
     {
       "item": "hempdustry:charas"
     }
   ],
   "result": {
+    "count": 3,
     "item": "hempdustry:moon_rock",
     "nbt": "{\"hempdustry:smoke_contents\":{entries:[{count:3,strain:\"hempdustry:ruderalis\"},{count:1,strain:\"hempdustry:charas\"}]}}"
   }

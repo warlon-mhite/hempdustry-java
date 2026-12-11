@@ -7,13 +7,26 @@
       "item": "hempdustry:dud_weed_buds"
     },
     {
+      "item": "hempdustry:dud_weed_buds"
+    },
+    {
+      "item": "hempdustry:dud_weed_buds"
+    },
+    {
       "item": "hempdustry:rosin"
+    },
+    {
+      "item": "hempdustry:charas"
+    },
+    {
+      "item": "hempdustry:charas"
     },
     {
       "item": "hempdustry:charas"
     }
   ],
   "result": {
+    "count": 3,
     "item": "hempdustry:moon_rock",
     "nbt": "{\"hempdustry:smoke_contents\":{entries:[{count:3,strain:\"hempdustry:dud_weed\"},{count:1,strain:\"hempdustry:charas\"}]}}"
   }

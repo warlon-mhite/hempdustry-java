@@ -7,8 +7,30 @@
       "item": "hempdustry:maui_wowie_buds"
     },
     {
+      "item": "hempdustry:maui_wowie_buds"
+    },
+    {
+      "item": "hempdustry:maui_wowie_buds"
+    },
+    {
       "item": "hempdustry:rosin"
     },
+    [
+      {
+        "item": "hempdustry:hashish"
+      },
+      {
+        "item": "hempdustry:kief"
+      }
+    ],
+    [
+      {
+        "item": "hempdustry:hashish"
+      },
+      {
+        "item": "hempdustry:kief"
+      }
+    ],
     [
       {
         "item": "hempdustry:hashish"
@@ -19,6 +41,7 @@
     ]
   ],
   "result": {
+    "count": 3,
     "item": "hempdustry:moon_rock",
     "nbt": "{\"hempdustry:smoke_contents\":{entries:[{count:3,strain:\"hempdustry:maui_wowie\"},{count:1,strain:\"hempdustry:hashish\"}]}}"
   }

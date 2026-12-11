@@ -7,8 +7,36 @@
       "item": "hempdustry:echo_og_buds"
     },
     {
+      "item": "hempdustry:echo_og_buds"
+    },
+    {
+      "item": "hempdustry:echo_og_buds"
+    },
+    {
       "item": "hempdustry:rosin"
     },
+    [
+      {
+        "item": "hempdustry:filtered_hashish"
+      },
+      {
+        "item": "hempdustry:bubble_hash"
+      },
+      {
+        "item": "hempdustry:filtered_kief"
+      }
+    ],
+    [
+      {
+        "item": "hempdustry:filtered_hashish"
+      },
+      {
+        "item": "hempdustry:bubble_hash"
+      },
+      {
+        "item": "hempdustry:filtered_kief"
+      }
+    ],
     [
       {
         "item": "hempdustry:filtered_hashish"
@@ -22,6 +50,7 @@
     ]
   ],
   "result": {
+    "count": 3,
     "item": "hempdustry:moon_rock",
     "nbt": "{\"hempdustry:smoke_contents\":{entries:[{count:3,strain:\"hempdustry:echo_og\"},{count:1,strain:\"hempdustry:filtered_hashish\"}]}}"
   }
