@@ -4,7 +4,17 @@
   "group": "moon_rock",
   "ingredients": [
     "hempdustry:dud_weed_buds",
+    "hempdustry:dud_weed_buds",
+    "hempdustry:dud_weed_buds",
     "hempdustry:rosin",
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ],
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ],
     [
       "hempdustry:hashish",
       "hempdustry:kief"
@@ -25,7 +35,7 @@
         ]
       }
     },
-    "count": 1,
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }

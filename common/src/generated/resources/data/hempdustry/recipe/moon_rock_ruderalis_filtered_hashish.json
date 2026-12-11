@@ -4,7 +4,19 @@
   "group": "moon_rock",
   "ingredients": [
     "hempdustry:ruderalis_buds",
+    "hempdustry:ruderalis_buds",
+    "hempdustry:ruderalis_buds",
     "hempdustry:rosin",
+    [
+      "hempdustry:filtered_hashish",
+      "hempdustry:bubble_hash",
+      "hempdustry:filtered_kief"
+    ],
+    [
+      "hempdustry:filtered_hashish",
+      "hempdustry:bubble_hash",
+      "hempdustry:filtered_kief"
+    ],
     [
       "hempdustry:filtered_hashish",
       "hempdustry:bubble_hash",
@@ -26,7 +38,7 @@
         ]
       }
     },
-    "count": 1,
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }

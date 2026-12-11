@@ -705,6 +705,14 @@ public class ModItems {
     public static final int MOON_ROCK_HASH_DOSE = 1;
 
     /**
+     * The moon rocks one craft makes: this many buds and as many pinches of coat over a single rosin,
+     * since a little oil coats several nugs. Each rock is still one bud and one coat; only the rosin
+     * is shared. Every rock takes the buds' band and tier averaged and rounded down, and the coats' tier
+     * the same way under the rosin's, as nothing says which bud went into which ({@code Stamping#carry}).
+     */
+    public static final int MOON_ROCK_BATCH = 3;
+
+    /**
      * The strains a spliff can be rolled from on its own — plant matter, schwag included.
      *
      * <p>A joint needs something to burn and this mod has no tobacco, so pure hash never rolls;

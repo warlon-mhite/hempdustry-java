@@ -4,7 +4,11 @@
   "group": "moon_rock",
   "ingredients": [
     "hempdustry:ender_haze_buds",
+    "hempdustry:ender_haze_buds",
+    "hempdustry:ender_haze_buds",
     "hempdustry:rosin",
+    "hempdustry:charas",
+    "hempdustry:charas",
     "hempdustry:charas"
   ],
   "result": {
@@ -22,7 +26,7 @@
         ]
       }
     },
-    "count": 1,
+    "count": 3,
     "id": "hempdustry:moon_rock"
   }
 }
