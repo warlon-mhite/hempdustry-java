@@ -63,7 +63,9 @@ import java.util.function.BiConsumer;
  *       {@code #c:end_stones} for a modded End) or a Hydro Tray. Never farmland, and so never a Grow
  *       Pot, which is farmland in a pot.</li>
  *   <li><b>An ordinary crop's light.</b> It needs light 8 to live and 9 to grow, like wheat. The open
- *       End has sky light, so it grows there for nothing; under a roof a torch is enough.</li>
+ *       End's sky lights it, so it grows there for nothing; under a roof a torch is enough. This
+ *       Minecraft's End has no sky light, so the open sky over it is read off the column above it
+ *       ({@link OpenSky}), as the later Minecrafts light it.</li>
  *   <li><b>Slow, flat, everywhere.</b> 1-in-8 a random tick on any ground, packed or not, watered or
  *       not: there is no farmland under it to be moist, and nothing crowds it. A working Hydro Tray
  *       — water, nutrients, the pump on — is the one thing that doubles it. A dry tray slows it, as
@@ -158,6 +160,11 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, RecordOnTh
         return this.stateFor(age, segment).setValue(GrowLight.PROPERTY, light);
     }
 
+    /** The light the plant grows by at {@code pos}: the raw brightness, with the open End's sky as full sky. */
+    public static int growLight(LevelReader world, BlockPos pos) {
+        return OpenSky.rawBrightness(world, pos);
+    }
+
     /** End stone, or a Hydro Tray. Never farmland, and so never a Grow Pot. */
     @Override
     public boolean mayPlaceOn(BlockState floor, BlockGetter world, BlockPos pos) {
@@ -193,9 +200,10 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, RecordOnTh
         int segment = state.getValue(SEGMENT);
         if (segment == 0) {
             // CropBlock's own rule, written out: light 8 or the open sky, and the ground below. Forge
-            // asks the ground instead, and farmland there takes any crop.
+            // asks the ground instead, and farmland there takes any crop. Where only the open End's sky
+            // lights the plant (OpenSky), it counts as the sky.
             BlockPos floor = pos.below();
-            return (world.getRawBrightness(pos, 0) >= 8 || world.canSeeSky(pos))
+            return (world.getRawBrightness(pos, 0) >= 8 || world.canSeeSky(pos) || OpenSky.sees(world, pos))
                     && this.mayPlaceOn(world.getBlockState(floor), world, floor);
         }
         BlockState below = world.getBlockState(pos.below());
@@ -275,7 +283,7 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, RecordOnTh
         int grown = age;
         // Before the step, at the age it stood at: a plant only counts a night it lived through while flowering.
         PlantRecordBlockEntity.recordNight(world, pos, age, this.getMaxAge(), HEIGHT);
-        if (age < this.getMaxAge() && world.getRawBrightness(pos, 0) >= 9) {
+        if (age < this.getMaxAge() && growLight(world, pos) >= 9) {
             BlockState floor = world.getBlockState(pos.below());
             float moisture = FLAT_MOISTURE;
             float bed = 1.0F;
