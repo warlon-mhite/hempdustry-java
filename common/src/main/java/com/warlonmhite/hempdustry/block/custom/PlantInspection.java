@@ -282,10 +282,12 @@ public final class PlantInspection {
             lines.add(Component.translatable(KEY + "growth.ripe").withStyle(ChatFormatting.GREEN));
             return;
         }
+        int brightness = block instanceof EnderHazeCropBlock
+                ? EnderHazeCropBlock.growLight(world, root) : world.getRawBrightness(root, 0);
         boolean light = block instanceof IndicaCropBlock indica
-                ? indica.lightLetsItGrow(world, root) : world.getRawBrightness(root, 0) >= 9;
+                ? indica.lightLetsItGrow(world, root) : brightness >= 9;
         if (!light) {
-            lines.add(Component.translatable(KEY + "growth.dark", value(world.getRawBrightness(root, 0)))
+            lines.add(Component.translatable(KEY + "growth.dark", value(brightness))
                     .withStyle(ChatFormatting.GOLD));
             return;
         }

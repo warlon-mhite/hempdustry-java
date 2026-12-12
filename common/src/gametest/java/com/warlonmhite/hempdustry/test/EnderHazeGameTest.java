@@ -243,6 +243,41 @@ public final class EnderHazeGameTest {
     }
 
     /**
+     * This Minecraft's End has no sky light, yet its open sky lights the plant as the later Minecrafts' does: a
+     * seedling stands on open end stone and grows by full light, a stone roof takes the light away, and glass,
+     * which lets sky light down, does not. Read in the real End, high over the void between the islands.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void theOpenEndLightsThePlant(GameTestHelper context) {
+        ServerLevel end = context.getLevel().getServer().getLevel(Level.END);
+        context.assertTrue(end != null, "this server has no End, so this proves nothing");
+        context.assertTrue(!end.dimensionType().hasSkyLight(), "this End has sky light, so this proves nothing");
+        BlockPos soil = new BlockPos(500, 200, 500);
+        BlockPos root = soil.above();
+        BlockPos roof = root.above(6);
+        BlockState seedling = ModBlocks.ENDER_HAZE_CROP.defaultBlockState();
+        try {
+            end.setBlockAndUpdate(soil, Blocks.END_STONE.defaultBlockState());
+            context.assertTrue(end.getRawBrightness(root, 0) < 8 && !end.canSeeSky(root),
+                    "vanilla reads the open End as lit here, so this proves nothing");
+            context.assertTrue(seedling.canSurvive(end, root), "a seedling cannot stand on open end stone");
+            context.assertTrue(EnderHazeCropBlock.growLight(end, root) >= 9,
+                    "the open End grows the plant by light " + EnderHazeCropBlock.growLight(end, root) + ", under 9");
+
+            end.setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
+            context.assertTrue(!seedling.canSurvive(end, root), "a seedling stands under a stone roof with no torch");
+            context.assertTrue(EnderHazeCropBlock.growLight(end, root) < 9, "a stone roof left the plant its light");
+
+            end.setBlockAndUpdate(roof, Blocks.GLASS.defaultBlockState());
+            context.assertTrue(seedling.canSurvive(end, root), "glass took the open End's light away");
+        } finally {
+            end.setBlockAndUpdate(roof, Blocks.AIR.defaultBlockState());
+            end.setBlockAndUpdate(soil, Blocks.AIR.defaultBlockState());
+        }
+        context.succeed();
+    }
+
+    /**
      * A real pipe hit: Speed, Averted Gaze and Hunger with it, Levitation only on the exhale and for a
      * tenth of the hit, never on a player who died in the window. Levitation and Averted Gaze are the
      * plant's own and stay flat; Speed is the THC's, and the plant is balanced, so a bong of three is

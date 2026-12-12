@@ -7,6 +7,7 @@ import com.warlonmhite.hempdustry.strain.internal.Strains;
 import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.warlonmhite.hempdustry.block.custom.GrowLuck;
 import com.warlonmhite.hempdustry.block.custom.HydroTrayBlock;
+import com.warlonmhite.hempdustry.block.custom.OpenSky;
 import com.warlonmhite.hempdustry.block.custom.PlantStress;
 import com.warlonmhite.hempdustry.block.custom.IndustrialHempCropBlock;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
@@ -341,7 +342,7 @@ public class PlantRecordBlockEntity extends BlockEntity {
             return;
         }
         BlockPos top = root.above(Math.max(0, height - 1));
-        boolean now = level.getFluidState(root).isEmpty() ? level.canSeeSky(top) : seesSkyThroughWater(level, top);
+        boolean now = level.getFluidState(root).isEmpty() ? OpenSky.sees(level, top) : seesSkyThroughWater(level, top);
         boolean next = fromAge == 0 || record.openSky == null ? now : record.openSky && now;
         if (record.openSky == null || record.openSky != next) {
             record.openSky = next;

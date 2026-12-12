@@ -141,7 +141,7 @@ public final class Climate {
             return Air.OPEN;
         }
         BlockPos top = hangs(world, root) ? root : root.above(Math.max(0, height - 1));
-        Air air = world.canSeeSky(top) ? Air.STIRRED : Air.STILL;
+        Air air = OpenSky.sees(world, top) ? Air.STIRRED : Air.STILL;
         return ventilated(world, root) ? air.better() : air;
     }
 
