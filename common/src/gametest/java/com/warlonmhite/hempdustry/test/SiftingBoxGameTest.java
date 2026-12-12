@@ -282,6 +282,11 @@ public final class SiftingBoxGameTest {
         // Set to READY_LEVEL directly rather than filled by hand, because KIEF_CHANCE is a rate:
         // filling it for real would be measuring the RNG, and what is under test is which branch
         // collect() takes.
+        //
+        // The world is kept from one run to the next, and a run that placed this test here before
+        // left its payout on the floor: only this collection may be counted.
+        world.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(3.0))
+                .forEach(net.minecraft.world.entity.item.ItemEntity::discard);
         context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState()
                 .setValue(SiftingBoxBlock.LEVEL, SiftingBoxBlock.READY_LEVEL)
                 .setValue(SiftingBoxBlock.CONTENT, SiftingBoxBlock.Content.KIEF));
