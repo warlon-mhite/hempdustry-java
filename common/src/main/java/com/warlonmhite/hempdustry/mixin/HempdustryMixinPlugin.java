@@ -19,6 +19,8 @@ public final class HempdustryMixinPlugin implements IMixinConfigPlugin {
     }
 
     private static final List<Optional> OPTIONAL = List.of(
+            new Optional("CreateCrafterMixin",
+                    "com/simibubi/create/content/kinetics/crafter/RecipeGridHandler.class"),
             new Optional("RefinedStoragePatternMixin",
                     "com/refinedmods/refinedstorage/common/autocrafting/PatternResolver.class"));
 
