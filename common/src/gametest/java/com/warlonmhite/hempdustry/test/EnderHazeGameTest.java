@@ -9,6 +9,7 @@ import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.HydroTrayBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.TriplePlantSegment;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.config.EffectPolicy;
 import com.warlonmhite.hempdustry.effect.ModEffects;
@@ -273,6 +274,37 @@ public final class EnderHazeGameTest {
         } finally {
             end.setBlockAndUpdate(roof, Blocks.AIR.defaultBlockState());
             end.setBlockAndUpdate(soil, Blocks.AIR.defaultBlockState());
+        }
+        context.succeed();
+    }
+
+    /**
+     * A plant that holds water reads its sky through the water over it, and in this Minecraft's unlit End the
+     * open sky above a pond is still the open sky: the pond's plant sees it, and a stone lid over the pond
+     * takes it away. Read in the real End, high over the void between the islands.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void theOpenEndShinesThroughAPond(GameTestHelper context) {
+        ServerLevel end = context.getLevel().getServer().getLevel(Level.END);
+        context.assertTrue(end != null, "this server has no End, so this proves nothing");
+        context.assertTrue(!end.dimensionType().hasSkyLight(), "this End has sky light, so this proves nothing");
+        BlockPos top = new BlockPos(530, 200, 500);
+        BlockPos surface = top.above(4);
+        try {
+            for (int up = 1; up <= 3; up++) {
+                end.setBlock(top.above(up), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            context.assertTrue(!end.canSeeSky(surface), "vanilla reads the open End as sky here, so this proves nothing");
+            context.assertTrue(PlantRecordBlockEntity.seesSkyThroughWater(end, top),
+                    "a plant under an open pond in the End read itself roofed");
+
+            end.setBlock(surface, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            context.assertTrue(!PlantRecordBlockEntity.seesSkyThroughWater(end, top),
+                    "a plant under a stone-lidded pond in the End read the open sky");
+        } finally {
+            for (int up = 1; up <= 4; up++) {
+                end.setBlock(top.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
         }
         context.succeed();
     }
