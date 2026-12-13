@@ -700,7 +700,7 @@ public class ModBlocks {
      * and lava as netherite gear does. The stash comes along with the smithing recipe itself, which hands the
      * base's components to the result.
      */
-    public static final Block NETHERITE_STASH_JAR = registerStashJar("netherite_stash_jar", 16 * StashContents.SLOT,
+    public static final Block NETHERITE_STASH_JAR = registerStashJar("netherite_stash_jar", StashContents.LARGEST,
             new Item.Properties().stacksTo(1).fireResistant());
 
     /** Every Stash Jar, smallest first. */

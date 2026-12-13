@@ -160,6 +160,9 @@ def expectedGametestLog = [
 	~/\[hempdustry\/\]: Grow climate: a fan's (side|below|above) of 8 is past 4/,
 	// every_config_extreme_keeps_the_numbers_sane pushes every setting past its range
 	~/\[hempdustry\/\]: Config \S+ was (-?1000000000|-?1\.0E9|1\.0E-9), clamped to/,
+	// a_stash_read_from_data_holds_no_more_than_a_jar and every_count_read_from_data_is_bounded write stashes past
+	// the largest jar on purpose, and the codec cuts them down with this line
+	~/\[hempdustry\/\]: A Stash Jar was read with some of it left out/,
 	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
 	~/\[hempdustry\/\]: Config \S+ was NaN, not a number/,
 ]
