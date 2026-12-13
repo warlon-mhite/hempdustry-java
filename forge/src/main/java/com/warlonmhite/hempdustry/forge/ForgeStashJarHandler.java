@@ -17,9 +17,12 @@ import java.util.List;
  * empty slot past them: each stack's slot holds what it has and its kind's room left in the slots it fills (on
  * the kind's first stack), and the empty slot's limit is a new kind's room, its free slots of 64: a jar takes a
  * new kind only into a free slot, so one with every slot taken has no room for a third strain however few items it
- * holds. The limits add up to no more than the jar's. An insert lands wherever the jar puts it, whatever slot it names:
- * the jar keeps its own order. A simulated move runs on the contents, one immutable value, and puts them
- * back; a real one tells the world at once, as this version's handlers have no transaction to wait for.
+ * holds. A jar with no room for anything lists no empty slot at all, so a hopper above sees it full, as it sees a full
+ * chest. The limits add up to no more than the jar's. Each stack has one slot that takes it ({@link #home}), and the
+ * jar puts it where it keeps it, in its own order: a caller that simulates a move slot by slot, as Forge's
+ * {@code insertItemStacked} does, is told the jar's room once, the room the real move then finds. A simulated move runs on the contents, one
+ * immutable value, and puts them back; a real one tells the world at once, as this version's handlers have no
+ * transaction to wait for.
  */
 final class ForgeStashJarHandler implements IItemHandler {
     private final StashJarBlockEntity jar;
@@ -45,7 +48,36 @@ final class ForgeStashJarHandler implements IItemHandler {
 
     @Override
     public int getSlots() {
-        return parts().size() + 1;
+        return parts().size() + (hasRoom() ? 1 : 0);
+    }
+
+    /** Whether anything at all still fits: a free slot, or a stack of a kind inside short of 64. */
+    private boolean hasRoom() {
+        StashContents contents = jar.contents();
+        if (contents.freeSlots(jar.capacity()) > 0) {
+            return true;
+        }
+        for (StashContents.Entry entry : contents.entries()) {
+            if (entry.count() % StashContents.SLOT != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The one slot that takes {@code stack}: the slot of the stack the jar gives back that it is the same as, else the
+     * empty slot, where a new kind, or another tier of one inside, blends in; -1 when neither is listed.
+     * {@code insertItemStacked} tries the stacks it matches, then the empty slots, so it finds this slot and no other.
+     */
+    private int home(ItemStack stack) {
+        List<ItemStack> parts = parts();
+        for (int i = 0; i < parts.size(); i++) {
+            if (ItemStack.isSameItemSameTags(parts.get(i), stack)) {
+                return i;
+            }
+        }
+        return hasRoom() ? parts.size() : -1;
     }
 
     @Override
@@ -56,7 +88,7 @@ final class ForgeStashJarHandler implements IItemHandler {
 
     @Override
     public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !StashContents.storable(stack)) {
+        if (stack.isEmpty() || !StashContents.storable(stack) || slot != home(stack)) {
             return stack;
         }
         StashContents before = jar.contents();

@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.api.AfterEatEvent;
 import com.warlonmhite.hempdustry.api.AfterInfuseEvent;
@@ -183,9 +184,35 @@ public final class ForgeTestPlatform implements TestPlatform {
     }
 
     private static int simulatedInsert(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
-        IItemHandler handler = level.getBlockEntity(pos).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
+        IItemHandler handler = handlerAt(level, pos, side);
+        return stack.getCount() - ItemHandlerHelper.insertItemStacked(handler, stack.copy(), true).getCount();
+    }
+
+    private static IItemHandler handlerAt(ServerLevel level, BlockPos pos, Direction side) {
+        return level.getBlockEntity(pos).getCapability(ForgeCapabilities.ITEM_HANDLER, side)
                 .orElseThrow(() -> new IllegalStateException("no item handler at " + pos));
-        return stack.getCount() - handler.insertItem(handler.getSlots() - 1, stack.copy(), true).getCount();
+    }
+
+    @Override
+    public int[] insertStacked(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
+        IItemHandler handler = handlerAt(level, pos, side);
+        int simulated = ItemHandlerHelper.insertItemStacked(handler, stack.copy(), true).getCount();
+        int real = ItemHandlerHelper.insertItemStacked(handler, stack.copy(), false).getCount();
+        return new int[]{simulated, real};
+    }
+
+    @Override
+    public int emptySlots(ServerLevel level, BlockPos pos, Direction side) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        IItemHandler handler = blockEntity == null ? null
+                : blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
+        int empty = 0;
+        for (int slot = 0; handler != null && slot < handler.getSlots(); slot++) {
+            if (handler.getStackInSlot(slot).isEmpty()) {
+                empty++;
+            }
+        }
+        return empty;
     }
 
     @Override

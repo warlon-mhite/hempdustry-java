@@ -345,6 +345,32 @@ public final class StashJarGameTest {
         context.succeed();
     }
 
+    /**
+     * A storage network that asks a jar slot by slot, as Forge's {@code insertItemStacked} does when it simulates a
+     * move, is told the room the real move finds, not that room once per stack of the kind: a Stash Jar holding 98
+     * buds (two stacks, room for 30) left 4 of 64 in a simulation and 34 for real, so a network sent buds it then had
+     * nowhere to put. A jar with no room left lists no empty slot, so a hopper sees it full.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aJarTellsANetworkTheRoomItFinds(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        BlockPos at = context.absolutePos(place(context, new BlockPos(2, 2, 2), ModBlocks.STASH_JAR, stash(ModItems.INDICA_BUDS, 98)));
+        ItemStack same = ((StashJarBlockEntity) level.getBlockEntity(at)).contents().parts().get(0).copyWithCount(64);
+        int[] left = TestPlatform.INSTANCE.insertStacked(level, at, Direction.UP, same);
+        context.assertTrue(left[0] == 34 && left[1] == 34, "64 buds into a Stash Jar holding 98 left " + left[0]
+                + " in a simulation and " + left[1] + " for real, not 34 and 34");
+        int empty = TestPlatform.INSTANCE.emptySlots(level, at, Direction.UP);
+        context.assertTrue(empty == 0, "a full Stash Jar lists " + empty + " empty slots");
+
+        // Buds of a kind inside, but not the same stack (another tier), still find the room of a jar with every slot taken.
+        BlockPos other = context.absolutePos(place(context, new BlockPos(5, 2, 5), ModBlocks.STASH_JAR, stash(ModItems.INDICA_BUDS, 98)));
+        ItemStack epic = Tiers.stamp(new ItemStack(ModItems.INDICA_BUDS, 64), BudTier.EPIC);
+        int[] epicLeft = TestPlatform.INSTANCE.insertStacked(level, other, Direction.UP, epic);
+        context.assertTrue(epicLeft[0] == 34 && epicLeft[1] == 34, "64 Epic buds into a Stash Jar holding 98 left "
+                + epicLeft[0] + " in a simulation and " + epicLeft[1] + " for real, not 34 and 34");
+        context.succeed();
+    }
+
     private static StashContents parse(GameTestHelper context, String json) {
         return StashContents.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, context.getLevel().registryAccess()),
                 JsonParser.parseString(json)).getOrThrow(false, error -> { });
