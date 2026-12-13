@@ -480,6 +480,7 @@ public final class HempdustryGameTests {
         register("only_an_opened_jar_draws_creepers", StashSmellGameTest::onlyAnOpenedJarDrawsCreepers);
         register("a_creeper_walks_to_an_opened_jar", StashSmellGameTest::aCreeperWalksToAnOpenedJar);
         register("only_a_mob_drawn_to_a_stash_smells_it", StashSmellGameTest::onlyAMobDrawnToAStashSmellsIt);
+        register("a_reader_of_another_build_is_left_off", StashSmellGameTest::aReaderOfAnotherBuildIsLeftOff);
     }
 
     /** Registers {@code test} as {@code name}, which must have a {@code test_instance} JSON of its own. */

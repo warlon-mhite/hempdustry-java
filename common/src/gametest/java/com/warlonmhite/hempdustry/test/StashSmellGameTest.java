@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.test;
 import com.warlonmhite.hempdustry.config.ModGameRules;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.component.StashContents;
+import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.entity.ai.SeekStashJarGoal;
 import com.warlonmhite.hempdustry.entity.ai.StashSmell;
@@ -580,6 +581,23 @@ public final class StashSmellGameTest {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /**
+     * A reader of another mod's slots or bags is compiled against one build of it; another build that lacks what it
+     * calls throws a LinkageError on the server thread, which would stop the server. The reader catches it, warns
+     * once and is left off: the next call is not made at all.
+     */
+    public static void aReaderOfAnotherBuildIsLeftOff(GameTestHelper context) {
+        ModReader reader = new ModReader("a test mod");
+        reader.read(() -> {
+            throw new NoSuchMethodError("a method this build of the test mod lacks");
+        });
+        context.assertTrue(reader.failed(), "a reader whose call failed is still on");
+        boolean[] called = {false};
+        reader.read(() -> called[0] = true);
+        context.assertFalse(called[0], "a reader that failed once was called again");
+        context.succeed();
     }
 
     /** Puts {@code stack} in the first slot, and forgets the count kept for this tick. */

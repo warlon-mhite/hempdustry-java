@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.neoforge;
 
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.neoforge.compat.CuriosSlots;
+import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.packs.repository.KnownPack;
@@ -82,9 +83,12 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public void wornAccessories(Player player, Consumer<ItemStack> out) {
         if (ModList.get().isLoaded("curios")) {
-            CuriosSlots.wornBy(player, out);
+            CURIOS.read(() -> CuriosSlots.wornBy(player, out));
         }
     }
+
+    // Compiled against one build of Curios: another build that lacks what it calls is left off (ModReader).
+    private static final ModReader CURIOS = new ModReader("Curios");
 
     /** Never made: a crop only for the right to call the protected growth odds, NeoForge's form of them. */
     private static final class VanillaCrop extends CropBlock {

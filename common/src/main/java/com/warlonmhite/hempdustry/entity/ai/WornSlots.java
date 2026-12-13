@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.entity.ai;
 
 import com.warlonmhite.hempdustry.entity.ai.compat.TravelersBackSlot;
 import com.warlonmhite.hempdustry.entity.ai.compat.TrinketsSlots;
+import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Services;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,9 @@ import net.minecraft.world.item.ItemStack;
 public final class WornSlots {
     private static final boolean TRINKETS = Services.PLATFORM.isModLoaded("trinkets_updated");
     private static final boolean TRAVELERS = Services.PLATFORM.isModLoaded("travelersbackpack");
+    // Each compiled against one build of its mod: another build that lacks what they call is left off (ModReader).
+    private static final ModReader TRINKETS_READER = new ModReader("Trinkets Updated");
+    private static final ModReader TRAVELERS_READER = new ModReader("Traveler's Backpack");
 
     private WornSlots() {
     }
@@ -33,10 +37,10 @@ public final class WornSlots {
         List<ItemStack> worn = new ArrayList<>();
         Services.PLATFORM.wornAccessories(player, stack -> add(worn, stack));
         if (TRINKETS) {
-            TrinketsSlots.wornBy(player, stack -> add(worn, stack));
+            TRINKETS_READER.read(() -> TrinketsSlots.wornBy(player, stack -> add(worn, stack)));
         }
         if (TRAVELERS) {
-            TravelersBackSlot.wornBy(player, stack -> add(worn, stack));
+            TRAVELERS_READER.read(() -> TravelersBackSlot.wornBy(player, stack -> add(worn, stack)));
         }
         return worn;
     }
