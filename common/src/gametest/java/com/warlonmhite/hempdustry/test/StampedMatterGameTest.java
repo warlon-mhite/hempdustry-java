@@ -1,5 +1,11 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.Unpooled;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
+import com.google.gson.JsonObject;
 import net.minecraft.resources.RegistryOps;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.strain.internal.Bands;
@@ -16,6 +22,7 @@ import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.EdibleEffects;
 import com.warlonmhite.hempdustry.item.custom.EdibleScheduler;
 import com.warlonmhite.hempdustry.item.custom.Quality;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.recipe.StampedSmeltingRecipe;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.ModStrains;
@@ -23,6 +30,7 @@ import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.Strain;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -187,6 +195,62 @@ public final class StampedMatterGameTest {
             seen++;
         }
         context.assertTrue(seen >= 7, "saw only " + seen + " bud strains");
+        context.succeed();
+    }
+
+    /**
+     * A leaf and a schwag of every chemotype char by the one furnace recipe of their chemotype, whose
+     * written result already carries it, so a machine of another mod that copies a recipe's result instead
+     * of assembling it (Mekanism's smelter, Create's fan) makes CBD scorched hemp of a CBD leaf. The
+     * THC-dominant one keeps 2.1's id. A client and a recipe viewer get the recipe off the wire and still
+     * take its own chemotype alone; and the ingredient a file writes the loader's way is the same rule.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void everyLeafScorchesByItsChemotypesRecipe(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        for (Item matter : new Item[]{ModItems.HEMP_LEAF, ModItems.SCHWAG}) {
+            for (Chemotype chemotype : Chemotype.values()) {
+                SimpleContainer input = new SimpleContainer(Chemotypes.stamp(new ItemStack(matter), chemotype));
+                List<SmeltingRecipe> taking = new ArrayList<>();
+                for (Recipe<?> recipe : world.getServer().getRecipeManager().getRecipes()) {
+                    if (recipe instanceof SmeltingRecipe cooking && cooking.matches(input, world)) {
+                        taking.add(cooking);
+                    }
+                }
+                context.assertTrue(taking.size() == 1, "a " + chemotype + " " + matter + " smelts by " + taking.size()
+                        + " recipes: " + taking.stream().map(SmeltingRecipe::getId).toList());
+                context.assertTrue(taking.get(0) instanceof StampedSmeltingRecipe,
+                        taking.get(0).getId() + " is no stamped smelting recipe");
+                StampedSmeltingRecipe smelting = (StampedSmeltingRecipe) taking.get(0);
+                String id = smelting.getId().getPath();
+                Line.equal(context, id, chemotype == Chemotype.THC_DOMINANT ? "scorched_hemp"
+                        : "scorched_hemp_" + chemotype.getSerializedName(), "the recipe a " + chemotype + " " + matter + " smelts by");
+                ItemStack copied = smelting.template();
+                context.assertTrue(copied.is(ModItems.SCORCHED_HEMP) && Chemotype.of(copied) == chemotype,
+                        id + "'s own result is " + Chemotype.of(copied) + " scorched hemp, for a " + chemotype + " " + matter);
+                context.assertTrue(ItemStack.matches(copied, smelting.assemble(input, world.registryAccess())),
+                        id + "'s assembled result differs from its own");
+
+                // Off the wire, and written as an ingredient with both loaders' keys, it takes its own and no other.
+                FriendlyByteBuf wire = new FriendlyByteBuf(Unpooled.buffer());
+                ModRecipes.STAMPED_SMELTING.toNetwork(wire, smelting);
+                StampedSmeltingRecipe sent = ModRecipes.STAMPED_SMELTING.fromNetwork(smelting.getId(), wire);
+                Line.equal(context, sent.chemotype(), Optional.of(chemotype), id + "'s chemotype, sent to a client");
+                context.assertTrue(ItemStack.matches(sent.template(), copied), id + " lost its result's stamp on the wire");
+                JsonObject json = new JsonObject();
+                json.addProperty("type", ChemotypeIngredient.ID.toString());
+                json.addProperty("fabric:type", ChemotypeIngredient.ID.toString());
+                new ChemotypeIngredient(List.of(matter), chemotype).write(json);
+                Ingredient written = Ingredient.fromJson(json);
+                for (Ingredient ingredient : List.of(sent.getIngredients().get(0), written, Ingredient.fromJson(written.toJson()))) {
+                    for (Chemotype other : Chemotype.values()) {
+                        context.assertTrue(ingredient.test(Chemotypes.stamp(new ItemStack(matter), other)) == (other == chemotype),
+                                id + (ingredient == written ? ", as a file writes its ingredient, " : ", sent or written back, ")
+                                        + (other == chemotype ? "refuses" : "takes") + " a " + other + " " + matter);
+                    }
+                }
+            }
+        }
         context.succeed();
     }
 

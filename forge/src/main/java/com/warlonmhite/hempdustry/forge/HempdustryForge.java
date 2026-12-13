@@ -12,6 +12,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.forge.data.ForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
@@ -24,6 +25,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -89,7 +91,11 @@ public final class HempdustryForge {
                 event.addRepositorySource(packs -> packs.accept(starcatcherPack()));
             }
         });
-        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(Hempdustry::setup));
+        modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            Hempdustry.setup();
+            // The furnace recipes of each chemotype take their input by this ingredient (ChemotypeIngredient).
+            CraftingHelper.register(ChemotypeIngredient.ID, ForgeChemotypeIngredient.SERIALIZER);
+        }));
         if (FMLEnvironment.dist == Dist.CLIENT) {
             HempdustryForgeClient.init(modBus);
         }

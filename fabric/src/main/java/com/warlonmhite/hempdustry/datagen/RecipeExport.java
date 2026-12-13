@@ -5,10 +5,12 @@ import net.minecraft.world.item.crafting.CookingBookCategory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.recipe.RecipeJson;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
@@ -129,7 +131,7 @@ final class RecipeExport {
     static void cooking(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
                         Ingredient ingredient, ItemLike result, float experience, int cookingTime,
                         Advancement.Builder advancement, String folder) {
-        cooking(exporter, type, id, ingredient, new ItemStack(result), experience, cookingTime, advancement, folder);
+        cooking(exporter, type, id, ingredient, Optional.empty(), new ItemStack(result), experience, cookingTime, advancement, folder);
     }
 
     /**
@@ -139,9 +141,20 @@ final class RecipeExport {
     static void cooking(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
                         Ingredient ingredient, ItemStack result, float experience, int cookingTime,
                         Advancement.Builder advancement, String folder) {
+        cooking(exporter, type, id, ingredient, Optional.empty(), result, experience, cookingTime, advancement, folder);
+    }
+
+    /**
+     * The same, taking its items only of {@code chemotype} when there is one: a field {@code chemotype}, which only a
+     * serializer of ours reads.
+     */
+    static void cooking(Consumer<FinishedRecipe> exporter, RecipeSerializer<?> type, ResourceLocation id,
+                        Ingredient ingredient, Optional<Chemotype> chemotype, ItemStack result, float experience,
+                        int cookingTime, Advancement.Builder advancement, String folder) {
         exporter.accept(new Finished(id, type, json -> {
             json.addProperty("category", CookingBookCategory.MISC.getSerializedName());
             json.add("ingredient", ingredient.toJson());
+            chemotype.ifPresent(only -> json.addProperty("chemotype", only.getSerializedName()));
             if (result.hasTag() || result.getCount() != 1) {
                 json.add("result", RecipeJson.toJson(result));
             } else {

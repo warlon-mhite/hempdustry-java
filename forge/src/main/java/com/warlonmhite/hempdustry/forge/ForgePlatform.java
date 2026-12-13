@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.forge;
 
+import java.util.Optional;
+import net.minecraft.world.item.crafting.Ingredient;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -132,6 +135,16 @@ public final class ForgePlatform implements Platform {
         if (ModList.get().isLoaded("travelersbackpack")) {
             TRAVELERS_SLOT.read(() -> TravelersBackSlot.wornBy(player, out));
         }
+    }
+
+    @Override
+    public Ingredient chemotypeIngredient(ChemotypeIngredient rule) {
+        return new ForgeChemotypeIngredient(rule);
+    }
+
+    @Override
+    public Optional<ChemotypeIngredient> chemotypeIngredientOf(Ingredient ingredient) {
+        return ingredient instanceof ForgeChemotypeIngredient custom ? Optional.of(custom.rule()) : Optional.empty();
     }
 
     // Each compiled against one build of its mod: another build that lacks what they call is left off (ModReader).

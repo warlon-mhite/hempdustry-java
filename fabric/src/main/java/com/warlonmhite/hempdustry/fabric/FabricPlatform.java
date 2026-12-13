@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.platform.Platform;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public final class FabricPlatform implements Platform {
@@ -109,5 +112,16 @@ public final class FabricPlatform implements Platform {
         static float growthSpeed(BlockState crop, BlockGetter level, BlockPos pos) {
             return getGrowthSpeed(crop.getBlock(), level, pos);
         }
+    }
+
+    @Override
+    public Ingredient chemotypeIngredient(ChemotypeIngredient rule) {
+        return new FabricChemotypeIngredient(rule).toVanilla();
+    }
+
+    @Override
+    public Optional<ChemotypeIngredient> chemotypeIngredientOf(Ingredient ingredient) {
+        return ingredient.getCustomIngredient() instanceof FabricChemotypeIngredient custom
+                ? Optional.of(custom.rule()) : Optional.empty();
     }
 }

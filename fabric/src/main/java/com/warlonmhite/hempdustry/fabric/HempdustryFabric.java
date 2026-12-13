@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
 import com.warlonmhite.hempdustry.network.ServerSettings;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.PipeFill;
@@ -21,6 +22,8 @@ public class HempdustryFabric implements ModInitializer {
         Hempdustry.registerDynamicRegistries();
         Hempdustry.init();
         Hempdustry.setup();
+        // The furnace recipes of each chemotype take their input by this ingredient (ChemotypeIngredient).
+        CustomIngredientSerializer.register(FabricChemotypeIngredient.SERIALIZER);
         // The server's displayed values go out while the connection logs in, before the recipe viewers build their
         // pages (this version has no configuration phase), and again in play after /hempdustry reload. A login
         // query is always answered, by a client without the mod as not understood; the answer carries nothing.
