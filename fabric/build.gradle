@@ -157,7 +157,16 @@ def expectedGametestLog = [
 	~/\(hempdustry\) Config \S+ was (-?1000000000|-?1\.0E9|1\.0E-9), clamped to/,
 ]
 def gametestLog = file("build/gametest/logs/latest.log")
+// Vanilla's test server opens the world it finds in build/gametest and only makes one when there is
+// none, so a world was kept from run to run: mobs and drops an earlier run left stood where a later
+// run placed its tests, once a new test had moved the others along (a farmer took the next run's
+// seeds, a payout was counted twice, a cake found its cell taken). Each run starts from a fresh
+// world, as CI and Forge's run (which deletes its own) always did.
+def gametestWorld = file("build/gametest/world")
 tasks.matching { it.name == "runGametest" }.configureEach {
+	doFirst {
+		delete gametestWorld
+	}
 	doLast {
 		def unexpected = gametestLog.readLines().findAll { line ->
 			(line.contains("/WARN]") || line.contains("/ERROR]")) && !expectedGametestLog.any { line =~ it }
