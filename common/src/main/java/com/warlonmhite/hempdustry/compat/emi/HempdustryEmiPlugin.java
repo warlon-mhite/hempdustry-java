@@ -131,7 +131,7 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         // ViewerRecipes#packing. Each slot is built from stacks, so the moon rock shows its load and
         // the bong slot every glass.
         if (registries != null) {
-            for (ViewerRecipes.Packing packing : ViewerRecipes.packing(registries)) {
+            for (ViewerRecipes.Packing packing : ViewerRecipes.packing(registry.getRecipeManager(), registries)) {
                 registry.addRecipe(new EmiCraftingRecipe(
                         packing.inputs().stream().map(HempdustryEmiPlugin::ingredient).toList(),
                         EmiStack.of(packing.output()),
@@ -139,7 +139,7 @@ public class HempdustryEmiPlugin implements EmiPlugin {
                         true));
             }
             // The Stash Jar's upgrades the same way, as shaped 3 x 3 rows. See ViewerRecipes#stashJarUpgrades.
-            for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(registries)) {
+            for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(registry.getRecipeManager(), registries)) {
                 registry.addRecipe(new EmiCraftingRecipe(
                         upgrade.inputs().stream().map(HempdustryEmiPlugin::ingredient).toList(),
                         EmiStack.of(upgrade.output()),
