@@ -296,6 +296,104 @@ public final class OtherModsGameTest {
     }
 
     /**
+     * Every crop of ours asks the loader before a random tick grows it and tells it once it has, as vanilla's
+     * crops do on Forge ({@code CropGrowEvent.Pre} and {@code .Post}): a season mod's veto holds it back and a
+     * growth accelerator or a Source link hears it grow. Ruderalis grew by a roll of its own and asked nobody.
+     * Each crop is planted on the first soil it stands on, lit, and ticked with every roll landing, once while
+     * the listener says no and once while it says yes; a crop that cannot grow in a test room (a Nether or a
+     * canopy plant) is not seen, and the sweep says how many it saw.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everyCropAsksTheLoaderBeforeItGrows(GameTestHelper context) {
+        TestPlatform.CropGrowthProbe probe = TestPlatform.INSTANCE.cropGrowthProbe();
+        if (probe == null) {
+            context.succeed(); // no crop-growth events on this loader
+            return;
+        }
+        List<BlockState> soils = List.of(
+                Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE),
+                Blocks.DIRT.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.END_STONE.defaultBlockState(),
+                Blocks.SOUL_SOIL.defaultBlockState(), Blocks.NETHERRACK.defaultBlockState(),
+                Blocks.WARPED_NYLIUM.defaultBlockState(), Blocks.CRIMSON_NYLIUM.defaultBlockState());
+        context.setBlock(CROP.east(), Blocks.GLOWSTONE);
+        // Lit once the light engine has run.
+        context.runAfterDelay(5, () -> {
+            ServerLevel world = context.getLevel();
+            BlockPos soil = context.absolutePos(SOIL);
+            BlockPos pos = context.absolutePos(CROP);
+            Map<String, String> findings = new TreeMap<>();
+            int crops = 0;
+            int seen = 0;
+            try {
+                for (Block block : BuiltInRegistries.BLOCK) {
+                    if (!(block instanceof CropBlock) || !Sweep.ours(BuiltInRegistries.BLOCK.getKey(block))) {
+                        continue;
+                    }
+                    crops++;
+                    String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+                    BlockState seedling = block.defaultBlockState();
+                    if (seedling.hasProperty(Defoliation.TRIMMED_EARLY)) {
+                        seedling = Defoliation.unworked(seedling);
+                    }
+                    BlockState stood = null;
+                    for (BlockState ground : soils) {
+                        plant(world, soil, pos, ground, seedling);
+                        if (world.getBlockState(pos).is(block) && seedling.canSurvive(world, pos)) {
+                            stood = ground;
+                            break;
+                        }
+                    }
+                    if (stood == null) {
+                        continue; // stands on none of the soils here
+                    }
+
+                    probe.watch(pos, true);
+                    world.getBlockState(pos).randomTick(world, pos, HIT);
+                    int held = world.getBlockState(pos).getValue(BlockStateProperties.AGE_7);
+                    List<String> heldHeard = probe.take();
+                    if (held != 0) {
+                        findings.put(name, "grew to " + held + " although the loader's listener said not to (heard "
+                                + heldHeard + ")");
+                        continue;
+                    }
+
+                    plant(world, soil, pos, stood, seedling);
+                    probe.watch(pos, false);
+                    world.getBlockState(pos).randomTick(world, pos, HIT);
+                    int grown = world.getBlockState(pos).getValue(BlockStateProperties.AGE_7);
+                    List<String> grownHeard = probe.take();
+                    if (grown != 0) {
+                        seen++;
+                        if (!grownHeard.equals(List.of("PRE", "POST"))) {
+                            findings.put(name, "grew to " + grown + " and the loader heard " + grownHeard
+                                    + ", not [PRE, POST]");
+                        } else if (!heldHeard.equals(List.of("PRE"))) {
+                            findings.put(name, "held back, the loader heard " + heldHeard + ", not [PRE]");
+                        }
+                    } else if (grownHeard.contains("POST")) {
+                        findings.put(name, "did not grow, yet the loader heard " + grownHeard);
+                    }
+                }
+            } finally {
+                probe.stop();
+            }
+            Sweep.atLeast(context, "crops of ours", crops, 10);
+            Sweep.atLeast(context, "crops grown in a test room", seen, 6);
+            Sweep.report(context, "Every crop asks the loader before it grows", findings, Map.of());
+            context.succeed();
+        });
+    }
+
+    /** Clears the column and plants {@code seedling} on {@code ground}. */
+    private static void plant(ServerLevel world, BlockPos soil, BlockPos pos, BlockState ground, BlockState seedling) {
+        for (int up = 4; up >= 0; up--) {
+            world.setBlock(pos.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        world.setBlock(soil, ground, Block.UPDATE_ALL);
+        world.setBlock(pos, seedling, Block.UPDATE_ALL);
+    }
+
+    /**
      * Every seed of ours in vanilla's {@code #villager_plantable_seeds} stands on farmland. A farmer villager
      * plants the block's default state on farmland without asking whether it survives there, so a seed that
      * cannot (Beldía, a sand plant) would pop off at the next update and be planted again, for ever.
