@@ -57,7 +57,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
@@ -245,8 +247,9 @@ public final class EnderHazeGameTest {
 
     /**
      * This Minecraft's End has no sky light, yet its open sky lights the plant as the later Minecrafts' does: a
-     * seedling stands on open end stone and grows by full light, a stone roof takes the light away, and glass,
-     * which lets sky light down, does not. Read in the real End, high over the void between the islands.
+     * seedling stands on open end stone and grows by full light, a stone roof takes the light away, glass,
+     * which lets sky light down, does not, and a slab or a stair, whose full face closes the column, does.
+     * Read in the real End, high over the void between the islands.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void theOpenEndLightsThePlant(GameTestHelper context) {
@@ -271,6 +274,14 @@ public final class EnderHazeGameTest {
 
             end.setBlockAndUpdate(roof, Blocks.GLASS.defaultBlockState());
             context.assertTrue(seedling.canSurvive(end, root), "glass took the open End's light away");
+
+            for (BlockState lid : List.of(Blocks.SMOOTH_STONE_SLAB.defaultBlockState(),
+                    Blocks.SMOOTH_STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP),
+                    Blocks.OAK_STAIRS.defaultBlockState())) {
+                end.setBlockAndUpdate(roof, lid);
+                context.assertTrue(!seedling.canSurvive(end, root), "a seedling stands under " + lid + " with no torch");
+                context.assertTrue(EnderHazeCropBlock.growLight(end, root) < 9, lid + " left the plant its light");
+            }
         } finally {
             end.setBlockAndUpdate(roof, Blocks.AIR.defaultBlockState());
             end.setBlockAndUpdate(soil, Blocks.AIR.defaultBlockState());
