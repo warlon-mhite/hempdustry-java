@@ -4,6 +4,7 @@
 	"package": "com.warlonmhite.hempdustry.test.mixin",
 	"compatibilityLevel": "JAVA_17",
 	"mixins": [
+		"ChunkMapAccess",
 		"FarmBlockHarvestMixin"
 	],
 	"injectors": {

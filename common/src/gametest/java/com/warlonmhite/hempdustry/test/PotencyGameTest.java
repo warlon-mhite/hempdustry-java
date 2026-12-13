@@ -20,6 +20,12 @@ import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Potency;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.test.mixin.ChunkMapAccess;
+import java.util.Comparator;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -173,6 +179,56 @@ public final class PotencyGameTest {
         context.assertTrue(replanted != null && replanted != PotencyBand.EXTRA_HIGH,
                 "a plant a harvester set back to age 0 is " + replanted + ": it kept its old band, or rolled none");
         context.succeed();
+    }
+
+    /** A chunk far from every test, so that nothing but this test holds it in memory. */
+    private static final ChunkPos FAR_CHUNK = new ChunkPos(-4000, -4000);
+
+    /**
+     * A record saved without a roll (a world from before that roll existed) rolls it when its chunk is
+     * read back from disk, and has the chunk saved with it, without asking for the chunk it is being
+     * loaded into: asking hangs the server (see {@code PlantRecordBlockEntity#markRolled}), and then this
+     * test never ends. Run for real: the plant is saved, its chunk leaves memory, and is read back. (On
+     * this version lighting a chunk read from disk marks it to be saved too, so the last check holds
+     * even without the record's own mark.)
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 600)
+    public static void aRecordRollsWhatItsSaveLackedAsItsChunkLoads(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        ChunkMapAccess chunks = (ChunkMapAccess) world.getChunkSource().chunkMap;
+        BlockPos pos = FAR_CHUNK.getMiddleBlockPosition(world.getMinBuildHeight() + 8);
+        TicketType<ChunkPos> hold = TicketType.create("hempdustry_test_hold", Comparator.comparingLong(ChunkPos::toLong));
+        PlantRecordBlockEntity[] before = new PlantRecordBlockEntity[1];
+        LevelChunk[] loaded = new LevelChunk[1];
+        context.startSequence()
+                .thenExecute(() -> {
+                    // Loaded under a ticket that lapses next tick, and written as an old world would hold it.
+                    world.getChunk(FAR_CHUNK.x, FAR_CHUNK.z);
+                    world.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    CropBlock ruderalis = (CropBlock) ModBlocks.RUDERALIS_CROP;
+                    world.setBlock(pos, ruderalis.getStateForAge(ruderalis.getMaxAge()), Block.UPDATE_CLIENTS);
+                    before[0] = (PlantRecordBlockEntity) world.getBlockEntity(pos);
+                    before[0].setBand(null);
+                })
+                .thenWaitUntil(() -> context.assertTrue(
+                        world.getChunkSource().getChunkNow(FAR_CHUNK.x, FAR_CHUNK.z) == null
+                                && !chunks.hempdustryTest$updating().containsKey(FAR_CHUNK.toLong())
+                                && !chunks.hempdustryTest$pendingUnloads().containsKey(FAR_CHUNK.toLong()),
+                        "the far chunk is still in memory"))
+                .thenExecute(() -> {
+                    // Held at the border level from here: no random tick, nothing else saves it.
+                    world.getChunkSource().addRegionTicket(hold, FAR_CHUNK, 0, FAR_CHUNK);
+                    loaded[0] = world.getChunk(FAR_CHUNK.x, FAR_CHUNK.z);
+                    BlockEntity after = world.getBlockEntity(pos);
+                    context.assertTrue(after instanceof PlantRecordBlockEntity && after != before[0],
+                            "the plant came back as " + after + ", not as a record read from disk");
+                    context.assertTrue(((PlantRecordBlockEntity) after).rolledBand().isPresent(),
+                            "a record saved without a band loaded without rolling one");
+                })
+                .thenWaitUntil(() -> context.assertTrue(loaded[0].isUnsaved(),
+                        "the band rolled as the chunk loaded never marked it to be saved: the plant rolls again next load"))
+                .thenExecute(() -> world.getChunkSource().removeRegionTicket(hold, FAR_CHUNK, 0, FAR_CHUNK))
+                .thenSucceed();
     }
 
     /** Each strain's sheet is the agreed one, and a plant rolls its band at those odds. */

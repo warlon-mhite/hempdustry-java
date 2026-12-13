@@ -11,7 +11,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -81,7 +85,33 @@ public class PlantRecordBlockEntity extends BlockEntity {
         super.setLevel(level);
         if (band == null && !level.isClientSide()) {
             band = potencyOf(level, getBlockState()).roll(RandomSource.create());
+            markRolled();
+        }
+    }
+
+    /**
+     * Has the chunk saved with what {@link #setLevel} just rolled, without asking for the chunk while it
+     * is still being loaded.
+     *
+     * <p>A chunk read from disk hands its block entities their level inside its own promotion to a full
+     * chunk, on the server thread. {@link #setChanged()} there asks the level for that chunk
+     * ({@code Level#blockEntityChanged} → {@code getChunkAt}), which waits on the very task it is
+     * running in: the server hangs. So the mark waits until the chunk is live: at once when it already
+     * is (a seed planted, a block placed), else on a later server task, which looks again.
+     *
+     * <p>A chunk read from disk is marked to be saved anyway on this version, since lighting it marks it
+     * ({@code ChunkAccess#setLightCorrect}); the record does not lean on that.
+     */
+    private void markRolled() {
+        if (isRemoved() || !(level instanceof ServerLevel server)) {
+            return;
+        }
+        ChunkPos chunk = new ChunkPos(worldPosition);
+        if (server.getChunkSource().getChunkNow(chunk.x, chunk.z) != null) {
             setChanged();
+        } else {
+            MinecraftServer owner = server.getServer();
+            owner.tell(new TickTask(owner.getTickCount(), this::markRolled));
         }
     }
 
