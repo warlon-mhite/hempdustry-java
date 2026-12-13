@@ -11,8 +11,12 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -60,7 +64,7 @@ public class SiftingBoxBlockEntity extends BlockEntity {
         }
         levels[chemotype.ordinal()] += added;
         tierSum += tier.rank() * added;
-        setChanged();
+        changed();
     }
 
     /** An empty screen: the batch is forgotten. */
@@ -68,7 +72,18 @@ public class SiftingBoxBlockEntity extends BlockEntity {
         if (seen() > 0 || tierSum != 0) {
             Arrays.fill(levels, 0);
             tierSum = 0;
-            setChanged();
+            changed();
+        }
+    }
+
+    /**
+     * Saved, and told to the players watching the box: a client reads the batch too, to tell which chemotype a
+     * piece may join before the server answers, and a box it never heard of reads THC-dominant.
+     */
+    private void changed() {
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 
@@ -110,6 +125,22 @@ public class SiftingBoxBlockEntity extends BlockEntity {
             levels[entry.getKey().ordinal()] = entry.getValue();
         }
         tierSum = Math.max(0, nbt.getInt(TIER_SUM));
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * The batch, every time, with the tier sum even for an empty one: a client skips an empty tag, and would
+     * keep a batch that was collected.
+     */
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = saveWithoutMetadata();
+        tag.putInt(TIER_SUM, tierSum);
+        return tag;
     }
 
     @Override
