@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.Hempdustry;
 import com.mojang.serialization.Codec;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
@@ -1211,6 +1212,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         loadBatch(view, "BatchWashed", batchWashed);
         // Absent in every world written before scorched hemp existed, and none is what those held.
         loadBatch(view, "BatchScorched", batchScorched);
+        holdBatch(worldPosition, batchScorched, batchWashed, batchUnwashed);
         absorbCursor = Math.floorMod(view.getIntOr("AbsorbCursor", 0), HEMP_SLOT_COUNT);
         // Absent in worlds written before this field existed, and false is what those meant.
         previewShown = view.getBooleanOr("PreviewShown", false);
@@ -1241,7 +1243,8 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      */
     private static void loadBatch(ValueInput view, String key, int[] counts) {
         Arrays.fill(counts, 0);
-        int thc = view.getIntOr(key, 0);
+        // A long: the total less a few ints cannot wrap, and it never ends above the int it started from.
+        long thc = view.getIntOr(key, 0);
         Map<Chemotype, Integer> others = view.read(key + "Chemotypes", CHEMOTYPE_COUNTS).orElse(Map.of());
         for (Map.Entry<Chemotype, Integer> entry : others.entrySet()) {
             if (entry.getKey() != Chemotype.THC_DOMINANT) {
@@ -1249,6 +1252,39 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
                 thc -= entry.getValue();
             }
         }
-        counts[Chemotype.THC_DOMINANT.ordinal()] = Math.max(0, thc);
+        counts[Chemotype.THC_DOMINANT.ordinal()] = (int) Math.max(0, thc);
+    }
+
+    /**
+     * Holds a batch read from a save to what a tub can hold: {@link #BATCH_CAP} hemp, the three types
+     * together. The absorber stops there and 2.1 had the same cap, so no world any build wrote holds more;
+     * a save naming more (an editor's, a command's) would spill it all as stacks when the tub breaks, and
+     * 100,000 made about 5,800. Each count is first held to the cap, then, while the sum is past it, hemp
+     * is cut in the order the arrays are given, the last chemotype of each first. One warning says how much.
+     */
+    private static void holdBatch(BlockPos pos, int[]... cutFirst) {
+        long leftOut = 0;
+        int kept = 0;
+        for (int[] counts : cutFirst) {
+            for (int i = 0; i < counts.length; i++) {
+                if (counts[i] > BATCH_CAP) {
+                    leftOut += counts[i] - BATCH_CAP;
+                    counts[i] = BATCH_CAP;
+                }
+                kept += counts[i];
+            }
+        }
+        for (int[] counts : cutFirst) {
+            for (int i = counts.length - 1; i >= 0 && kept > BATCH_CAP; i--) {
+                int cut = Math.min(counts[i], kept - BATCH_CAP);
+                counts[i] -= cut;
+                kept -= cut;
+                leftOut += cut;
+            }
+        }
+        if (leftOut > 0) {
+            Hempdustry.LOGGER.warn("An Infuser was read with more hemp in its batch than it can hold: kept {}, left out {} "
+                    + "(at {})", kept, leftOut, pos.toShortString());
+        }
     }
 }

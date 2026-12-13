@@ -248,6 +248,8 @@ public final class HempdustryGameTests {
                 DatapackStrainGameTest::aStrainReusingItemsKeepsTheTabWhole);
         register("a_broken_infuser_spills_its_batch", InfuserBreakGameTest::aBrokenInfuserSpillsItsBatch);
         register("a_mixed_batch_spills_each_chemotype_as_it_went_in", InfuserBreakGameTest::aMixedBatchSpillsEachChemotypeAsItWentIn);
+        register("an_infuser_read_from_a_save_holds_no_more_than_its_batch",
+                InfuserSaveGameTest::anInfuserReadFromASaveHoldsNoMoreThanItsBatch);
         register("the_machines_contents_are_upgraded", DataFixerGameTest::theMachinesContentsAreUpgraded);
         register("an_old_hemp_bed_loses_its_block_entity", DataFixerGameTest::anOldHempBedLosesItsBlockEntity);
         register("a_stash_jars_buds_are_upgraded", DataFixerGameTest::aStashJarsBudsAreUpgraded);
