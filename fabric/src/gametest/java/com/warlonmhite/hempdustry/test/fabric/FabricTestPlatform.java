@@ -190,6 +190,36 @@ public final class FabricTestPlatform implements TestPlatform {
     }
 
     @Override
+    public int[] insertStacked(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
+        Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, side);
+        ItemVariant variant = ItemVariant.of(stack);
+        long simulated;
+        try (Transaction transaction = Transaction.openOuter()) {
+            simulated = storage.insert(variant, stack.getCount(), transaction);
+        }
+        long real;
+        try (Transaction transaction = Transaction.openOuter()) {
+            real = storage.insert(variant, stack.getCount(), transaction);
+            transaction.commit();
+        }
+        return new int[]{stack.getCount() - (int) simulated, stack.getCount() - (int) real};
+    }
+
+    @Override
+    public int emptySlots(ServerLevel level, BlockPos pos, Direction side) {
+        Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, side);
+        int blank = 0;
+        if (storage != null) {
+            for (var view : storage) {
+                if (view.isResourceBlank()) {
+                    blank++;
+                }
+            }
+        }
+        return blank;
+    }
+
+    @Override
     public int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort) {
         long taken = 0;
         try (Transaction outer = Transaction.openOuter()) {

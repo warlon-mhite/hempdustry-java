@@ -10,6 +10,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.api.AfterEatEvent;
 import com.warlonmhite.hempdustry.api.AfterInfuseEvent;
@@ -198,7 +199,27 @@ public final class NeoForgeTestPlatform implements TestPlatform {
 
     private static int simulatedInsert(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
         IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
-        return stack.getCount() - handler.insertItem(handler.getSlots() - 1, stack.copy(), true).getCount();
+        return stack.getCount() - ItemHandlerHelper.insertItemStacked(handler, stack.copy(), true).getCount();
+    }
+
+    @Override
+    public int[] insertStacked(ServerLevel level, BlockPos pos, Direction side, ItemStack stack) {
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        int simulated = ItemHandlerHelper.insertItemStacked(handler, stack.copy(), true).getCount();
+        int real = ItemHandlerHelper.insertItemStacked(handler, stack.copy(), false).getCount();
+        return new int[]{simulated, real};
+    }
+
+    @Override
+    public int emptySlots(ServerLevel level, BlockPos pos, Direction side) {
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
+        int empty = 0;
+        for (int slot = 0; handler != null && slot < handler.getSlots(); slot++) {
+            if (handler.getStackInSlot(slot).isEmpty()) {
+                empty++;
+            }
+        }
+        return empty;
     }
 
     @Override

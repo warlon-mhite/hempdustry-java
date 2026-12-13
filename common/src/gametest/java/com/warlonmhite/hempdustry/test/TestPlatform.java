@@ -185,6 +185,17 @@ public interface TestPlatform {
                                           ItemStack second, boolean nested);
 
     /**
+     * Puts {@code stack} into the item storage at {@code pos} as a storage network does, simulated first and then for
+     * real: on NeoForge through {@code ItemHandlerHelper.insertItemStacked}, which asks slot by slot, the stacks it
+     * matches and then the empty slots; on Fabric in a transaction, aborted and then committed. Answers what each
+     * left of the stack.
+     */
+    int[] insertStacked(ServerLevel level, BlockPos pos, Direction side, ItemStack stack);
+
+    /** The empty slots (NeoForge) or blank views (Fabric) the item storage at {@code pos} lists on {@code side}. */
+    int emptySlots(ServerLevel level, BlockPos pos, Direction side);
+
+    /**
      * Takes water out of the fluid storage the block at {@code pos} exposes on {@code side}, through the loader's own
      * fluid API: {@code lookups} lookups in one root transaction, each asking for {@code bottles} bottles' worth (a
      * third of a bucket each; three is a whole bucket on any loader), then commits, or rolls back if {@code abort}.
