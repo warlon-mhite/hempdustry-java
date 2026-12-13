@@ -137,9 +137,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
         // Packing goes into JEI's own crafting category rather than one of ours, which is what makes
         // JEI's built-in "move ingredients into the grid" work on it without a transfer handler of
         // our own. See ViewerRecipes#packing.
-        registration.addRecipes(RecipeTypes.CRAFTING, packingAsCrafting(client.level.registryAccess()));
+        registration.addRecipes(RecipeTypes.CRAFTING, packingAsCrafting(recipes, client.level.registryAccess()));
         // The Stash Jar's upgrades the same way, as shaped 3 x 3 rows. See ViewerRecipes#stashJarUpgrades.
-        registration.addRecipes(RecipeTypes.CRAFTING, upgradesAsCrafting(client.level.registryAccess()));
+        registration.addRecipes(RecipeTypes.CRAFTING, upgradesAsCrafting(recipes, client.level.registryAccess()));
     }
 
     /**
@@ -151,9 +151,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
      * describing that match in the one shape JEI's crafting category and its transfer handler both
      * understand.
      */
-    private static List<RecipeHolder<CraftingRecipe>> packingAsCrafting(HolderLookup.Provider registries) {
+    private static List<RecipeHolder<CraftingRecipe>> packingAsCrafting(RecipeManager recipes, HolderLookup.Provider registries) {
         List<RecipeHolder<CraftingRecipe>> out = new ArrayList<>();
-        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(registries)) {
+        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(recipes, registries)) {
             // Each slot is an Ingredient over the slot's own stacks. On this line an Ingredient keeps
             // the stacks it was built from and draws them as they are, components and all, while
             // matching on the item alone -- so the moon rock slot shows the loaded rock and the bong
@@ -173,9 +173,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
      * {@code hempdustry:stash_jar_upgrade} special recipe is what crafts. The display carries the
      * stacks, so the jar in the middle and the result both show the stash that comes along.
      */
-    private static List<RecipeHolder<CraftingRecipe>> upgradesAsCrafting(HolderLookup.Provider registries) {
+    private static List<RecipeHolder<CraftingRecipe>> upgradesAsCrafting(RecipeManager recipes, HolderLookup.Provider registries) {
         List<RecipeHolder<CraftingRecipe>> out = new ArrayList<>();
-        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(registries)) {
+        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(recipes, registries)) {
             // As the packing rows: an Ingredient over the slot's own stacks shows them as they are.
             NonNullList<Ingredient> ingredients = NonNullList.withSize(upgrade.inputs().size(), Ingredient.EMPTY);
             for (int i = 0; i < upgrade.inputs().size(); i++) {
