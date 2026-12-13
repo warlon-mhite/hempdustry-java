@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.network.ServerSettings;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import net.fabricmc.api.ModInitializer;
@@ -17,6 +18,8 @@ public class HempdustryFabric implements ModInitializer {
     public void onInitialize() {
         Hempdustry.registerDynamicRegistries();
         Hempdustry.init();
+        // The furnace recipes of each chemotype take their input by this ingredient (ChemotypeIngredient).
+        CustomIngredientSerializer.register(FabricChemotypeIngredient.SERIALIZER);
         PayloadTypeRegistry.playS2C().register(PlayerGesture.TYPE, PlayerGesture.CODEC);
         // The server's displayed values go out while the connection is configured, before the recipe viewers build
         // their pages, and again in play after /hempdustry reload.

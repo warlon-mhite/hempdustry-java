@@ -1,7 +1,9 @@
 package com.warlonmhite.hempdustry.neoforge;
 
 import com.warlonmhite.hempdustry.platform.Recipes;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -33,6 +35,17 @@ public final class NeoForgeRecipes implements Recipes {
     @Override
     public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> firstMatch(Level level, RecipeType<T> type, I input) {
         return recipes(level).getRecipesFor(type, input, level).findFirst();
+    }
+
+    @Override
+    public Ingredient chemotypeIngredient(ChemotypeIngredient rule) {
+        return new NeoForgeChemotypeIngredient(rule).toVanilla();
+    }
+
+    @Override
+    public Optional<ChemotypeIngredient> chemotypeIngredientOf(Ingredient ingredient) {
+        return ingredient.isCustom() && ingredient.getCustomIngredient() instanceof NeoForgeChemotypeIngredient custom
+                ? Optional.of(custom.rule()) : Optional.empty();
     }
 
     private static RecipeMap recipes(Level level) {

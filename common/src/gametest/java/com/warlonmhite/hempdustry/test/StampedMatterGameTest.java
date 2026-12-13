@@ -16,6 +16,7 @@ import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.EdibleEffects;
 import com.warlonmhite.hempdustry.item.custom.EdibleScheduler;
 import com.warlonmhite.hempdustry.item.custom.Quality;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.recipe.StampedSmeltingRecipe;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.ModStrains;
@@ -25,10 +26,12 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +49,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -186,6 +190,62 @@ public final class StampedMatterGameTest {
             seen++;
         }
         context.assertTrue(seen >= 7, "saw only " + seen + " bud strains");
+        context.succeed();
+    }
+
+    /**
+     * A leaf and a schwag of every chemotype char by the one furnace recipe of their chemotype, whose
+     * written result already carries it, so a machine of another mod that copies a recipe's result instead
+     * of assembling it (Mekanism's smelter, Create's fan) makes CBD scorched hemp of a CBD leaf. The
+     * THC-dominant one keeps 2.1's id. A client and a recipe viewer get the recipe off the wire, and a
+     * datapack writes it as a file: both keep it to its chemotype.
+     */
+    public static void everyLeafScorchesByItsChemotypesRecipe(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), world.registryAccess());
+        for (Item matter : new Item[]{ModItems.HEMP_LEAF, ModItems.SCHWAG}) {
+            for (Chemotype chemotype : Chemotype.values()) {
+                ItemStack stack = Chemotypes.stamp(new ItemStack(matter), chemotype);
+                SingleRecipeInput input = new SingleRecipeInput(stack);
+                List<RecipeHolder<?>> taking = new ArrayList<>();
+                for (RecipeHolder<?> recipe : world.getServer().getRecipeManager().getRecipes()) {
+                    if (recipe.value() instanceof SmeltingRecipe cooking && cooking.matches(input, world)) {
+                        taking.add(recipe);
+                    }
+                }
+                context.assertTrue(taking.size() == 1, "a " + chemotype + " " + matter + " smelts by " + taking.size()
+                        + " recipes: " + taking.stream().map(recipe -> recipe.id().identifier()).toList());
+                context.assertTrue(taking.getFirst().value() instanceof StampedSmeltingRecipe,
+                        taking.getFirst().id().identifier() + " is no stamped smelting recipe");
+                StampedSmeltingRecipe smelting = (StampedSmeltingRecipe) taking.getFirst().value();
+                String id = taking.getFirst().id().identifier().getPath();
+                context.assertValueEqual(chemotype == Chemotype.THC_DOMINANT ? "scorched_hemp"
+                        : "scorched_hemp_" + chemotype.getSerializedName(), id, "the recipe a " + chemotype + " " + matter + " smelts by");
+                ItemStack copied = smelting.template();
+                context.assertTrue(copied.is(ModItems.SCORCHED_HEMP) && Chemotype.of(copied) == chemotype,
+                        id + "'s own result is " + Chemotype.of(copied) + " scorched hemp, for a " + chemotype + " " + matter);
+                context.assertTrue(ItemStack.isSameItemSameComponents(copied, smelting.assemble(input, world.registryAccess())),
+                        id + "'s assembled result differs from its own");
+
+                // Off the wire and out of a file, the recipe still takes its own chemotype and no other.
+                ModRecipes.STAMPED_SMELTING.streamCodec().encode(wire, smelting);
+                StampedSmeltingRecipe sent = ModRecipes.STAMPED_SMELTING.streamCodec().decode(wire);
+                StampedSmeltingRecipe read = ModRecipes.STAMPED_SMELTING.codec().codec()
+                        .parse(world.registryAccess().createSerializationContext(JsonOps.INSTANCE),
+                                ModRecipes.STAMPED_SMELTING.codec().codec()
+                                        .encodeStart(world.registryAccess().createSerializationContext(JsonOps.INSTANCE), smelting)
+                                        .getOrThrow())
+                        .getOrThrow();
+                for (StampedSmeltingRecipe copy : List.of(sent, read)) {
+                    String how = copy == sent ? "sent to a client" : "read from its file";
+                    context.assertValueEqual(Optional.of(chemotype), copy.chemotype(), id + "'s chemotype, " + how);
+                    for (Chemotype other : Chemotype.values()) {
+                        context.assertTrue(copy.input().test(Chemotypes.stamp(new ItemStack(matter), other)) == (other == chemotype),
+                                id + ", " + how + ", " + (other == chemotype ? "refuses" : "takes") + " a " + other + " " + matter);
+                    }
+                }
+            }
+        }
         context.succeed();
     }
 
