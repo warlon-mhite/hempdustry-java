@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.block.custom.stash.StashFill;
 import com.warlonmhite.hempdustry.block.custom.stash.StashJarBlock;
 import com.warlonmhite.hempdustry.block.custom.stash.StashPieces;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
+import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.component.StashContents;
 import net.minecraft.core.BlockPos;
@@ -223,7 +224,7 @@ public class StashJarBlockEntity extends BlockEntity implements Nameable {
         super.load(nbt);
         contents = (nbt.contains(CONTENTS)
                 ? StashContents.CODEC.parse(NbtOps.INSTANCE, nbt.get(CONTENTS))
-                        .result().orElse(StashContents.EMPTY)
+                        .resultOrPartial(Hempdustry.LOGGER::warn).orElse(StashContents.EMPTY)
                 : StashContents.EMPTY).withoutSelection();
         name = nbt.contains(NAME, Tag.TAG_STRING) ? Component.Serializer.fromJson(nbt.getString(NAME)) : null;
         // The client's update: what it draws. The pieces' colours are baked into the chunk section, so

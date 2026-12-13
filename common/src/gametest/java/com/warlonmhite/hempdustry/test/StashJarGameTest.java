@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.resources.RegistryOps;
 import com.warlonmhite.hempdustry.strain.internal.Strains;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.strain.internal.Bands;
@@ -24,6 +25,11 @@ import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.Strain;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -255,6 +261,93 @@ public final class StashJarGameTest {
         return level.getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, level)
                 .map(holder -> holder.assemble(input, level.registryAccess()))
                 .orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * A stash read from data holds no more than the largest jar, whatever wrote it, and never fails as a whole: a
+     * count past any jar is cut to 1,024 in 16 slots, so a jar burnt lets out 16 stacks and not millions, and its
+     * sums stay inside an int; an entry that cannot be read and a jar inside a jar are left out and the rest kept
+     * (dirt too: the tag decides what goes in, not what a jar keeps); a creative client's packet is held the same way;
+     * and a small jar holding more than it has room for takes nothing more. Each cut says so, once.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aStashReadFromDataHoldsNoMoreThanAJar(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        for (Block jar : ModBlocks.STASH_JARS) {
+            context.assertTrue(((StashJarBlock) jar).capacity() <= StashContents.LARGEST,
+                    jar + " holds more than the largest jar a stash is held to");
+        }
+        String kush = BuiltInRegistries.ITEM.getKey(ModItems.INDICA_BUDS).toString();
+        StashContents[] huge = new StashContents[1];
+        List<String> said = LogLines.warnings(() -> huge[0] = parse(context, "[{\"item\":{\"id\":\"" + kush
+                + "\",\"Count\":1},\"count\":2147483647}]"));
+        context.assertTrue(huge[0].count() == StashContents.LARGEST && huge[0].usedSlots() == StashContents.MOST_SLOTS,
+                "a stash written with 2147483647 buds reads " + huge[0].count() + " in " + huge[0].usedSlots() + " slots");
+        List<ItemStack> parts = huge[0].parts();
+        context.assertTrue(parts.stream().allMatch(part -> BudTier.of(part) == BudTier.DANK && PotencyBand.of(part) == PotencyBand.MID),
+                "the buds of a stash cut from 2147483647 came out as " + describe(parts) + ", not all Dank and Mid");
+        context.assertTrue(said.size() == 1 && said.get(0).startsWith("A Stash Jar was read with some of it left out"),
+                "cutting it said " + said);
+
+        ItemStack burnt = new ItemStack(ModBlocks.NETHERITE_STASH_JAR.asItem());
+        StashJarItem.setContents(burnt, huge[0]);
+        BlockPos at = context.absolutePos(new BlockPos(4, 2, 4));
+        burnt.getItem().onDestroyed(new ItemEntity(level, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, burnt));
+        List<ItemEntity> out = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(1), entity -> true);
+        context.assertTrue(out.size() == StashContents.MOST_SLOTS, "a jar holding the most a stash can burnt into "
+                + out.size() + " stacks, not " + StashContents.MOST_SLOTS);
+        out.forEach(ItemEntity::discard);
+
+        String jar = BuiltInRegistries.ITEM.getKey(ModBlocks.STASH_JAR.asItem()).toString();
+        StashContents mixed = parse(context, "[{\"item\":{\"id\":\"" + kush + "\",\"Count\":1},\"count\":5},"
+                + "{\"item\":{\"id\":\"nomod:gone\",\"Count\":1},\"count\":3},"
+                + "{\"item\":{\"id\":\"" + jar + "\",\"Count\":1},\"count\":1},"
+                + "{\"item\":{\"id\":\"minecraft:dirt\",\"Count\":1},\"count\":2}]");
+        context.assertTrue(mixed.size() == 2 && mixed.count() == 7 && mixed.entries().get(0).icon().is(ModItems.INDICA_BUDS)
+                        && mixed.entries().get(mixed.size() - 1).icon().is(Items.DIRT),
+                "a stash of 5 buds, a removed mod's item, a jar and 2 dirt reads " + mixed);
+
+        // A creative client sends a whole stack, its tag included, and the stash in it is read through the same codec.
+        ItemStack written = new ItemStack(ModBlocks.STASH_JAR.asItem());
+        written.getOrCreateTag().put(ModComponents.STASH_CONTENTS.key(), JsonOps.INSTANCE.convertTo(NbtOps.INSTANCE,
+                JsonParser.parseString("[{\"item\":{\"id\":\"" + kush + "\",\"Count\":1},\"count\":100000}]")));
+        net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        buffer.writeItem(written);
+        StashContents sent = StashJarItem.contentsOf(buffer.readItem());
+        buffer.release();
+        context.assertTrue(sent.count() == StashContents.LARGEST, "a packet of 100000 buds arrives as " + sent.count());
+
+        // 1,000 buds: 16 slots, the last with room for 24 more. A small jar holding them takes nothing; the largest the 24.
+        StashContents over = parse(context, "[{\"item\":{\"id\":\"" + kush + "\",\"Count\":1},\"count\":1000}]");
+        StashContents.Mutable small = over.mutable();
+        context.assertTrue(small.room(new ItemStack(ModItems.INDICA_BUDS), CAPACITY.get(ModBlocks.STASH_JAR)) == 0
+                        && small.insert(new ItemStack(ModItems.INDICA_BUDS, 5), CAPACITY.get(ModBlocks.STASH_JAR)) == 0,
+                "a Stash Jar holding 1000 buds took more");
+        context.assertTrue(over.mutable().room(new ItemStack(ModItems.INDICA_BUDS), StashContents.LARGEST) == 24,
+                "a Netherite jar holding 1000 buds has room for " + over.mutable().room(new ItemStack(ModItems.INDICA_BUDS), StashContents.LARGEST));
+
+        // A placed jar reads its stash the same way: an entry it cannot read (the newest here, the Lemon Haze, as if
+        // its item came from a removed mod) is left out, said once, and the Purple Kush stays.
+        BlockPos placed = context.absolutePos(place(context, new BlockPos(2, 2, 2), ModBlocks.STASH_JAR,
+                stash(ModItems.INDICA_BUDS, 5, ModItems.SATIVA_BUDS, 3)));
+        BlockEntity before = level.getBlockEntity(placed);
+        CompoundTag saved = before.saveWithFullMetadata();
+        CompoundTag gone = new CompoundTag();
+        gone.putString("id", "nomod:gone");
+        saved.getList("contents", Tag.TAG_COMPOUND).getCompound(0).put("item", gone);
+        StashContents[] kept = new StashContents[1];
+        List<String> lost = LogLines.warnings(() -> kept[0] = ((StashJarBlockEntity) BlockEntity.loadStatic(placed,
+                before.getBlockState(), saved)).contents());
+        context.assertTrue(kept[0].size() == 1 && kept[0].count() == 5 && kept[0].entries().get(0).icon().is(ModItems.INDICA_BUDS),
+                "a placed jar with one entry it cannot read kept " + kept[0] + ", not its 5 Purple Kush");
+        context.assertTrue(lost.size() == 1 && lost.get(0).startsWith("A Stash Jar was read with some of it left out"),
+                "reading it said " + lost);
+        context.succeed();
+    }
+
+    private static StashContents parse(GameTestHelper context, String json) {
+        return StashContents.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, context.getLevel().registryAccess()),
+                JsonParser.parseString(json)).getOrThrow(false, error -> { });
     }
 
     /** By hand, by explosion and by piston a jar drops itself with everything inside; creative keeps the shulker box's rule. */
@@ -704,7 +797,7 @@ public final class StashJarGameTest {
         context.assertTrue(back.count() == 3, "a stack put back was filtered by the tag");
 
         // From a stack's tag, as a creative client can write it (this version sends a stash in the tag):
-        // an entry of no buds, or fewer, is refused as a save refuses it; one of two comes through.
+        // an entry of no buds, or fewer, is left out as a save leaves it out; one of two comes through.
         for (int count : new int[]{0, -3, 2}) {
             net.minecraft.nbt.CompoundTag entry = new net.minecraft.nbt.CompoundTag();
             entry.put("item", new ItemStack(ModItems.INDICA_BUDS).save(new net.minecraft.nbt.CompoundTag()));
@@ -717,7 +810,7 @@ public final class StashJarGameTest {
             ItemStack sent = new ItemStack(ModBlocks.STASH_JAR);
             sent.getOrCreateTag().put(ModComponents.STASH_CONTENTS.key(), list);
             StashContents read = ModComponents.STASH_CONTENTS.get(sent);
-            context.assertTrue(count < 1 ? read == null : read != null && read.count() == count,
+            context.assertTrue(read != null && read.count() == Math.max(count, 0) && read.size() == (count < 1 ? 0 : 1),
                     "an entry of " + count + " buds from a stack's tag read " + read);
         }
         context.succeed();

@@ -224,6 +224,9 @@ def expectedGametestLog = [
 	~/\[net\.minecraftforge\.fml\.loading\.moddiscovery\.ModFileParser\/LOADING\]: Mod file .*\/(fmlcore|javafmllanguage|lowcodelanguage|mclanguage)-1\.20\.1-[0-9.]+\.jar is missing mods\.toml file/,
 	// in dev the mixins run in Mojang's names and need no refmap; the built jar carries it
 	~/\[mixin\/\]: Reference map 'hempdustry\.refmap\.json' for hempdustry\.(client\.|forge\.)?mixins\.json could not be read/,
+	// a_stash_read_from_data_holds_no_more_than_a_jar and every_count_read_from_data_is_bounded write stashes past
+	// the largest jar on purpose, and the codec cuts them down with this line
+	~/\[hempdustry\/\]: A Stash Jar was read with some of it left out/,
 	// a_reader_of_another_build_is_left_off feeds a reader a missing method on purpose
 	~/\[hempdustry\/\]: This build of a test mod is not the one the mod knows/,
 	// the test world is made anew every run, and Forge fills in its per-world config the first time
