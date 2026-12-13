@@ -107,6 +107,7 @@ public final class HempdustryGameTests {
             ScorchedHempGameTest.class,
             ServerSettingsGameTest.class,
             SiftingBoxGameTest.class,
+            SiftingBoxSyncGameTest.class,
             SmokeUnderWaterGameTest.class,
             StampedMatterGameTest.class,
             StashJarGameTest.class,
