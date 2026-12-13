@@ -163,6 +163,9 @@ def expectedGametestLog = [
 	// a_stash_read_from_data_holds_no_more_than_a_jar and every_count_read_from_data_is_bounded write stashes past
 	// the largest jar on purpose, and the codec cuts them down with this line
 	~/\[hempdustry\/\]: A Stash Jar was read with some of it left out/,
+	// an_infuser_read_from_a_save_holds_no_more_than_its_batch and every_count_read_from_data_is_bounded write
+	// batches past the tub's 24 on purpose, and the load cuts them down with this line
+	~/\[hempdustry\/\]: An Infuser was read with more hemp in its batch than it can hold/,
 	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
 	~/\[hempdustry\/\]: Config \S+ was NaN, not a number/,
 ]
