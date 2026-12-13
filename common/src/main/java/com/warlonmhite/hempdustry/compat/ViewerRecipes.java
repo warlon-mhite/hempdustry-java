@@ -30,6 +30,7 @@ import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
 import net.minecraft.ChatFormatting;
@@ -45,10 +46,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import com.warlonmhite.hempdustry.util.ModTags;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -490,7 +493,18 @@ public final class ViewerRecipes {
      * need what an ingredient cannot say: the moon rock carries its load in a component, and the
      * bong's slot takes all eighteen glasses.
      */
-    public static List<Packing> packing(HolderLookup.Provider registries) {
+    public static List<Packing> packing(Level world) {
+        return packing(world.registryAccess(), ModRecipes.allOfType(world, RecipeType.CRAFTING));
+    }
+
+    /**
+     * The packing rows, given the crafting recipes a world holds: none when a pack has removed {@code
+     * hempdustry:packing}, which crafts every one of them.
+     */
+    public static List<Packing> packing(HolderLookup.Provider registries, Collection<? extends RecipeHolder<?>> crafting) {
+        if (!holds(crafting, PackingRecipe.class)) {
+            return List.of();
+        }
         List<Packing> out = new ArrayList<>();
         HolderLookup.RegistryLookup<Strain> registry = Strain.registry(registries);
         // The three coats, in the order their recipes are written. A coat a datapack removed is
@@ -593,7 +607,18 @@ public final class ViewerRecipes {
      * either shows it, which is how the page says the contents come along. The rows are real, the
      * result is what crafting that grid gives.
      */
-    public static List<Upgrade> stashJarUpgrades(HolderLookup.Provider registries) {
+    public static List<Upgrade> stashJarUpgrades(Level world) {
+        return stashJarUpgrades(world.registryAccess(), ModRecipes.allOfType(world, RecipeType.CRAFTING));
+    }
+
+    /**
+     * The upgrade rows, given the crafting recipes a world holds: none when a pack has removed {@code
+     * hempdustry:stash_jar_upgrade}, which crafts both steps.
+     */
+    public static List<Upgrade> stashJarUpgrades(HolderLookup.Provider registries, Collection<? extends RecipeHolder<?>> crafting) {
+        if (!holds(crafting, StashJarUpgradeRecipe.class)) {
+            return List.of();
+        }
         StashContents.Mutable sample = StashContents.EMPTY.mutable();
         sample.insert(new ItemStack(ModItems.INDICA_BUDS, 32), Integer.MAX_VALUE);
         sample.insert(new ItemStack(ModItems.SATIVA_BUDS, 16), Integer.MAX_VALUE);
@@ -622,6 +647,14 @@ public final class ViewerRecipes {
 
     /** One Stash Jar upgrade, shaped for whatever a viewer calls a shaped 3 × 3 crafting recipe. */
     public record Upgrade(Identifier id, List<List<ItemStack>> inputs, ItemStack output) {
+    }
+
+    /**
+     * Whether {@code crafting} holds a recipe of {@code kind}. A special recipe lists no ingredients, so a
+     * viewer draws its rows from here, and a datapack can remove the one recipe that crafts them all.
+     */
+    private static boolean holds(Collection<? extends RecipeHolder<?>> crafting, Class<?> kind) {
+        return crafting.stream().anyMatch(holder -> kind.isInstance(holder.value()));
     }
 
     /**

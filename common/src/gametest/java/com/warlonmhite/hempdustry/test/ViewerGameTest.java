@@ -7,7 +7,9 @@ import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
+import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
 import com.warlonmhite.hempdustry.strain.Strain;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +25,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 
 /**
  * What a recipe viewer shows as packing is what the crafting grid does.
@@ -61,10 +65,42 @@ public final class ViewerGameTest {
         context.succeed();
     }
 
+    /**
+     * A pack that removes packing or the Stash Jar's upgrade takes its rows out of the viewers. Both are
+     * special recipes listing no ingredients, so their rows are drawn from the strains and the jars, and
+     * without this they would go on showing a craft nothing makes. Each is taken out of the server's own
+     * crafting recipes in turn; the other's rows stay.
+     */
+    public static void aRemovedSpecialRecipeTakesItsRows(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        List<RecipeHolder<CraftingRecipe>> crafting = List.copyOf(ModRecipes.allOfType(world, RecipeType.CRAFTING));
+        context.assertFalse(ViewerRecipes.packing(world.registryAccess(), crafting).isEmpty(),
+                "the viewers are shown no packing rows with every recipe in place");
+        context.assertFalse(ViewerRecipes.stashJarUpgrades(world.registryAccess(), crafting).isEmpty(),
+                "the viewers are shown no Stash Jar upgrades with every recipe in place");
+
+        List<RecipeHolder<CraftingRecipe>> noPacking = crafting.stream()
+                .filter(holder -> !(holder.value() instanceof PackingRecipe)).toList();
+        context.assertTrue(noPacking.size() < crafting.size(), "the server holds no packing recipe, so this proves nothing");
+        context.assertTrue(ViewerRecipes.packing(world.registryAccess(), noPacking).isEmpty(),
+                "a pack removed hempdustry:packing and the viewers still show its rows");
+        context.assertFalse(ViewerRecipes.stashJarUpgrades(world.registryAccess(), noPacking).isEmpty(),
+                "removing packing took the Stash Jar's upgrades out too");
+
+        List<RecipeHolder<CraftingRecipe>> noUpgrade = crafting.stream()
+                .filter(holder -> !(holder.value() instanceof StashJarUpgradeRecipe)).toList();
+        context.assertTrue(noUpgrade.size() < crafting.size(), "the server holds no Stash Jar upgrade, so this proves nothing");
+        context.assertTrue(ViewerRecipes.stashJarUpgrades(world.registryAccess(), noUpgrade).isEmpty(),
+                "a pack removed hempdustry:stash_jar_upgrade and the viewers still show its rows");
+        context.assertFalse(ViewerRecipes.packing(world.registryAccess(), noUpgrade).isEmpty(),
+                "removing the Stash Jar's upgrade took the packing rows out too");
+        context.succeed();
+    }
+
     public static void everyPackingRowIsARealCraft(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         PackingRecipe packing = PackingRecipe.INSTANCE;
-        List<ViewerRecipes.Packing> rows = ViewerRecipes.packing(world.registryAccess());
+        List<ViewerRecipes.Packing> rows = ViewerRecipes.packing(world);
         context.assertFalse(rows.isEmpty(), "the viewers are shown no packing rows at all");
 
         int moonRockRows = 0;

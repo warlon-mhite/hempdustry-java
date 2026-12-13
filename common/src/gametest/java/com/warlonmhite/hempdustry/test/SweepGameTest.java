@@ -1320,12 +1320,12 @@ public final class SweepGameTest {
                 grids(entry, 3, 3, slots, everyChoice, samples, findings);
             } else if (recipe instanceof PackingRecipe) {
                 // A special recipe lists no ingredients; the rows the recipe viewers draw are every load it packs.
-                for (ViewerRecipes.Packing row : ViewerRecipes.packing(world.registryAccess())) {
+                for (ViewerRecipes.Packing row : ViewerRecipes.packing(world)) {
                     grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
                 }
             } else if (recipe instanceof StashJarUpgradeRecipe) {
                 // Special too: the viewers' rows are each step, a jar in a ring of eight.
-                for (ViewerRecipes.Upgrade row : ViewerRecipes.stashJarUpgrades(world.registryAccess())) {
+                for (ViewerRecipes.Upgrade row : ViewerRecipes.stashJarUpgrades(world)) {
                     grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
                 }
             } else if (recipe instanceof SmithingRecipe smithing) {

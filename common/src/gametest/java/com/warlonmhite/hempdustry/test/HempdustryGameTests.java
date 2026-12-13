@@ -92,6 +92,7 @@ public final class HempdustryGameTests {
         register("retired_slots_hand_back_their_items", InfuserPourGameTest::retiredSlotsHandBackTheirItems);
         register("every_coloured_bong_is_a_bong", GlassBongGameTest::everyColouredBongIsABong);
         register("every_packing_row_is_a_real_craft", ViewerGameTest::everyPackingRowIsARealCraft);
+        register("a_removed_special_recipe_takes_its_rows", ViewerGameTest::aRemovedSpecialRecipeTakesItsRows);
         register("every_viewer_note_fits_its_page", ViewerGameTest::everyViewerNoteFitsItsPage);
         register("the_climate_pages_read_the_climate", ViewerGameTest::theClimatePagesReadTheClimate);
         register("every_recipe_of_ours_reaches_a_client", ViewerGameTest::everyRecipeOfOursReachesAClient);

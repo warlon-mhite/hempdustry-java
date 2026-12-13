@@ -17,7 +17,7 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -142,9 +142,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
         // Packing goes into JEI's own crafting category rather than one of ours, which is what makes
         // JEI's built-in "move ingredients into the grid" work on it without a transfer handler of
         // our own. See ViewerRecipes#packing.
-        registration.addRecipes(RecipeTypes.CRAFTING, packingAsCrafting(client.level.registryAccess()));
+        registration.addRecipes(RecipeTypes.CRAFTING, packingAsCrafting(client.level));
         // The Stash Jar's upgrades the same way, as shaped 3 x 3 rows. See ViewerRecipes#stashJarUpgrades.
-        registration.addRecipes(RecipeTypes.CRAFTING, upgradesAsCrafting(client.level.registryAccess()));
+        registration.addRecipes(RecipeTypes.CRAFTING, upgradesAsCrafting(client.level));
     }
 
     /**
@@ -161,9 +161,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
      * how the moon rock slot shows the loaded moon rock, and the bong slot every glass; the
      * ingredients underneath are the bare items, which is all a recipe can match on anyway.
      */
-    private static List<RecipeHolder<CraftingRecipe>> packingAsCrafting(HolderLookup.Provider registries) {
+    private static List<RecipeHolder<CraftingRecipe>> packingAsCrafting(Level world) {
         List<RecipeHolder<CraftingRecipe>> out = new ArrayList<>();
-        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(registries)) {
+        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(world)) {
             List<Ingredient> ingredients = packing.inputs().stream()
                     .map(stacks -> Ingredient.of(stacks.stream().map(ItemStack::getItem)))
                     .toList();
@@ -191,9 +191,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
      * {@code hempdustry:stash_jar_upgrade} special recipe is what crafts. The display carries the
      * stacks, so the jar in the middle and the result both show the stash that comes along.
      */
-    private static List<RecipeHolder<CraftingRecipe>> upgradesAsCrafting(HolderLookup.Provider registries) {
+    private static List<RecipeHolder<CraftingRecipe>> upgradesAsCrafting(Level world) {
         List<RecipeHolder<CraftingRecipe>> out = new ArrayList<>();
-        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(registries)) {
+        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(world)) {
             List<Optional<Ingredient>> ingredients = upgrade.inputs().stream()
                     .map(stacks -> Optional.of(Ingredient.of(stacks.stream().map(ItemStack::getItem))))
                     .toList();
