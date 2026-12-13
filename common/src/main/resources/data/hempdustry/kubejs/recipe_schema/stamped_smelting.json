@@ -28,11 +28,20 @@
 			"optional": 200
 		},
 		{
+			"name": "chemotype",
+			"role": "input",
+			"type": {
+				"type": "enum",
+				"enum": "com.warlonmhite.hempdustry.strain.Chemotype"
+			},
+			"default_optional": true
+		},
+		{
 			"name": "category",
 			"type": "cooking_book_category",
 			"optional": "misc",
 			"excluded": true
 		}
 	],
-	"unique": ["result"]
+	"unique": ["result", "chemotype"]
 }

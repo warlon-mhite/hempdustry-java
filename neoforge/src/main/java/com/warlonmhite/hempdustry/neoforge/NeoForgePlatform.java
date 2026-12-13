@@ -5,12 +5,14 @@ import com.warlonmhite.hempdustry.neoforge.compat.CuriosSlots;
 import com.warlonmhite.hempdustry.neoforge.compat.TravelersBackSlot;
 import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -22,6 +24,7 @@ import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public final class NeoForgePlatform implements Platform {
@@ -103,5 +106,16 @@ public final class NeoForgePlatform implements Platform {
         static float growthSpeed(BlockState crop, BlockGetter level, BlockPos pos) {
             return getGrowthSpeed(crop, level, pos);
         }
+    }
+
+    @Override
+    public Ingredient chemotypeIngredient(ChemotypeIngredient rule) {
+        return new NeoForgeChemotypeIngredient(rule).toVanilla();
+    }
+
+    @Override
+    public Optional<ChemotypeIngredient> chemotypeIngredientOf(Ingredient ingredient) {
+        return ingredient.isCustom() && ingredient.getCustomIngredient() instanceof NeoForgeChemotypeIngredient custom
+                ? Optional.of(custom.rule()) : Optional.empty();
     }
 }

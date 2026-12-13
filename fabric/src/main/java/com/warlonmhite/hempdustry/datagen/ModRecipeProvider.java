@@ -601,23 +601,17 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // vanilla keeps those two for food, and the mod's own toasted seeds follow that rule.
         // Vanilla's numbers for the sea pickle and the chorus fruit: 200 ticks, 0.1 experience.
         //
-        // The leaf and schwag share one recipe, the charcoal shape: they carry their chemotype per
-        // stack, so only the recipe's assemble can stamp them. The unlock is either of them: a
-        // recipe's unlock advancement ORs its criteria.
-        List<ItemLike> scorchable = List.of(ModItems.HEMP_LEAF, ModItems.SCHWAG);
-        // Stamped: what chars keeps the chemotype of what burned. Built by hand, since vanilla's
-        // SimpleCookingRecipeBuilder refuses a serializer that is not one of its own four.
-        ResourceLocation scorchedId = id("scorched_hemp");
-        Advancement.Builder scorching = exporter.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(scorchedId))
-                .rewards(AdvancementRewards.Builder.recipe(scorchedId))
-                .requirements(AdvancementRequirements.Strategy.OR);
-        for (ItemLike input : scorchable) {
-            scorching.addCriterion(getHasName(input), has(input));
+        // The leaf and schwag carry their chemotype per stack, so they get one recipe per chemotype,
+        // each taking only its own and writing it into its result: a machine of another mod that
+        // copies a furnace recipe's written result (Mekanism's smelter, Create's fan, an oven mod's)
+        // makes CBD scorched hemp of a CBD leaf. THC-dominant keeps 2.1's id and writes nothing, so
+        // its scorched hemp stacks with 2.1's. The unlock is either of them: a recipe's unlock
+        // advancement ORs its criteria.
+        for (Chemotype chemotype : Chemotype.values()) {
+            // Built by hand, since vanilla's SimpleCookingRecipeBuilder refuses a serializer that is not
+            // one of its own four.
+            offerScorching(exporter, List.of(ModItems.HEMP_LEAF, ModItems.SCHWAG), chemotype);
         }
-        exporter.accept(scorchedId, new StampedSmeltingRecipe("", CookingBookCategory.MISC,
-                        Ingredient.of(scorchable.toArray(ItemLike[]::new)), new ItemStack(ModItems.SCORCHED_HEMP), 0.1F, 200),
-                scorching.build(scorchedId.withPrefix("recipes/misc/")));
         // A bud is its strain's chemotype, so each bud gets a recipe of its own whose result already
         // carries it: a machine of another mod that copies a smelting recipe's result instead of
         // assembling it (Mekanism's smelter on 1.21.x does) still makes CBD scorched hemp of a CBD bud.
@@ -1266,6 +1260,38 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     }
 
     /**
+     * The furnace recipe of the leaf and schwag of one chemotype: {@code scorched_hemp} for THC-dominant
+     * (2.1's id, which advancements and recipe books may name), {@code scorched_hemp_<chemotype>} for the
+     * others. Its ingredient takes only that chemotype, and its result is written with it.
+     */
+    private static void offerScorching(RecipeOutput exporter, List<ItemLike> inputs, Chemotype chemotype) {
+        ResourceLocation recipeId = id(chemotype == Chemotype.THC_DOMINANT
+                ? "scorched_hemp" : "scorched_hemp_" + chemotype.getSerializedName());
+        StampedSmeltingRecipe recipe = new StampedSmeltingRecipe("", CookingBookCategory.MISC,
+                Ingredient.of(inputs.toArray(ItemLike[]::new)), scorchedHemp(chemotype), 0.1F, 200, Optional.of(chemotype));
+        Advancement.Builder unlock = exporter.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId));
+        for (ItemLike input : inputs) {
+            unlock.addCriterion(getHasName(input), has(input));
+        }
+        exporter.accept(recipeId, recipe, unlock
+                .rewards(AdvancementRewards.Builder.recipe(recipeId))
+                .requirements(AdvancementRequirements.Strategy.OR)
+                .build(recipeId.withPrefix("recipes/misc/")));
+    }
+
+    /** One scorched hemp of {@code chemotype}: no component for THC-dominant, the absent default. */
+    private static ItemStack scorchedHemp(Chemotype chemotype) {
+        DataComponentPatch.Builder stamp = DataComponentPatch.builder();
+        if (chemotype != Chemotype.THC_DOMINANT) {
+            stamp.set(ModComponents.CHEMOTYPE, chemotype);
+        }
+        ItemStack result = new ItemStack(ModItems.SCORCHED_HEMP);
+        result.applyComponents(stamp.build());
+        return result;
+    }
+
+    /**
      * One bud's furnace recipe, {@code scorched_hemp_from_<bud>}: one scorched hemp carrying the bud's
      * strain's chemotype in its result, so the recipe's own result is right even read without its
      * assemble. Still stamped: a datapack moving a strain's chemotype moves what the furnace makes.
@@ -1273,14 +1299,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
      */
     private static void offerScorching(RecipeOutput exporter, Item bud, Chemotype chemotype) {
         ResourceLocation recipeId = id("scorched_hemp_from_" + BuiltInRegistries.ITEM.getKey(bud).getPath());
-        DataComponentPatch.Builder stamp = DataComponentPatch.builder();
-        if (chemotype != Chemotype.THC_DOMINANT) {
-            stamp.set(ModComponents.CHEMOTYPE, chemotype);
-        }
-        ItemStack result = new ItemStack(ModItems.SCORCHED_HEMP);
-        result.applyComponents(stamp.build());
         StampedSmeltingRecipe recipe = new StampedSmeltingRecipe("", CookingBookCategory.MISC, Ingredient.of(bud),
-                result, 0.1F, 200);
+                scorchedHemp(chemotype), 0.1F, 200);
         exporter.accept(recipeId, recipe, exporter.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
                 .addCriterion(getHasName(bud), has(bud))
