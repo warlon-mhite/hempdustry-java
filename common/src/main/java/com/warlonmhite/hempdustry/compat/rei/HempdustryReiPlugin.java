@@ -118,14 +118,14 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         // makes REI's built-in "move ingredients into the grid" work on it without a transfer
         // handler of our own. See ViewerRecipes#packing. Each slot is built from stacks, so the
         // moon rock shows its load and the bong slot every glass.
-        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(client.level.registryAccess())) {
+        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(client.level)) {
             registry.add(new DefaultCustomShapelessDisplay(
                     packing.inputs().stream().map(EntryIngredients::ofItemStacks).toList(),
                     List.of(EntryIngredients.of(packing.output())),
                     Optional.empty()));
         }
         // The Stash Jar's upgrades into the same category, as shaped 3 x 3 rows (ViewerRecipes#stashJarUpgrades).
-        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(client.level.registryAccess())) {
+        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(client.level)) {
             registry.add(new DefaultCustomShapedDisplay(
                     upgrade.inputs().stream().map(EntryIngredients::ofItemStacks).toList(),
                     List.of(EntryIngredients.of(upgrade.output())),
