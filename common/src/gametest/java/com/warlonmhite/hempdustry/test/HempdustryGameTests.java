@@ -430,6 +430,7 @@ public final class HempdustryGameTests {
                 OtherModsGameTest::everyBlockOfAPlantAnswersBoneMealAsItsRoot);
         register("only_the_root_is_the_root", OtherModsGameTest::onlyTheRootIsTheRoot);
         register("growing_asks_the_loader_and_tells_it", OtherModsGameTest::growingAsksTheLoaderAndTellsIt);
+        register("every_crop_asks_the_loader_before_it_grows", OtherModsGameTest::everyCropAsksTheLoaderBeforeItGrows);
         register("a_plant_with_no_room_to_grow_tells_nobody_it_grew",
                 OtherModsGameTest::aPlantWithNoRoomToGrowTellsNobodyItGrew);
         register("every_recipe_for_another_mod_waits_for_it", OtherModsGameTest::everyRecipeForAnotherModWaitsForIt);
