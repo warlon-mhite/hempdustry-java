@@ -459,7 +459,8 @@ public class PlantRecordBlockEntity extends BlockEntity {
      * sees the sky, and nothing on the way up dims the light but the water itself. That is vanilla's {@code
      * canSeeSkyFromBelowWater} (a drowned's spawn) at any height: vanilla walks down from sea level, and at or
      * above sea level asks plain {@code canSeeSky}, which no block inside water passes, so a tank or a mountain
-     * lake would read roofed.
+     * lake would read roofed. The sky above the water is read through {@link OpenSky}, so a pond under the
+     * open sky of an unlit End sees it too.
      */
     public static boolean seesSkyThroughWater(Level level, BlockPos top) {
         BlockPos.MutableBlockPos pos = top.mutable();
@@ -467,7 +468,7 @@ public class PlantRecordBlockEntity extends BlockEntity {
             pos.move(Direction.UP);
             BlockState state = level.getBlockState(pos);
             if (state.getFluidState().isEmpty()) {
-                return level.canSeeSky(pos);
+                return OpenSky.sees(level, pos);
             }
             if (state.getLightBlock(level, pos) > 0 && !state.liquid()) {
                 return false;
