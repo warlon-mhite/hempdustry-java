@@ -45,6 +45,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.AlternativesEntry;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
@@ -657,13 +658,31 @@ public class ModLootTableProvider extends FabricBlockLootSubProvider {
         LootItemCondition.Builder oneCut = workedBucket(crop, lowerPredicate, ageProperty, maxAge, 1, TRIMS);
         LootItemCondition.Builder twoCuts = workedBucket(crop, lowerPredicate, ageProperty, maxAge, 2, TRIMS);
         LootItemCondition.Builder stressed = grewUnder(crop, lowerPredicate, ageProperty, maxAge, GrowLight.STRESSED);
-        LootItemCondition.Builder mildewed = carries(crop, lowerPredicate, ageProperty, maxAge, Mildew.MILDEWED);
-        LootItemCondition.Builder sulfured = carries(crop, lowerPredicate, ageProperty, maxAge, Mildew.SULFURED);
         LootItemCondition.Builder inABed = LocationCheck.checkLocation(
                 LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block()
                         .of(this.blocks,
                                 ModBlocks.GROW_POT, ModBlocks.HYDRO_TRAY)),
                 new BlockPos(0, -1, 0));
+
+        // A STRESSED plant first: one bud short of whatever its trims earned, and every bud it keeps may
+        // have gone to schwag. Every other ripe plant risks the poisonous potato's one bad item, which any
+        // Fortune clears. See SCHWAG_*_CHANCES. Mildew and sulfur come after stress, so a plant with both
+        // takes the worse odds, never the sum -- on a crop that keeps a mildew record at all: a condition on
+        // a property its block lacks never holds (Ender Haze has none).
+        AlternativesEntry.Builder budChain = spoiledBuds(scaledCount(buds, budsAtZeroCuts - 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(zeroCuts, stressed), fortune, STRESSED_SCHWAG_CHANCES)
+                .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(oneCut, stressed), fortune, STRESSED_SCHWAG_CHANCES))
+                .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(twoCuts, stressed), fortune, STRESSED_SCHWAG_CHANCES));
+        if (crop.defaultBlockState().hasProperty(Mildew.PROPERTY)) {
+            LootItemCondition.Builder mildewed = carries(crop, lowerPredicate, ageProperty, maxAge, Mildew.MILDEWED);
+            LootItemCondition.Builder sulfured = carries(crop, lowerPredicate, ageProperty, maxAge, Mildew.SULFURED);
+            budChain = budChain
+                    .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(zeroCuts, mildewed), fortune, MILDEWED_SCHWAG_CHANCES))
+                    .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(oneCut, mildewed), fortune, MILDEWED_SCHWAG_CHANCES))
+                    .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 2, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(twoCuts, mildewed), fortune, MILDEWED_SCHWAG_CHANCES))
+                    .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(zeroCuts, sulfured), fortune, SULFURED_SCHWAG_CHANCES))
+                    .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(oneCut, sulfured), fortune, SULFURED_SCHWAG_CHANCES))
+                    .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 2, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(twoCuts, sulfured), fortune, SULFURED_SCHWAG_CHANCES));
+        }
 
         return this.applyExplosionDecay(crop,
                 LootTable.lootTable()
@@ -671,20 +690,7 @@ public class ModLootTableProvider extends FabricBlockLootSubProvider {
                         // through to a single seed when the plant isn't mature yet.
                         .withPool(LootPool.lootPool()
                                 .when(isLower)
-                                // A STRESSED plant first: one bud short of whatever its trims earned,
-                                // and every bud it keeps may have gone to schwag. Every other ripe
-                                // plant risks the poisonous potato's one bad item, which any Fortune
-                                // clears. See SCHWAG_*_CHANCES. Mildew and sulfur come after stress, so
-                                // a plant with both takes the worse odds, never the sum.
-                                .add(spoiledBuds(scaledCount(buds, budsAtZeroCuts - 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(zeroCuts, stressed), fortune, STRESSED_SCHWAG_CHANCES)
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(oneCut, stressed), fortune, STRESSED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(twoCuts, stressed), fortune, STRESSED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(zeroCuts, mildewed), fortune, MILDEWED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(oneCut, mildewed), fortune, MILDEWED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 2, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(twoCuts, mildewed), fortune, MILDEWED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(zeroCuts, sulfured), fortune, SULFURED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(oneCut, sulfured), fortune, SULFURED_SCHWAG_CHANCES))
-                                        .otherwise(spoiledBuds(scaledCount(buds, budsAtZeroCuts + 2, fortune, BUDS_FORTUNE_CHANCE, 2), AllOfCondition.allOf(twoCuts, sulfured), fortune, SULFURED_SCHWAG_CHANCES))
+                                .add(budChain
                                         .otherwise(healthyBuds(scaledCount(buds, budsAtZeroCuts, fortune, BUDS_FORTUNE_CHANCE, 2), zeroCuts, fortune))
                                         .otherwise(healthyBuds(scaledCount(buds, budsAtZeroCuts + 1, fortune, BUDS_FORTUNE_CHANCE, 2), oneCut, fortune))
                                         .otherwise(healthyBuds(scaledCount(buds, budsAtZeroCuts + 2, fortune, BUDS_FORTUNE_CHANCE, 2), twoCuts, fortune))

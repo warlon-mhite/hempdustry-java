@@ -82,6 +82,7 @@ public final class HempdustryGameTests {
         register("storage_blocks_compost", TagBackedBehaviourGameTest::storageBlocksCompost);
         register("a_llama_wears_hemp_carpet", TagBackedBehaviourGameTest::aLlamaWearsHempCarpet);
         register("every_block_has_a_loot_table", TagBackedBehaviourGameTest::everyBlockHasALootTable);
+        register("every_state_condition_names_its_blocks_properties", TagBackedBehaviourGameTest::everyStateConditionNamesItsBlocksProperties);
         register("potted_plants_and_crops_have_no_item", TagBackedBehaviourGameTest::pottedPlantsAndCropsHaveNoItem);
         register("creative_tab_populates", CreativeTabGameTest::creativeTabPopulates);
         register("every_string_is_read_by_the_game", LangGameTest::everyStringIsReadByTheGame);
