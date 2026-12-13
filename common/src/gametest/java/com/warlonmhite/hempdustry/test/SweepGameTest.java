@@ -18,6 +18,7 @@ import com.warlonmhite.hempdustry.config.EffectPolicy;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
 import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
+import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.StashJarItem;
 import com.warlonmhite.hempdustry.item.custom.EdibleEffects;
 import com.warlonmhite.hempdustry.item.custom.Quality;
@@ -27,6 +28,7 @@ import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
+import com.warlonmhite.hempdustry.recipe.PatternInputs;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
@@ -655,6 +657,52 @@ public final class SweepGameTest {
         }
         Sweep.atLeast(context, "recipe inputs tried as every chemotype", checked, 300);
         Sweep.report(context, "Every recipe another mod can copy makes what it writes", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * A storage network's crafting pattern in fuzzy mode takes, for each slot, the plain items of the recipe's
+     * ingredient, and gives the result it was recorded with. Wherever the components of a recipe's inputs
+     * change what it makes, the pattern must keep those slots to the recorded stacks ({@link PatternInputs}),
+     * or nine plain THC leaves come out as a CBD Block of Hemp Leaves. Every recipe input is tried as every
+     * chemotype; a slot not kept is taken as its plain item, and that grid must make what the recording made.
+     * A recipe of another mod is left as fuzzy as the network makes it.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aFuzzyPatternKeepsTheComponentsARecipeReads(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Map<String, String> findings = new TreeMap<>();
+        int checked = 0;
+        for (Sample sample : samples(world, true, new HashMap<>())) {
+            if (!(sample.recipe().value() instanceof CraftingRecipe recipe)) continue;
+            for (RecipeInput input : asEveryChemotype(sample.input())) {
+                if (!(input instanceof CraftingInput grid) || !matches(recipe, grid, world)) continue;
+                List<ItemStack> taken = new ArrayList<>();
+                for (ItemStack stack : grid.items()) {
+                    taken.add(stack.isEmpty() || PatternInputs.keepsTheRecordedStack(recipe, stack)
+                            ? stack : new ItemStack(stack.getItem(), stack.getCount()));
+                }
+                CraftingInput fuzzy = CraftingInput.of(grid.width(), grid.height(), taken);
+                checked++;
+                ItemStack recorded = craft(recipe, grid, world);
+                if (!matches(recipe, fuzzy, world)) {
+                    findings.putIfAbsent(sample.recipe().id().toString(), "a fuzzy pattern recorded with "
+                            + chemotypes(grid) + " takes " + chemotypes(fuzzy) + ", which the recipe refuses, and still gives "
+                            + describe(recorded));
+                } else if (!ItemStack.matches(craft(recipe, fuzzy, world), recorded)) {
+                    findings.putIfAbsent(sample.recipe().id().toString(), "a fuzzy pattern recorded with "
+                            + chemotypes(grid) + " takes " + chemotypes(fuzzy) + " and gives " + describe(recorded)
+                            + ", where the recipe makes " + describe(craft(recipe, fuzzy, world)));
+                }
+            }
+        }
+        Recipe<?> chest = world.getRecipeManager().byKey(ResourceLocation.withDefaultNamespace("chest"))
+                .orElseThrow().value();
+        ItemStack stamped = Stamping.apply(new ItemStack(ModItems.HEMP_LEAF), Chemotype.CBD_DOMINANT);
+        context.assertFalse(PatternInputs.keepsTheRecordedStack(chest, stamped),
+                "a pattern of vanilla's chest recipe is kept to a stack's components");
+        Sweep.atLeast(context, "recipe inputs tried as a fuzzy pattern", checked, 300);
+        Sweep.report(context, "Every fuzzy pattern of ours makes what its inputs make", findings, Map.of());
         context.succeed();
     }
 
