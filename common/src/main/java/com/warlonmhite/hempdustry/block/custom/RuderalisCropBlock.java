@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -94,13 +95,22 @@ public class RuderalisCropBlock extends CropBlock implements EntityBlock {
         return ModItems.RUDERALIS_SEEDS;
     }
 
-    /** Vanilla's roll with vanilla's moisture lookup taken out, through the shared growth roll. */
+    /**
+     * Vanilla's roll with vanilla's moisture lookup taken out, through the shared growth roll. The loader is
+     * asked first and told after, as for every other crop of ours (NeoForge's crop-growth events), and told
+     * off the age written, not the roll.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
         int age = this.getAge(state);
         if (age < this.getMaxAge() && world.getRawBrightness(pos, 0) >= MIN_LIGHT_TO_GROW
-                && HempGrowth.rolls(random, GROWTH_RESISTANCE, 1.0F, 1.0F)) {
+                && Services.PLATFORM.canCropGrow(world, pos, state,
+                        HempGrowth.rolls(random, GROWTH_RESISTANCE, 1.0F, 1.0F))) {
             world.setBlock(pos, this.getStateForAge(age + 1), Block.UPDATE_CLIENTS);
+            BlockState after = world.getBlockState(pos);
+            if (after.is(this) && this.getAge(after) != age) {
+                Services.PLATFORM.cropGrew(world, pos, state);
+            }
         }
     }
 
