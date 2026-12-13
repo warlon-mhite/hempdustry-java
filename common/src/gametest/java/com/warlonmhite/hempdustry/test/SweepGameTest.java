@@ -16,7 +16,9 @@ import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import com.warlonmhite.hempdustry.config.EffectPolicy;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
+import com.warlonmhite.hempdustry.item.custom.StashJarItem;
 import com.warlonmhite.hempdustry.item.custom.EdibleEffects;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
@@ -38,12 +40,17 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -395,13 +402,7 @@ public final class SweepGameTest {
     public void everyStackSurvivesASaveAndTheWire(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         RegistryAccess registries = world.registryAccess();
-        ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.buildContents(new CreativeModeTab.ItemDisplayParameters(
-                world.enabledFeatures(), true, registries));
-        List<ItemStack> stacks = new ArrayList<>(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getDisplayItems());
-        stacks.addAll(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getSearchTabDisplayItems());
-        for (Sample sample : samples(world, false, new HashMap<>())) {
-            stacks.add(craft(sample.recipe().value(), sample.input(), world));
-        }
+        List<ItemStack> stacks = everyStack(world);
 
         Map<String, String> findings = new TreeMap<>();
         DynamicOps<Tag> nbt = registries.createSerializationContext(NbtOps.INSTANCE);
@@ -432,6 +433,185 @@ public final class SweepGameTest {
         Sweep.atLeast(context, "entries of our dynamic registries", dynamic, 5);
         Sweep.report(context, "Every stack and registry entry of ours reads back what it wrote", findings, Map.of());
         context.succeed();
+    }
+
+    /** Every stack the creative tab shows (and its search tab) and every recipe of ours makes from its samples. */
+    private static List<ItemStack> everyStack(ServerLevel world) {
+        ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.buildContents(new CreativeModeTab.ItemDisplayParameters(
+                world.enabledFeatures(), true, world.registryAccess()));
+        List<ItemStack> stacks = new ArrayList<>(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getDisplayItems());
+        stacks.addAll(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getSearchTabDisplayItems());
+        for (Sample sample : samples(world, false, new HashMap<>())) {
+            stacks.add(craft(sample.recipe().value(), sample.input(), world));
+        }
+        return stacks;
+    }
+
+    /** The number the count sweep writes into each place a save holds a whole number, one place at a time. */
+    private static final int INFLATED = 100_000;
+
+    /** The most stacks anything of ours may let out at once: a double chest's. */
+    private static final int MOST_STACKS = 54;
+
+    /**
+     * No item or block of ours lets out more than a double chest's worth of stacks when it is destroyed or broken,
+     * whatever number its saved data holds. Every whole number in every component of ours, on every stack the tab
+     * and the recipes make, and in every block entity's save, is written as 100,000 in turn, read back, and the item
+     * burnt (its {@code onDestroyed}) or the block broken.
+     *
+     * <p>A Stash Jar took any count from a save or from a creative client's packet: written with 640,000 buds it let
+     * out 10,000 item entities when it burnt, and the server fell seconds behind. The class is a count read from
+     * data that sizes a spill, so each such number must be held by its codec or its reader, as the jar's now is to
+     * the largest jar. A vanilla item stack's own count is left alone (vanilla holds it to 99), and so are a block's
+     * position and its vanilla container slots. The tab's containers are empty, so a filled one of each is added.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everyCountReadFromDataIsBounded(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        RegistryAccess registries = world.registryAccess();
+        DynamicOps<Tag> nbt = registries.createSerializationContext(NbtOps.INSTANCE);
+        BlockPos pos = context.absolutePos(AT);
+        Map<String, String> findings = new TreeMap<>();
+        List<ItemStack> stacks = everyStack(world);
+        for (ItemStack stack : List.copyOf(stacks)) {
+            if (stack.getItem() instanceof StashJarItem jar && StashJarItem.contentsOf(stack).isEmpty()) {
+                StashContents.Mutable filled = StashContents.EMPTY.mutable();
+                for (ItemStack kind : stacks) {
+                    if (StashContents.storable(kind)) filled.insert(kind.copyWithCount(1), jar.capacity());
+                }
+                ItemStack full = stack.copy();
+                StashJarItem.setContents(full, filled.toImmutable());
+                stacks.add(full);
+            }
+        }
+
+        int places = 0;
+        Map<Item, ItemStack> richest = new HashMap<>();
+        for (ItemStack stack : stacks) {
+            if (stack.isEmpty()) continue;
+            String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            int ours = 0;
+            for (TypedDataComponent<?> component : stack.getComponents()) {
+                ResourceLocation type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(component.type());
+                if (type == null || !Sweep.ours(type) || component.type().codec() == null) continue;
+                ours++;
+                Tag written = component.encodeValue(nbt).result().orElse(null);
+                if (written == null) continue;
+                for (Map.Entry<String, Tag> inflation : inflations(written, Set.of())) {
+                    ItemStack read = withParsed(stack, component.type(), nbt, inflation.getValue());
+                    if (read == null) continue; // the codec refuses the number: bounded
+                    places++;
+                    ItemEntity burning = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, read);
+                    read.getItem().onDestroyed(burning);
+                    int out = take(world, pos).size();
+                    if (out > MOST_STACKS) {
+                        findings.putIfAbsent(id + " " + type + inflation.getKey(), "with " + INFLATED + " there, it lets out "
+                                + out + " stacks when it burns");
+                    }
+                }
+            }
+            int mine = ours;
+            richest.merge(stack.getItem(), stack, (kept, next) -> mine > countOurs(kept) ? next : kept);
+        }
+
+        int blocks = 0;
+        for (Block block : blocksWithEntities()) {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            BlockState state = block.defaultBlockState();
+            world.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            BlockEntity entity = world.getBlockEntity(pos);
+            if (entity != null) {
+                ItemStack sample = richest.get(block.asItem());
+                if (sample != null) entity.applyComponentsFromItemStack(sample);
+                CompoundTag saved = entity.saveWithFullMetadata(registries);
+                blocks++;
+                for (Map.Entry<String, Tag> inflation : inflations(saved, Set.of("x", "y", "z", "Items"))) {
+                    places++;
+                    world.removeBlock(pos, false);
+                    take(world, pos);
+                    world.setBlock(pos, state, Block.UPDATE_CLIENTS);
+                    BlockEntity loaded = BlockEntity.loadStatic(pos, state, (CompoundTag) inflation.getValue(), registries);
+                    if (loaded != null) world.setBlockEntity(loaded);
+                    world.destroyBlock(pos, true);
+                    int out = take(world, pos).size();
+                    if (out > MOST_STACKS) {
+                        findings.putIfAbsent(id + inflation.getKey(), "with " + INFLATED + " there, it lets out " + out
+                                + " stacks when broken");
+                    }
+                }
+            }
+            world.removeBlock(pos, false);
+            take(world, pos);
+        }
+        Sweep.atLeast(context, "blocks with a block entity", blocks, 5);
+        Sweep.atLeast(context, "saved numbers written large", places, 50);
+        // Found by this sweep, left until the author decides the Infuser's bound (a tub's batch is at most its hemp slots).
+        String waiting = "the Infuser reads each batch count from its save as written and spills it as stacks";
+        Sweep.report(context, "Every count read from data is bounded", findings, Map.of(
+                "hempdustry:infuser [BatchUnwashed]", waiting,
+                "hempdustry:infuser [BatchWashed]", waiting,
+                "hempdustry:infuser [BatchScorched]", waiting));
+        context.succeed();
+    }
+
+    private static int countOurs(ItemStack stack) {
+        int ours = 0;
+        for (TypedDataComponent<?> component : stack.getComponents()) {
+            ResourceLocation type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(component.type());
+            if (type != null && Sweep.ours(type)) ours++;
+        }
+        return ours;
+    }
+
+    /** {@code stack} with {@code type} read from {@code tag}, or null when its codec refuses it. */
+    private static <T> ItemStack withParsed(ItemStack stack, DataComponentType<T> type, DynamicOps<Tag> ops, Tag tag) {
+        return type.codecOrThrow().parse(ops, tag).result().map(value -> {
+            ItemStack copy = stack.copy();
+            copy.set(type, value);
+            return copy;
+        }).orElse(null);
+    }
+
+    /**
+     * A copy of {@code root} for each whole number in it (an int or a long, not an array), with that one number
+     * written as {@link #INFLATED}, keyed by its path. Keys in {@code skip} are passed over, and so is a vanilla item
+     * stack's own count (a compound with an {@code id} beside it).
+     */
+    private static List<Map.Entry<String, Tag>> inflations(Tag root, Set<String> skip) {
+        List<Map.Entry<String, Tag>> out = new ArrayList<>();
+        inflations(root, root, new ArrayList<>(), skip, out);
+        return out;
+    }
+
+    private static void inflations(Tag root, Tag here, List<Object> path, Set<String> skip, List<Map.Entry<String, Tag>> out) {
+        if (here instanceof IntTag || here instanceof LongTag) {
+            Tag large = here instanceof IntTag ? IntTag.valueOf(INFLATED) : LongTag.valueOf(INFLATED);
+            if (path.isEmpty()) {
+                out.add(Map.entry("", large));
+                return;
+            }
+            Tag copy = root.copy();
+            Tag parent = copy;
+            for (int i = 0; i + 1 < path.size(); i++) {
+                parent = path.get(i) instanceof String key ? ((CompoundTag) parent).get(key) : ((ListTag) parent).get((Integer) path.get(i));
+            }
+            if (path.getLast() instanceof String key) ((CompoundTag) parent).put(key, large);
+            else ((ListTag) parent).set((Integer) path.getLast(), large);
+            out.add(Map.entry(" " + path, copy));
+        } else if (here instanceof CompoundTag compound) {
+            for (String key : compound.getAllKeys()) {
+                if (skip.contains(key) || key.equals("count") && compound.contains("id")) continue;
+                path.add(key);
+                inflations(root, compound.get(key), path, skip, out);
+                path.removeLast();
+            }
+        } else if (here instanceof ListTag list) {
+            for (int i = 0; i < list.size(); i++) {
+                path.add(i);
+                inflations(root, list.get(i), path, skip, out);
+                path.removeLast();
+            }
+        }
     }
 
     /**

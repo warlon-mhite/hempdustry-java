@@ -4,9 +4,14 @@ import com.warlonmhite.hempdustry.strain.internal.Resins;
 import com.warlonmhite.hempdustry.strain.internal.Bands;
 import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.google.common.collect.ImmutableList;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.warlonmhite.hempdustry.Hempdustry;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.block.custom.stash.StashPieces;
+import com.warlonmhite.hempdustry.item.custom.StashJarItem;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
@@ -56,15 +61,6 @@ import java.util.function.Predicate;
  */
 public final class StashContents {
     public static final StashContents EMPTY = new StashContents(List.of());
-    public static final Codec<StashContents> CODEC = Entry.CODEC.listOf()
-            .xmap(StashContents::new, StashContents::entries);
-    public static final StreamCodec<RegistryFriendlyByteBuf, StashContents> STREAM_CODEC = Entry.STREAM_CODEC
-            .apply(ByteBufCodecs.list())
-            .map(StashContents::new, StashContents::entries);
-
-    /** No entry selected. */
-    public static final int NONE = -1;
-
     /**
      * Places in one of a jar's slots: a chest's stack, which buds already stack to. A jar's room is
      * counted in slots, and an entry takes as many whole slots as its items fill ({@link #slotsOf}), so
@@ -73,6 +69,51 @@ public final class StashContents {
      * times this.
      */
     public static final int SLOT = 64;
+
+    /** The slots of the largest jar, the Netherite one: no stash, wherever it was read from, holds more. */
+    public static final int MOST_SLOTS = 16;
+
+    /** The items the largest jar holds. */
+    public static final int LARGEST = MOST_SLOTS * SLOT;
+
+    private static final Codec<List<Entry>> ENTRIES = Entry.CODEC.listOf();
+
+    /**
+     * A stash in a save, a command or a data pack. It is read entry by entry and then held to what the largest jar
+     * holds ({@link #held}), so it never fails as a whole: a component that failed would take its whole stack with
+     * it, and a chest would reload with the slot empty. An entry that cannot be read (an item a removed mod named, a
+     * count below one) is left out alone, and so is a Stash Jar put inside one.
+     */
+    public static final Codec<StashContents> CODEC = new Codec<>() {
+        @Override
+        public <T> DataResult<Pair<StashContents, T>> decode(DynamicOps<T> ops, T input) {
+            return ops.getList(input).map(list -> {
+                List<Entry> entries = new ArrayList<>();
+                List<String> dropped = new ArrayList<>();
+                list.accept(element -> Entry.CODEC.parse(ops, element)
+                        .ifSuccess(entries::add)
+                        .ifError(error -> dropped.add(error.message())));
+                return Pair.of(held(entries, dropped), ops.empty());
+            });
+        }
+
+        @Override
+        public <T> DataResult<T> encode(StashContents contents, DynamicOps<T> ops, T prefix) {
+            return ENTRIES.encode(contents.entries, ops, prefix);
+        }
+    };
+
+    /**
+     * A stash as a packet carries it, held to what the largest jar holds as a save is: a creative client chooses the
+     * components of the stacks it sends. A list longer than the largest jar has items is refused outright (no stash
+     * of one item per entry gets there), so a packet cannot make the server build a list of millions to cut.
+     */
+    public static final StreamCodec<RegistryFriendlyByteBuf, StashContents> STREAM_CODEC = Entry.STREAM_CODEC
+            .apply(ByteBufCodecs.list(LARGEST))
+            .map(entries -> held(entries, new ArrayList<>()), StashContents::entries);
+
+    /** No entry selected. */
+    public static final int NONE = -1;
 
     private final List<Entry> entries;
     private final int selected;
@@ -92,6 +133,48 @@ public final class StashContents {
             total += entry.count();
         }
         this.count = total;
+    }
+
+    /**
+     * {@code entries}, read from data, as a jar can hold them. A Stash Jar inside a jar is left out (one never goes
+     * in: {@link StashJarItem#canFitInsideContainerItems}), and the entries past the largest jar's slots are cut,
+     * the oldest first (the last in the list), the one that crosses the line down to the room left. So no stash,
+     * whatever wrote it, ever spills more than the largest jar's slots in stacks, and every count and sum in it stays
+     * far inside an {@code int}. What is left out is said once, as a warning. An item the tag no longer takes stays:
+     * a data pack may take an item out of the tag, and an honest jar must not empty itself for that (the tag is the
+     * gate for what goes in, not for what is kept).
+     */
+    private static StashContents held(List<Entry> entries, List<String> dropped) {
+        List<Entry> kept = new ArrayList<>(Math.min(entries.size(), MOST_SLOTS));
+        int slots = 0;
+        long cut = 0;
+        for (Entry entry : entries) {
+            if (holdsAStash(entry.item())) {
+                dropped.add(entry.count() + " " + entry.item() + ", a Stash Jar inside a jar");
+                continue;
+            }
+            int room = (MOST_SLOTS - slots) * SLOT;
+            if (entry.count() > room) {
+                cut += entry.count() - room;
+                if (room <= 0) {
+                    continue;
+                }
+                entry = entry.cutTo(room);
+            }
+            kept.add(entry);
+            slots += slotsOf(entry.count());
+        }
+        if (cut > 0 || !dropped.isEmpty()) {
+            Hempdustry.LOGGER.warn("A Stash Jar was read with some of it left out: kept {} items in {} slots, cut {} past the "
+                    + "largest jar's {}, left out {}", kept.stream().mapToInt(Entry::count).sum(), slots, cut, LARGEST,
+                    dropped.isEmpty() ? "nothing else" : dropped);
+        }
+        return kept.size() == entries.size() && cut == 0 ? new StashContents(entries) : new StashContents(kept);
+    }
+
+    /** Whether {@code item} is a Stash Jar, or anything else carrying a stash of its own. */
+    private static boolean holdsAStash(ItemStack item) {
+        return item.getItem() instanceof StashJarItem || item.has(ModComponents.STASH_CONTENTS);
     }
 
     /** Whether {@code stack} may go into a jar at all: the tag, and nothing else. */
@@ -262,7 +345,8 @@ public final class StashContents {
     public record Entry(ItemStack item, int count, int tierSum, int bandSum, int resinSum) {
         /**
          * An absent sum reads Dank, Mid and the resin a bud with none written sieves as ({@link Resins#legacy});
-         * an exact entry's sums are its item's own; a sum past the steps is held to them.
+         * an exact entry's sums are its item's own; a sum past the steps is held to them. A count past any jar is
+         * read as written: the stash it is in cuts it to the room left ({@link #held}), and says so.
          */
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 ItemStack.CODEC.fieldOf("item").forGetter(Entry::item),
@@ -271,8 +355,8 @@ public final class StashContents {
                 Codec.INT.optionalFieldOf("band_sum").forGetter(entry -> entry.blends() ? Optional.of(entry.bandSum) : Optional.empty()),
                 Codec.INT.optionalFieldOf("resin_sum").forGetter(entry -> entry.blends() ? Optional.of(entry.resinSum) : Optional.empty())
         ).apply(instance, (item, count, tier, band, resin) -> of(item.copyWithCount(1), count,
-                tier.orElse(count * BudTier.DANK.rank()), band.orElse(PotencyBand.MID.offset()),
-                resin.orElseGet(() -> count * Resins.legacy(item.copyWithCount(1)).offset()))));
+                tier.orElse(times(count, BudTier.DANK.rank())), band.orElse(PotencyBand.MID.offset()),
+                resin.orElseGet(() -> times(count, Resins.legacy(item.copyWithCount(1)).offset())))));
         public static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
                 ItemStack.STREAM_CODEC, Entry::item,
                 ByteBufCodecs.VAR_INT, Entry::count,
@@ -284,7 +368,8 @@ public final class StashContents {
         /**
          * An entry as a packet carries it, refused below one item as {@link #CODEC} refuses it in a save:
          * a creative client chooses the components of the stacks it sends, and an entry of no buds lays
-         * out nothing to divide (a pipe reading its parts would stop the server).
+         * out nothing to divide (a pipe reading its parts would stop the server). A count past any jar is cut by
+         * the stash it is in, as in a save.
          */
         private static Entry fromWire(ItemStack item, int count, int tierSum, int bandSum, int resinSum) {
             if (count < 1) {
@@ -294,19 +379,42 @@ public final class StashContents {
         }
 
         /**
+         * This entry down to {@code n} of its items, {@code n} below its count: an exact one keeps its item, a blending
+         * one keeps the share of each sum its items had, rounded down (in {@code long}, then held to the steps).
+         */
+        private Entry cutTo(int n) {
+            return of(item, n, share(tierSum, n), share(bandSum, n), share(resinSum, n));
+        }
+
+        private int share(int sum, int n) {
+            return (int) Math.floorDiv((long) sum * n, count);
+        }
+
+        /**
          * An entry with these values; an exact one takes its sums from its item, whatever was passed, and a
          * blending one's sums are held between all Mids, Low, very low and all Epic, Extra-High, very rich.
          */
         public static Entry of(ItemStack item, int count, int tierSum, int bandSum, int resinSum) {
             ItemStack one = item.copyWithCount(1);
             if (!blends(one)) {
-                return new Entry(one, count, count * BudTier.of(one).rank(), count * PotencyBand.of(one).offset(),
-                        count * ResinStep.of(one).offset());
+                return new Entry(one, count, times(count, BudTier.of(one).rank()), times(count, PotencyBand.of(one).offset()),
+                        times(count, ResinStep.of(one).offset()));
             }
             return new Entry(one, count,
-                    Mth.clamp(tierSum, count * BudTier.MIDS.rank(), count * BudTier.EPIC.rank()),
-                    Mth.clamp(bandSum, count * PotencyBand.LOW.offset(), count * PotencyBand.EXTRA_HIGH.offset()),
-                    Mth.clamp(resinSum, count * ResinStep.VERY_LOW.offset(), count * ResinStep.VERY_RICH.offset()));
+                    between(tierSum, count, BudTier.MIDS.rank(), BudTier.EPIC.rank()),
+                    between(bandSum, count, PotencyBand.LOW.offset(), PotencyBand.EXTRA_HIGH.offset()),
+                    between(resinSum, count, ResinStep.VERY_LOW.offset(), ResinStep.VERY_RICH.offset()));
+        }
+
+        // An entry read from data may count past any jar until its stash cuts it (held), so the count times a step
+        // is worked out in long. Held between two ints, the answer is one again.
+        private static int times(int count, int step) {
+            return (int) Mth.clamp((long) count * step, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        }
+
+        // sum held between count times low and count times high: an int sum held between two bounds stays an int
+        private static int between(int sum, int count, int low, int high) {
+            return (int) Mth.clamp((long) sum, (long) count * low, (long) count * high);
         }
 
         /** Whether an entry of {@code item} blends: it carries no component but a chemotype. */
@@ -442,10 +550,12 @@ public final class StashContents {
          * How many items of {@code stack}'s kind a jar of {@code capacity} items still takes: what is left
          * of the last slot its entry fills, plus a whole slot for each slot no entry fills. So a strain fills
          * its own slot before asking for another, and a new kind is refused once every slot is taken, by
-         * hand, hopper and pipe alike. Nothing for what {@link #storable} refuses.
+         * hand, hopper and pipe alike. Nothing for what {@link #storable} refuses, and nothing at all while the
+         * entries fill more slots than the jar has (a stash read from data is held only to the largest jar: one
+         * written onto a small jar keeps what it holds, but takes nothing more until it is back under).
          */
         public int room(ItemStack stack, int capacity) {
-            if (!storable(stack)) {
+            if (!storable(stack) || usedSlots(entries) > capacity / SLOT) {
                 return 0;
             }
             ItemStack key = keyOf(stack);

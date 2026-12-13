@@ -175,6 +175,9 @@ def expectedGametestLog = [
 	~/\[net\.minecraft\.commands\.Commands\/\]: Ambiguity between arguments \[teleport, /,
 	// and vanilla reads its own assets out of NeoForge's union filesystem, a scheme it does not expect
 	~/\[net\.minecraft\.server\.packs\.VanillaPackResourcesBuilder\/\]: Assets URL 'union:.*' uses unexpected schema/,
+	// a_stash_read_from_data_holds_no_more_than_a_jar and every_count_read_from_data_is_bounded write stashes past
+	// the largest jar on purpose, and the codec cuts them down with this line
+	~/\[hempdustry\/\]: A Stash Jar was read with some of it left out/,
 	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
 	~/\[hempdustry\/\]: Config \S+ was NaN, not a number/,
 	// a_reader_of_another_build_is_left_off feeds a reader a missing method on purpose
