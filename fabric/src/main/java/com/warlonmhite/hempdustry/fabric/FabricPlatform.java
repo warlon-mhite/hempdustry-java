@@ -66,6 +66,11 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public Optional<Boolean> soilDecides(BlockGetter level, BlockPos floor, BlockState plant) {
+        return Optional.empty();
+    }
+
+    @Override
     public void cropGrew(Level level, BlockPos pos, BlockState before) {
     }
 

@@ -7,6 +7,7 @@ import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
@@ -64,6 +66,12 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public boolean canCropGrow(Level level, BlockPos pos, BlockState state, boolean roll) {
         return CommonHooks.canCropGrow(level, pos, state, roll);
+    }
+
+    @Override
+    public Optional<Boolean> soilDecides(BlockGetter level, BlockPos floor, BlockState plant) {
+        TriState decision = level.getBlockState(floor).canSustainPlant(level, floor, Direction.UP, plant);
+        return decision.isDefault() ? Optional.empty() : Optional.of(decision.isTrue());
     }
 
     @Override

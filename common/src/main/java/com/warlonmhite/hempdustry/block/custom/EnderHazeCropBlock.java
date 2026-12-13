@@ -198,12 +198,14 @@ public class EnderHazeCropBlock extends CropBlock implements RecordOnTheRoot {
         int segment = state.getValue(SEGMENT);
         if (segment == 0) {
             // CropBlock's rule, light 8 or the sky and the right ground below. Where only the open End's sky
-            // lights the plant (OpenSky), the ground is asked directly; anywhere else the rule is untouched.
+            // lights the plant (OpenSky), the ground is asked directly, the soil first as CropBlock asks it on
+            // NeoForge (another mod's soil may hold the plant or refuse it); anywhere else the rule is untouched.
             if (CropBlock.hasSufficientLight(world, pos) || !OpenSky.sees(world, pos)) {
                 return super.canSurvive(state, world, pos);
             }
             BlockPos floor = pos.below();
-            return this.mayPlaceOn(world.getBlockState(floor), world, floor);
+            return Services.PLATFORM.soilDecides(world, floor, state)
+                    .orElseGet(() -> this.mayPlaceOn(world.getBlockState(floor), world, floor));
         }
         BlockState below = world.getBlockState(pos.below());
         if (!below.is(this) || below.getValue(SEGMENT) != segment - 1) {

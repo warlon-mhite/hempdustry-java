@@ -57,6 +57,14 @@ public interface Platform {
     boolean canCropGrow(Level level, BlockPos pos, BlockState state, boolean roll);
 
     /**
+     * What the ground at {@code floor} says about holding {@code plant}, before the plant's own rule. NeoForge asks
+     * the soil ({@code canSustainPlant}), as its patched {@code CropBlock} and {@code BushBlock} do, so another
+     * mod's soil can hold a plant of ours or refuse it; empty where the soil leaves it to the plant, and always on
+     * Fabric.
+     */
+    Optional<Boolean> soilDecides(BlockGetter level, BlockPos floor, BlockState plant);
+
+    /**
      * Tells the loader's listeners that the crop at {@code pos}, {@code before} the step, has just grown
      * one age (NeoForge's {@code CropGrowEvent.Post}: Ars Nouveau's Agronomic Sourcelink earns its Source
      * from it). Nothing on Fabric.
