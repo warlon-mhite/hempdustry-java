@@ -5,12 +5,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 
 import java.nio.file.Path;
@@ -20,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: Farmer's Delight's cutting board and
- * its rope from hemp fibre.
+ * its rope from hemp fibre; and Create's list of recipe serializers its machines leave alone.
  *
  * <p>On Minecraft 26.3 that is the partner there is, as Refabricated, on Fabric. Create's mixer and saw on
  * NeoForge, Mekanism's crusher, MoreMachine, Botany Pots, Immersive Engineering and Silent Gear have no build
@@ -51,12 +53,37 @@ public class ModCompatProvider implements DataProvider {
         this.cache = cache;
         this.writes.clear();
         farmersDelight();
+        create();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
     @Override
     public String getName() {
         return "Compat recipes";
+    }
+
+    // ----- Create -----
+
+    /**
+     * Create's mixer and press turn grid recipes into recipes of their own (a shapeless recipe into a
+     * mix, a block of nine into a compacting) and give the result as the recipe file writes it, never
+     * assembled. A stamped craft's result is made from what goes in: a CBD leaf's block, a moon rock's
+     * averaged tier, a spliff's stamps; and so is an edible's or bhang's strength and chemotype, from its
+     * butter or hemp. Written once, it can only be one of those, so Create is told to leave these
+     * serializers alone ({@code #create:automation_ignore}). Its Mechanical Crafter reads the same tag,
+     * so it leaves them too; a vanilla Crafter assembles them and stays right.
+     * The furnace route needs none of this: its recipes are written once per chemotype.
+     */
+    private void create() {
+        JsonArray values = new JsonArray();
+        for (RecipeSerializer<?> serializer : List.of(ModRecipes.STAMPED_SHAPED, ModRecipes.STAMPED_SHAPELESS,
+                ModRecipes.INFUSED_SHAPED, ModRecipes.INFUSED_SHAPELESS, ModRecipes.CONTAINER_CARRIED)) {
+            values.add(BuiltInRegistries.RECIPE_SERIALIZER.getKey(serializer).toString());
+        }
+        JsonObject tag = new JsonObject();
+        tag.add("values", values);
+        writes.add(DataProvider.saveStable(cache, tag, output.getOutputFolder(PackOutput.Target.DATA_PACK)
+                .resolve("create").resolve("tags").resolve("recipe_serializer").resolve("automation_ignore.json")));
     }
 
     // ----- Farmer's Delight -----

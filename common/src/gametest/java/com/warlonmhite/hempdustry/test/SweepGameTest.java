@@ -22,11 +22,14 @@ import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
+import com.warlonmhite.hempdustry.recipe.Stamping;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.util.ModTags;
 
@@ -61,13 +64,16 @@ import net.minecraft.tags.FeatureTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.DyeRecipe;
@@ -75,6 +81,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -82,6 +89,7 @@ import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.Repairable;
@@ -572,6 +580,92 @@ public final class SweepGameTest {
                 path.removeLast();
             }
         }
+    }
+
+    /**
+     * Every recipe of ours that another mod's machine can copy makes what its file writes, whatever
+     * chemotype goes in; a grid recipe whose result is made from its inputs is kept out of Create's
+     * machines instead.
+     *
+     * <p>A machine of another mod often reads a recipe's written result rather than assembling it:
+     * Mekanism's smelter, Create's fan, its mixer and its press all did, in All the Mods 10. The one
+     * {@code scorched_hemp} recipe for every leaf wrote a plain result, so a CBD or Dud Weed leaf came out
+     * THC scorched hemp there, and the stamped grid recipes (the blocks of nine, hash bars, moon rocks)
+     * lost their chemotype, tier and band the same way, until 2.2.0. So every furnace recipe of ours must
+     * write the very stack it makes, for every chemotype of every input it takes (one recipe per
+     * chemotype, by {@link ChemotypeIngredient}), and every grid recipe whose result differs from its
+     * written one must have its serializer in {@code #create:automation_ignore}. Each input is tried
+     * as each chemotype too, since an unstamped leaf alone would pass a recipe that turns CBD into THC.
+     * Special recipes write no result, and the mod's own machine types run only in the mod's machines.
+     */
+    public static void everyWrittenResultIsWhatTheRecipeMakes(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        TagKey<RecipeSerializer<?>> ignored = TagKey.create(Registries.RECIPE_SERIALIZER,
+                Identifier.fromNamespaceAndPath("create", "automation_ignore"));
+        ContextMap display = SlotDisplayContext.fromLevel(world);
+        Map<String, String> findings = new TreeMap<>();
+        int checked = 0;
+        for (Sample sample : samples(world, true, new HashMap<>())) {
+            Recipe<?> recipe = sample.recipe().value();
+            boolean grid = recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe;
+            if (!grid && !(recipe instanceof AbstractCookingRecipe)) continue;
+            String id = sample.recipe().id().identifier().toString();
+            if (recipe.display().isEmpty()) {
+                findings.putIfAbsent(id, "shows no result, so the sweep cannot read what it writes");
+                continue;
+            }
+            ItemStack written = recipe.display().getFirst().result().resolveForFirstStack(display);
+            boolean leftAlone = BuiltInRegistries.RECIPE_SERIALIZER.wrapAsHolder(recipe.getSerializer()).is(ignored);
+            for (RecipeInput input : asEveryChemotype(sample.input())) {
+                if (!matches(recipe, input, world)) continue;
+                checked++;
+                ItemStack made = craft(recipe, input, world);
+                if (ItemStack.matches(made, written) || (grid && leftAlone)) continue;
+                findings.putIfAbsent(id, "makes " + describe(made) + " from " + chemotypes(input) + " but writes "
+                        + describe(written) + (grid ? ", and Create's machines are not told to leave its serializer alone"
+                        : ": a machine that copies the written result makes the wrong one"));
+            }
+        }
+        Sweep.atLeast(context, "recipe inputs tried as every chemotype", checked, 300);
+        Sweep.report(context, "Every recipe another mod can copy makes what it writes", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * {@code input}, then once more for each chemotype with every piece of stamped matter in it stamped
+     * that way: a craft takes one chemotype of stamped matter, so they change together.
+     */
+    private static List<RecipeInput> asEveryChemotype(RecipeInput input) {
+        List<RecipeInput> all = new ArrayList<>(List.of(input));
+        for (Chemotype chemotype : Chemotype.values()) {
+            if (input instanceof SingleRecipeInput single) {
+                if (Stamping.stampOf(single.item()).isPresent()) {
+                    all.add(new SingleRecipeInput(Stamping.apply(single.item().copy(), chemotype)));
+                }
+            } else if (input instanceof CraftingInput grid) {
+                List<ItemStack> stamped = new ArrayList<>();
+                boolean any = false;
+                for (ItemStack stack : grid.items()) {
+                    boolean matter = Stamping.stampOf(stack).isPresent();
+                    any |= matter;
+                    stamped.add(matter ? Stamping.apply(stack.copy(), chemotype) : stack);
+                }
+                if (any) all.add(CraftingInput.of(grid.width(), grid.height(), stamped));
+            }
+        }
+        return all;
+    }
+
+    /** The items of {@code input}, each with its chemotype when it has one. */
+    private static String chemotypes(RecipeInput input) {
+        List<String> items = new ArrayList<>();
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
+            if (stack.isEmpty()) continue;
+            items.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()
+                    + Stamping.stampOf(stack).map(chemotype -> " (" + chemotype + ")").orElse(""));
+        }
+        return items.toString();
     }
 
     /**
@@ -1278,6 +1372,11 @@ public final class SweepGameTest {
     }
 
     private static List<ItemStack> choices(Ingredient ingredient) {
+        // A chemotype ingredient takes its items only stamped with its chemotype.
+        Optional<ChemotypeIngredient> chemotype = ChemotypeIngredient.in(ingredient);
+        if (chemotype.isPresent()) {
+            return chemotype.get().templates().stream().limit(CHOICES).map(ItemStackTemplate::create).toList();
+        }
         return ingredient.items().limit(CHOICES).map(ItemStack::new).toList();
     }
 

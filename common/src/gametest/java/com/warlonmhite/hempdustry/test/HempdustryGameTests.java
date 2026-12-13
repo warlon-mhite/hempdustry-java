@@ -281,6 +281,7 @@ public final class HempdustryGameTests {
         register("no_recipe_reads_a_stack_size", SweepGameTest::noRecipeReadsAStackSize);
         register("every_container_spills_when_broken", SweepGameTest::everyContainerSpillsWhenBroken);
         register("every_count_read_from_data_is_bounded", SweepGameTest::everyCountReadFromDataIsBounded);
+        register("every_written_result_is_what_the_recipe_makes", SweepGameTest::everyWrittenResultIsWhatTheRecipeMakes);
         register("every_container_answers_pipes", SweepGameTest::everyContainerAnswersPipes);
         register("every_crop_is_listed_once", ModCropsGameTest::everyCropIsListedOnce);
         register("a_wild_plant_burns_as_a_flower", ModCropsGameTest::aWildPlantBurnsAsAFlower);
@@ -381,6 +382,7 @@ public final class HempdustryGameTests {
         register("a_stamped_block_picks_as_it_is", StampedMatterGameTest::aStampedBlockPicksAsItIs);
         register("bhang_refuses_hemp_without_thc_or_cbd", StampedMatterGameTest::bhangRefusesHempWithoutThcOrCbd);
         register("every_bud_scorches_by_its_own_recipe", StampedMatterGameTest::everyBudScorchesByItsOwnRecipe);
+        register("every_leaf_scorches_by_its_chemotypes_recipe", StampedMatterGameTest::everyLeafScorchesByItsChemotypesRecipe);
         register("the_space_cake_carries_both_tiers", StampedMatterGameTest::theSpaceCakeCarriesBothTiers);
         register("the_ovens_comparator_reads_a_2_1_oven", StampedMatterGameTest::theOvensComparatorReadsA21Oven);
         register("a_jar_holds_its_capacity_last_in_first_out", StashJarGameTest::aJarHoldsItsCapacityLastInFirstOut);

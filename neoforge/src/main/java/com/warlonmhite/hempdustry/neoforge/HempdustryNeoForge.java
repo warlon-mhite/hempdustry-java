@@ -10,6 +10,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.neoforge.data.NeoForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
@@ -26,6 +27,7 @@ import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
@@ -47,6 +49,10 @@ public final class HempdustryNeoForge {
             if (event.getRegistryKey().equals(Registries.BLOCK)) {
                 NeoForgePlayerData.register();
                 Hempdustry.init();
+            }
+            // The furnace recipes of each chemotype take their input by this ingredient (ChemotypeIngredient).
+            if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.INGREDIENT_TYPES)) {
+                event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, ChemotypeIngredient.ID, () -> NeoForgeChemotypeIngredient.TYPE);
             }
         });
         modBus.addListener(BlockEntityTypeAddBlocksEvent.class, registration::onAddBlocks);
