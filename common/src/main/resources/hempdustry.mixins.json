@@ -2,6 +2,7 @@
 	"required": true,
 	"minVersion": "0.8",
 	"package": "com.warlonmhite.hempdustry.mixin",
+	"plugin": "com.warlonmhite.hempdustry.mixin.HempdustryMixinPlugin",
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "hempdustry.refmap.json",
 	"mixins": [
