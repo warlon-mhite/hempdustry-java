@@ -85,6 +85,7 @@ public final class HempdustryGameTests {
             IndoorGrowGameTest.class,
             IndustrialHempGameTest.class,
             InfuserBreakGameTest.class,
+            InfuserSaveGameTest.class,
             InfuserPourGameTest.class,
             LangGameTest.class,
             LootGameTest.class,

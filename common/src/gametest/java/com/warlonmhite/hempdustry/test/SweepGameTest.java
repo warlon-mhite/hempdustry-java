@@ -544,12 +544,7 @@ public final class SweepGameTest {
         }
         Sweep.atLeast(context, "blocks with a block entity", blocks, 5);
         Sweep.atLeast(context, "saved numbers written large", places, 50);
-        // Found by this sweep, left until the author decides the Infuser's bound (a tub's batch is at most its hemp slots).
-        String waiting = "the Infuser reads each batch count from its save as written and spills it as stacks";
-        Sweep.report(context, "Every count read from data is bounded", findings, Map.of(
-                "hempdustry:infuser [BatchUnwashed]", waiting,
-                "hempdustry:infuser [BatchWashed]", waiting,
-                "hempdustry:infuser [BatchScorched]", waiting));
+        Sweep.report(context, "Every count read from data is bounded", findings, Map.of());
         context.succeed();
     }
 
