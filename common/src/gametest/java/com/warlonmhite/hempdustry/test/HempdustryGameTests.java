@@ -280,6 +280,7 @@ public final class HempdustryGameTests {
                 SweepGameTest::noTwoRecipesTakeTheSameIngredients);
         register("no_recipe_reads_a_stack_size", SweepGameTest::noRecipeReadsAStackSize);
         register("every_container_spills_when_broken", SweepGameTest::everyContainerSpillsWhenBroken);
+        register("every_count_read_from_data_is_bounded", SweepGameTest::everyCountReadFromDataIsBounded);
         register("every_container_answers_pipes", SweepGameTest::everyContainerAnswersPipes);
         register("every_crop_is_listed_once", ModCropsGameTest::everyCropIsListedOnce);
         register("a_wild_plant_burns_as_a_flower", ModCropsGameTest::aWildPlantBurnsAsAFlower);
@@ -399,6 +400,7 @@ public final class HempdustryGameTests {
         register("a_jar_travels_light", StashJarGameTest::aJarTravelsLight);
         register("a_stack_of_jars_takes_no_clicks", StashJarGameTest::aStackOfJarsTakesNoClicks);
         register("a_jar_blends_each_strain_honestly", StashJarGameTest::aJarBlendsEachStrainHonestly);
+        register("a_stash_read_from_data_holds_no_more_than_a_jar", StashJarGameTest::aStashReadFromDataHoldsNoMoreThanAJar);
         register("a_jars_nose_is_the_whole_jar", StashPuffGameTest::aJarsNoseIsTheWholeJar);
         register("an_opened_jar_puffs_for_everyone_near", StashPuffGameTest::anOpenedJarPuffsForEveryoneNear);
         register("a_hand_opening_a_jar_lifts_its_lid", StashPuffGameTest::aHandOpeningAJarLiftsItsLid);
