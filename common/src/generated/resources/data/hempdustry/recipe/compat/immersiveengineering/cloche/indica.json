@@ -30,6 +30,9 @@
     {
       "chance": 0.667,
       "output": {
+        "components": {
+          "hempdustry:bud_tier": "mids"
+        },
         "id": "hempdustry:indica_buds"
       }
     },

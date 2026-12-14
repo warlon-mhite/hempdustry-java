@@ -5,8 +5,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,8 +39,10 @@ import java.util.concurrent.CompletableFuture;
  * <p>The numbers follow three rules. A machine route is a trade, never better on every count than our own
  * chain: Create's mixer doubles the hand rate, exactly as its own andesite alloy does, and nothing here beats
  * the Hemp Press. A pot or a cloche gives what a field cannot be spared for -- stems, buds, now and then a
- * seed -- and never the leaves, so the trim, the kief and everything after them still need real plants. And
- * nothing here activates anything: heat does that, in the Decarboxylator.
+ * seed -- and never the leaves, so the trim, the kief and everything after them still need real plants. Its
+ * buds are the buds of a harvest with no plant record, Mids, since a pot grows no plant of ours to roll one
+ * on, and so never better than an untended field. And nothing here activates anything: heat does that, in
+ * the Decarboxylator.
  */
 public class ModCompatProvider implements DataProvider {
     private static final String CREATE = "create";
@@ -311,9 +315,9 @@ public class ModCompatProvider implements DataProvider {
         display.addProperty("block", id(crop));
         recipe.add("display", display);
         JsonArray items = new JsonArray();
-        items.add(potDrop(buds, 1, POT_BUD_CHANCE));
-        items.add(potDrop(ModItems.HEMP_STEM, 2, 1.0F));
-        items.add(potDrop(seeds, 1, POT_SEED_CHANCE));
+        items.add(potDrop(bud(buds, 1), POT_BUD_CHANCE));
+        items.add(potDrop(result(ModItems.HEMP_STEM, 2), 1.0F));
+        items.add(potDrop(result(seeds, 1), POT_SEED_CHANCE));
         JsonObject drops = new JsonObject();
         drops.addProperty("type", "botanypots:items");
         drops.add("items", items);
@@ -321,12 +325,12 @@ public class ModCompatProvider implements DataProvider {
         write(BOTANY_POTS, "crop/" + name, recipe);
     }
 
-    private static JsonObject potDrop(ItemLike item, int count, float chance) {
+    private static JsonObject potDrop(JsonObject result, float chance) {
         JsonObject entry = new JsonObject();
         if (chance < 1.0F) {
             entry.addProperty("chance", chance);
         }
-        entry.add("result", result(item, count));
+        entry.add("result", result);
         return entry;
     }
 
@@ -386,7 +390,7 @@ public class ModCompatProvider implements DataProvider {
         solution.addProperty("amount", 1);
         solution.addProperty("chemical", "mekmm:nutrient_solution");
         recipe.add("chemical_input", solution);
-        JsonObject main = result(buds, 1);
+        JsonObject main = bud(buds, 1);
         main.addProperty("count", 1);
         recipe.add("main_output", main);
         JsonObject seed = result(seeds, 1);
@@ -463,18 +467,18 @@ public class ModCompatProvider implements DataProvider {
         recipe.add("render", render);
         JsonArray results = new JsonArray();
         results.add(result(ModItems.HEMP_STEM, 2));
-        results.add(clocheChance(buds, POT_BUD_CHANCE));
-        results.add(clocheChance(seeds, POT_SEED_CHANCE));
+        results.add(clocheChance(bud(buds, 1), POT_BUD_CHANCE));
+        results.add(clocheChance(result(seeds, 1), POT_SEED_CHANCE));
         recipe.add("results", results);
         recipe.add("soil", item(soil));
         recipe.addProperty("time", CLOCHE_TICKS);
         write(IMMERSIVE_ENGINEERING, "cloche/" + name, recipe);
     }
 
-    private static JsonObject clocheChance(ItemLike item, float chance) {
+    private static JsonObject clocheChance(JsonObject output, float chance) {
         JsonObject entry = new JsonObject();
         entry.addProperty("chance", chance);
-        entry.add("output", result(item, 1));
+        entry.add("output", output);
         return entry;
     }
 
@@ -597,6 +601,21 @@ public class ModCompatProvider implements DataProvider {
             entry.addProperty("count", count);
         }
         entry.addProperty("id", id(item));
+        return entry;
+    }
+
+    /**
+     * Buds as a harvest with no plant record gives them ({@code hempdustry:set_tier} with no record): Mids, written,
+     * since a bud with no tier on it reads Dank. The band and the resin step stay unwritten, as such a harvest leaves
+     * them, so these buds stack with its buds. Botany Pots, the Garden Cloche and the Planting Station all read a
+     * result with the game's own item stack codec, components included.
+     */
+    private static JsonObject bud(ItemLike buds, int count) {
+        JsonObject entry = result(buds, count);
+        JsonObject components = new JsonObject();
+        components.addProperty(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(ModComponents.BUD_TIER).toString(),
+                BudTier.MIDS.getSerializedName());
+        entry.add("components", components);
         return entry;
     }
 

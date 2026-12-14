@@ -29,6 +29,9 @@
     {
       "chance": 0.667,
       "output": {
+        "components": {
+          "hempdustry:bud_tier": "mids"
+        },
         "id": "hempdustry:sativa_buds"
       }
     },

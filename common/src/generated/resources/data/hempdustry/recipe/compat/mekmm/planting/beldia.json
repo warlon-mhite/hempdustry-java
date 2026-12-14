@@ -17,6 +17,9 @@
     "item": "hempdustry:beldia_seeds"
   },
   "main_output": {
+    "components": {
+      "hempdustry:bud_tier": "mids"
+    },
     "count": 1,
     "id": "hempdustry:beldia_buds"
   },

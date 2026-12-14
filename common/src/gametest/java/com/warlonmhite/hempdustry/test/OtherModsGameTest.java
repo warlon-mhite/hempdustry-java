@@ -38,6 +38,13 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
+import com.warlonmhite.hempdustry.strain.ResinStep;
+import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.ItemStack;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -866,5 +873,74 @@ public final class OtherModsGameTest {
         Sweep.atLeast(context, "entries in Serene Seasons' tags", entries, 40);
         Sweep.report(context, "every hemp crop and seed keeps the seasons of its kind", findings, Map.of());
         context.succeed();
+    }
+
+    /**
+     * Every bud a recipe of ours for another mod's machine makes (a Botany Pot, the Garden Cloche, the Planting
+     * Station) is the bud a harvest with no plant record gives: Mids, the Mid band, and the resin step its strain
+     * sieves at with none written. Those machines grow no plant of ours, so there is no record to roll; and a bud
+     * with nothing written on it reads Dank, which made a pot better than an untended field.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everyBudARecipeForAnotherModMakesIsARecordlessHarvests(GameTestHelper context) {
+        HolderLookup.Provider registries = context.getLevel().registryAccess();
+        RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
+            String path = file.getKey();
+            if (!path.startsWith("data/") || !path.contains("/recipe/") || !path.endsWith(".json")) {
+                continue;
+            }
+            JsonObject recipe = Sweep.json(file.getValue()).getAsJsonObject();
+            String type = recipe.has("type") ? recipe.get("type").getAsString() : "";
+            String mod = type.contains(":") ? type.substring(0, type.indexOf(':')) : "minecraft";
+            if (mod.equals("minecraft") || mod.equals(Hempdustry.MOD_ID)) {
+                continue;
+            }
+            List<JsonObject> stacks = new ArrayList<>();
+            stacksIn(recipe, stacks);
+            for (JsonObject written : stacks) {
+                ResourceLocation id = ResourceLocation.tryParse(written.get("id").getAsString());
+                Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+                boolean bud = Strain.fromBuds(registries, item)
+                        .filter(strain -> strain.value().wildFlower().isPresent())
+                        .isPresent();
+                if (!bud) {
+                    continue;
+                }
+                seen++;
+                String where = path + " -> " + id;
+                Optional<ItemStack> made = ItemStack.CODEC.parse(ops, written).result();
+                if (made.isEmpty()) {
+                    findings.put(where, "the result does not read as an item stack: " + written);
+                    continue;
+                }
+                ItemStack stack = made.get();
+                ItemStack harvest = Tiers.stamp(new ItemStack(item, stack.getCount()), BudTier.MIDS);
+                if (!ItemStack.isSameItemSameComponents(stack, harvest)) {
+                    findings.put(where, "makes a " + BudTier.of(stack) + " bud of band " + PotencyBand.of(stack)
+                            + ", resin " + ResinStep.of(stack) + " (" + stack.getComponentsPatch() + "), where a harvest"
+                            + " with no record gives " + BudTier.of(harvest) + ", " + PotencyBand.of(harvest) + ", "
+                            + ResinStep.of(harvest) + " (" + harvest.getComponentsPatch() + ")");
+                }
+            }
+        }
+        Sweep.atLeast(context, "buds made by recipes for other mods' machines", seen, 9);
+        Sweep.report(context, "every bud a recipe for another mod makes is a harvest with no record", findings, Map.of());
+        context.succeed();
+    }
+
+    /** Every object in {@code json} that names an item by {@code id}: how a recipe writes an item stack. */
+    private static void stacksIn(JsonElement json, List<JsonObject> into) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> stacksIn(element, into));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("id") && object.get("id").isJsonPrimitive()) {
+                into.add(object);
+            }
+            object.entrySet().forEach(entry -> stacksIn(entry.getValue(), into));
+        }
     }
 }
