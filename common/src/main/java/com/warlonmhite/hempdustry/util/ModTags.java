@@ -261,6 +261,8 @@ public class ModTags {
         public static final TagKey<Item> MAGICAL_FARMLAND_BLACKLISTED = item("forbidden_arcanus", "magical_farmland_blacklisted");
         /** What Bibliocraft's cookie jar holds. */
         public static final TagKey<Item> COOKIE_JAR_COOKIES = item("bibliocraft", "cookie_jar_cookies");
+        /** What no drawer of Functional Storage takes; its compacting drawers convert by item alone. */
+        public static final TagKey<Item> DRAWER_STORAGE_DENYLIST = item("functionalstorage", "drawer_storage_denylist");
 
         private static TagKey<Item> item(String namespace, String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(namespace, path));

@@ -386,6 +386,15 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
                 .addOptionalTag(ModTags.Items.HEMP_SEEDS);
         // Bibliocraft's cookie jar shows what it holds, as Supplementaries' jar already does.
         getOrCreateTagBuilder(ModTags.OtherMods.COOKIE_JAR_COOKIES).add(ModItems.SPACE_COOKIE);
+        // Functional Storage's compacting drawers turn nine pieces into the block they pack into, and back, by item
+        // alone: one CBD Epic hashish bar came out as nine THC Dank hashish. Every block packed from stamped matter
+        // stays out of its drawers; the loose pieces still go in, and a drawer set up from them makes the block
+        // through our own recipe, which stamps it.
+        getOrCreateTagBuilder(ModTags.OtherMods.DRAWER_STORAGE_DENYLIST)
+                .addOptional(BuiltInRegistries.ITEM.getKey(ModBlocks.HASHISH_BAR.asItem()))
+                .addOptional(BuiltInRegistries.ITEM.getKey(ModBlocks.FILTERED_HASHISH_BAR.asItem()))
+                .addOptional(BuiltInRegistries.ITEM.getKey(ModBlocks.HEMP_LEAVES.asItem()))
+                .addOptional(BuiltInRegistries.ITEM.getKey(ModBlocks.CHARAS_BALL.asItem()));
 
         getOrCreateTagBuilder(ItemTags.PLANKS).add(ModBlocks.HEMP_PLANKS.asItem());
         getOrCreateTagBuilder(ItemTags.WOODEN_SLABS).add(ModBlocks.HEMP_PLANKS_SLAB.asItem());

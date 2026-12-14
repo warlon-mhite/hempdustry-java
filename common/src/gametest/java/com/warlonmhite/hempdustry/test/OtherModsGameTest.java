@@ -38,6 +38,8 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import com.warlonmhite.hempdustry.component.ModComponents;
+import com.warlonmhite.hempdustry.item.custom.StampedItem;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
@@ -45,6 +47,10 @@ import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -942,5 +948,72 @@ public final class OtherModsGameTest {
             }
             object.entrySet().forEach(entry -> stacksIn(entry.getValue(), into));
         }
+    }
+
+    /** Functional Storage's tag of the items none of its drawers takes. */
+    private static final TagKey<Item> DRAWER_STORAGE_DENYLIST = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath("functionalstorage", "drawer_storage_denylist"));
+
+    /**
+     * A compacting drawer (Functional Storage) works out the tiers it converts between from crafting recipes, by
+     * item alone: set up with a block packed from stamped matter, it hands back plain pieces, so one CBD Epic
+     * hashish bar came out as nine THC Dank hashish, and nine THC hashish went in for the CBD Epic bar. So every
+     * item a crafting recipe packs from four or nine of one item carrying a plant's genetics (or unpacks into
+     * them) is in the drawers' denylist; set up from the loose pieces instead, a drawer makes the block through
+     * our own recipe, which stamps it, and still takes no block back in.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everyBlockPackedFromStampedMatterStaysOutOfCompactingDrawers(GameTestHelper context) {
+        HolderLookup.Provider registries = context.getLevel().registryAccess();
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (RecipeHolder<CraftingRecipe> holder : context.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            CraftingRecipe recipe = holder.value();
+            ItemStack result = recipe.getResultItem(registries);
+            List<Ingredient> ingredients = recipe.getIngredients().stream().filter(ingredient -> !ingredient.isEmpty()).toList();
+            if (result.isEmpty() || ingredients.isEmpty()) {
+                continue;
+            }
+            Set<ResourceLocation> pieces = new TreeSet<>();
+            for (Ingredient ingredient : ingredients) {
+                for (ItemStack option : ingredient.getItems()) {
+                    pieces.add(BuiltInRegistries.ITEM.getKey(option.getItem()));
+                }
+            }
+            if (pieces.size() != 1) {
+                continue;
+            }
+            Item piece = BuiltInRegistries.ITEM.get(pieces.iterator().next());
+            Item lower;
+            Item upper;
+            if ((ingredients.size() == 4 || ingredients.size() == 9) && result.getCount() == 1) {
+                lower = piece;
+                upper = result.getItem();
+            } else if (ingredients.size() == 1 && (result.getCount() == 4 || result.getCount() == 9)) {
+                lower = result.getItem();
+                upper = piece;
+            } else {
+                continue;
+            }
+            if (lower == upper || !(carriesGenetics(lower) || carriesGenetics(upper))) {
+                continue;
+            }
+            seen++;
+            if (!new ItemStack(upper).is(DRAWER_STORAGE_DENYLIST)) {
+                findings.put(BuiltInRegistries.ITEM.getKey(upper).toString(), holder.id() + " packs it from "
+                        + BuiltInRegistries.ITEM.getKey(lower) + " (or back), and a compacting drawer would convert"
+                        + " the two by item alone, losing chemotype and tier");
+            }
+        }
+        Sweep.atLeast(context, "crafting recipes packing stamped matter into a block or back", seen, 5);
+        Sweep.report(context, "every block packed from stamped matter stays out of compacting drawers", findings, Map.of());
+        context.succeed();
+    }
+
+    /** Whether a stack of {@code item} carries a plant's genetics: a chemotype, a tier, a band or a resin step. */
+    private static boolean carriesGenetics(Item item) {
+        return StampedItem.isStamped(item) || item.components().has(ModComponents.CHEMOTYPE)
+                || item.components().has(ModComponents.BUD_TIER) || item.components().has(ModComponents.POTENCY_BAND)
+                || item.components().has(ModComponents.RESIN_STEP);
     }
 }

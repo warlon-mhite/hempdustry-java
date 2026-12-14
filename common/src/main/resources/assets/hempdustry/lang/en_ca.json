@@ -353,6 +353,7 @@
   "tag.item.supplementaries.straw": "Straw",
   "tag.item.create.pulpifiable": "Pulpifiable",
   "tag.item.forbidden_arcanus.magical_farmland_blacklisted": "Not Doubled by Magical Farmland",
+  "tag.item.functionalstorage.drawer_storage_denylist": "Not Stored in Drawers",
   "tag.item.bibliocraft.cookie_jar_cookies": "Cookies for Cookie Jars",
   "tag.item.hempdustry.fertilizers": "Fertilizers",
   "material.hempdustry.hemp": "Hemp",

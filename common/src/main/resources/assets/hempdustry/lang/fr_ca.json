@@ -353,6 +353,7 @@
   "tag.item.supplementaries.straw": "Paille",
   "tag.item.create.pulpifiable": "Peut être transformé en pulpe",
   "tag.item.forbidden_arcanus.magical_farmland_blacklisted": "Non doublé par la terre agricole magique",
+  "tag.item.functionalstorage.drawer_storage_denylist": "Non rangé dans les tiroirs",
   "tag.item.bibliocraft.cookie_jar_cookies": "Biscuits pour bocal à biscuits",
   "tag.item.hempdustry.fertilizers": "Engrais",
   "material.hempdustry.hemp": "Chanvre",

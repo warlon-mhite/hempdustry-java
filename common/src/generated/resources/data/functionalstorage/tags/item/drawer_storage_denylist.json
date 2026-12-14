@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "hempdustry:hashish_bar",
+      "required": false
+    },
+    {
+      "id": "hempdustry:filtered_hashish_bar",
+      "required": false
+    },
+    {
+      "id": "hempdustry:hemp_leaves",
+      "required": false
+    },
+    {
+      "id": "hempdustry:charas_ball",
+      "required": false
+    }
+  ]
+}
