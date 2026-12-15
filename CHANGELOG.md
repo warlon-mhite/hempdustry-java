@@ -15,6 +15,8 @@ beta be told when the release lands.
   Uruguay, translated by hand and adapted to each country. Ecuador and Venezuela get locales adapted
   from his Spanish with a Large Language Model. Nineteen locales now ship: five English variants,
   three French, three German, seven Spanish and Russian.
+- **A new painting, *Gondwana***, by **Geanator**, 2×2: a band portrait in a carved frame between
+  green, gold and red. It hangs from any painting, as the seven before it do.
 
 ### Changed
 

@@ -15,6 +15,7 @@ import net.minecraft.world.entity.decoration.PaintingVariant;
 public final class ModPaintings {
     public static final PaintingVariant B_RAPPAZ = register("b_rappaz", 4, 4);
     public static final PaintingVariant BROWNIE_MARY = register("brownie_mary", 4, 4);
+    public static final PaintingVariant GONDWANA = register("gondwana", 2, 2);
     public static final PaintingVariant HENDRIX = register("hendrix", 2, 2);
     public static final PaintingVariant MARLEY = register("marley", 2, 2);
     public static final PaintingVariant PINEAPPLE_EXPRESS = register("pineapple_express", 2, 3);
