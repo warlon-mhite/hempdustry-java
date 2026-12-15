@@ -1,0 +1,13 @@
+{
+  "asset_id": "hempdustry:gondwana",
+  "author": {
+    "color": "gray",
+    "translate": "painting.hempdustry.gondwana.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.hempdustry.gondwana.title"
+  },
+  "width": 2
+}
