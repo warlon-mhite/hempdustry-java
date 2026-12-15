@@ -81,8 +81,11 @@ therefore to Hempdustry / Warlon Mhite.
 
 ### The paintings depict real people, and that part is not licensed
 
-The seven paintings were **drawn by hand, using photographs as reference**. The pixel art is Warlon
-Mhite's own work and carries the licence above.
+Seven of the paintings were **drawn by hand, using photographs as reference**. The pixel art is
+Warlon Mhite's own work and carries the licence above.
+
+The eighth, ***Gondwana*, by Geanator**, is a pixelated album cover of the reggae band Gondwana. The
+cover's art belongs to its rights holders, so this painting is **excluded from the licence above**.
 
 **What the licence cannot cover is the subjects.** Names, likenesses, personal image rights and any
 trademarks belong to the people and companies they belong to, and nothing here grants any right in
