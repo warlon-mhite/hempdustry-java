@@ -353,6 +353,7 @@
   "tag.item.supplementaries.straw": "Paja",
   "tag.item.create.pulpifiable": "Convertible en pulpa",
   "tag.item.forbidden_arcanus.magical_farmland_blacklisted": "No duplicado por la tierra de cultivo mágica",
+  "tag.item.functionalstorage.drawer_storage_denylist": "No se guarda en cajones",
   "tag.item.bibliocraft.cookie_jar_cookies": "Galletas para tarros de galletas",
   "tag.item.hempdustry.fertilizers": "Abonos",
   "material.hempdustry.hemp": "Cáñamo",
