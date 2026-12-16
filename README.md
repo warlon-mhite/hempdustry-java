@@ -11,6 +11,7 @@ its own jars for its own loaders.
 
 [![Code](https://img.shields.io/badge/Code-AGPL--3.0-blue)](LICENSE)
 [![Art & music](https://img.shields.io/badge/Art%20%26%20music-CC%20BY--NC--SA%204.0-blue)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![Modgrade](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmodgrade.com%2Fapi%2Fv1%2Fprojects%3Fcurseforge%3D496438&query=%24.results%5B0%5D.project.security&label=Modgrade&color=blue)](https://modgrade.com/minecraft/mods/hempdustry-2)
 
 ---
 
