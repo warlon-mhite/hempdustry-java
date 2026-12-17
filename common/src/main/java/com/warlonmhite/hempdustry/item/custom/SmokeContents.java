@@ -5,8 +5,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
-import com.warlonmhite.hempdustry.config.EffectPolicy;
+import com.warlonmhite.hempdustry.balance.Genetics;
+import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.strain.internal.Dosing;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -141,16 +144,49 @@ public record SmokeContents(List<Entry> entries) {
      * already in a chest. {@link Strain#ENTRY_CODEC} refuses inline entries, which is what stops a
      * stack from carrying a stale copy of a definition.
      */
-    public record Entry(Holder<Strain> strain, int count) {
+    public record Entry(Holder<Strain> strain, int count, Chemotype stamp, int potency, BudTier tier) {
+        /**
+         * {@code chemotype} is optional and left out when THC-dominant, and {@code band_offset} (the
+         * {@link #potency} below) when 0, so every entry 2.1 wrote reads as what it was, and a THC-dominant
+         * load of mid buds written now is byte for byte what 2.1 would write.
+         *
+         * <p>{@code potency} is the sum of the band offsets ({@link com.warlonmhite.hempdustry.strain.PotencyBand#offset}) of a plant's buds
+         * in the entry: a high bud and a mid one are +1, two low ones -2. Buds of different bands load
+         * together, and the sum is exactly what their THC averages to, so nothing is lost by mixing.
+         *
+         * <p>{@code tier} is the entry's own {@link BudTier}, left out when Dank: a plant's buds the weakest
+         * of them, a piece of sifted hash its batch's. It moves only this entry's effects.
+         */
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Strain.ENTRY_CODEC.fieldOf("strain").forGetter(Entry::strain),
-                Codec.INT.fieldOf("count").forGetter(Entry::count)
+                Codec.INT.fieldOf("count").forGetter(Entry::count),
+                Chemotype.CODEC.optionalFieldOf("chemotype", Chemotype.THC_DOMINANT).forGetter(Entry::stamp),
+                Codec.INT.optionalFieldOf("band_offset", 0).forGetter(Entry::potency),
+                BudTier.CODEC.optionalFieldOf("tier", BudTier.DANK).forGetter(Entry::tier)
         ).apply(instance, Entry::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Entry> PACKET_CODEC = StreamCodec.composite(
                 Strain.ENTRY_PACKET_CODEC, Entry::strain,
                 ByteBufCodecs.VAR_INT, Entry::count,
+                Chemotype.PACKET_CODEC, Entry::stamp,
+                ByteBufCodecs.VAR_INT, Entry::potency,
+                BudTier.PACKET_CODEC, Entry::tier,
                 Entry::new);
+
+        /** 2.1's constructor: an entry of {@code count} of {@code strain}, unstamped, mid and Dank. */
+        public Entry(Holder<Strain> strain, int count) {
+            this(strain, count, Chemotype.THC_DOMINANT, 0, BudTier.DANK);
+        }
+
+        /**
+         * What this entry is. <b>A plant's buds are their strain's chemotype</b>, whatever the entry
+         * says, so a Beldía spliff 2.1 rolled reads balanced like every Beldía bud; the stamp speaks for
+         * the matter that has no plant of its own to ask (schwag, scorched hemp, the hash family).
+         */
+        public Chemotype chemotype() {
+            Strain value = strain.value();
+            return value.wildFlower().isPresent() ? value.traits().chemotype() : stamp;
+        }
     }
 
     /** A single-strain load. */
@@ -173,7 +209,11 @@ public record SmokeContents(List<Entry> entries) {
         return entries.isEmpty();
     }
 
-    /** Total buds loaded. This is the <em>dose</em>, and it drives the amplifier and green-out odds. */
+    /**
+     * Total units loaded: how much is burned. It names the item ("Bong III") and drives the smoke's
+     * own effects; the THC in it (its THC dose) is what drives the high and the green-out.
+     * For a THC-dominant load the two are the same number.
+     */
     public int dose() {
         int total = 0;
         for (Entry entry : entries) {
@@ -182,26 +222,8 @@ public record SmokeContents(List<Entry> entries) {
         return total;
     }
 
-    /**
-     * The dominant entry, by count. {@code null} only when empty.
-     *
-     * <p><b>A tie goes to the plant.</b> The dose-2 hash spliff is one bud and one pinch, so the two
-     * entries are level and "whichever came first" would decide the item's name, its tint and which
-     * one {@link #hashAdditive} reports — from list order alone, which an NBT edit or a re-encode
-     * could flip. The plant is the identity in every load that has one, so it wins the tie
-     * explicitly rather than by construction.
-     */
     private Entry primaryEntry() {
-        Entry best = null;
-        for (Entry entry : entries) {
-            if (best == null || entry.count() > best.count()
-                    || (entry.count() == best.count()
-                        && entry.strain().value().wildFlower().isPresent()
-                        && best.strain().value().wildFlower().isEmpty())) {
-                best = entry;
-            }
-        }
-        return best;
+        return Dosing.primaryEntry(this);
     }
 
     /** The dominant strain, for naming and tinting. {@code null} only when empty. */
@@ -319,32 +341,13 @@ public record SmokeContents(List<Entry> entries) {
     /**
      * Every status effect one hit of this load applies on the hit ({@code onExhale} false) or with
      * the exhale ({@code onExhale} true), before the config's {@code EffectPolicy}. An effect with a
-     * {@code chance} below one is rolled on {@code random}, once per call.
-     *
-     * <p><b>A bud past the buff cap buys time, not level</b>: each one over
-     * {@link EffectPolicy#maxBuffLevel} adds half the device's duration to that strain's effects,
-     * so a bong of three lasts 75 s instead of 50. Without it the third bud would buy only a bigger
-     * Hunger once the buffs stop at II. Counted per entry, so a two-and-one mix, each strain at its
-     * own count, has nothing past the cap.
-     *
-     * <p><b>A bud loaded with a concentrate goes one level past the cap</b> (see {@link #buffBonus}):
-     * its scaling buffs rise by one and may reach {@code maxBuffLevel + 1}. Every other entry, the
-     * concentrate's own strain-agnostic effects included, is held to the plain cap here, so the
-     * raised cap {@code Smoking} hands the policy lifts only the bud.
+     * {@code chance} below one is rolled on {@code random}, once per call. Each entry's strain applies its
+     * own effects at its own count, weighed by the entry's chemotype, band and tier, a tier's length
+     * as the genetics of the world the calling thread runs have it: on a client's thread the ones its server synced,
+     * on the server's thread the server's, the built-in numbers anywhere else.
      */
     public List<MobEffectInstance> effects(int durationTicks, boolean onExhale, RandomGenerator random) {
-        int load = buffBonus();
-        List<MobEffectInstance> out = new ArrayList<>();
-        for (Entry entry : entries) {
-            int bonus = entry.strain().value().wildFlower().isPresent() ? load : 0;
-            int past = Math.max(0, entry.count() - EffectPolicy.maxBuffLevel(bonus));
-            for (MobEffectInstance effect : entry.strain().value().effects(entry.count(),
-                    durationTicks + durationTicks * past / 2, onExhale, bonus, random)) {
-                out.add(new MobEffectInstance(effect.getEffect(), effect.getDuration(),
-                        EffectPolicy.amplifier(effect.getEffect(), effect.getAmplifier(), bonus)));
-            }
-        }
-        return out;
+        return Dosing.effects(Genetics.running(), this, durationTicks, onExhale, random);
     }
 
     /**

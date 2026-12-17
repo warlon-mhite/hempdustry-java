@@ -6,8 +6,44 @@
     "hempdustry:beldia_seeds": {
       "chance": 0.3
     },
+    "hempdustry:cherry_wine_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:cherry_wine_flower": {
+      "chance": 0.65
+    },
+    "hempdustry:cherry_wine_seeds": {
+      "chance": 0.3
+    },
+    "hempdustry:crimson_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:crimson_seeds": {
+      "chance": 0.3
+    },
     "hempdustry:decarboxylated_hemp": {
       "chance": 0.5
+    },
+    "hempdustry:ditchweed": {
+      "chance": 0.65
+    },
+    "hempdustry:dud_weed_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:dud_weed_seeds": {
+      "chance": 0.3
+    },
+    "hempdustry:echo_og_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:echo_og_seeds": {
+      "chance": 0.3
+    },
+    "hempdustry:ender_haze_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:ender_haze_seeds": {
+      "chance": 0.3
     },
     "hempdustry:flip_flops": {
       "chance": 0.5
@@ -57,8 +93,26 @@
     "hempdustry:indica_seeds": {
       "chance": 0.3
     },
+    "hempdustry:industrial_hemp_seeds": {
+      "chance": 0.3
+    },
+    "hempdustry:maui_wowie_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:maui_wowie_flower": {
+      "chance": 0.65
+    },
+    "hempdustry:maui_wowie_seeds": {
+      "chance": 0.3
+    },
     "hempdustry:retted_hemp_stem": {
       "chance": 0.5
+    },
+    "hempdustry:ruderalis_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:ruderalis_seeds": {
+      "chance": 0.3
     },
     "hempdustry:sativa_buds": {
       "chance": 0.5
@@ -75,8 +129,23 @@
     "hempdustry:scorched_hemp": {
       "chance": 0.3
     },
+    "hempdustry:warped_kush_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:warped_kush_seeds": {
+      "chance": 0.3
+    },
     "hempdustry:washed_decarboxylated_hemp": {
       "chance": 0.5
+    },
+    "hempdustry:white_widow_buds": {
+      "chance": 0.5
+    },
+    "hempdustry:white_widow_flower": {
+      "chance": 0.65
+    },
+    "hempdustry:white_widow_seeds": {
+      "chance": 0.3
     }
   }
 }

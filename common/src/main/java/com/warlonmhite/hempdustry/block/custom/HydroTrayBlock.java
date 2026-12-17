@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import com.warlonmhite.hempdustry.balance.GrowClimate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -109,7 +110,16 @@ public class HydroTrayBlock extends Block implements GrowMedium {
 
     @Override
     public float speed(BlockState state) {
-        return state.getValue(LEVEL) > 0 && state.getValue(FED) && state.getValue(POWERED) ? PUMPED_SPEED : 1.0F;
+        return isWorking(state) ? PUMPED_SPEED : 1.0F;
+    }
+
+    /**
+     * Whether {@code state} is a Hydro Tray at work: water in it, fed, and the pump running. Only then does it
+     * beat soil, in growth and in a harvest's luck; anything else, a tray or not, is not.
+     */
+    public static boolean isWorking(BlockState state) {
+        return state.getBlock() instanceof HydroTrayBlock && state.getValue(LEVEL) > 0 && state.getValue(FED)
+                && state.getValue(POWERED);
     }
 
     @Override
@@ -133,11 +143,11 @@ public class HydroTrayBlock extends Block implements GrowMedium {
      * which is the classic way a deep-water-culture grow fails. A running pump over water is safe.
      */
     @Override
-    public float stress(BlockState state) {
+    public StressCause stress(BlockState state, GrowClimate.Stress odds) {
         if (state.getValue(LEVEL) == 0) {
-            return PlantStress.DRY_BED;
+            return StressCause.dryGround(odds.dryBed());
         }
-        return state.getValue(POWERED) ? 0.0F : PlantStress.STAGNANT;
+        return state.getValue(POWERED) ? StressCause.NONE : StressCause.overwatering(odds.stagnant());
     }
 
     /**

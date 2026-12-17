@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.config;
 
 import com.warlonmhite.hempdustry.config.HempdustryConfig.Effects;
+import com.warlonmhite.hempdustry.util.ModTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Holder;
@@ -18,6 +19,11 @@ import net.minecraft.world.effect.MobEffects;
  * the nausea rolls. A new source of effects gets the config for free by calling {@link #filter}, and
  * <b>forgetting to call it is the only way to bypass the admin's settings</b>, which is a much easier
  * mistake to spot in review than a missing multiplier.
+ *
+ * <p>{@code enabled} and {@code greenOut} are switches a world can also turn off with its game rules
+ * ({@link ModGameRules.Switch#EFFECTS}, {@link ModGameRules.Switch#GREEN_OUTS}). No world is passed in here, and
+ * none is needed: a world's game rules are its server's, so the running server's rules are the ones of the world
+ * the player is in.
  *
  * <h2>What it does not do</h2>
  *
@@ -60,8 +66,7 @@ public final class EffectPolicy {
 
     private static List<MobEffectInstance> filter(List<MobEffectInstance> effects, boolean scaleDuration,
                                                      int buffBonus) {
-        Effects config = HempdustryConfig.get().effects();
-        if (!config.enabled()) {
+        if (!ModGameRules.Switch.EFFECTS.on()) {
             return List.of();
         }
         List<MobEffectInstance> out = new ArrayList<>(effects.size());
@@ -87,8 +92,10 @@ public final class EffectPolicy {
             return false;
         }
         // Category rather than a list of ids: a datapack strain handing out Wither or Poison is
-        // caught by the same switch as the mod's own Mining Fatigue, with no maintenance.
-        return config.debuffs() || instance.getEffect().value().getCategory() != MobEffectCategory.HARMFUL;
+        // caught by the same switch as the mod's own Mining Fatigue, with no maintenance. The tag is
+        // for the costs vanilla files as neutral: Crimson Weed's Glowing.
+        return config.debuffs() || (instance.getEffect().value().getCategory() != MobEffectCategory.HARMFUL
+                && !instance.getEffect().is(ModTags.MobEffects.COUNTS_AS_HARMFUL));
     }
 
     /** A duration in ticks, scaled. Never rounds to zero — a 1-tick effect is still an effect. */
@@ -153,12 +160,12 @@ public final class EffectPolicy {
      *
      * <p><b>{@code enabled = false} gives never</b> for the same reason, and more so: every effect is
      * filtered then, yet a green-out would still strip the buffs and saturation it replaces and
-     * start its lockout.
+     * start its lockout. Either switch is off where the config or the world's game rule turns it off.
      */
     public static int greenOutChanceOneIn(int oneIn) {
         Effects config = HempdustryConfig.get().effects();
-        if (oneIn <= 0 || !config.enabled() || !config.greenOut() || !config.debuffs()
-                || config.greenOutChanceMultiplier() <= 0) {
+        if (oneIn <= 0 || !ModGameRules.Switch.EFFECTS.on() || !ModGameRules.Switch.GREEN_OUTS.on()
+                || !config.debuffs() || config.greenOutChanceMultiplier() <= 0) {
             return 0;
         }
         // Capped before the cast: a multiplier just above 0 makes the odds astronomical, and a long

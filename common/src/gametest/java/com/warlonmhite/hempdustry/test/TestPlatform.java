@@ -1,10 +1,12 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
 import com.mojang.authlib.GameProfile;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.RegistryDataLoader;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
@@ -72,6 +74,15 @@ public interface TestPlatform {
      * owner's name and UUID, as Create's deployer does.
      */
     ServerPlayer fakePlayer(ServerLevel level, GameProfile profile);
+
+    /**
+     * Puts {@code stack} in {@code player}'s back slot of the loader's accessory mod (Trinkets Updated on Fabric,
+     * Curios on NeoForge), for the worn-bag test; false when it is not loaded.
+     */
+    boolean wearOnTheBack(ServerPlayer player, ItemStack stack);
+
+    /** Puts {@code stack} in Traveler's Backpack's own back slot of {@code player}; false when it is not loaded. */
+    boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack);
 
     /** What the addon events carried, as another mod's listener would have heard it. */
     final class AddonProbe {
@@ -152,4 +163,28 @@ public interface TestPlatform {
             return refuse && pos.equals(watched);
         }
     }
+
+    /**
+     * Inserts {@code first} through one lookup of the item storage at {@code pos} and {@code second}
+     * through a second lookup, both in the root transaction or, when {@code nested}, both in a nested
+     * transaction that commits into it, then rolls the root back, as a storage network that looks a block
+     * up twice in one move and gives up would. Answers how many items each lookup took.
+     */
+    /**
+     * The room the item storage at {@code pos} shows on {@code side} for a kind it does not hold yet, as a pipe or a
+     * storage network reads it: on Fabric the blank views' capacities, on NeoForge the empty indices' capacities for
+     * no resource in particular.
+     */
+    long emptyRoom(ServerLevel level, BlockPos pos, Direction side);
+
+    int[] insertThroughTwoLookupsAndAbort(ServerLevel level, BlockPos pos, Direction side, ItemStack first,
+                                          ItemStack second, boolean nested);
+
+    /**
+     * Takes water out of the fluid storage the block at {@code pos} exposes on {@code side}, through the loader's own
+     * fluid API: {@code lookups} lookups in one root transaction, each asking for {@code bottles} bottles' worth (a
+     * third of a bucket each; three is a whole bucket on any loader), then commits, or rolls back if {@code abort}.
+     * Answers the water taken in all, in bottles, or -1 when nothing there exposes a fluid storage.
+     */
+    int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort);
 }

@@ -1,24 +1,30 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
+import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.TallHemp;
 import com.warlonmhite.hempdustry.block.custom.TriplePlantSegment;
+import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -29,6 +35,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -91,6 +98,7 @@ public final class OtherModsGameTest {
         ServerLevel world = context.getLevel();
         Map<String, String> findings = new TreeMap<>();
         int crops = 0;
+        int refusers = 0;
         int seen = 0;
         for (Block block : BuiltInRegistries.BLOCK) {
             BlockState plain = block.defaultBlockState();
@@ -100,18 +108,33 @@ public final class OtherModsGameTest {
                 continue;
             }
             crops++;
+            // A plant that holds its own water (Maui Wowie) stands in the sea and grows only into it.
+            boolean sea = !plain.getFluidState().isEmpty();
             for (int up = 3; up >= 0; up--) {
-                context.setBlock(CROP.above(up), Blocks.AIR);
+                context.setBlock(CROP.above(up), sea ? Blocks.WATER : Blocks.AIR);
             }
-            // A pot of ours: every tall crop stands in one, Beldía's water rule included.
-            context.setBlock(SOIL, ModBlocks.GROW_POT);
+            // A pot of ours, which holds most tall crops (Beldía's water rule included), farmland for one
+            // that grows in the field only (Industrial Hemp), or sand for one of the sea floor: a plant on a soil
+            // it refuses breaks off at the first update that reaches it.
             context.setBlock(CROP.east(), Blocks.GLOWSTONE);
+            for (Block soil : List.of(ModBlocks.GROW_POT, Blocks.FARMLAND, Blocks.SAND)) {
+                context.setBlock(SOIL, soil);
+                if (plain.canSurvive(world, context.absolutePos(CROP))) {
+                    break;
+                }
+            }
             context.setBlock(CROP, plain);
             for (int age = 0; ; age++) {
                 BlockState root = context.getBlockState(CROP);
                 if (!root.is(block) || root.getValue(BlockStateProperties.AGE_7) != age) {
                     findings.put(BuiltInRegistries.BLOCK.getKey(block) + " at age " + age,
                             "bone meal on the root left " + root);
+                    break;
+                }
+                if (age == 0 && !crop.isValidBonemealTarget(world, context.absolutePos(CROP), root)) {
+                    // A plant that takes no bone meal at all, as nether wart takes none (the Nether's
+                    // strains): its seedling is all of it, and refuses it as the plant does.
+                    refusers++;
                     break;
                 }
                 for (int up = 0; up < 3; up++) {
@@ -133,18 +156,28 @@ public final class OtherModsGameTest {
             }
         }
         Sweep.atLeast(context, "tall crops", crops, 3);
+        Sweep.atLeast(context, "tall crops that grow by bone meal", crops - refusers, 3);
         Sweep.atLeast(context, "blocks of growing and ripe plants", seen, 30);
         Sweep.report(context, "every block of a plant answers bone meal as its root", findings, Map.of());
         context.succeed();
     }
 
     public static void onlyTheRootIsTheRoot(GameTestHelper context) {
-        for (Block block : List.of(ModBlocks.INDICA_CROP, ModBlocks.SATIVA_CROP, ModBlocks.BELDIA_CROP)) {
+        // The root is the block on the ground the plant grows from: the LOWER of a standing plant, the UPPER of
+        // Crimson Weed, which hangs, and the first of Ender Haze's five.
+        for (Block block : List.of(ModBlocks.INDICA_CROP, ModBlocks.SATIVA_CROP, ModBlocks.BELDIA_CROP,
+                ModBlocks.CRIMSON_CROP, ModBlocks.ENDER_HAZE_CROP)) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                boolean lower = state.hasProperty(SativaCropBlock.SEGMENT)
-                        ? state.getValue(SativaCropBlock.SEGMENT) == TriplePlantSegment.LOWER
-                        : state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER;
-                context.assertTrue(TallHemp.isRoot(state) == lower, "TallHemp.isRoot is " + TallHemp.isRoot(state)
+                boolean root;
+                if (state.hasProperty(SativaCropBlock.SEGMENT)) {
+                    root = state.getValue(SativaCropBlock.SEGMENT) == TriplePlantSegment.LOWER;
+                } else if (state.hasProperty(EnderHazeCropBlock.SEGMENT)) {
+                    root = state.getValue(EnderHazeCropBlock.SEGMENT) == 0;
+                } else {
+                    root = state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                            == (block == ModBlocks.CRIMSON_CROP ? DoubleBlockHalf.UPPER : DoubleBlockHalf.LOWER);
+                }
+                context.assertTrue(TallHemp.isRoot(state) == root, "TallHemp.isRoot is " + TallHemp.isRoot(state)
                         + " for " + state);
             }
         }
@@ -369,6 +402,103 @@ public final class OtherModsGameTest {
     }
 
     /**
+     * Every crop of ours asks the loader before a random tick grows it and tells it once it has, as vanilla's
+     * crops do on NeoForge ({@code CropGrowEvent.Pre} and {@code .Post}): a season mod's veto holds it back and a
+     * growth accelerator or a Source link hears it grow. Ruderalis grew by a roll of its own and asked nobody.
+     * Each crop is planted on the first soil it stands on, lit, and ticked with every roll landing, once while
+     * the listener says no and once while it says yes; a crop that cannot grow in a test room (a Nether or a
+     * canopy plant) is not seen, and the sweep says how many it saw.
+     */
+    public static void everyCropAsksTheLoaderBeforeItGrows(GameTestHelper context) {
+        TestPlatform.CropGrowthProbe probe = TestPlatform.INSTANCE.cropGrowthProbe();
+        if (probe == null) {
+            context.succeed(); // no crop-growth events on this loader
+            return;
+        }
+        List<BlockState> soils = List.of(
+                Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE),
+                Blocks.DIRT.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.END_STONE.defaultBlockState(),
+                Blocks.SOUL_SOIL.defaultBlockState(), Blocks.NETHERRACK.defaultBlockState(),
+                Blocks.WARPED_NYLIUM.defaultBlockState(), Blocks.CRIMSON_NYLIUM.defaultBlockState());
+        context.setBlock(CROP.east(), Blocks.GLOWSTONE);
+        // Lit once the light engine has run.
+        context.runAfterDelay(5, () -> {
+            ServerLevel world = context.getLevel();
+            BlockPos soil = context.absolutePos(SOIL);
+            BlockPos pos = context.absolutePos(CROP);
+            Map<String, String> findings = new TreeMap<>();
+            int crops = 0;
+            int seen = 0;
+            try {
+                for (Block block : BuiltInRegistries.BLOCK) {
+                    if (!(block instanceof CropBlock) || !Sweep.ours(BuiltInRegistries.BLOCK.getKey(block))) {
+                        continue;
+                    }
+                    crops++;
+                    String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+                    BlockState seedling = block.defaultBlockState();
+                    if (seedling.hasProperty(Defoliation.TRIMMED_EARLY)) {
+                        seedling = Defoliation.unworked(seedling);
+                    }
+                    BlockState stood = null;
+                    for (BlockState ground : soils) {
+                        plant(world, soil, pos, ground, seedling);
+                        if (world.getBlockState(pos).is(block) && seedling.canSurvive(world, pos)) {
+                            stood = ground;
+                            break;
+                        }
+                    }
+                    if (stood == null) {
+                        continue; // stands on none of the soils here
+                    }
+
+                    probe.watch(pos, true);
+                    world.getBlockState(pos).randomTick(world, pos, HIT);
+                    int held = world.getBlockState(pos).getValue(BlockStateProperties.AGE_7);
+                    List<String> heldHeard = probe.take();
+                    if (held != 0) {
+                        findings.put(name, "grew to " + held + " although the loader's listener said not to (heard "
+                                + heldHeard + ")");
+                        continue;
+                    }
+
+                    plant(world, soil, pos, stood, seedling);
+                    probe.watch(pos, false);
+                    world.getBlockState(pos).randomTick(world, pos, HIT);
+                    int grown = world.getBlockState(pos).getValue(BlockStateProperties.AGE_7);
+                    List<String> grownHeard = probe.take();
+                    if (grown != 0) {
+                        seen++;
+                        if (!grownHeard.equals(List.of("PRE", "POST"))) {
+                            findings.put(name, "grew to " + grown + " and the loader heard " + grownHeard
+                                    + ", not [PRE, POST]");
+                        } else if (!heldHeard.equals(List.of("PRE"))) {
+                            findings.put(name, "held back, the loader heard " + heldHeard + ", not [PRE]");
+                        }
+                    } else if (grownHeard.contains("POST")) {
+                        findings.put(name, "did not grow, yet the loader heard " + grownHeard);
+                    }
+                }
+            } finally {
+                probe.stop();
+            }
+            Sweep.atLeast(context, "crops of ours", crops, 10);
+            Sweep.atLeast(context, "crops grown in a test room", seen, 6);
+            Sweep.report(context, "Every crop asks the loader before it grows", findings, Map.of());
+            context.succeed();
+        });
+    }
+
+    /** Clears the column and plants {@code seedling} on {@code ground}. */
+    private static void plant(ServerLevel world, BlockPos soil, BlockPos pos, BlockState ground, BlockState seedling) {
+        for (int up = 4; up >= 0; up--) {
+            world.setBlock(pos.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        world.setBlock(soil, ground, Block.UPDATE_ALL);
+        world.setBlock(pos, seedling, Block.UPDATE_ALL);
+    }
+
+    /**
      * Every seed of ours in vanilla's {@code #villager_plantable_seeds} stands on farmland. A farmer villager
      * plants the block's default state on farmland without asking whether it survives there, so a seed that
      * cannot (Beldía, a sand plant) would pop off at the next update and be planted again, for ever.
@@ -392,8 +522,110 @@ public final class OtherModsGameTest {
                 findings.put(id.toString(), "a villager plants it on farmland, where " + planted + " cannot stand");
             }
         }
-        Sweep.atLeast(context, "seeds of ours that villagers plant", seen, 2);
-        Sweep.report(context, "every seed a villager plants stands on farmland", findings, Map.of());
+        Sweep.atLeast(context, "seeds of ours that villagers plant", seen, 6);
+        // And the other way: every crop of ours that stands on farmland is one a farmer plants.
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            if (crop.farmland() && !crop.seeds().builtInRegistryHolder().is(ItemTags.VILLAGER_PLANTABLE_SEEDS)) {
+                findings.put(BuiltInRegistries.ITEM.getKey(crop.seeds()).toString(),
+                        "its crop stands on farmland, but a farmer villager never plants it");
+            }
+        }
+        Sweep.report(context, "every seed a villager plants stands on farmland, and every farmland seed is planted",
+                findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * Carry On lifts any block that keeps a block entity, with an empty sneaking hand, unless the block is in its
+     * {@code carryon:block_blacklist} tag; it refuses only a block with a door's half. A three- or five-tall plant
+     * keeps its record on the root, so its root came away from under its other blocks, genetics and all. Every
+     * crop of ours is in the tag, which loads as nothing where Carry On is not installed.
+     */
+    public static void carryOnNeverLiftsAPlant(GameTestHelper context) {
+        TagKey<Block> blacklist = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("carryon", "block_blacklist"));
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!Sweep.ours(id) || !(block instanceof CropBlock)) {
+                continue;
+            }
+            seen++;
+            if (!block.defaultBlockState().is(blacklist)) {
+                findings.put(id.toString(), "a crop, and not in #carryon:block_blacklist");
+            }
+        }
+        Sweep.atLeast(context, "crops of ours", seen, 13);
+        Sweep.report(context, "Carry On never lifts a plant of ours", findings, Map.of());
+        context.succeed();
+    }
+    /**
+     * In a game with Serene Seasons every hemp crop grows in spring, summer and autumn and rests in winter, as
+     * hemp sown after the last frost does, except the four that grow all year: Ruderalis (it flowers by age, not by
+     * the length of the day) and Warped Kush, Crimson Weed and Ender Haze (no seasons where they come from). Each
+     * crop and its seed is under exactly one of the two rules, so a strain added and forgotten fails here; the
+     * year-round four are named, so a crop moved between the rules by mistake fails too. Every crop is also one its
+     * "break out of season" setting spares, so a plant there waits as in its "never grow" setting instead of going
+     * whole, ripe or not. Every entry is optional.
+     * Run without Serene Seasons, so its own {@code year_round_crops} is not yet inside every season's tag.
+     */
+    public static void everyCropAndSeedKeepsItsSeasons(GameTestHelper context) {
+        Set<String> yearRound = Set.of("ruderalis_crop", "warped_kush_crop", "crimson_crop", "ender_haze_crop");
+        Identifier winterId = Identifier.fromNamespaceAndPath("sereneseasons", "winter_crops");
+        TagKey<Block> winter = TagKey.create(Registries.BLOCK, winterId);
+        TagKey<Item> winterSeeds = TagKey.create(Registries.ITEM, winterId);
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!block.defaultBlockState().is(ModTags.Blocks.HEMP_CROPS)) {
+                continue;
+            }
+            seen++;
+            Item seed = block.asItem();
+            if (seed == Items.AIR) {
+                findings.put(id.toString(), "a hemp crop with no seed item");
+                continue;
+            }
+            boolean allYear = yearRound.contains(id.getPath()) && Sweep.ours(id);
+            List<String> wrong = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                TagKey<Block> season = ModTags.SereneSeasons.GROWING_SEASON.get(i);
+                if (block.defaultBlockState().is(season) == allYear) wrong.add("#" + season.location());
+                TagKey<Item> seeds = ModTags.SereneSeasons.GROWING_SEASON_SEEDS.get(i);
+                if (seed.builtInRegistryHolder().is(seeds) == allYear) wrong.add("item #" + seeds.location());
+            }
+            if (block.defaultBlockState().is(ModTags.SereneSeasons.YEAR_ROUND) != allYear) {
+                wrong.add("#" + ModTags.SereneSeasons.YEAR_ROUND.location());
+            }
+            if (seed.builtInRegistryHolder().is(ModTags.SereneSeasons.YEAR_ROUND_SEEDS) != allYear) {
+                wrong.add("item #" + ModTags.SereneSeasons.YEAR_ROUND_SEEDS.location());
+            }
+            if (!block.defaultBlockState().is(ModTags.SereneSeasons.UNBREAKABLE)) {
+                wrong.add("not in #" + ModTags.SereneSeasons.UNBREAKABLE.location());
+            }
+            if (block.defaultBlockState().is(winter)) wrong.add("#" + winterId);
+            if (seed.builtInRegistryHolder().is(winterSeeds)) wrong.add("item #" + winterId);
+            if (!wrong.isEmpty()) {
+                findings.put(id.toString(), (allYear ? "grows all year" : "rests in winter") + ", wrong in " + wrong);
+            }
+        }
+        // Every entry a pack loads without: Serene Seasons' tags in our jar are written as optional, one by one.
+        int entries = 0;
+        for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
+            if (!file.getKey().startsWith("data/sereneseasons/tags/") || !file.getKey().endsWith(".json")) {
+                continue;
+            }
+            for (JsonElement entry : Sweep.json(file.getValue()).getAsJsonObject().getAsJsonArray("values")) {
+                entries++;
+                if (!entry.isJsonObject() || entry.getAsJsonObject().get("required").getAsBoolean()) {
+                    findings.put(file.getKey() + " " + entry, "a required entry in another mod's tag");
+                }
+            }
+        }
+        Sweep.atLeast(context, "hemp crops", seen, 13);
+        Sweep.atLeast(context, "entries in Serene Seasons' tags", entries, 40);
+        Sweep.report(context, "every hemp crop and seed keeps the seasons of its kind", findings, Map.of());
         context.succeed();
     }
 }

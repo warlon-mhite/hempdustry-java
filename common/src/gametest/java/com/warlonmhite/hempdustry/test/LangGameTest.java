@@ -3,6 +3,9 @@ package com.warlonmhite.hempdustry.test;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.block.custom.Climate;
+import com.warlonmhite.hempdustry.block.custom.GrowClimateLine;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.strain.Strain;
@@ -27,6 +30,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
@@ -34,6 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gamerules.GameRule;
 
 /**
  * Every string in every lang file is one the game actually asks for — <b>and this test exists
@@ -51,8 +56,8 @@ import net.minecraft.world.level.block.Block;
  *
  * <h2>What this checks</h2>
  *
- * It asks the running game, not the files, which keys it reads: the name of every item, block and
- * entity of ours and of every stack the creative tab builds (a loaded spliff names its load), the
+ * It asks the running game, not the files, which keys it reads: the name of every item, block,
+ * entity and status effect of ours and of every stack the creative tab builds (a loaded spliff names its load), the
  * tab itself, every painting variant's title and author, every jukebox song, banner pattern (in all
  * sixteen colours), strain, quality grade and advancement, the name of every item tag outside
  * {@code minecraft}, and the subtitle of every sound event we register. What is left
@@ -78,6 +83,9 @@ public final class LangGameTest {
         }
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             if (Sweep.ours(BuiltInRegistries.ENTITY_TYPE.getKey(type))) keys(type.getDescription(), read);
+        }
+        for (MobEffect effect : BuiltInRegistries.MOB_EFFECT) {
+            if (Sweep.ours(BuiltInRegistries.MOB_EFFECT.getKey(effect))) keys(effect.getDisplayName(), read);
         }
         // A loaded spliff, device or moon rock names itself from what is in it, so the stacks the
         // creative tab builds are named too, not just each item fresh.
@@ -107,6 +115,35 @@ public final class LangGameTest {
                 read.add("tag.item." + id.getNamespace() + "." + id.getPath().replace('/', '.'));
             }
         });
+        // A tag's name reads the same way for mobs, in a tool that shows entity tags (the loaders' convention).
+        BuiltInRegistries.ENTITY_TYPE.getTags().forEach(tag -> {
+            Identifier id = tag.key().location();
+            if (Sweep.ours(id)) {
+                read.add("tag.entity_type." + id.getNamespace() + "." + id.getPath().replace('/', '.'));
+            }
+        });
+
+        // A game rule's name, its description and its heading, as the Game Rules screen asks for them.
+        for (GameRule<?> rule : BuiltInRegistries.GAME_RULE) {
+            if (Sweep.ours(rule.getIdentifier())) {
+                read.add(rule.getDescriptionId());
+                read.add(rule.getDescriptionId() + ".description");
+                keys(rule.category().label(), read);
+            }
+        }
+
+        // The grow climate line a block-info overlay shows under a plant, every one it can show, and its switch in each
+        // overlay's settings, which Jade and WTHIT name from the line's id ("config.<mod>.plugin_<namespace>.<path>").
+        for (Climate.Air air : Climate.Air.values()) {
+            for (Climate.Humidity humidity : Climate.Humidity.values()) {
+                for (Mildew mildew : Mildew.values()) {
+                    GrowClimateLine.lines(new GrowClimateLine.Reading(air, humidity, mildew)).forEach(line -> keys(line, read));
+                }
+            }
+        }
+        for (String overlay : List.of("jade", "waila")) {
+            read.add("config." + overlay + ".plugin_" + Hempdustry.MOD_ID + "." + GrowClimateLine.ID);
+        }
 
         Set<String> literals = new HashSet<>();
         Set<String> langKeys = new TreeSet<>();

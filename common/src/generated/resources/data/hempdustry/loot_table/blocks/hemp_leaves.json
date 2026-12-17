@@ -1,5 +1,14 @@
 {
   "type": "minecraft:block",
+  "functions": [
+    {
+      "from_block": true,
+      "function": "hempdustry:set_chemotype"
+    },
+    {
+      "function": "hempdustry:set_potency"
+    }
+  ],
   "pools": [
     {
       "bonus_rolls": 0.0,

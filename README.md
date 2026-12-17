@@ -22,7 +22,7 @@ or bong, and for the cauldron steps. On a dedicated server, JEI shows Hempdustry
 only if JEI is installed on the server too: since Minecraft 1.21.2 a server no longer sends players
 its recipes. The machine and packing pages show either way.
 
-> **Status: version 2.1.2, stable**
+> **Status: version 2.2.0, stable**
 > This is a rewrite, for Fabric and NeoForge on 1.21.11, of an older Forge 1.16 mod (GanjaCraft) built with
 > MCreator. "Hempdustry 2" is the marker of that rewrite, not a claim that everything from the
 > original is back. Some features have been reimagined and the mod is a bit different from the original.
@@ -142,11 +142,12 @@ Hemp is a fibre crop first, and the mod treats it that way.
 
 ### Odds and ends
 
-Seven paintings, a cannabis-leaf banner pattern, two music discs with original tracks by **Nefuß**,
+Eight paintings, a cannabis-leaf banner pattern, two music discs with original tracks by **Nefuß**,
 forty-two advancements, **recipe pages in both JEI and REI** (including the cauldron steps, which
-are not recipes and which nothing else can show you), and translations in twelve locales (five
+are not recipes and which nothing else can show you), and translations in nineteen locales (five
 English variants and three French, with regional vocabulary rather than copy-paste — Quebec gets
-*gougounes* and its own slang — plus Russian, translated by **MargoxaTheGamer**, and German and Swiss German, translated by **Gülps'sch420**; the Russian is still catching up
+*gougounes* and its own slang — plus Russian, translated by **MargoxaTheGamer**, German and Swiss German, translated by **Gülps'sch420**, and Spanish for Spain, Chile,
+Argentina, Mexico and Uruguay, translated by **Geanator**; the Russian is still catching up
 with what 2.1 adds).
 
 ---
@@ -199,10 +200,13 @@ The Russian translation is **MargoxaTheGamer**'s, translated by hand from Englis
 The German translation is **Gülps'sch420**'s — German and Swiss German, translated by hand from
 English.
 
+The Spanish translation is **Geanator**'s — Spanish for Spain, Chile, Argentina, Mexico and Uruguay,
+translated by hand from English and adapted to each country.
+
 American English and French are Warlon Mhite's. The other regional locales (British, Canadian,
-Australian and New Zealand English, Canadian and Swiss French, and Austrian German) were adapted with
-a Large Language Model from those and from Gülps'sch420's German, and no native speaker has read them
-yet.
+Australian and New Zealand English, Canadian and Swiss French, Austrian German, and Ecuadorian
+and Venezuelan Spanish) were adapted with a Large Language Model from
+those, from Gülps'sch420's German and from Geanator's Spanish, and no native speaker has read them yet.
 
 Some of the textures were drawn by a commissioned pixel artist who asked not to be credited by name.
 Everything else is Warlon Mhite's.

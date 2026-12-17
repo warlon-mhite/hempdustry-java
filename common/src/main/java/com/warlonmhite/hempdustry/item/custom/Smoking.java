@@ -1,5 +1,10 @@
 package com.warlonmhite.hempdustry.item.custom;
 
+import com.warlonmhite.hempdustry.balance.Genetics;
+import com.warlonmhite.hempdustry.strain.internal.Dosing;
+import com.warlonmhite.hempdustry.strain.internal.Terpenes;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
+import com.warlonmhite.hempdustry.network.PlayerGesture;
 import com.warlonmhite.hempdustry.advancement.ModCriteria;
 import com.warlonmhite.hempdustry.balance.EdibleBundle;
 import com.warlonmhite.hempdustry.balance.GreenOut;
@@ -8,19 +13,32 @@ import com.warlonmhite.hempdustry.config.EffectPolicy;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.sound.ModSounds;
+import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Strain;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.Holder;
+import com.warlonmhite.hempdustry.particle.ModParticles;
+import com.warlonmhite.hempdustry.strain.Terpene;
+import java.util.Optional;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.ARGB;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -115,6 +133,46 @@ public final class Smoking {
         return Services.ADDON_EVENTS.allowSmoke(player, contents, stack);
     }
 
+    /**
+     * Whether a hit goes out before it is lit: nothing burns with the smoker's head under water, as water puts out
+     * a campfire. When it does, the server hisses as a doused fire does, and the hit costs nothing -- no effect, no
+     * charge, no cooldown -- so it is asked before anything is spent, on both sides, and before a draw begins.
+     *
+     * <p>The head is read where vanilla reads it for the player's own breath ({@code Entity#updateFluidOnEyes}: the
+     * eyes a ninth of a block down, under the water's surface), but read now rather than off the last tick, so a
+     * hit taken the tick the head went under goes out too.
+     *
+     * <p>It hisses once a press ({@link #hisses}): a held use key tries again every 4 ticks while nothing is in use,
+     * and a hiss on each would sound five times a second.
+     */
+    public static boolean putOut(Level world, Player player) {
+        double eyes = player.getEyeY() - 0.11111111F;
+        BlockPos at = BlockPos.containing(player.getX(), eyes, player.getZ());
+        FluidState fluid = world.getFluidState(at);
+        if (!fluid.is(FluidTags.WATER) || eyes >= at.getY() + fluid.getHeight(world, at)) {
+            return false;
+        }
+        if (!world.isClientSide() && hisses(player, world.getGameTime())) {
+            world.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.GENERIC_EXTINGUISH_FIRE,
+                    SoundSource.PLAYERS, 0.5F, 2.6F + (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.8F);
+        }
+        return true;
+    }
+
+    /** Each smoker's last try that went out, by game time. Server side only. */
+    private static final Map<Player, Long> LAST_PUT_OUT = new WeakHashMap<>();
+    /** More than the 4 ticks between a held use key's tries: a gap this long is a new press. */
+    private static final int HISS_GAP_TICKS = 6;
+
+    /**
+     * Whether a try that went out at {@code gameTime} hisses: the first of a press does, and the tries a held use
+     * key repeats do not, each one pushing the press on.
+     */
+    public static boolean hisses(Player player, long gameTime) {
+        Long last = LAST_PUT_OUT.put(player, gameTime);
+        return last == null || gameTime - last > HISS_GAP_TICKS || gameTime < last;
+    }
+
     /** Ticks after the hit before the smoke puffs, to line up with the exhale in the sound (38 ticks, about 1.9 s). */
     private static final int EXHALE_DELAY_TICKS = 38;
 
@@ -175,25 +233,48 @@ public final class Smoking {
             world.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.SMOKING, SoundSource.PLAYERS, 1f, 1f);
         }
+        return land(world, player, stack, contents, durationTicks, coughChanceOneIn, nauseaChanceOneIn,
+                greenOutChanceOneIn, exhaleParticle, EXHALE_DELAY_TICKS + soundDelayTicks);
+    }
+
+    /**
+     * A hit at the end of a draw whose inhale began with it, {@code inhaleTicksAgo} ago: each client
+     * that saw the draw started the sound ({@link Draw}), so none is played here, and the exhale
+     * still lines up with the one in the sound, {@code EXHALE_DELAY_TICKS} after it began.
+     */
+    public static boolean takeDrawnHit(Level world, Player player, ItemStack stack,
+                                       SmokeContents contents, int durationTicks, int coughChanceOneIn,
+                                       int nauseaChanceOneIn, int greenOutChanceOneIn,
+                                       ParticleOptions exhaleParticle, int inhaleTicksAgo) {
+        return land(world, player, stack, contents, durationTicks, coughChanceOneIn, nauseaChanceOneIn,
+                greenOutChanceOneIn, exhaleParticle, Math.max(0, EXHALE_DELAY_TICKS - inhaleTicksAgo));
+    }
+
+    /** Everything a hit does once its inhale is taken care of; the exhale comes {@code exhaleDelayTicks} later. */
+    private static boolean land(Level world, Player player, ItemStack stack,
+                                SmokeContents contents, int durationTicks, int coughChanceOneIn,
+                                int nauseaChanceOneIn, int greenOutChanceOneIn,
+                                ParticleOptions exhaleParticle, int exhaleDelayTicks) {
+        Genetics genetics = Genetics.of(world.registryAccess());
 
         // Every chance and every effect below goes through EffectPolicy, which is where the
         // server's config knobs are applied — once, rather than at each site that hands one out.
-        int greenOutOdds = EffectPolicy.greenOutChanceOneIn(smoothed(greenOutChanceOneIn, contents));
+        int greenOutOdds = EffectPolicy.greenOutChanceOneIn(greenOutOneIn(genetics, greenOutChanceOneIn, contents));
         boolean greenedOut = greenOutOdds > 0
                 && ThreadLocalRandom.current().nextInt(greenOutOdds) == 0;
 
         if (greenedOut) {
-            greenOut(player, contents.dose());
+            greenOut(player, Dosing.thcDose(contents));
         } else {
-            for (MobEffectInstance effect : EffectPolicy.filter(contents.effects(durationTicks, false, ThreadLocalRandom.current()), contents.buffBonus())) {
+            for (MobEffectInstance effect : EffectPolicy.filter(Dosing.effects(genetics, contents, durationTicks, false, ThreadLocalRandom.current()), contents.buffBonus())) {
                 player.addEffect(effect);
             }
             // What a strain holds back to the exhale -- Beldía's streaming eyes -- rides the same
             // timer as the puff, filtered now so a server's debuffs switch still removes it.
             if (!world.isClientSide()) {
-                List<MobEffectInstance> exhaled = EffectPolicy.filter(contents.effects(durationTicks, true, ThreadLocalRandom.current()), contents.buffBonus());
+                List<MobEffectInstance> exhaled = EffectPolicy.filter(Dosing.effects(genetics, contents, durationTicks, true, ThreadLocalRandom.current()), contents.buffBonus());
                 if (!exhaled.isEmpty()) {
-                    SmokeScheduler.scheduleEffects(player, exhaled, EXHALE_DELAY_TICKS + soundDelayTicks);
+                    SmokeScheduler.scheduleEffects(player, exhaled, exhaleDelayTicks);
                 }
             }
         }
@@ -207,18 +288,19 @@ public final class Smoking {
         }
 
         if (!world.isClientSide()) {
-            SmokeScheduler.schedule(player, exhaleParticle, EXHALE_DELAY_TICKS + soundDelayTicks);
+            SmokeScheduler.schedule(player, tinted(world, exhaleParticle, contents), exhaleDelayTicks);
         }
 
-        int coughOdds = easedByOutfit(player, harshened(coughChanceOneIn, contents));
+        int coughOdds = easedByOutfit(player, coughOneIn(genetics, coughChanceOneIn, contents));
         if (coughOdds > 0 && ThreadLocalRandom.current().nextInt(coughOdds) == 0) {
             world.playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.COUGHING, SoundSource.PLAYERS, 1f, 1f);
+            PlayerGesture.send(player, PlayerGesture.Kind.COUGH, true);
         }
 
         // Nausea is its own roll and stays per-device, dose-independent — it is the "harsh smoke"
         // cost, not the "too much" cost. A green-out already brings its own, longer nausea.
-        int nauseaOdds = easedByOutfit(player, EffectPolicy.nauseaChanceOneIn(nauseaChanceOneIn));
+        int nauseaOdds = easedByOutfit(player, nauseaOneIn(genetics, EffectPolicy.nauseaChanceOneIn(nauseaChanceOneIn), contents));
         if (!greenedOut && nauseaOdds > 0 && ThreadLocalRandom.current().nextInt(nauseaOdds) == 0) {
             apply(player, new MobEffectInstance(MobEffects.NAUSEA, NAUSEA_DURATION_TICKS, 0));
         }
@@ -227,7 +309,40 @@ public final class Smoking {
         // The stack is still packed here; a spliff's contents are gone a few lines later, which is
         // why contents is handed over as its own argument.
         Services.ADDON_EVENTS.afterSmoke(player, contents, stack);
-        return greenedOut && contents.dose() >= GreenOut.of(world.registryAccess()).fullFromDose();
+        return greenedOut && Dosing.thcDose(contents) >= GreenOut.of(world.registryAccess()).fullFromDose();
+    }
+
+    /**
+     * The load's green-out odds before the server's config: the device's 1-in-N widened by the primary
+     * material's {@code green_out_factor} ({@link #smoothed}), then by its tier: Mids as 2.1, Dank three
+     * quarters of the chance, Top Shelf half, Epic a quarter. A good bud is smoother; built in, no tier stops a
+     * green-out, which is the price of a big hit, though a pack that sets a tier's {@code green_out} to 0 makes that
+     * tier's loads never green out. A schwag load keeps 2.1's odds. The tier's factors are {@code genetics}' (those
+     * are the built-in ones).
+     */
+    public static int greenOutOneIn(Genetics genetics, int greenOutChanceOneIn, SmokeContents contents) {
+        return Tiers.scaleOneIn(smoothed(greenOutChanceOneIn, contents),
+                Dosing.primaryTier(contents).map(tier -> Tiers.greenOutFactor(genetics, tier)).orElse(1.0F));
+    }
+
+    /**
+     * The load's cough odds before the outfit: the device's 1-in-N narrowed or widened by the primary
+     * material's {@code cough_factor} ({@link #harshened}), then by its tier: Mids half as many coughs
+     * again, Dank as 2.1, Top Shelf half, Epic none (built in; {@code genetics} has the factors).
+     */
+    public static int coughOneIn(Genetics genetics, int coughChanceOneIn, SmokeContents contents) {
+        return Tiers.scaleOneIn(harshened(coughChanceOneIn, contents),
+                Dosing.primaryTier(contents).map(tier -> Tiers.coughFactor(genetics, tier)).orElse(1.0F));
+    }
+
+    /**
+     * The load's Nausea odds before the outfit: the device's 1-in-N (after the server's config), widened by
+     * the primary material's tier: Mids as 2.1, Dank three quarters of the chance, Top Shelf half, Epic none
+     * (built in; {@code genetics} has the factors).
+     */
+    public static int nauseaOneIn(Genetics genetics, int nauseaChanceOneIn, SmokeContents contents) {
+        return Tiers.scaleOneIn(nauseaChanceOneIn,
+                Dosing.primaryTier(contents).map(tier -> Tiers.nauseaFactor(genetics, tier)).orElse(1.0F));
     }
 
     /**
@@ -349,6 +464,32 @@ public final class Smoking {
     /** One effect, through the same gate. */
     private static void apply(Player player, MobEffectInstance effect) {
         EffectPolicy.filter(List.of(effect)).forEach(player::addEffect);
+    }
+
+    /**
+     * The exhale, coloured by what was smoked: a third of its strain's smoke colour mixed into the
+     * smoke's grey, a quarter into the vapour's white. The tint multiplies vanilla's own sprites, so
+     * it is a mix toward the colour from white. A load whose primary strain has no terpene and no smoke
+     * colour of its own (hash, scorched hemp) exhales the plain particle.
+     */
+    public static ParticleOptions tinted(Level world, ParticleOptions base, SmokeContents contents) {
+        Holder<Strain> primary = contents.primaryStrain();
+        if (primary == null) {
+            return base;
+        }
+        Optional<Integer> tint = Terpenes.smokeTint(primary.value(), world.registryAccess());
+        if (tint.isEmpty()) {
+            return base;
+        }
+        if (base == ParticleTypes.CAMPFIRE_COSY_SMOKE) {
+            return ColorParticleOption.create(ModParticles.TERPENE_SMOKE,
+                    ARGB.opaque(Terpenes.mix(0xFFFFFF, tint.get(), Terpenes.SMOKE_SHARE)));
+        }
+        if (base == ParticleTypes.CLOUD) {
+            return ColorParticleOption.create(ModParticles.TERPENE_VAPOUR,
+                    ARGB.opaque(Terpenes.mix(0xFFFFFF, tint.get(), Terpenes.VAPOUR_SHARE)));
+        }
+        return base;
     }
 
     /**

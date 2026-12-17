@@ -1,5 +1,8 @@
 package com.warlonmhite.hempdustry.fabric.client;
 
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.platform.client.ClientRegistration;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -89,7 +92,18 @@ public final class FabricClientRegistration implements ClientRegistration {
     }
 
     @Override
+    public <T extends TooltipComponent> void tooltipComponent(Class<T> type,
+                                                              Function<? super T, ? extends ClientTooltipComponent> factory) {
+        TooltipComponentCallback.EVENT.register(data -> type.isInstance(data) ? factory.apply(type.cast(data)) : null);
+    }
+
+    @Override
     public void onJoinWorld(Runnable listener) {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> listener.run());
+    }
+
+    @Override
+    public void onLeaveWorld(Runnable listener) {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> listener.run());
     }
 }

@@ -1,10 +1,21 @@
 package com.warlonmhite.hempdustry.test;
 
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.ModCrops;
+import com.warlonmhite.hempdustry.block.custom.BeldiaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.CrimsonWeedCropBlock;
+import com.warlonmhite.hempdustry.block.custom.EchoOgCropBlock;
+import com.warlonmhite.hempdustry.block.custom.MauiWowieCropBlock;
+import com.warlonmhite.hempdustry.block.custom.RuderalisCropBlock;
+import com.warlonmhite.hempdustry.block.custom.WarpedKushCropBlock;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
+import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
+import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.IndustrialHempCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.TriplePlantSegment;
 import net.minecraft.core.BlockPos;
@@ -40,10 +51,22 @@ import java.util.List;
 public final class RawWritesGameTest {
     private static final BlockPos SOIL = new BlockPos(1, 1, 1);
     private static final BlockPos CROP = SOIL.above();
-    /** The tallest plant is three blocks; one more is checked to be empty. */
-    private static final int COLUMN = 4;
+    /** The tallest plant is five blocks; one more is checked to be empty. */
+    private static final int COLUMN = 6;
 
+    /** The field crops, which stand in farmland and in a Grow Pot. */
     private static final List<Block> CROPS = List.of(ModBlocks.INDICA_CROP, ModBlocks.SATIVA_CROP);
+    /**
+     * Every tall crop of the mod, each on the ground it grows in: the two- and three-tall bodies and five-tall Ender
+     * Haze, standing or hanging (Crimson Weed), on land or under water (Maui Wowie). Only Ruderalis is left out: a
+     * plain one-block crop, whose raw write is its own growth (see {@link #aRawReplantStartsANewRuderalis}).
+     */
+    private static final List<Block> TALL = ModCrops.ALL.stream().map(ModCrops.Crop::crop)
+            .filter(crop -> crop instanceof IndicaCropBlock || crop instanceof SativaCropBlock
+                    || crop instanceof EnderHazeCropBlock)
+            .toList();
+    /** Where a hanging plant's root hangs from: under the ceiling it holds on to, as high as the test's room allows. */
+    private static final BlockPos HANGING_ROOT = new BlockPos(1, 6, 1);
 
     /** A random whose every roll misses, so no step of ours can stress the plant by chance. */
     private static final RandomSource MISS = new SingleThreadedRandomSource(0L) {
@@ -55,11 +78,12 @@ public final class RawWritesGameTest {
 
     /** A growth soil or a bee from another mod: one stage up, raw, on a plant that has been worked. */
     public static void aRawGrowthStepKeepsWhatThePlantWentThrough(GameTestHelper context) {
-        for (Block crop : CROPS) {
-            ground(context, wetFarmland());
-            place(context, crop, root(crop, 3, GrowLight.STRESSED, true, false, false));
-            raw(context, crop, CROP, 4);
-            expect(context, crop, root(crop, 4, GrowLight.STRESSED, true, false, false),
+        Sweep.atLeast(context, "tall crops held to the raw writes", TALL.size(), 12);
+        for (Block crop : TALL) {
+            ground(context, crop, field(crop));
+            place(context, crop, root(crop, 3, worked(crop), true, false, false));
+            raw(context, crop, seg(crop, 0), 4);
+            expect(context, crop, root(crop, 4, worked(crop), true, false, false),
                     "grown one stage raw from a trimmed, stressed age 3");
         }
         context.succeed();
@@ -104,9 +128,9 @@ public final class RawWritesGameTest {
         for (Block crop : CROPS) {
             String name = name(crop);
             ground(context, fedPot);
-            place(context, crop, root(crop, 3, GrowLight.STRESSED, true, false, false));
+            place(context, crop, root(crop, 3, worked(crop), true, false, false));
             raw(context, crop, CROP, IndicaCropBlock.MAX_AGE);
-            expect(context, crop, root(crop, IndicaCropBlock.MAX_AGE, GrowLight.STRESSED, true, false, false),
+            expect(context, crop, root(crop, IndicaCropBlock.MAX_AGE, worked(crop), true, false, false),
                     "ripened raw from a trimmed, stressed age 3 in a Grow Pot");
             BlockState pot = context.getBlockState(SOIL);
             context.assertTrue(pot.getValue(GrowPotBlock.FERTILITY) == 2 && !pot.getValue(GrowPotBlock.WATERED),
@@ -117,8 +141,9 @@ public final class RawWritesGameTest {
             place(context, crop, root(crop, 1, GrowLight.NATURAL, false, false, false));
             context.setBlock(CROP.above(), Blocks.STONE);
             raw(context, crop, CROP, IndicaCropBlock.MAX_AGE);
-            BlockState boxed = context.getBlockState(CROP);
-            context.assertTrue(boxed == root(crop, 3, GrowLight.NATURAL, false, false, false),
+            BlockState stalk = root(crop, 3, GrowLight.NATURAL, false, false, false);
+            BlockState boxed = withMildewOf(context.getBlockState(CROP), stalk);
+            context.assertTrue(boxed == stalk,
                     name + " ripened raw under a block of stone came out " + boxed + ", not an age-3 stalk");
             context.assertTrue(context.getBlockState(CROP.above()).is(Blocks.STONE), name + " grew through stone");
         }
@@ -127,10 +152,10 @@ public final class RawWritesGameTest {
 
     /** A harvester that replants: the root goes back to a seedling, so the rest of the plant has to go with it. */
     public static void aRawReplantStartsANewPlant(GameTestHelper context) {
-        for (Block crop : CROPS) {
-            ground(context, wetFarmland());
+        for (Block crop : TALL) {
+            ground(context, crop, field(crop));
             place(context, crop, root(crop, IndicaCropBlock.MAX_AGE, GrowLight.GROW_LAMP, true, true, true));
-            raw(context, crop, CROP, 0);
+            raw(context, crop, seg(crop, 0), 0);
             // A new plant: none of the old one's trims, rub or light, and nothing standing above it.
             expect(context, crop, ((CropBlock) crop).getStateForAge(0), "replanted raw from a worked, ripe plant");
         }
@@ -139,17 +164,49 @@ public final class RawWritesGameTest {
 
     /** A harvester or a scythe that takes a ripe top for a crop of its own and replants it. */
     public static void aRawWriteAboveTheRootLeavesThePlantWhole(GameTestHelper context) {
-        for (Block crop : CROPS) {
+        for (Block crop : TALL) {
             BlockState ripe = root(crop, IndicaCropBlock.MAX_AGE, GrowLight.GROW_LAMP, true, true, false);
             int height = wholePlant(crop, ripe).size();
             for (int up = 1; up < height; up++) {
-                ground(context, wetFarmland());
+                ground(context, crop, field(crop));
                 place(context, crop, ripe);
-                raw(context, crop, CROP.above(up), 0);
+                raw(context, crop, seg(crop, up), 0);
                 expect(context, crop, ripe, "replanted raw " + up + " block(s) above its root");
             }
         }
         context.succeed();
+    }
+
+    /**
+     * The raw write above the root leaves no record behind it: the game makes a block entity from the root's state
+     * it was handed, after the crop has put the block back, and the crop takes it away again. Only the root keeps
+     * one. One crop after another, a few ticks apart, since the record goes on the server's next turn.
+     */
+    public static void aRawWriteAboveTheRootLeavesNoRecordThere(GameTestHelper context) {
+        checkNoStrayRecord(context, 0);
+    }
+
+    private static void checkNoStrayRecord(GameTestHelper context, int index) {
+        if (index == TALL.size()) {
+            context.succeed();
+            return;
+        }
+        Block crop = TALL.get(index);
+        BlockState ripe = root(crop, IndicaCropBlock.MAX_AGE, GrowLight.NATURAL, false, false, false);
+        int height = wholePlant(crop, ripe).size();
+        ground(context, crop, field(crop));
+        place(context, crop, ripe);
+        raw(context, crop, seg(crop, 1), 0);
+        context.runAfterDelay(6, () -> {
+            context.assertTrue(context.getLevel().getBlockEntity(context.absolutePos(seg(crop, 0))) != null,
+                    name(crop) + "'s root lost its record: it is " + context.getBlockState(seg(crop, 0)));
+            for (int up = 1; up < height; up++) {
+                var stray = context.getLevel().getBlockEntity(context.absolutePos(seg(crop, up)));
+                context.assertTrue(stray == null, name(crop) + ", written raw above its root, keeps a "
+                        + stray + " " + up + " block(s) above it");
+            }
+            checkNoStrayRecord(context, index + 1);
+        });
     }
 
     /**
@@ -158,10 +215,10 @@ public final class RawWritesGameTest {
      * may move its harvest.
      */
     public static void aReplantingAgeWrittenOnTheRootStartsANewPlant(GameTestHelper context) {
-        for (Block crop : CROPS) {
-            ground(context, wetFarmland());
+        for (Block crop : TALL) {
+            ground(context, crop, field(crop));
             place(context, crop, root(crop, IndicaCropBlock.MAX_AGE, GrowLight.GROW_LAMP, true, true, true));
-            BlockPos at = context.absolutePos(CROP);
+            BlockPos at = context.absolutePos(seg(crop, 0));
             ServerLevel world = context.getLevel();
             world.setBlockAndUpdate(at, world.getBlockState(at).setValue(BlockStateProperties.AGE_7, 0));
             expect(context, crop, root(crop, 0, GrowLight.GROW_LAMP, false, false, false),
@@ -171,18 +228,45 @@ public final class RawWritesGameTest {
     }
 
     /**
+     * The same click on a mildewed or sulfured root: the seedling it leaves is a new plant, clean, as one broken
+     * and planted again would be. Kept, a field under a click harvest would never be rid of mildew.
+     */
+    public static void aReplantingAgeWrittenOnTheRootLeavesNoMildew(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        int seen = 0;
+        for (Block crop : TALL) {
+            if (!crop.defaultBlockState().hasProperty(Mildew.PROPERTY)) {
+                continue;
+            }
+            for (Mildew was : List.of(Mildew.MILDEWED, Mildew.SULFURED)) {
+                seen++;
+                ground(context, crop, field(crop));
+                place(context, crop, root(crop, IndicaCropBlock.MAX_AGE, GrowLight.NATURAL, false, false, false)
+                        .setValue(Mildew.PROPERTY, was));
+                BlockPos at = context.absolutePos(seg(crop, 0));
+                world.setBlockAndUpdate(at, world.getBlockState(at).setValue(BlockStateProperties.AGE_7, 0));
+                Mildew now = context.getBlockState(seg(crop, 0)).getValue(Mildew.PROPERTY);
+                context.assertTrue(now == Mildew.CLEAN, name(crop) + " " + was.getSerializedName()
+                        + ", set back to age 0 on its root, is still " + now.getSerializedName());
+            }
+        }
+        Sweep.atLeast(context, "mildewed replants", seen, 4);
+        context.succeed();
+    }
+
+    /**
      * A right-click harvest that replants a ripe crop by setting its age back on the block clicked, keeping
      * every other property. On a block above the root that pays nothing, since the plant's loot is the root's,
      * and must not leave a seedling segment inside a ripe plant.
      */
     public static void aReplantingAgeWrittenAboveTheRootLeavesThePlantWhole(GameTestHelper context) {
-        for (Block crop : CROPS) {
+        for (Block crop : TALL) {
             BlockState ripe = root(crop, IndicaCropBlock.MAX_AGE, GrowLight.GROW_LAMP, true, true, false);
             int height = wholePlant(crop, ripe).size();
             for (int up = 1; up < height; up++) {
-                ground(context, wetFarmland());
+                ground(context, crop, field(crop));
                 place(context, crop, ripe);
-                BlockPos at = context.absolutePos(CROP.above(up));
+                BlockPos at = context.absolutePos(seg(crop, up));
                 ServerLevel world = context.getLevel();
                 world.setBlockAndUpdate(at, world.getBlockState(at).setValue(BlockStateProperties.AGE_7, 0));
                 expect(context, crop, ripe, "set back to age 0 " + up + " block(s) above its root");
@@ -198,22 +282,22 @@ public final class RawWritesGameTest {
      */
     public static void aRaisedAgeWrittenAboveTheRootGrowsThePlantFromItsRoot(GameTestHelper context) {
         ServerLevel world = context.getLevel();
-        for (Block crop : CROPS) {
+        for (Block crop : TALL) {
             for (int age : tallAges(crop)) {
-                BlockState start = root(crop, age, GrowLight.STRESSED, true, false, false);
+                BlockState start = root(crop, age, worked(crop), true, false, false);
                 int height = wholePlant(crop, start).size();
                 for (int up = 1; up < height; up++) {
                     for (boolean raw : new boolean[]{true, false}) {
-                        ground(context, wetFarmland());
+                        ground(context, crop, field(crop));
                         place(context, crop, start);
                         if (raw) {
-                            raw(context, crop, CROP.above(up), IndicaCropBlock.MAX_AGE);
+                            raw(context, crop, seg(crop, up), IndicaCropBlock.MAX_AGE);
                         } else {
-                            BlockPos at = context.absolutePos(CROP.above(up));
+                            BlockPos at = context.absolutePos(seg(crop, up));
                             world.setBlockAndUpdate(at, world.getBlockState(at)
                                     .setValue(BlockStateProperties.AGE_7, IndicaCropBlock.MAX_AGE));
                         }
-                        expect(context, crop, root(crop, IndicaCropBlock.MAX_AGE, GrowLight.STRESSED, true, false, false),
+                        expect(context, crop, root(crop, IndicaCropBlock.MAX_AGE, worked(crop), true, false, false),
                                 (raw ? "ripened raw " : "set to ripe ") + up + " block(s) above the root of a trimmed,"
                                         + " stressed age " + age);
                     }
@@ -229,34 +313,82 @@ public final class RawWritesGameTest {
      */
     public static void boneMealOnAnyBlockGrowsThePlantFromItsRoot(GameTestHelper context) {
         ServerPlayer player = Players.survival(context);
-        for (Block crop : CROPS) {
+        int seen = 0;
+        // Beldía takes bone meal only with water in reach, which a bed of ours always counts as.
+        BlockState wateredPot = ModBlocks.GROW_POT.defaultBlockState().setValue(GrowPotBlock.WATERED, true);
+        for (Block crop : TALL) {
+            boolean takes = true;
             for (int age : tallAges(crop)) {
                 BlockState start = root(crop, age, GrowLight.NATURAL, false, false, false);
                 int height = wholePlant(crop, start).size();
-                for (int up = 1; up < height; up++) {
-                    ground(context, wetFarmland());
+                for (int up = 1; up < height && takes; up++) {
+                    ground(context, crop, crop instanceof BeldiaCropBlock ? wateredPot : field(crop));
                     place(context, crop, start);
+                    expect(context, crop, start, "set down at age " + age + " for bone meal");
+                    // The crops that take no bone meal at any age (the Nether's two, Echo OG) have nothing to grow by it.
+                    takes = ((BonemealableBlock) crop).isValidBonemealTarget(context.getLevel(),
+                            context.absolutePos(seg(crop, 0)), context.getBlockState(seg(crop, 0)));
+                    if (!takes) {
+                        break;
+                    }
                     ItemStack meal = new ItemStack(Items.BONE_MEAL, 16);
                     int clicks = 0;
                     String where = name(crop) + " at age " + age + " clicked " + up + " block(s) above its root";
-                    while (context.getBlockState(CROP).getValue(BlockStateProperties.AGE_7) == age && clicks < 12) {
-                        Players.clickLikeAClient(context, player, CROP.above(up), meal);
+                    while (context.getBlockState(seg(crop, 0)).is(crop)
+                            && context.getBlockState(seg(crop, 0)).getValue(BlockStateProperties.AGE_7) == age && clicks < 12) {
+                        Players.clickLikeAClient(context, player, seg(crop, up), meal);
                         clicks++;
+                        context.assertTrue(context.getBlockState(seg(crop, 0)).is(crop), where + ": the plant is gone after "
+                                + clicks + " click(s), its root is " + context.getBlockState(seg(crop, 0)));
                         context.assertTrue(meal.getCount() == 16 - clicks, where + ": " + (16 - meal.getCount())
                                 + " bone meal spent in " + clicks + " click(s)");
-                        expect(context, crop, context.getBlockState(CROP), "with bone meal, " + where);
+                        expect(context, crop, context.getBlockState(seg(crop, 0)), "with bone meal, " + where);
                     }
-                    int grown = context.getBlockState(CROP).getValue(BlockStateProperties.AGE_7);
+                    int grown = context.getBlockState(seg(crop, 0)).getValue(BlockStateProperties.AGE_7);
                     context.assertTrue(grown == age + 1, where + ": the plant is at age " + grown + " after "
                             + clicks + " click(s), not one stage up");
                 }
             }
+            seen += takes ? 1 : 0;
         }
+        Sweep.atLeast(context, "tall crops that take bone meal", seen, 9);
+        context.succeed();
+    }
+
+    /**
+     * Ruderalis is a plain one-block crop, so a raw write of an age is its own growth step. A replanting one, age 0
+     * on a ripe plant, is a new plant: its record starts afresh, as one planted by hand.
+     */
+    public static void aRawReplantStartsANewRuderalis(GameTestHelper context) {
+        Block crop = ModBlocks.RUDERALIS_CROP;
+        ground(context, crop, field(crop));
+        context.setBlock(seg(crop, 0), ((CropBlock) crop).getStateForAge(RuderalisCropBlock.MAX_AGE));
+        PlantRecordBlockEntity record = (PlantRecordBlockEntity) context.getLevel().getBlockEntity(
+                context.absolutePos(seg(crop, 0)));
+        record.setWorkingTray(true);
+        record.setSawNight(true);
+        raw(context, crop, seg(crop, 0), 0);
+        expect(context, crop, ((CropBlock) crop).getStateForAge(0), "replanted raw from a ripe plant");
+        PlantRecordBlockEntity after = (PlantRecordBlockEntity) context.getLevel().getBlockEntity(
+                context.absolutePos(seg(crop, 0)));
+        context.assertTrue(after != null && !after.workingTray() && !after.sawNight(),
+                "Ruderalis, replanted raw, kept the old plant's record");
         context.succeed();
     }
 
     /** The ages a crop is two tall and, for the sativa, three tall at: every shape a block above the root has. */
     private static int[] tallAges(Block crop) {
+        if (crop instanceof EnderHazeCropBlock) {
+            int[] ages = new int[EnderHazeCropBlock.HEIGHT - 1];
+            for (int height = 2; height <= EnderHazeCropBlock.HEIGHT; height++) {
+                int age = 0;
+                while (EnderHazeCropBlock.heightFor(age) < height) {
+                    age++;
+                }
+                ages[height - 2] = age;
+            }
+            return ages;
+        }
         return crop instanceof SativaCropBlock
                 ? new int[]{SativaCropBlock.TWO_TALL_AGE, SativaCropBlock.THREE_TALL_AGE}
                 : new int[]{IndicaCropBlock.DOUBLE_BLOCK_AGE};
@@ -293,6 +425,61 @@ public final class RawWritesGameTest {
         return BuiltInRegistries.BLOCK.getKey(crop).getPath();
     }
 
+    /**
+     * The ground {@code crop} grows in, outside a bed of ours (a ceiling for a hanging one): end stone for Ender Haze,
+     * sand for Beldía and Maui Wowie, warped nylium and nether wart block for the Nether's, sculk for Echo OG, podzol
+     * for Ruderalis, wet farmland for the rest.
+     */
+    private static BlockState field(Block crop) {
+        if (crop instanceof EnderHazeCropBlock) {
+            return Blocks.END_STONE.defaultBlockState();
+        }
+        if (crop instanceof BeldiaCropBlock || crop instanceof MauiWowieCropBlock) {
+            return Blocks.SAND.defaultBlockState();
+        }
+        if (crop instanceof WarpedKushCropBlock) {
+            return Blocks.WARPED_NYLIUM.defaultBlockState();
+        }
+        if (crop instanceof CrimsonWeedCropBlock) {
+            return Blocks.NETHER_WART_BLOCK.defaultBlockState();
+        }
+        if (crop instanceof EchoOgCropBlock) {
+            return Blocks.SCULK.defaultBlockState();
+        }
+        if (crop instanceof RuderalisCropBlock) {
+            return Blocks.PODZOL.defaultBlockState();
+        }
+        return wetFarmland();
+    }
+
+    /**
+     * The light record a worked plant of {@code crop} keeps through a step with nothing overhead: stressed, which no
+     * step takes back, or natural for Industrial Hemp, which is never stressed.
+     */
+    private static GrowLight worked(Block crop) {
+        return crop instanceof IndustrialHempCropBlock ? GrowLight.NATURAL : GrowLight.STRESSED;
+    }
+
+    /** Whether {@code crop} hangs from its root down (Crimson Weed), rather than standing on it. */
+    private static boolean hangs(Block crop) {
+        return crop instanceof CrimsonWeedCropBlock;
+    }
+
+    /** The {@code i}th block of {@code crop}'s plant from its root: up for a standing plant, down for a hanging one. */
+    private static BlockPos seg(Block crop, int i) {
+        return hangs(crop) ? HANGING_ROOT.below(i) : CROP.above(i);
+    }
+
+    /** The block {@code crop}'s root holds on to: the soil under it, or the ceiling over a hanging one. */
+    private static BlockPos anchor(Block crop) {
+        return hangs(crop) ? HANGING_ROOT.above() : SOIL;
+    }
+
+    /** What stands where {@code crop}'s plant is not: open water round Maui Wowie, air round the rest. */
+    private static BlockState emptyFor(Block crop) {
+        return crop instanceof MauiWowieCropBlock ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+    }
+
     private static BlockState wetFarmland() {
         return Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE);
     }
@@ -303,16 +490,43 @@ public final class RawWritesGameTest {
      * breaks in the dark; beside it, not over it, it is no light the plant's record counts.
      */
     private static void ground(GameTestHelper context, BlockState soil) {
-        for (int up = COLUMN - 1; up >= 0; up--) {
-            context.setBlock(CROP.above(up), Blocks.AIR);
+        ground(context, ModBlocks.INDICA_CROP, soil);
+    }
+
+    /**
+     * {@link #ground} for {@code crop}: its column emptied from the far end, its soil or ceiling laid. Maui Wowie's
+     * column is open water inside a glass well, for it grows only into water; Echo OG gets no glowstone, since it
+     * needs no light to stand and light is what stresses it.
+     */
+    private static void ground(GameTestHelper context, Block crop, BlockState soil) {
+        for (int i = COLUMN - 1; i >= 0; i--) {
+            context.setBlock(seg(crop, i), Blocks.AIR);
         }
-        context.setBlock(SOIL, soil);
-        context.setBlock(CROP.east(), Blocks.GLOWSTONE);
+        for (BlockPos side : List.of(CROP.east(), CROP.west(), CROP.north(), CROP.south())) {
+            for (int up = 0; up < COLUMN; up++) {
+                context.setBlock(side.above(up), Blocks.AIR);
+            }
+        }
+        context.setBlock(anchor(crop), soil);
+        // Under the soil, stone: sand (Beldía's, Maui Wowie's) left over air falls two ticks later, and the plant with it.
+        if (!hangs(crop)) {
+            context.setBlock(anchor(crop).below(), Blocks.STONE);
+        }
+        if (crop instanceof MauiWowieCropBlock) {
+            for (int up = 0; up < COLUMN; up++) {
+                for (BlockPos side : List.of(CROP.east(), CROP.west(), CROP.north(), CROP.south())) {
+                    context.setBlock(side.above(up), Blocks.GLASS);
+                }
+                context.setBlock(seg(crop, up), Blocks.WATER);
+            }
+        } else if (!(crop instanceof EchoOgCropBlock)) {
+            context.setBlock(seg(crop, 0).east(), Blocks.GLOWSTONE);
+        }
     }
 
     private static BlockState root(Block crop, int age, GrowLight light, boolean early, boolean late, boolean rubbed) {
         return Defoliation.unworked(crop.defaultBlockState()).setValue(BlockStateProperties.AGE_7, age)
-                .setValue(GrowLight.PROPERTY, light).setValue(Defoliation.TRIMMED_EARLY, early)
+                .trySetValue(GrowLight.PROPERTY, light).setValue(Defoliation.TRIMMED_EARLY, early)
                 .setValue(Defoliation.TRIMMED_LATE, late).setValue(Defoliation.RUBBED, rubbed);
     }
 
@@ -322,10 +536,16 @@ public final class RawWritesGameTest {
      */
     private static List<BlockState> wholePlant(Block crop, BlockState root) {
         int age = root.getValue(BlockStateProperties.AGE_7);
-        BlockState segment = crop.defaultBlockState().setValue(BlockStateProperties.AGE_7, age)
-                .setValue(GrowLight.PROPERTY, root.getValue(GrowLight.PROPERTY));
+        BlockState segment = crop.defaultBlockState().setValue(BlockStateProperties.AGE_7, age);
+        if (root.hasProperty(GrowLight.PROPERTY)) {
+            segment = segment.setValue(GrowLight.PROPERTY, root.getValue(GrowLight.PROPERTY));
+        }
         List<BlockState> blocks = new ArrayList<>(List.of(root));
-        if (crop instanceof SativaCropBlock) {
+        if (crop instanceof EnderHazeCropBlock) {
+            for (int up = 1; up < EnderHazeCropBlock.heightFor(age); up++) {
+                blocks.add(segment.setValue(EnderHazeCropBlock.SEGMENT, up));
+            }
+        } else if (crop instanceof SativaCropBlock) {
             if (age >= SativaCropBlock.THREE_TALL_AGE) {
                 blocks.add(segment.setValue(SativaCropBlock.SEGMENT, TriplePlantSegment.MIDDLE));
             }
@@ -333,7 +553,8 @@ public final class RawWritesGameTest {
                 blocks.add(segment.setValue(SativaCropBlock.SEGMENT, TriplePlantSegment.UPPER));
             }
         } else if (age >= IndicaCropBlock.DOUBLE_BLOCK_AGE) {
-            blocks.add(segment.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER));
+            blocks.add(segment.setValue(IndicaCropBlock.HALF, root.getValue(IndicaCropBlock.HALF) == DoubleBlockHalf.UPPER
+                    ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER));
         }
         return blocks;
     }
@@ -341,7 +562,7 @@ public final class RawWritesGameTest {
     private static void place(GameTestHelper context, Block crop, BlockState root) {
         List<BlockState> blocks = wholePlant(crop, root);
         for (int up = 0; up < blocks.size(); up++) {
-            context.setBlock(CROP.above(up), blocks.get(up));
+            context.setBlock(seg(crop, up), blocks.get(up));
         }
     }
 
@@ -353,10 +574,20 @@ public final class RawWritesGameTest {
     private static void expect(GameTestHelper context, Block crop, BlockState root, String what) {
         List<BlockState> blocks = wholePlant(crop, root);
         for (int up = 0; up < COLUMN; up++) {
-            BlockState want = up < blocks.size() ? blocks.get(up) : Blocks.AIR.defaultBlockState();
-            BlockState got = context.getBlockState(CROP.above(up));
-            context.assertTrue(got == want, name(crop) + " " + what + ": block " + up + " above the soil is " + got
+            BlockState want = up < blocks.size() ? blocks.get(up) : emptyFor(crop);
+            BlockState got = withMildewOf(context.getBlockState(seg(crop, up)), want);
+            context.assertTrue(got == want, name(crop) + " " + what + ": block " + up + " from the root is " + got
                     + ", expected " + want);
         }
+    }
+
+    /**
+     * {@code got} with {@code want}'s mildew value. A growth step of the plant's own may catch powdery mildew under
+     * the test's barrier roof, as any roofed plant may; that roll is the mildew tests' to hold, not these.
+     */
+    private static BlockState withMildewOf(BlockState got, BlockState want) {
+        return got.hasProperty(Mildew.PROPERTY) && want.hasProperty(Mildew.PROPERTY)
+                ? got.setValue(Mildew.PROPERTY, want.getValue(Mildew.PROPERTY))
+                : got;
     }
 }

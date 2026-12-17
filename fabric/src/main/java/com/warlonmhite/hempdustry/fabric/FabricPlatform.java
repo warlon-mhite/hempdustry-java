@@ -1,20 +1,35 @@
 package com.warlonmhite.hempdustry.fabric;
 
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.fabric.compat.TravelersBackSlot;
+import com.warlonmhite.hempdustry.fabric.compat.TrinketsSlots;
+import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.packs.repository.KnownPack;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 public final class FabricPlatform implements Platform {
     @Override
     public Path configDir() {
         return FabricLoader.getInstance().getConfigDir();
+    }
+
+    @Override
+    public boolean isModLoaded(String id) {
+        return FabricLoader.getInstance().isModLoaded(id);
     }
 
     @Override
@@ -36,6 +51,11 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public boolean disguisedFrom(Player player, EnderMan enderman) {
+        return !LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player);
+    }
+
+    @Override
     public boolean canCropGrow(Level level, BlockPos pos, BlockState state, boolean roll) {
         return roll;
     }
@@ -43,6 +63,32 @@ public final class FabricPlatform implements Platform {
     @Override
     public void cropGrew(Level level, BlockPos pos, BlockState before) {
     }
+
+    @Override
+    public Biome.ClimateSettings climateOf(Biome biome) {
+        return biome.climateSettings;
+    }
+
+    @Override
+    public boolean isOwnPack(KnownPack pack) {
+        // Fabric API files every mod's pack under the namespace "vanilla" (not the game's own, "minecraft"), by the
+        // mod's id.
+        return pack.namespace().equals("vanilla") && pack.id().equals(Hempdustry.MOD_ID);
+    }
+
+    @Override
+    public void wornAccessories(Player player, Consumer<ItemStack> out) {
+        if (FabricLoader.getInstance().isModLoaded("trinkets")) {
+            TRINKETS.read(() -> TrinketsSlots.wornBy(player, out));
+        }
+        if (FabricLoader.getInstance().isModLoaded("travelersbackpack")) {
+            TRAVELERS_SLOT.read(() -> TravelersBackSlot.wornBy(player, out));
+        }
+    }
+
+    // Each compiled against one build of its mod: another build that lacks what they call is left off (ModReader).
+    private static final ModReader TRINKETS = new ModReader("Trinkets");
+    private static final ModReader TRAVELERS_SLOT = new ModReader("Traveler's Backpack");
 
     /** Never made: a crop only for the right to call vanilla's protected growth odds. */
     private static final class VanillaCrop extends CropBlock {

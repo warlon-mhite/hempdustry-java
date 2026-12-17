@@ -1,0 +1,54 @@
+{
+  "parent": "hempdustry:item/stash_jar_empty",
+  "textures": {
+    "gift": "hempdustry:item/stash_jar_gift"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8.12
+      ],
+      "to": [
+        16,
+        16,
+        8.12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#gift"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.99
+      ],
+      "to": [
+        16,
+        16,
+        7.99
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#gift"
+        }
+      }
+    }
+  ]
+}

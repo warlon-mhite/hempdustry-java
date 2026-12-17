@@ -1,7 +1,11 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -129,7 +134,8 @@ public class HashishBarBlock extends Block {
         // CUTS spelled out even though an IntegerProperty has no BooleanProperty's first-value trap
         // (left out of the default state, a boolean comes back true): writing it means the next
         // person does not have to go and check.
-        registerDefaultState(defaultBlockState().setValue(CUTS, 0).setValue(FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(CUTS, 0).setValue(FACING, Direction.NORTH)
+                .setValue(ChemotypeBlocks.CHEMOTYPE, Chemotype.THC_DOMINANT).setValue(TierBlocks.TIER, BudTier.DANK));
     }
 
     @Override
@@ -139,7 +145,8 @@ public class HashishBarBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CUTS, FACING);
+        // The tier of its nine pieces, as the chemotype: a bar is pressed from one batch.
+        builder.add(CUTS, FACING, ChemotypeBlocks.CHEMOTYPE, TierBlocks.TIER);
     }
 
     /**
@@ -159,6 +166,16 @@ public class HashishBarBlock extends Block {
      * <p>Nothing else moves. The models and the {@link #shape} switch already key off {@code FACING}
      * with the same convention, so this is one expression and no new state.
      */
+    /**
+     * A creative pick-block hands back a bar of the chemotype and tier this one is. A cut bar picks as a whole
+     * one, as vanilla's cake does.
+     */
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return TierBlocks.stampBlockItem(ChemotypeBlocks.stampBlockItem(super.getCloneItemStack(level, pos, state, includeData),
+                ChemotypeBlocks.of(state)), TierBlocks.of(state));
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getCounterClockWise());
@@ -227,7 +244,9 @@ public class HashishBarBlock extends Block {
         }
         int cuts = state.getValue(CUTS);
         if (world instanceof ServerLevel serverWorld) {
-            popResourceFromFace(serverWorld, pos, Direction.UP, new ItemStack(piece(), YIELD[cuts]));
+            popResourceFromFace(serverWorld, pos, Direction.UP,
+                    Tiers.stamp(Chemotypes.stamp(new ItemStack(piece(), YIELD[cuts]), ChemotypeBlocks.of(state)),
+                            TierBlocks.of(state)));
             // The blade is the whole cost of a cut: nothing else is spent, and the bar itself is
             // what shrinks. Same slot dance as Defoliation.tryCut.
             stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);

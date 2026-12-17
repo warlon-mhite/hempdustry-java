@@ -1,0 +1,41 @@
+{
+  "type": "hempdustry:stamped_shapeless",
+  "category": "misc",
+  "group": "moon_rock",
+  "ingredients": [
+    "hempdustry:cherry_wine_buds",
+    "hempdustry:cherry_wine_buds",
+    "hempdustry:cherry_wine_buds",
+    "hempdustry:rosin",
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ],
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ],
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ]
+  ],
+  "result": {
+    "components": {
+      "hempdustry:smoke_contents": {
+        "entries": [
+          {
+            "count": 3,
+            "strain": "hempdustry:cherry_wine"
+          },
+          {
+            "count": 1,
+            "strain": "hempdustry:hashish"
+          }
+        ]
+      }
+    },
+    "count": 3,
+    "id": "hempdustry:moon_rock"
+  }
+}

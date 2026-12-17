@@ -4,12 +4,17 @@ import com.mojang.serialization.Codec;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
+import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
+import com.warlonmhite.hempdustry.strain.ResinStep;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Custom data components.
@@ -73,9 +78,81 @@ public class ModComponents {
     public static final DataComponentType<Integer> STRENGTH = register("strength",
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /**
+     * Cannabutter's CBD sum, beside {@link #STRENGTH}, which is its THC sum: one per CBD-dominant
+     * hemp, half per balanced one, capped like strength. Absent is 0, every butter 2.1 made. Edibles
+     * carry the tier it reads as in {@link #CBD_POTENCY}, as they carry strength's in {@link #POTENCY}.
+     */
+    public static final DataComponentType<Integer> CBD_STRENGTH = register("cbd_strength",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** An edible's CBD tier, 1–4, read off its butter's {@link #CBD_STRENGTH}. Absent: no CBD. */
+    public static final DataComponentType<Integer> CBD_POTENCY = register("cbd_potency",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** How well the batch was made — patience plus ingredient prep. */
     public static final DataComponentType<Quality> QUALITY = register("quality",
             builder -> builder.persistent(Quality.CODEC).networkSynchronized(Quality.PACKET_CODEC));
+
+    /**
+     * What a piece of shared hemp matter carries from its plant: THC-dominant, balanced, CBD-dominant
+     * and the two that make neither. Absent reads THC-dominant, everything 2.1 made, and that value is
+     * never written ({@link com.warlonmhite.hempdustry.strain.internal.Chemotypes#stamp}). Leaves, schwag, decarboxylated and scorched hemp and the
+     * whole hash family carry it, because the matter is the same item whatever plant it came from; a
+     * bud and a seed never do, their strain is their chemotype. The stamped items, butter and the
+     * edibles carry THC-dominant on their prototype (see {@link #putDefaulted}); a bud and a seed don't.
+     */
+    public static final DataComponentType<Chemotype> CHEMOTYPE = register("chemotype",
+            builder -> builder.persistent(Chemotype.CODEC).networkSynchronized(Chemotype.PACKET_CODEC));
+
+    /**
+     * The potency band of the plant a bud came from, or a leaf's mark ({@code high}, from a high or
+     * extra-high plant). Absent is mid, every bud and leaf 2.1 made; mid is never written, so a new mid
+     * bud stacks with an old one. Nothing after the oven carries it. Buds and the leaf carry mid on their
+     * prototype (see {@link #putDefaulted}). See {@link PotencyBand}.
+     */
+    public static final DataComponentType<PotencyBand> POTENCY_BAND = register("potency_band",
+            builder -> builder.persistent(PotencyBand.CODEC).networkSynchronized(PotencyBand.PACKET_CODEC));
+
+    /**
+     * The tier of the harvest a bud came from, or of the batch a piece of kief or hash was sifted in. Absent
+     * is Dank, every bud and piece of hash 2.1 made; Dank is never written, so a new Dank bud stacks with an
+     * old one. Buds and the tiered hash family carry Dank on their prototype (see {@link #putDefaulted});
+     * {@code minecraft:rarity} goes with it. See {@link BudTier}.
+     */
+    public static final DataComponentType<BudTier> BUD_TIER = register("bud_tier",
+            builder -> builder.persistent(BudTier.CODEC).networkSynchronized(BudTier.PACKET_CODEC));
+
+    /**
+     * The resin step of the plant a bud came from: how much more (or less) kief it sifts into. Absent is the step a
+     * bud sieved as before resin, average, or very rich for a bud in {@code #hempdustry:siftable/resinous}; that
+     * step is never written, so a new bud of it stacks with an old one. Nothing after the sieve carries it, and no
+     * prototype does. See {@link ResinStep}.
+     */
+    public static final DataComponentType<ResinStep> RESIN_STEP = register("resin_step",
+            builder -> builder.persistent(ResinStep.CODEC).networkSynchronized(ResinStep.PACKET_CODEC));
+
+    /** What a Stash Jar holds, on the item and in the placed block's entity. See {@link StashContents}. */
+    public static final DataComponentType<StashContents> STASH_CONTENTS = register("stash_contents",
+            builder -> builder.persistent(StashContents.CODEC).networkSynchronized(StashContents.STREAM_CODEC));
+
+    /**
+     * Puts {@code value} on {@code stack} so that a default never costs a slot.
+     *
+     * <p>An item that carries {@code absent} on its prototype ({@code Item.Properties#component}) gets
+     * a {@code set}: vanilla keeps a value equal to the prototype's out of the stack's patch, so the
+     * default writes nothing. A {@code remove} there would be wrong, as it writes a removal
+     * ({@code !hempdustry:chemotype}) that no plain stack has. An item without the prototype value
+     * gets the default removed and any other value set, as before the prototypes existed.
+     */
+    public static <T> ItemStack putDefaulted(ItemStack stack, DataComponentType<T> type, T value, T absent) {
+        if (value.equals(absent) && !stack.getPrototype().has(type)) {
+            stack.remove(type);
+        } else {
+            stack.set(type, value);
+        }
+        return stack;
+    }
 
     private static <T> DataComponentType<T> register(String id, UnaryOperator<DataComponentType.Builder<T>> builderOp) {
         return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,

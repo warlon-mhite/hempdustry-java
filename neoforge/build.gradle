@@ -84,6 +84,49 @@ dependencies {
 	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 	compileOnly "me.shedaniel:RoughlyEnoughItems-api-neoforge:${rei_version}"
 	compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
+	// The animation mods' APIs, for common's client/anim/compat (compile-only).
+	compileOnly "maven.modrinth:not-enough-animations:${nea_neoforge_version}"
+	compileOnly "maven.modrinth:entity-model-features:${emf_neoforge_version}"
+	compileOnly "maven.modrinth:entitytexturefeatures:${etf_neoforge_version}"
+	// The accessory slots a worn backpack is read from (compile-only), for neoforge/compat: Curios and Traveler's
+	// Backpack's own back slot.
+	compileOnly "maven.modrinth:curios:${curios_version}"
+	compileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}"
+	// ...and the worn-bag game test equips through them
+	gametestCompileOnly "maven.modrinth:curios:${curios_version}"
+	gametestCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}"
+	// The block-info overlays, for common's compat/jade and compat/wthit (compile-only).
+	compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
+	compileOnly "maven.modrinth:wthit:${wthit_neoforge_version}"
+
+	//   ./gradlew :neoforge:runClient -Pjade        # ...and Jade, to read a plant's grow climate under the crosshair
+	//   ./gradlew :neoforge:runClient -Pwthit       # ...or WTHIT (with Bad Packets, which it needs)
+	if (project.hasProperty("jade")) {
+		localRuntime "maven.modrinth:jade:${jade_neoforge_version}"
+	}
+	if (project.hasProperty("wthit")) {
+		localRuntime "maven.modrinth:wthit:${wthit_neoforge_version}"
+		localRuntime "maven.modrinth:badpackets:${badpackets_neoforge_version}"
+	}
+
+	//   ./gradlew :neoforge:runClient -Pbackpacks   # ...and Curios and the backpack mods
+	// The client only: each of them sends every player it sees a payload, and NeoForge throws on one sent to a game
+	// test's player, which has no connection to take it (99 tests failed so). Fabric's game tests take Trinkets
+	// Updated and Traveler's Backpack; the NeoForge slots are read in a client.
+	if (project.hasProperty("backpacks")) {
+		for (def mod : ["maven.modrinth:curios:${curios_version}",
+				"maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}",
+				"maven.modrinth:sophisticated-backpacks:${sophisticated_backpacks_version}",
+				"maven.modrinth:sophisticated-core:${sophisticated_core_version}"]) {
+			localRuntime mod
+		}
+	}
+
+	//   ./gradlew :neoforge:runClient -Psereneseasons  # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
+	if (project.hasProperty("sereneseasons")) {
+		localRuntime "maven.modrinth:serene-seasons:${sereneseasons_neoforge_version}"
+		localRuntime "maven.modrinth:glitchcore:${glitchcore_neoforge_version}"
+	}
 
 	//   ./gradlew :neoforge:runClient                  # JEI on the runtime (default)
 	//   ./gradlew :neoforge:runClient -Pviewer=rei     # REI instead
@@ -103,13 +146,30 @@ dependencies {
 def expectedGametestLog = [
 	// the first batch starts every test in one tick, and on a slower machine that tick runs long
 	~/Can't keep up! Is the server overloaded\?/,
+	// the tests that harvest in the End load it, and its dragon fight, finding no player there, says so
+	~/Skipping player strafe phase because no player was found/,
 	// a fresh checkout's first run: build/gametest holds no server files yet, and the server says so
 	~/Failed to load properties from file: server\.properties/,
 	~/Failed to load eula\.txt/,
 	// a_broken_config_is_left_alone feeds the loader four broken files on purpose
 	~/\[hempdustry\/\]: .*config\/hempdustry\.json/,
+	// a_broken_client_file_is_left_alone and the reload test do the same with a client file, in a folder of
+	// their own named hempdustry-client…
+	~/\[hempdustry\/\]: .*\/hempdustry-client[^\/]*\//,
+	// the climate test loads a fan file written when its width went to 8, read as 4 on purpose
+	~/\[hempdustry\/\]: Grow climate: a fan's (side|below|above) of 8 is past 4/,
 	// every_config_extreme_keeps_the_numbers_sane pushes every setting past its range
 	~/\[hempdustry\/\]: Config \S+ was (-?1000000000|-?1\.0E9|1\.0E-9), clamped to/,
+	// a_stash_read_from_data_holds_no_more_than_a_jar and every_count_read_from_data_is_bounded write stashes past
+	// the largest jar on purpose, and the codec cuts them down with this line
+	~/\[hempdustry\/\]: A Stash Jar was read with some of it left out/,
+	// an_infuser_read_from_a_save_holds_no_more_than_its_batch and every_count_read_from_data_is_bounded write
+	// batches past the tub's 24 on purpose, and the load cuts them down with this line
+	~/\[hempdustry\/\]: An Infuser was read with more hemp in its batch than it can hold/,
+	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
+	~/\[hempdustry\/\]: Config \S+ was NaN, not a number/,
+	// a_reader_of_another_build_is_left_off feeds a reader a missing method on purpose
+	~/\[hempdustry\/\]: This build of a test mod is not the one the mod knows/,
 ]
 def gametestLog = file('build/gametest/logs/latest.log')
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {

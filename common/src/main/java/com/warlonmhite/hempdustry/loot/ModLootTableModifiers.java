@@ -1,20 +1,23 @@
 package com.warlonmhite.hempdustry.loot;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.platform.Events;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.strain.Strain;
 import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -37,11 +40,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import com.warlonmhite.hempdustry.block.custom.BeldiaCropBlock;
-import java.util.Map;
-import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Runtime tweaks to vanilla loot tables.
@@ -67,6 +72,12 @@ import java.util.Set;
  * <p>And the mod's music discs in the two chests vanilla stocks its common discs in. Their creeper drop is
  * <em>not</em> here — that comes free from joining {@code #minecraft:creeper_drop_music_discs}
  * (see {@code ModItemTagProvider}), which the vanilla creeper table already rolls.
+ *
+ * <p>Each kind of addition has a switch of its own under {@code loot} in the config, all of them under
+ * {@code loot.enabled}: {@code grassSeeds}, {@code chestSeeds} (every seed stash in a chest, the shipwreck's fibre-crop
+ * seeds too), {@code chestBuds} (buds in the Ancient City, buried treasure and a bastion's treasure, schwag in a
+ * shipwreck), {@code archaeologySeeds} (brushing and a sniffer's dig), {@code barterSeeds}, {@code shipwreckFiber},
+ * {@code fisherBait}, {@code fishingJunk} and {@code discs}. See {@link #modify}.
  */
 public class ModLootTableModifiers {
 
@@ -154,6 +165,122 @@ public class ModLootTableModifiers {
             BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY);
 
     /**
+     * Chance a shipwreck's supply chest holds Industrial Hemp seed — the crop the rope and the sails
+     * came from. Its own roll, beside the strain seed pool rather than in it, so a wreck's odds of a
+     * smoking strain do not thin out. Pitched below that pool's 30%: Ditchweed is the main source.
+     */
+    private static final float SHIPWRECK_INDUSTRIAL_SEED_CHANCE = 0.25f;
+
+    /**
+     * Chance a shipwreck's supply chest holds a seed or two of Dud Weed, the sport of the fibre crop
+     * beside it in the stores: seed hemp is a ship's food and bird seed, and a plant with nothing to
+     * smoke is the one a cargo of it would be. Its own roll, as Industrial Hemp's is, and less than half
+     * as likely, so the farm stays the main way to it.
+     */
+    private static final float SHIPWRECK_DUD_WEED_SEED_CHANCE = 0.10f;
+
+    /**
+     * Chance a bastion's treasure chest keeps a few Nether buds beside its gold. The piglins' grave
+     * goods: a 2,700-year-old grave in western China held nearly two pounds of female flower beside a
+     * warrior's bow, and the oldest braziers of burnt cannabis were in a cemetery. Placement is the
+     * whole story -- vanilla never explains piglins.
+     */
+    private static final float BASTION_TREASURE_BUD_CHANCE = 0.5f;
+
+    /**
+     * Weight of Nether seeds in piglin bartering, against vanilla's 469: about 2.1% a gold ingot, an
+     * ender pearl's odds. Vanilla already barters soul sand and nylium, so a Nether seed is its kind of
+     * trade. A weight is not a chance, so {@code loot.chanceMultiplier} leaves it alone.
+     */
+    private static final int BARTER_SEED_WEIGHT = 10;
+
+    /**
+     * Weight of Ruderalis seeds inside the one pool of the common trail-ruins brushing table, which
+     * holds 31 entries totalling 45 -- so 1 of 46, about 2.2% a brush. Vanilla already keeps wheat
+     * and beetroot seeds there at weight 1 each, its own grammar for an old farmer's seed stock. Not
+     * the rare table: that one is twelve collectibles, and a seed would dilute them.
+     *
+     * <p>A weight, not a chance, so {@code loot.chanceMultiplier} leaves it alone. And inside the
+     * existing pool, never a pool of its own -- a brushed block keeps exactly one item.
+     */
+    private static final int TRAIL_RUINS_SEED_WEIGHT = 1;
+
+    /**
+     * Chance a sniffer's dig also turns up a Ruderalis seed. <b>A pool of its own, on top of
+     * vanilla's</b>: that table is one roll between torchflower seeds and pitcher pod, and a third
+     * entry would take both to a third -- and slow sniffer breeding with them, since
+     * {@code #minecraft:sniffer_food} is torchflower seeds alone. So vanilla's even split is untouched
+     * and a sniffer now and then digs up two things at once. With its eight-minute sniff cooldown
+     * that is about one seed per sniffer per half hour: a key, never a supply.
+     */
+    private static final float SNIFFER_SEED_CHANCE = 0.25f;
+
+    /**
+     * Chance a bastion's hoglin stable chest holds Crimson Weed seeds -- the piglins' feed for their
+     * hoglins, beside the crimson fungus and roots vanilla already keeps there. That pool rolls 3-4
+     * times over 14 entries of weight 1, so one more entry would turn up in about 22% of chests; the
+     * table has four pools, so this is a roll of its own at that chance rather than a weight.
+     */
+    private static final float HOGLIN_STABLE_SEED_CHANCE = 0.22f;
+
+    /**
+     * Chance an end city chest -- or the end ship's, which draws the same table -- holds Ender Haze
+     * seeds, beside the beetroot seeds vanilla already left there. Its main pool rolls 2-6 times over
+     * 25 entries weighing 89 in all, beetroot seeds at 5; one more entry of weight 5 would turn up in
+     * about 19% of chests. The table has a second pool (the spire trim), so this is a roll of its own
+     * at that chance rather than a weight.
+     */
+    private static final float END_CITY_SEED_CHANCE = 0.19f;
+
+    /**
+     * Chance a woodland mansion chest holds White Widow seeds: a roll of its own beside the shared
+     * seed stash, at that stash's chance. Vanilla builds mansions in dark forests and pale gardens
+     * ({@code #minecraft:has_structure/woodland_mansion}), so the mansion is the pale garden's own
+     * house, and the pale garden is small and rare enough that its plant needs a second door.
+     */
+    private static final float MANSION_SEED_CHANCE = CHEST_SEED_CHANCE;
+
+    /**
+     * Chance an Ancient City chest holds a few Echo OG buds: the first chest of a raid gives the smoke that
+     * makes the rest of it quieter. Vanilla's main pool there rolls 5-10 times over 84 in weights, so a
+     * weight-3 entry (the Bottle o' Enchanting beside it) turns up in about 24% of chests and a weight-2 in
+     * about 16%; the table has a second pool (the trims), so this is a roll of its own, at the chance
+     * between the two.
+     */
+    private static final float ANCIENT_CITY_BUD_CHANCE = 0.20f;
+
+    /**
+     * Chance the Ancient City's ice box holds Echo OG seeds, the city's cold store: real seed is kept alive
+     * dry and cold. One chest in a city, so about half of them, and nowhere else.
+     */
+    private static final float ICE_BOX_SEED_CHANCE = 0.50f;
+
+    /**
+     * Chance an ocean ruin's chest holds 1-3 Maui Wowie seeds, beside vanilla's wheat (weight 10 there): the old
+     * island farmers' stock. Warm and cold ruins share these two tables ({@code OceanRuinPiece}), so the roll
+     * carries a biome check of its own, {@code #hempdustry:maui_wowie_gen}: only a warm ruin has them.
+     */
+    private static final float OCEAN_RUIN_SEED_CHANCE = 0.25f;
+
+    /**
+     * Weight of Maui Wowie seeds inside the one pool of the warm ocean ruin's brushing table, which holds 15
+     * in weights with wheat at 2 among them: 2 in 17, about 12% a brushed block. A weight, so
+     * {@code loot.chanceMultiplier} leaves it alone, and inside vanilla's pool, as a brushed block keeps one item.
+     */
+    private static final int WARM_RUIN_ARCHAEOLOGY_SEED_WEIGHT = 2;
+
+    /**
+     * Chance a buried treasure holds 1-3 Maui Wowie buds, beside vanilla's Heart of the Sea and its potions of
+     * Water Breathing: the chain runs ruin chest, treasure map, treasure, buds. A roll of its own.
+     */
+    private static final float BURIED_TREASURE_BUD_CHANCE = 0.25f;
+
+    /** The two chest tables of the ocean ruins, warm and cold alike. */
+    private static final Set<ResourceKey<LootTable>> OCEAN_RUIN_SOURCES = Set.of(
+            BuiltInLootTables.UNDERWATER_RUIN_SMALL,
+            BuiltInLootTables.UNDERWATER_RUIN_BIG);
+
+    /**
      * Vanilla's own "player didn't use shears" gate — same one wheat seeds use on grass.
      *
      * <p>A method rather than a constant since 1.21.5: an item predicate names items through a
@@ -178,6 +305,11 @@ public class ModLootTableModifiers {
             BuiltInLootTables.ABANDONED_MINESHAFT,
             BuiltInLootTables.WOODLAND_MANSION,
             BuiltInLootTables.PILLAGER_OUTPOST);
+
+    /** The Nether's own chests, where its seeds are found instead: a fortress, and a bastion's stores. */
+    private static final Set<ResourceKey<LootTable>> NETHER_CHEST_SOURCES = Set.of(
+            BuiltInLootTables.NETHER_BRIDGE,
+            BuiltInLootTables.BASTION_OTHER);
 
     /** The two chests vanilla stocks its common (creeper-droppable) discs in — 13 and cat. */
     private static final Set<ResourceKey<LootTable>> DISC_CHEST_SOURCES = Set.of(
@@ -232,29 +364,39 @@ public class ModLootTableModifiers {
     }
 
     /**
-     * Whether these seeds plant Beldía, which keeps them out of tall grass and the generic chests and
-     * puts them in the desert's. The lore is placement: a desert plant is found in the desert.
+     * Whether these seeds' crop has its home in {@code home} (see {@link ModCrops.Home}). The lore is
+     * placement: a desert plant is found in the desert, a city's in its city.
      *
-     * <p><b>Code, not a tag, and it has to be.</b> Item tags are not bound yet while loot tables load
-     * -- reading one here throws "Trying to access unbound tag" and takes the server down with it.
+     * <p><b>Code, not a tag, and it has to be.</b> Item tags are not bound yet while loot tables load:
+     * reading one here throws "Trying to access unbound tag" and takes the server down with it. Nothing
+     * is lost either, since each of these plants needs a crop block of its own, which is code no
+     * datapack can add.
      */
-    private static boolean isDesertSeed(Item seeds) {
-        return seeds instanceof BlockItem item && item.getBlock() instanceof BeldiaCropBlock;
+    private static Predicate<Item> from(ModCrops.Home home) {
+        return seeds -> ModCrops.home(seeds) == home;
+    }
+
+    /** Whether these seeds belong to one place, and so stay out of the tall grass and the shared chests. */
+    private static boolean isRegionBound(Item seeds) {
+        return ModCrops.home(seeds).regionBound();
     }
 
     /**
-     * One roll at {@code base} for 1-3 seeds of one plant strain: every strain with seeds at equal
-     * weight, so the chance stays {@code base} however many strains exist and which you get is a coin
-     * flip. {@code desert} picks Beldía's seeds alone, and otherwise every strain but Beldía's — the
-     * desert plant is found in the desert. Driven off the loaded strain registry, so a datapack strain
-     * appears here without touching this file.
+     * One roll at {@code base} for 1-3 seeds of one plant strain: every strain whose seeds are
+     * {@code found} there, at equal weight, so the chance stays {@code base} however many strains exist
+     * and which you get is a coin flip. A region-bound plant is found only where it belongs -- Beldía
+     * in the desert, Warped Kush in the Nether, Ruderalis underground, Crimson Weed in the hoglin
+     * stables, Ender Haze in the end cities, White Widow in the pale garden's mansions, Dud
+     * Weed in a hemp field and a shipwreck's stores, Echo OG in the Ancient City's ice box, Maui Wowie in the warm
+     * ocean ruins -- and every other strain everywhere else. Driven off the loaded strain registry, so a
+     * datapack strain appears here without touching this file.
      */
-    private static LootPool.Builder seedStash(HolderLookup.Provider registries, float base, boolean desert) {
+    private static LootPool.Builder seedStash(HolderLookup.Provider registries, float base, Predicate<Item> found) {
         LootPool.Builder pool = LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
                 .when(LootItemRandomChanceCondition.randomChance(chance(base)));
         for (Holder.Reference<Strain> strain : Strain.all(registries)) {
-            strain.value().seedItem().filter(seeds -> isDesertSeed(seeds) == desert)
+            strain.value().seedItem().filter(found)
                     .ifPresent(seeds -> pool.add(LootItem.lootTableItem(seeds)
                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
         }
@@ -266,67 +408,200 @@ public class ModLootTableModifiers {
         return Mth.clamp((float) (base * HempdustryConfig.get().loot().chanceMultiplier()), 0.0F, 1.0F);
     }
 
+    /** The loot settings the tables last loaded with: at start and at every {@code /reload}, never by a test's call. */
+    private static volatile HempdustryConfig.Loot builtWith;
+
     public static void modifyLootTables() {
         Services.EVENTS.onLootTableLoad((key, builtIn, registries, table) -> {
-            if (!builtIn) {
-                // Don't touch datapack overrides, only the game's and the mods' tables: a pack
-                // curator who replaces a chest table meant to replace it, and an injection they cannot
-                // see is not something to hand them. Mojang's experiment packs count as the game's --
-                // Villager Trade Rebalance replaces the desert temple, mineshaft and outpost chests,
-                // and a player who turns it on keeps the mod's loot in them (LootTableOrigin).
-                return;
-            }
-            // A pack curator can override a loot *table* with a datapack, but not an injection like
-            // this one -- which is exactly why the switch exists. Read per event rather than cached:
-            // loot tables are rebuilt on /reload, so the setting takes effect with everything else.
-            if (!HempdustryConfig.get().loot().enabled()) {
-                return;
-            }
-            if (GRASS_SOURCES.containsKey(key)) {
-                Holder<Enchantment> fortune =
-                        registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
-                // One entry per active strain at equal weight inside a single roll: the *chance* of
-                // finding a hemp seed stays GRASS_SEED_CHANCE no matter how many strains exist, and
-                // which strain you get is a coin flip. (A pool picks exactly one of its entries.)
-                LootPool.Builder pool = LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
-                        .when(onlyTheHalfThatWasBroken(registries, GRASS_SOURCES.get(key)))
-                        .when(withoutShears(registries))
-                        .when(LootItemRandomChanceCondition.randomChance(chance(GRASS_SEED_CHANCE)));
-                // Driven off the loaded strain registry, so a datapack strain's seeds appear in
-                // grass without touching this file.
-                // Seedless strains — the hash family — are simply not in the pool: there is no
-                // seed to find, and a pool entry per plant strain is what keeps the coin flip fair.
-                // Nor is the desert's: Beldía is found where it grows, and leaving it out keeps the
-                // other strains' share of this roll what it was.
-                for (Holder.Reference<Strain> strain : Strain.all(registries)) {
-                    strain.value().seedItem().filter(seeds -> !isDesertSeed(seeds))
-                            .ifPresent(seeds -> pool.add(LootItem.lootTableItem(seeds)
-                            .apply(ApplyBonusCount.addUniformBonusCount(fortune, 2))
-                            .apply(ApplyExplosionDecay.explosionDecay())));
-                }
-                table.addPool(pool);
-            } else if (CHEST_SOURCES.contains(key)) {
-                table.addPool(seedStash(registries, CHEST_SEED_CHANCE, false));
-            } else if (VILLAGE_HOUSE_SOURCES.contains(key)) {
-                table.addPool(seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, false));
-            } else if (key.equals(BuiltInLootTables.DESERT_PYRAMID)) {
-                table.addPool(seedStash(registries, DESERT_TEMPLE_SEED_CHANCE, true));
-            } else if (key.equals(BuiltInLootTables.VILLAGE_DESERT_HOUSE)) {
-                table.addPool(seedStash(registries, DESERT_HOUSE_SEED_CHANCE, true));
-            } else if (DESERT_ARCHAEOLOGY_SOURCES.contains(key)) {
-                // Into vanilla's one brushing pool, as a weighted entry beside the sherds.
-                for (Holder.Reference<Strain> strain : Strain.all(registries)) {
-                    strain.value().seedItem().filter(ModLootTableModifiers::isDesertSeed)
-                            .ifPresent(seeds -> table.addToEveryPool(LootItem.lootTableItem(seeds)
-                                    .setWeight(DESERT_ARCHAEOLOGY_SEED_WEIGHT)));
-                }
-            }
+            builtWith = HempdustryConfig.get().loot();
+            modify(key, builtIn, registries, table);
+        });
+    }
 
-            // Independent of the seed branch above — a shipwreck's supply chest is also a seed chest,
-            // and a wreck holding both rope and a few seeds is exactly what a wreck should hold.
-            if (FIBER_CHEST_SOURCES.contains(key)) {
-                table.addPool(LootPool.lootPool()
+    /**
+     * The loot settings the running loot tables were built with, if any table has loaded yet: what
+     * {@code /hempdustry reload} compares a new file with, since only {@code /reload} builds the tables again.
+     */
+    public static Optional<HempdustryConfig.Loot> builtWith() {
+        return Optional.ofNullable(builtWith);
+    }
+
+    /**
+     * What the mod adds to the table {@code key} as it loads, as the loot event hands it over: at start and on every
+     * {@code /reload}, never on {@code /hempdustry reload}. Each kind of addition has its own switch under
+     * {@code loot}, all of them under {@code loot.enabled}; one switched off adds nothing, and the others add exactly
+     * what they add with it on, in the same order.
+     *
+     * <p>Every pool added is named for its kind ({@code seeds}, {@code buds}, {@code fibre}, {@code discs}...), never
+     * for its place in the table: NeoForge names a pool {@code hempdustry:<kind>}, and a pack script that edits one by
+     * name finds the same pool whichever switches are off.
+     */
+    public static void modify(ResourceKey<LootTable> key, boolean builtIn, HolderLookup.Provider registries,
+                              Events.LootTableEditor table) {
+        if (!builtIn) {
+            // Don't touch datapack overrides, only the game's and the mods' tables: a pack
+            // curator who replaces a chest table meant to replace it, and an injection they cannot
+            // see is not something to hand them. Mojang's experiment packs count as the game's --
+            // Villager Trade Rebalance replaces the desert temple, mineshaft and outpost chests,
+            // and a player who turns it on keeps the mod's loot in them (LootTableOrigin).
+            return;
+        }
+        // A pack curator can override a loot *table* with a datapack, but not an injection like
+        // this one -- which is exactly why the switches exist. Read per event rather than cached:
+        // loot tables are rebuilt on /reload, so a change takes effect with everything else then (not on
+        // /hempdustry reload, which reads the config file and rebuilds nothing).
+        HempdustryConfig.Loot loot = HempdustryConfig.get().loot();
+        if (!loot.enabled()) {
+            return;
+        }
+        // One switch per kind of addition. The tables each branch answers for are disjoint, so a branch switched off
+        // falls through the rest without a match, and adds nothing.
+        if (GRASS_SOURCES.containsKey(key) && loot.grassSeeds()) {
+            Holder<Enchantment> fortune =
+                    registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+            // One entry per active strain at equal weight inside a single roll: the *chance* of
+            // finding a hemp seed stays GRASS_SEED_CHANCE no matter how many strains exist, and
+            // which strain you get is a coin flip. (A pool picks exactly one of its entries.)
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(onlyTheHalfThatWasBroken(registries, GRASS_SOURCES.get(key)))
+                    .when(withoutShears(registries))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(GRASS_SEED_CHANCE)));
+            // Driven off the loaded strain registry, so a datapack strain's seeds appear in
+            // grass without touching this file.
+            // Seedless strains — the hash family — are simply not in the pool: there is no
+            // seed to find, and a pool entry per plant strain is what keeps the coin flip fair.
+            // Nor is a region's own: Beldía is found where it grows, nothing from warped nylium
+            // grows in a meadow's grass, and Ruderalis grows nowhere until it is dug up. Nor is
+            // Cherry Wine's, which the chests share but the grass leaves to its grove.
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(seeds -> ModCrops.home(seeds) == ModCrops.Home.SHARED)
+                        .ifPresent(seeds -> pool.add(LootItem.lootTableItem(seeds)
+                        .apply(ApplyBonusCount.addUniformBonusCount(fortune, 2))
+                        .apply(ApplyExplosionDecay.explosionDecay())));
+            }
+            table.addPool("grass_seeds", pool);
+        } else if (CHEST_SOURCES.contains(key) && loot.chestSeeds()) {
+            table.addPool("seeds", seedStash(registries, CHEST_SEED_CHANCE, seeds -> !isRegionBound(seeds)));
+            if (key.equals(BuiltInLootTables.WOODLAND_MANSION)) {
+                table.addPool("pale_seeds", seedStash(registries, MANSION_SEED_CHANCE, from(ModCrops.Home.PALE)));
+            }
+        } else if (VILLAGE_HOUSE_SOURCES.contains(key) && loot.chestSeeds()) {
+            table.addPool("seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, seeds -> !isRegionBound(seeds)));
+        } else if (key.equals(BuiltInLootTables.DESERT_PYRAMID) && loot.chestSeeds()) {
+            table.addPool("desert_seeds", seedStash(registries, DESERT_TEMPLE_SEED_CHANCE, from(ModCrops.Home.DESERT)));
+        } else if (key.equals(BuiltInLootTables.VILLAGE_DESERT_HOUSE) && loot.chestSeeds()) {
+            table.addPool("desert_seeds", seedStash(registries, DESERT_HOUSE_SEED_CHANCE, from(ModCrops.Home.DESERT)));
+        } else if (NETHER_CHEST_SOURCES.contains(key) && loot.chestSeeds()) {
+            table.addPool("nether_seeds", seedStash(registries, CHEST_SEED_CHANCE, from(ModCrops.Home.NETHER)));
+        } else if (DESERT_ARCHAEOLOGY_SOURCES.contains(key) && loot.archaeologySeeds()) {
+            // Into vanilla's one brushing pool, as a weighted entry beside the sherds.
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.DESERT))
+                        .ifPresent(seeds -> table.addToEveryPool(LootItem.lootTableItem(seeds)
+                                .setWeight(DESERT_ARCHAEOLOGY_SEED_WEIGHT)));
+            }
+        } else if (key.equals(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON) && loot.archaeologySeeds()) {
+            // Into vanilla's one brushing pool, beside its wheat and beetroot seeds.
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.BURIED))
+                        .ifPresent(seeds -> table.addToEveryPool(LootItem.lootTableItem(seeds)
+                                .setWeight(TRAIL_RUINS_SEED_WEIGHT)));
+            }
+        } else if (key.equals(BuiltInLootTables.SNIFFER_DIGGING) && loot.archaeologySeeds()) {
+            // A second pool, never a third entry in vanilla's -- see SNIFFER_SEED_CHANCE.
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(SNIFFER_SEED_CHANCE)));
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.BURIED))
+                        .ifPresent(seeds -> pool.add(LootItem.lootTableItem(seeds)));
+            }
+            table.addPool("sniffer_seeds", pool);
+        } else if (key.equals(BuiltInLootTables.BASTION_HOGLIN_STABLE) && loot.chestSeeds()) {
+            table.addPool("stable_seeds", seedStash(registries, HOGLIN_STABLE_SEED_CHANCE, from(ModCrops.Home.STABLE)));
+        } else if (key.equals(BuiltInLootTables.END_CITY_TREASURE) && loot.chestSeeds()) {
+            table.addPool("end_seeds", seedStash(registries, END_CITY_SEED_CHANCE, from(ModCrops.Home.END)));
+        } else if (key.equals(BuiltInLootTables.ANCIENT_CITY) && loot.chestBuds()) {
+            // Buds, never seeds: a city's chests hold its smoke, its ice box its seed.
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(ANCIENT_CITY_BUD_CHANCE)));
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                Strain value = strain.value();
+                if (value.seedItem().filter(from(ModCrops.Home.CITY)).isPresent()) {
+                    pool.add(LootItem.lootTableItem(value.buds())
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
+                            .apply(RollGeneticsFunction.rollGenetics()));
+                }
+            }
+            table.addPool("buds", pool);
+        } else if (key.equals(BuiltInLootTables.ANCIENT_CITY_ICE_BOX) && loot.chestSeeds()) {
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(ICE_BOX_SEED_CHANCE)));
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.CITY))
+                        .ifPresent(seeds -> pool.add(LootItem.lootTableItem(seeds)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4)))));
+            }
+            table.addPool("city_seeds", pool);
+        } else if (OCEAN_RUIN_SOURCES.contains(key) && loot.chestSeeds()) {
+            table.addPool("ocean_seeds", seedStash(registries, OCEAN_RUIN_SEED_CHANCE, from(ModCrops.Home.OCEAN))
+                    .when(LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiomes(
+                            registries.lookupOrThrow(Registries.BIOME).getOrThrow(ModTags.Biomes.MAUI_WOWIE_GEN)))));
+        } else if (key.equals(BuiltInLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY) && loot.archaeologySeeds()) {
+            // Into vanilla's one brushing pool, beside its wheat.
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.OCEAN))
+                        .ifPresent(seeds -> table.addToEveryPool(LootItem.lootTableItem(seeds)
+                                .setWeight(WARM_RUIN_ARCHAEOLOGY_SEED_WEIGHT)));
+            }
+        } else if (key.equals(BuiltInLootTables.BURIED_TREASURE) && loot.chestBuds()) {
+            // Buds, never seeds: the ruins keep the seed, the treasure the smoke.
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(BURIED_TREASURE_BUD_CHANCE)));
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                Strain value = strain.value();
+                if (value.seedItem().filter(from(ModCrops.Home.OCEAN)).isPresent()) {
+                    pool.add(LootItem.lootTableItem(value.buds())
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
+                            .apply(RollGeneticsFunction.rollGenetics()));
+                }
+            }
+            table.addPool("buds", pool);
+        } else if (key.equals(BuiltInLootTables.BASTION_TREASURE) && loot.chestBuds()) {
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(BASTION_TREASURE_BUD_CHANCE)));
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                Strain value = strain.value();
+                if (value.seedItem().filter(from(ModCrops.Home.NETHER)).isPresent()) {
+                    pool.add(LootItem.lootTableItem(value.buds())
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))
+                            .apply(RollGeneticsFunction.rollGenetics()));
+                }
+            }
+            table.addPool("buds", pool);
+        } else if (key.equals(BuiltInLootTables.PIGLIN_BARTERING) && loot.barterSeeds()) {
+            // Into vanilla's one bartering pool, as a weighted entry beside soul sand and the rest,
+            // rather than a second pool -- which would hand one over on top of every barter.
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.NETHER))
+                        .ifPresent(seeds -> table.addToEveryPool(LootItem.lootTableItem(seeds)
+                                .setWeight(BARTER_SEED_WEIGHT)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
+            }
+        }
+
+        // Independent of the seed branch above — a shipwreck's supply chest is also a seed chest,
+        // and a wreck holding both rope and a few seeds is exactly what a wreck should hold.
+        if (FIBER_CHEST_SOURCES.contains(key)) {
+            // Three switches over one chest: the stores (shipwreckFiber), the smuggled schwag (chestBuds) and the
+            // fibre crop's seeds (chestSeeds). One switched off takes its own pools away and leaves the others in.
+            if (loot.shipwreckFiber()) {
+                table.addPool("fibre", LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_FIBER_CHANCE)))
                         .add(LootItem.lootTableItem(ModItems.HEMP_FIBER)
@@ -335,37 +610,60 @@ public class ModLootTableModifiers {
                         .add(LootItem.lootTableItem(ModItems.HEMP_CANVAS)
                                 .setWeight(SHIPWRECK_CANVAS_WEIGHT)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
-                table.addPool(LootPool.lootPool()
+            }
+            if (loot.chestBuds()) {
+                table.addPool("schwag", LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_SCHWAG_CHANCE)))
                         .add(LootItem.lootTableItem(ModItems.SCHWAG)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4)))));
             }
-
-            // Both of these have exactly one pool, so the hemp goes in beside vanilla's own entries
-            // as a weight, the way the desert brushing tables take Beldía.
-            if (key.equals(BuiltInLootTables.VILLAGE_FISHER)) {
-                table.addToEveryPool(LootItem.lootTableItem(ModItems.TOASTED_HEMP_SEEDS)
-                        .setWeight(FISHER_BAIT_WEIGHT)
-                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
-            }
-            if (key.equals(BuiltInLootTables.FISHING_JUNK)) {
-                table.addToEveryPool(LootItem.lootTableItem(ModItems.HEMP_FIBER)
-                        .setWeight(FISHING_JUNK_FIBER_WEIGHT));
-            }
-            // Independent of the seed branch above — the two disc chests are also seed chests.
-            // One entry per disc at equal weight inside a single roll, the same shape as the seed
-            // pool above: the *chance* of finding one of our discs stays CHEST_DISC_CHANCE however
-            // many we ship, and which one you get is a coin flip.
-            if (DISC_CHEST_SOURCES.contains(key)) {
-                LootPool.Builder pool = LootPool.lootPool()
+            if (loot.chestSeeds()) {
+                table.addPool("industrial_hemp_seeds", LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
-                        .when(LootItemRandomChanceCondition.randomChance(chance(CHEST_DISC_CHANCE)));
-                for (Item disc : ModItems.MUSIC_DISCS) {
-                    pool.add(LootItem.lootTableItem(disc));
+                        .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_INDUSTRIAL_SEED_CHANCE)))
+                        .add(LootItem.lootTableItem(ModItems.INDUSTRIAL_HEMP_SEEDS)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
+                // One pool per seed item, not per strain: a pack's strain may reuse another's seeds, and a pool is
+                // named by its item (NeoForge refuses a table two pools of one name).
+                Set<Item> sports = new LinkedHashSet<>();
+                for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                    strain.value().seedItem().filter(from(ModCrops.Home.SPORT)).ifPresent(sports::add);
                 }
-                table.addPool(pool);
+                for (Item seeds : sports) {
+                    table.addPool("sport_seeds/" + BuiltInRegistries.ITEM.getKey(seeds).toString().replace(':', '/'),
+                            LootPool.lootPool()
+                                    .setRolls(ConstantValue.exactly(1))
+                                    .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_DUD_WEED_SEED_CHANCE)))
+                                    .add(LootItem.lootTableItem(seeds)
+                                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))));
+                }
             }
-        });
+        }
+
+        // Both of these have exactly one pool, so the hemp goes in beside vanilla's own entries
+        // as a weight, the way the desert brushing tables take Beldía.
+        if (key.equals(BuiltInLootTables.VILLAGE_FISHER) && loot.fisherBait()) {
+            table.addToEveryPool(LootItem.lootTableItem(ModItems.TOASTED_HEMP_SEEDS)
+                    .setWeight(FISHER_BAIT_WEIGHT)
+                    .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
+        }
+        if (key.equals(BuiltInLootTables.FISHING_JUNK) && loot.fishingJunk()) {
+            table.addToEveryPool(LootItem.lootTableItem(ModItems.HEMP_FIBER)
+                    .setWeight(FISHING_JUNK_FIBER_WEIGHT));
+        }
+        // Independent of the seed branch above — the two disc chests are also seed chests.
+        // One entry per disc at equal weight inside a single roll, the same shape as the seed
+        // pool above: the *chance* of finding one of our discs stays CHEST_DISC_CHANCE however
+        // many we ship, and which one you get is a coin flip.
+        if (DISC_CHEST_SOURCES.contains(key) && loot.discs()) {
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(CHEST_DISC_CHANCE)));
+            for (Item disc : ModItems.MUSIC_DISCS) {
+                pool.add(LootItem.lootTableItem(disc));
+            }
+            table.addPool("discs", pool);
+        }
     }
 }

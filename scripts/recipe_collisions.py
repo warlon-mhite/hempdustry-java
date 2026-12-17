@@ -32,6 +32,8 @@ Two things this scan structurally cannot see, so a clean run does not rule them 
   - `hempdustry:packing` is a SpecialCraftingRecipe with no ingredient list in its JSON,
     so it is invisible here. A future shapeless recipe taking a device plus buds would
     collide with packing and this would still print zero.
+  - `hempdustry:stash_jar_upgrade` is special too: a Stash Jar in the middle of a ring of eight. A
+    shaped recipe of a pack's with the same ring around one of our jars would not be seen.
   - A tag that *overlaps* another tag or a plain item, since tags are atoms (above).
 """
 
@@ -47,10 +49,12 @@ SHAPELESS_TYPES = {
     "minecraft:crafting_shapeless",
     "hempdustry:container_carried",   # shapeless; suppresses its ingredients' recipe remainders
     "hempdustry:infused_shapeless",   # shapeless; copies cannabutter's potency/quality to the output
+    "hempdustry:stamped_shapeless",   # shapeless; one chemotype per craft, carried to the output
 }
 SHAPED_TYPES = {
     "minecraft:crafting_shaped",
     "hempdustry:infused_shaped",      # shaped; copies cannabutter's potency/quality to the output
+    "hempdustry:stamped_shaped",      # shaped; one chemotype per craft, carried to the output
 }
 # Recipe types that never touch the crafting grid, so they cannot collide in it. Listed rather than
 # left to fall through the `else`, because a silently ignored type is exactly how this scanner has
@@ -60,10 +64,15 @@ NON_CRAFTING_TYPES = {
     "hempdustry:decarboxylating",     # one tray-load in the Decarboxylator
     "hempdustry:infusing",            # the Infuser's whole conversion, in one recipe
     "hempdustry:pressing",            # one squeeze in the Hemp Press
+    "hempdustry:sifting",             # one input of the Sifting Box, a vessel: no grid at all
+    "hempdustry:stamped_smelting",    # a furnace's smelting, keeping what burned's chemotype; leaf and schwag once per chemotype
     # In the grid, but unscannable: a SpecialCraftingRecipe's JSON carries no ingredient list at
     # all, so there is nothing here to compare. Its matcher requires a hempdustry device plus
     # hempdustry buds, which nothing else in the game can produce. See the module docstring.
     "hempdustry:packing",
+    # The same for the Stash Jar's upgrade: a jar of ours in the middle of a full grid, so nothing
+    # outside the mod can match it either.
+    "hempdustry:stash_jar_upgrade",
 }
 
 

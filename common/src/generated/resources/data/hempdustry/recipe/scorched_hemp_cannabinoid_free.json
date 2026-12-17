@@ -1,0 +1,17 @@
+{
+  "type": "hempdustry:stamped_smelting",
+  "category": "misc",
+  "chemotype": "cannabinoid_free",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": [
+    "hempdustry:hemp_leaf",
+    "hempdustry:schwag"
+  ],
+  "result": {
+    "components": {
+      "hempdustry:chemotype": "cannabinoid_free"
+    },
+    "id": "hempdustry:scorched_hemp"
+  }
+}

@@ -1,5 +1,17 @@
 package com.warlonmhite.hempdustry.test.fabric;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.minecraft.world.level.material.Fluids;
 import com.mojang.authlib.GameProfile;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.api.HempdustryEvents;
@@ -75,6 +87,25 @@ public final class FabricTestPlatform implements TestPlatform {
     }
 
     @Override
+    public boolean wearOnTheBack(ServerPlayer player, ItemStack stack) {
+        if (!FabricLoader.getInstance().isModLoaded("trinkets")) {
+            return false;
+        }
+        dev.emi.trinkets.api.TrinketsApi.getTrinketComponent(player).orElseThrow()
+                .getInventory().get("chest").get("back").setItem(0, stack);
+        return true;
+    }
+
+    @Override
+    public boolean wearInTravelersSlot(ServerPlayer player, ItemStack stack) {
+        if (!FabricLoader.getInstance().isModLoaded("travelersbackpack")) {
+            return false;
+        }
+        ((com.tiviacz.travelersbackpack.attachment.TravelersBackpackAttachment) com.tiviacz.travelersbackpack.attachment.AttachmentUtils.getAttachment(player).orElseThrow()).backpack = stack;
+        return true;
+    }
+
+    @Override
     public synchronized AddonProbe addonProbe() {
         if (probe == null) {
             AddonProbe p = new AddonProbe();
@@ -98,5 +129,66 @@ public final class FabricTestPlatform implements TestPlatform {
 
     private static List<Path> roots(String modId) {
         return FabricLoader.getInstance().getModContainer(modId).orElseThrow().getRootPaths();
+    }
+
+    @Override
+    public int[] insertThroughTwoLookupsAndAbort(ServerLevel level, BlockPos pos, Direction side, ItemStack first,
+                                                 ItemStack second, boolean nested) {
+        try (Transaction outer = Transaction.openOuter()) {
+            int[] took;
+            if (nested) {
+                try (Transaction inner = outer.openNested()) {
+                    took = twoLookups(level, pos, side, first, second, inner);
+                    inner.commit();
+                }
+            } else {
+                took = twoLookups(level, pos, side, first, second, outer);
+            }
+            outer.abort();
+            return took;
+        }
+    }
+
+    private static int[] twoLookups(ServerLevel level, BlockPos pos, Direction side, ItemStack first, ItemStack second,
+                                    Transaction transaction) {
+        Storage<ItemVariant> a = ItemStorage.SIDED.find(level, pos, side);
+        long tookA = a.insert(ItemVariant.of(first), first.getCount(), transaction);
+        Storage<ItemVariant> b = ItemStorage.SIDED.find(level, pos, side);
+        long tookB = b.insert(ItemVariant.of(second), second.getCount(), transaction);
+        return new int[]{(int) tookA, (int) tookB};
+    }
+
+    @Override
+    public long emptyRoom(ServerLevel level, BlockPos pos, Direction side) {
+        Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, pos, side);
+        long room = 0;
+        if (storage != null) {
+            for (var view : storage) {
+                if (view.isResourceBlank()) {
+                    room += view.getCapacity() - view.getAmount();
+                }
+            }
+        }
+        return room;
+    }
+
+    @Override
+    public int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort) {
+        long taken = 0;
+        try (Transaction outer = Transaction.openOuter()) {
+            for (int i = 0; i < lookups; i++) {
+                Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+                if (storage == null) {
+                    return -1;
+                }
+                taken += storage.extract(FluidVariant.of(Fluids.WATER), bottles * FluidConstants.BOTTLE, outer);
+            }
+            if (abort) {
+                outer.abort();
+            } else {
+                outer.commit();
+            }
+        }
+        return (int) (taken / FluidConstants.BOTTLE);
     }
 }

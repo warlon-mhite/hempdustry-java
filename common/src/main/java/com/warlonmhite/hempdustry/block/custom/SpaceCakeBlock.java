@@ -26,14 +26,18 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * {@code BlockItem} only preserves an item's components into a <b>block entity</b>, and a cake has
  * none — so a placed cake would lose its potency and quality entirely and all seven bites would do
- * nothing. Rather than give a cake a block entity, the two axes are blockstate properties:
- * {@link #POTENCY} 0–4 and {@link #QUALITY}. Placement reads them off the stack, eating reads them
- * back off the block. No block entity, no sync, no NBT — surviving placement is what blockstates are
- * <em>for</em>.
+ * nothing. Rather than give a cake a block entity, the three axes are blockstate properties:
+ * {@link #POTENCY} 0–4, {@link #CBD_POTENCY} 0–4 and {@link #QUALITY}. Placement reads them off the
+ * stack, eating reads them back off the block. No block entity, no sync, no NBT — surviving
+ * placement is what blockstates are <em>for</em>.
+ *
+ * <p><b>One butter, one answer.</b> A cake carries both tiers its butter gave, as a cookie does, and
+ * is eaten through the same function: baking changes the serving, never the THC:CBD ratio.
  *
  * <p><b>The generated blockstate JSON needs no change for this.</b> Its variant keys list only
  * {@code bites}, and Minecraft treats unlisted properties as wildcards — the same partial-match trick
- * the hand-written crop blockstates rely on. Seven variants still cover all 140 states.
+ * the hand-written crop blockstates rely on. Seven variants still cover all 700 states, under
+ * vanilla's redstone wire (1,296).
  *
  * <p>Potency <b>0 means inert</b>, which is what a creative-tab or {@code /give} cake is, and is why
  * the property starts at 0 rather than 1.
@@ -46,22 +50,28 @@ import net.minecraft.world.phys.BlockHitResult;
  * duplicating vanilla's — and would throw the dose away with it.
  */
 public class SpaceCakeBlock extends CakeBlock {
-    /** Dose per bite. <b>0 is inert</b>, for a cake placed without a component. */
+    /** THC tier per bite. <b>0 is no THC</b>, as for a cake placed without a component. */
     public static final IntegerProperty POTENCY = IntegerProperty.create("potency", 0, EdibleEffects.MAX_TIER);
     /** Carried so a cake baked from a Perfect batch is still a Perfect cake once it is placed. */
     public static final EnumProperty<Quality> QUALITY = EnumProperty.create("quality", Quality.class);
+    /**
+     * CBD tier per bite, 0 for none: the butter's CBD, as a cookie's {@code hempdustry:cbd_potency}.
+     * A cake placed by 2.1 has no such property and loads 0, which is what it was.
+     */
+    public static final IntegerProperty CBD_POTENCY = IntegerProperty.create("cbd_potency", 0, EdibleEffects.MAX_TIER);
 
     public SpaceCakeBlock(Properties settings) {
         super(settings);
         // Spelled out rather than trusted: a property left out of registerDefaultState resolves to the
         // first value of its set, which is exactly how the crops shipped pre-trimmed for two days.
-        registerDefaultState(defaultBlockState().setValue(POTENCY, 0).setValue(QUALITY, Quality.ROUGH));
+        registerDefaultState(defaultBlockState().setValue(POTENCY, 0).setValue(QUALITY, Quality.ROUGH)
+                .setValue(CBD_POTENCY, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(POTENCY, QUALITY);
+        builder.add(POTENCY, QUALITY, CBD_POTENCY);
     }
 
     @Override
@@ -69,6 +79,7 @@ public class SpaceCakeBlock extends CakeBlock {
         ItemStack stack = ctx.getItemInHand();
         return defaultBlockState()
                 .setValue(POTENCY, Mth.clamp(EdibleEffects.potencyOf(stack), 0, EdibleEffects.MAX_TIER))
+                .setValue(CBD_POTENCY, Mth.clamp(EdibleEffects.cbdPotencyOf(stack), 0, EdibleEffects.MAX_TIER))
                 .setValue(QUALITY, EdibleEffects.qualityOf(stack));
     }
 
@@ -77,10 +88,12 @@ public class SpaceCakeBlock extends CakeBlock {
                                  BlockHitResult hit) {
         // Read the dose off the pre-use state: super may take a bite and rewrite the block.
         int potency = state.getValue(POTENCY);
+        int cbd = state.getValue(CBD_POTENCY);
         Quality quality = state.getValue(QUALITY);
         InteractionResult result = super.useWithoutItem(state, world, pos, player, hit);
         if (result.consumesAction() && !world.isClientSide()) {
-            EdibleEffects.consume(player, potency, quality);
+            // The cookie's own call: one butter eats the same however it was served.
+            EdibleEffects.consume(player, potency, cbd, quality);
         }
         return result;
     }

@@ -1,8 +1,16 @@
 package com.warlonmhite.hempdustry.neoforge;
 
+import com.warlonmhite.hempdustry.network.PlayerGesture;
+import com.warlonmhite.hempdustry.network.ServerSettings;
+import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
+
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.neoforge.data.NeoForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
@@ -18,6 +26,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
@@ -40,8 +49,23 @@ public final class HempdustryNeoForge {
                 NeoForgePlayerData.register();
                 Hempdustry.init();
             }
+            // The furnace recipes of each chemotype take their input by this ingredient (ChemotypeIngredient).
+            if (event.getRegistryKey().equals(NeoForgeRegistries.Keys.INGREDIENT_TYPES)) {
+                event.register(NeoForgeRegistries.Keys.INGREDIENT_TYPES, ChemotypeIngredient.ID, () -> NeoForgeChemotypeIngredient.TYPE);
+            }
         });
         modBus.addListener(BlockEntityTypeAddBlocksEvent.class, registration::onAddBlocks);
+        // Optional, so a connection without the channel is not refused for it; NeoForgeNetwork never sends there.
+        modBus.addListener(RegisterPayloadHandlersEvent.class, event -> event.registrar("1").optional()
+                .playToClient(PlayerGesture.TYPE, PlayerGesture.CODEC)
+                .commonToClient(ServerSettings.TYPE, ServerSettings.CODEC));
+        // The server's displayed values go out while the connection is configured, before the recipe viewers build
+        // their pages, and again in play after /hempdustry reload.
+        modBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
+            if (event.getListener().hasChannel(ServerSettings.TYPE)) {
+                event.register(ServerSettings.task());
+            }
+        });
         modBus.addListener(RegisterCapabilitiesEvent.class, HempdustryNeoForge::exposeContainers);
         modBus.addListener(GatherDataEvent.Client.class, NeoForgeData::gather);
         NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, registration::onDatapackSync);
@@ -51,7 +75,8 @@ public final class HempdustryNeoForge {
      * Every block entity of the mod that holds items answers a pipe, a hopper or a storage network the
      * way a vanilla container does, sided where it says so. Fabric's transfer API wraps every container
      * on its own; NeoForge's only vanilla's, so the mod's are listed here, by registry rather than by
-     * name, so a new machine is covered the day it registers.
+     * name, so a new machine is covered the day it registers. The Stash Jar is no container (its entries
+     * are a list that grows and shrinks) and answers through a handler of its own.
      */
     private static void exposeContainers(RegisterCapabilitiesEvent event) {
         for (BlockEntityType<?> type : BuiltInRegistries.BLOCK_ENTITY_TYPE) {
@@ -59,11 +84,15 @@ public final class HempdustryNeoForge {
                 expose(event, type);
             }
         }
+        // A Dehumidifier's tank gives its water to a pipe, as a water cauldron does.
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.DEHUMIDIFIER,
+                (tank, side) -> tank.transferHandler(NeoForgeDehumidifierHandler::new));
     }
 
     private static <T extends BlockEntity> void expose(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
         event.registerBlockEntity(Capabilities.Item.BLOCK, type, (blockEntity, side) ->
-                blockEntity instanceof WorldlyContainer sided ? new WorldlyContainerWrapper(sided, side)
+                blockEntity instanceof StashJarBlockEntity jar ? jar.transferHandler(NeoForgeStashJarHandler::new)
+                        : blockEntity instanceof WorldlyContainer sided ? new WorldlyContainerWrapper(sided, side)
                         : blockEntity instanceof Container container ? VanillaContainerWrapper.of(container)
                         : null);
     }

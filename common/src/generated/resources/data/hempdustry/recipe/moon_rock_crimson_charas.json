@@ -1,0 +1,32 @@
+{
+  "type": "hempdustry:stamped_shapeless",
+  "category": "misc",
+  "group": "moon_rock",
+  "ingredients": [
+    "hempdustry:crimson_buds",
+    "hempdustry:crimson_buds",
+    "hempdustry:crimson_buds",
+    "hempdustry:rosin",
+    "hempdustry:charas",
+    "hempdustry:charas",
+    "hempdustry:charas"
+  ],
+  "result": {
+    "components": {
+      "hempdustry:smoke_contents": {
+        "entries": [
+          {
+            "count": 3,
+            "strain": "hempdustry:crimson"
+          },
+          {
+            "count": 1,
+            "strain": "hempdustry:charas"
+          }
+        ]
+      }
+    },
+    "count": 3,
+    "id": "hempdustry:moon_rock"
+  }
+}

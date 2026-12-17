@@ -1,7 +1,14 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
+import com.warlonmhite.hempdustry.block.entity.custom.SiftingBoxBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
+import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.ResinStep;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +32,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -38,6 +47,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -47,8 +57,11 @@ import org.jetbrains.annotations.Nullable;
  * <h2>The rule this block exists to obey</h2>
  *
  * <b>Separation is a vessel; transformation is a machine.</b> A vessel needs a <em>condition</em> —
- * a screen, cold, water — and gets a blockstate and nothing else: no block entity, no screen, no
- * recipe type. A machine needs <em>fuel or heat</em> and gets a GUI and a recipe type. The Sifting
+ * a screen, cold, water — and gets a blockstate and nothing else: no inventory, no screen, no
+ * clock. (What its batch is made of it does keep, in {@link SiftingBoxBlockEntity}: a record of
+ * counts, never a slot. What it takes, and how far each piece moves the screen, is data:
+ * {@link SiftingRecipe}, the {@code hempdustry:sifting} recipes.) A machine needs <em>fuel or heat</em>
+ * and gets a GUI and a timed recipe. The Sifting
  * Box is a vessel and the Hemp Press is a machine, and that split is the whole reason this block no
  * longer hands you a pressed bar.
  *
@@ -111,7 +124,7 @@ import org.jetbrains.annotations.Nullable;
  * its level. That is real work for a block whose whole point is that it has no inventory. Left out
  * on purpose; it changes nothing already written.
  */
-public class SiftingBoxBlock extends Block {
+public class SiftingBoxBlock extends Block implements EntityBlock {
 
     public static final MapCodec<SiftingBoxBlock> CODEC = simpleCodec(SiftingBoxBlock::new);
 
@@ -162,6 +175,10 @@ public class SiftingBoxBlock extends Block {
      */
     public static final int YIELD = 9;
 
+    // The four rates below are what the mod's own hempdustry:sifting recipes say (the recipe provider
+    // writes them from here), and nothing else may read them: the box reads the recipes, so a datapack
+    // that moves a rate moves the box. Their reasoning stays here, beside the numbers.
+
     /**
      * Chance that one fan leaf advances the screen one level.
      *
@@ -181,8 +198,10 @@ public class SiftingBoxBlock extends Block {
     public static final float FLOWER_CHANCE = 1.0F;
 
     /**
-     * What one <b>resinous</b> bud moves the screen: <b>two levels</b>, so 4 buds a batch against 7.
-     * Beldía, the Rif landrace grown for the sieve, is the one in {@code #hempdustry:siftable/resinous}.
+     * What one <b>resinous</b> bud with no resin step written on it moves the screen: <b>two levels</b>, so 4
+     * buds a batch against 7. Beldía, the Rif landrace grown for the sieve, is the one in
+     * {@code #hempdustry:siftable/resinous}. A bud that carries its plant's step sieves by the step instead
+     * ({@link #sieveChance}); two levels is a very rich dry plant's, the step a Beldía bud with none reads as.
      *
      * <p>The kief is the same kief — a hash is named by its process, never its strain. The plant just
      * gets there on fewer buds, and the jacket's rate multiplies this exactly as it does a bud, so
@@ -249,7 +268,14 @@ public class SiftingBoxBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        // 2.1's three states and no more: what the batch is made of, its chemotypes and its tiers, is
+        // counted in the block entity, where a count stays exact and a new axis adds no state.
         builder.add(LEVEL, FILLED, CONTENT);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new SiftingBoxBlockEntity(pos, state);
     }
 
     @Override
@@ -302,23 +328,41 @@ public class SiftingBoxBlock extends Block {
             return InteractionResult.CONSUME;
         }
 
-        Content content = contentOf(stack);
-        float chance = sieveChance(stack) * rate(world, pos, state);
-        // An empty screen takes whichever arrives first and is stamped with it; a part-full one
-        // refuses the other kind outright -- with super, never PASS, so the click still falls
-        // through to useWithoutItem and a ready screen can still be emptied.
+        Chemotype chemotype = Chemotype.ofMatter(stack, world.registryAccess());
+        // Cannabinoid-free matter carries no resin worth the screen: the box takes nothing from it,
+        // silently, as it takes nothing from a stick -- nor from anything no sifting recipe names.
+        Optional<SiftingRecipe> recipe = chemotype == Chemotype.CANNABINOID_FREE
+                ? Optional.empty() : SiftingRecipe.of(world, stack);
+        Content content = recipe.map(SiftingRecipe::screen).orElse(null);
+        float levels = recipe.map(found -> found.levelsFor(stack, world.registryAccess())).orElse(0.0F);
+        float chance = levels * rate(world, pos, state);
+        // THC, balanced and CBD matter mix by dosage; CBG-dominant matter has no share to mix by, so it
+        // sifts only with its own kind.
+        Chemotype batchChemotype = chemotypeOf(world, pos, state);
+        boolean otherChemotype = level > 0 && chemotype != batchChemotype
+                && (!mixes(chemotype) || !mixes(batchChemotype));
+        // An empty screen takes whichever arrives first and is stamped with it -- its kind and its
+        // chemotype; a part-full one refuses the other kind, and the other chemotype, outright --
+        // with super, never PASS, so the click still falls through to useWithoutItem and a ready
+        // screen can still be emptied.
         //
         // A WASH TAKES PLANT MATTER AND NOTHING ELSE. Ice-washing kief is a real thing, but it is a
         // third road to a product that already has two, and every extra road here is one more way
         // for one of them to become a trap.
         if (level >= FULL_LEVEL || chance <= 0.0F || content == null
                 || (state.getValue(FILLED) && content != Content.PLANT)
-                || (level > 0 && content != state.getValue(CONTENT))) {
-            explainRefusal(world, player, state, content, level);
+                || (level > 0 && content != state.getValue(CONTENT))
+                || otherChemotype) {
+            explainRefusal(world, player, state, content, level, otherChemotype, levels <= 0.0F);
             return super.useItemOn(stack, state, world, pos, player, hand, hit);
         }
         if (world instanceof ServerLevel serverWorld) {
-            sift(serverWorld, pos, level == 0 ? state.setValue(CONTENT, content) : state, level, chance);
+            SiftingBoxBlockEntity box = SiftingBoxBlockEntity.of(world, pos);
+            if (level == 0 && box != null) {
+                box.clear(); // a new batch: nothing an emptied screen or a command left counts
+            }
+            sift(serverWorld, pos, level == 0 ? state.setValue(CONTENT, content) : state, level, chance,
+                    box, chemotype, tierOf(stack));
         }
         // Outside the server branch, as vanilla's composter does it: the cost is the same on both
         // sides whatever the roll, so spending it client-side too is what makes the stack shrink on
@@ -335,7 +379,7 @@ public class SiftingBoxBlock extends Block {
      * arrive twice.
      */
     private static void explainRefusal(Level world, Player player, BlockState state,
-                                       Content content, int level) {
+                                       Content content, int level, boolean otherChemotype, boolean nothingToSift) {
         if (world.isClientSide() || content == null || level >= FULL_LEVEL) {
             return;
         }
@@ -348,6 +392,14 @@ public class SiftingBoxBlock extends Block {
             key = content == Content.PLANT
                     ? "hempdustry.sifting_box.no_plant_in_kief"
                     : "hempdustry.sifting_box.no_kief_in_plant";
+        }
+        if (key == null && otherChemotype) {
+            key = "hempdustry.sifting_box.one_chemotype";
+        }
+        // A recipe names it, but at no levels: a datapack's genetics or recipe that sets a step's sieve to 0. The
+        // player sees a bud the box takes from the next stack refused, and nothing else would say why.
+        if (key == null && nothingToSift) {
+            key = "hempdustry.sifting_box.too_little_resin";
         }
         if (key != null) {
             player.displayClientMessage(Component.translatable(key), true);
@@ -368,7 +420,7 @@ public class SiftingBoxBlock extends Block {
 
     /**
      * A full box settles {@value #SETTLE_DELAY} ticks after it becomes full, however it got there: a
-     * sift, a piston push (which drops the tick a sift scheduled) or a command. Vanilla's composter
+     * sift or a command. Vanilla's composter
      * does the same at its own full level. The server calls this on every state change, the same
      * block's included, and a second schedule for a queued tick is ignored.
      */
@@ -446,7 +498,8 @@ public class SiftingBoxBlock extends Block {
         return worst;
     }
 
-    private static float iceRate(BlockState state) {
+    /** The rate one side of {@code state} gives a jacket: blue ice, packed ice, ice (and frosted ice), else 0. */
+    public static float iceRate(BlockState state) {
         if (state.is(Blocks.BLUE_ICE)) {
             return BLUE_ICE_RATE;
         }
@@ -459,46 +512,39 @@ public class SiftingBoxBlock extends Block {
     }
 
     /**
-     * How much one of this item is worth on the screen at full rate, or 0 if there is nothing in it
-     * to separate.
+     * How much one of this item is worth on the screen at full rate, or 0 if no sifting recipe names it
+     * ({@link SiftingRecipe}).
      *
-     * <p><b>Both processes take the same two inputs</b>, which is the point: the water changes what
-     * comes out, never what goes in. The two rates live in tags rather than in an item check, so a
-     * third strain's buds are siftable the day the strain exists and a datapack can widen either
-     * side without touching code.
+     * <p><b>Both processes take the same inputs</b>, which is the point: the water changes what comes out,
+     * never what goes in. The mod's recipes name the four {@code #hempdustry:siftable/*} tags, so a third
+     * strain's buds are siftable the day the strain exists, a datapack can widen any side by tag, and a
+     * recipe of its own can add an input or move a rate.
+     *
+     * <p><b>A bud's resin moves its rate</b>: a bud that carries its plant's step ({@link ResinStep}) moves the
+     * screen its recipe's {@code resin_levels} times the step's sieve factor for its strain's texture, ×0.5 for a
+     * very low plant up to ×2 for a very rich dry one. A bud with no step written on it carries the one its stamp
+     * leaves unwritten, very rich for a resinous strain's and average for any other ({@link SiftingRecipe#stepOf}).
+     * Leaves and kief carry no step and sieve at the recipe's {@code levels}.
      *
      * <p>There is no third rate for resin any more. <b>The box does not re-sift resin</b>: the ice
      * wash replaced that pass, and it is the honest version of it — what a further sieve buys is
      * cleanliness, which is exactly what the wash buys. Kief is another matter: a dry box re-sifts
      * it into filtered kief at {@link #KIEF_CHANCE}.
      */
-    private static float sieveChance(ItemStack stack) {
-        if (stack.is(ModTags.Items.SIFTABLE_RESINOUS)) {
-            return RESINOUS_CHANCE;
-        }
-        if (stack.is(ModTags.Items.SIFTABLE_FLOWER)) {
-            return FLOWER_CHANCE;
-        }
-        if (stack.is(ModTags.Items.SIFTABLE_TRIM)) {
-            return TRIM_CHANCE;
-        }
-        return stack.is(ModTags.Items.SIFTABLE_KIEF) ? KIEF_CHANCE : 0.0F;
+    public static float sieveChance(ItemStack stack, Level world) {
+        return SiftingRecipe.of(world, stack).map(recipe -> recipe.levelsFor(stack, world.registryAccess())).orElse(0.0F);
     }
 
     /**
-     * Which kind of screen this item belongs on, or {@code null} if the box takes it at all.
-     *
-     * <p>Deliberately a companion to {@link #sieveChance} rather than folded into it: the rate and
-     * the kind are two different questions, and the plant rates <em>are</em> the balance of the block
-     * while the kind is a rule about what may share a screen.
+     * What a ready batch is: a kief screen's is filtered kief (the dry re-sift; a wash never holds powder), a
+     * washed plant screen's bubble hash, a dry one's kief. A hash is named by its process, never its input, so
+     * this is the box's and no recipe's; the loot table of a ready box broken follows the same rule.
      */
-    @Nullable
-    private static Content contentOf(ItemStack stack) {
-        if (stack.is(ModTags.Items.SIFTABLE_FLOWER) || stack.is(ModTags.Items.SIFTABLE_RESINOUS)
-                || stack.is(ModTags.Items.SIFTABLE_TRIM)) {
-            return Content.PLANT;
+    public static Item yieldOf(Content content, boolean filled) {
+        if (content == Content.KIEF) {
+            return ModItems.FILTERED_KIEF;
         }
-        return stack.is(ModTags.Items.SIFTABLE_KIEF) ? Content.KIEF : null;
+        return filled ? ModItems.BUBBLE_HASH : ModItems.KIEF;
     }
 
     /**
@@ -506,10 +552,15 @@ public class SiftingBoxBlock extends Block {
      * for certain and the fraction as a roll, so a resinous bud in a packed-ice wash (2 × 0.75) is one
      * level and a coin flip on a second. A level past full is simply lost, as in a composter.
      */
-    private static void sift(ServerLevel world, BlockPos pos, BlockState state, int level, float chance) {
+    private static void sift(ServerLevel world, BlockPos pos, BlockState state, int level, float chance,
+                             @Nullable SiftingBoxBlockEntity box, Chemotype chemotype, BudTier tier) {
         int steps = (int) chance + (world.random.nextFloat() < chance - (int) chance ? 1 : 0);
         if (steps > 0) {
             int next = Math.min(FULL_LEVEL, level + steps);
+            // The piece weighs what it added: each level counts its chemotype and its tier once.
+            if (box != null) {
+                box.add(chemotype, tier, next - level);
+            }
             // Reaching FULL_LEVEL schedules the settle in onPlace, which this call runs.
             world.setBlock(pos, state.setValue(LEVEL, next), Block.UPDATE_ALL);
             world.playSound(null, pos, SoundEvents.COMPOSTER_FILL_SUCCESS, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -529,19 +580,59 @@ public class SiftingBoxBlock extends Block {
      * smokeable until it has been through the press.
      */
     private static void collect(ServerLevel world, BlockPos pos, BlockState state) {
-        Item yield;
-        if (state.getValue(CONTENT) == Content.KIEF) {
-            yield = ModItems.FILTERED_KIEF;   // the dry re-sift; a wash never holds powder
-        } else {
-            yield = state.getValue(FILLED) ? ModItems.BUBBLE_HASH : ModItems.KIEF;
-        }
+        Item yield = yieldOf(state.getValue(CONTENT), state.getValue(FILLED));
         Vec3 spawn = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(world.random, 0.7F);
         ItemEntity dropped = new ItemEntity(world, spawn.x(), spawn.y(), spawn.z(),
-                new ItemStack(yield, YIELD));
+                Tiers.stamp(Chemotypes.stamp(new ItemStack(yield, YIELD), chemotypeOf(world, pos, state)),
+                        tierOf(world, pos, state)));
         dropped.setDefaultPickUpDelay();
         world.addFreshEntity(dropped);
+        SiftingBoxBlockEntity box = SiftingBoxBlockEntity.of(world, pos);
+        if (box != null) {
+            box.clear();
+        }
         world.setBlock(pos, state.setValue(LEVEL, 0).setValue(FILLED, false).setValue(CONTENT, Content.PLANT),
                 Block.UPDATE_ALL);
         world.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    /**
+     * The tier one piece brings to a batch: a bud its harvest's, kief its own batch's, and a leaf Mids —
+     * trim is the worst material a plant gives.
+     */
+    public static BudTier tierOf(ItemStack stack) {
+        return stack.is(ModTags.Items.SIFTABLE_TRIM) ? BudTier.MIDS : BudTier.of(stack);
+    }
+
+    /**
+     * The tier of a batch whose tiers sum to {@code sum} over {@code levels}: their average to the nearest
+     * tier, a half down — three Epic levels and three Dank ones sift Top Shelf kief, never Epic. Dank for
+     * an empty screen.
+     */
+    public static BudTier averageTier(int sum, int levels) {
+        return levels <= 0 ? BudTier.DANK : Tiers.ofRank((2 * sum + levels - 1) / (2 * levels));
+    }
+
+    /**
+     * The tier of the batch in the box at {@code pos}: what its yield comes out with. A settled screen
+     * holds a full one's levels, and a level its record never saw (a 2.1 box's) reads Dank.
+     */
+    public static BudTier tierOf(BlockGetter world, BlockPos pos, BlockState state) {
+        SiftingBoxBlockEntity box = SiftingBoxBlockEntity.of(world, pos);
+        return box != null ? box.tier(state.getValue(LEVEL)) : BudTier.DANK;
+    }
+
+    /**
+     * The chemotype of the batch in the box at {@code pos}, the dosage of the levels each chemotype
+     * added ({@link Chemotypes#dosage}); a level its record never saw (a 2.1 box's) reads THC-dominant.
+     */
+    public static Chemotype chemotypeOf(BlockGetter world, BlockPos pos, BlockState state) {
+        SiftingBoxBlockEntity box = SiftingBoxBlockEntity.of(world, pos);
+        return box != null ? box.chemotype(state.getValue(LEVEL)) : Chemotype.THC_DOMINANT;
+    }
+
+    /** Whether matter of {@code chemotype} has a THC share to mix by: THC, balanced or CBD. */
+    private static boolean mixes(Chemotype chemotype) {
+        return Chemotypes.infusable(chemotype);
     }
 }

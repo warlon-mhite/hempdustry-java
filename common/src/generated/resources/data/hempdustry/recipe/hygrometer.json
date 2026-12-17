@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "F": "hempdustry:hemp_fiber",
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    " G ",
+    "CFC",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "hempdustry:hygrometer"
+  }
+}

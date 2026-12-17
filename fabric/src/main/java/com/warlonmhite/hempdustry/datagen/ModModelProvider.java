@@ -1,8 +1,10 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.BongBlock;
+import com.warlonmhite.hempdustry.block.custom.WhiteWidowFlowerBlock;
 import com.warlonmhite.hempdustry.item.ModItemProperties;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.google.gson.JsonArray;
@@ -30,6 +32,8 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.client.renderer.item.SelectItemModel;
 import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
+import net.minecraft.client.renderer.item.EmptyModel;
+import com.warlonmhite.hempdustry.item.custom.Draw;
 import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.client.renderer.item.properties.select.TrimMaterialProperty;
 import net.minecraft.client.renderer.special.BedSpecialRenderer;
@@ -120,7 +124,13 @@ public class ModModelProvider extends FabricModelProvider {
         // carry "tintindex": 0 — vanilla's own ferns are potted through the tinted pair, so a
         // potted wild flower picking up the room's biome is what a player already expects.
         blockStateModelGenerator.createPlantWithDefaultItem(ModBlocks.INDICA_FLOWER, ModBlocks.POTTED_INDICA_FLOWER, BlockModelGenerators.PlantType.TINTED);
+        blockStateModelGenerator.createPlantWithDefaultItem(ModBlocks.CHERRY_WINE_FLOWER, ModBlocks.POTTED_CHERRY_WINE_FLOWER, BlockModelGenerators.PlantType.TINTED);
         registerTallFlowerPotPlant(blockStateModelGenerator, ModBlocks.SATIVA_FLOWER, ModBlocks.POTTED_SATIVA_FLOWER);
+        registerTallFlowerPotPlant(blockStateModelGenerator, ModBlocks.DITCHWEED, ModBlocks.POTTED_DITCHWEED);
+        // Wild Maui Wowie: one cross, untinted (the land's grass colour means nothing under the sea), and no pot.
+        blockStateModelGenerator.createCrossBlockWithDefaultItem(ModBlocks.MAUI_WOWIE_FLOWER, BlockModelGenerators.PlantType.NOT_TINTED);
+
+        registerWhiteWidowFlower(blockStateModelGenerator);
 
         // The crops' blockstates and stage models are hand-written under resources/ — the model
         // generator has no notion of a two- or three-tall crop, so INDICA_CROP and SATIVA_CROP
@@ -158,16 +168,14 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(ModItems.SPACE_BROWNIE, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(ModItems.BHANG_BUCKET, ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(ModItems.DAWAMESK, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(ModItems.INDICA_SEEDS, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(ModItems.INDICA_BUDS, ModelTemplates.FLAT_ITEM);
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            itemModelGenerator.generateFlatItem(crop.seeds(), ModelTemplates.FLAT_ITEM);
+            crop.buds().ifPresent(buds -> itemModelGenerator.generateFlatItem(buds, ModelTemplates.FLAT_ITEM));
+        }
         for (Item disc : ModItems.MUSIC_DISCS) {
             itemModelGenerator.generateFlatItem(disc, ModelTemplates.FLAT_ITEM);
         }
 
-        itemModelGenerator.generateFlatItem(ModItems.SATIVA_BUDS, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(ModItems.SATIVA_SEEDS, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(ModItems.BELDIA_SEEDS, ModelTemplates.FLAT_ITEM);
-        itemModelGenerator.generateFlatItem(ModItems.BELDIA_BUDS, ModelTemplates.FLAT_ITEM);
         // Smoking gear. One item per device carries every strain in a component, so the visual
         // per-strain split lives in the *client item definition* rather than in separate items —
         // exactly how vanilla varies a bow by "pulling" or a crossbow by "charged".
@@ -226,8 +234,9 @@ public class ModModelProvider extends FabricModelProvider {
             }
         }
         spliffArt.sort(Comparator.comparingDouble(RangeSelectItemModel.Entry::threshold));
-        itemModelGenerator.itemModelOutput.accept(ModItems.SPLIFF, ItemModelUtils.rangeSelect(
-                new StrainModelIndexProperty(), strainTinted(spliffTinted), spliffArt));
+        itemModelGenerator.itemModelOutput.accept(ModItems.SPLIFF, withEmber(itemModelGenerator, "spliff",
+                ItemModelUtils.rangeSelect(new StrainModelIndexProperty(), strainTinted(spliffTinted), spliffArt),
+                Draw.SPLIFF_TICKS));
 
         // The devices share one packed texture, which they always did. The switch is on "packed at
         // all", so giving a strain its own packed art later is a range dispatch inside the packed
@@ -357,6 +366,9 @@ public class ModModelProvider extends FabricModelProvider {
                 ItemModelUtils.hasComponent(ModComponents.SMOKE_CONTENTS),
                 strainTinted(packedModel), ItemModelUtils.plainModel(emptyModel));
         String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        if (item == ModItems.WOODEN_PIPE) {
+            flat = withEmber(generator, "pipe", flat, DeviceType.PIPE.drawTicks());
+        }
         if (!ModBlocks.DEVICE_BLOCKS.containsKey(name)) {
             generator.itemModelOutput.accept(item, flat);
             return;
@@ -383,6 +395,25 @@ public class ModModelProvider extends FabricModelProvider {
                         packedInHand),
                 ItemModelUtils.plainModel(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "block/" + name)));
         generator.itemModelOutput.accept(item, ItemModelGenerators.createFlatModelDispatch(flat, inHand));
+    }
+
+    /**
+     * {@code base} with its lit end brightening over a draw: an overlay at a quarter, a half and
+     * three quarters of it ({@code item/<name>_ember_1..3}), the bow's pulling grammar again, as the
+     * bong's draw stages are. Nothing over it while it is not being drawn.
+     */
+    private static ItemModel.Unbaked withEmber(ItemModelGenerators generator, String name, ItemModel.Unbaked base,
+                                               int drawTicks) {
+        RangeSelectItemModel.Entry[] stages = new RangeSelectItemModel.Entry[3];
+        for (int stage = 1; stage <= stages.length; stage++) {
+            Identifier overlay = ModelTemplates.FLAT_ITEM.create(
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "item/" + name + "_ember_" + stage),
+                    TextureMapping.layer0(texture(name + "_ember_" + stage)), generator.modelOutput);
+            stages[stage - 1] = ItemModelUtils.override(ItemModelUtils.plainModel(overlay), stage / (stages.length + 1f));
+        }
+        return ItemModelUtils.composite(base, ItemModelUtils.conditional(ItemModelUtils.isUsingItem(),
+                ItemModelUtils.rangeSelect(new UseDuration(false), 1f / drawTicks, new EmptyModel.Unbaked(), stages),
+                new EmptyModel.Unbaked()));
     }
 
     // The placed bong, hand-written once as block/bong_template.json and re-textured per glass.
@@ -520,6 +551,32 @@ public class ModModelProvider extends FabricModelProvider {
      * it rather than its tip. That single difference is why this does not just call the vanilla
      * overload.
      */
+    /**
+     * Wild White Widow and its pot: two looks each, closed by day and open at night (the flower's
+     * {@code open}, which the pot carries too, as the eyeblossom's two blocks do), and untinted, its
+     * colour baked in as pale oak leaves' is. The item is the closed flower.
+     */
+    private static void registerWhiteWidowFlower(BlockModelGenerators generator) {
+        Block flower = ModBlocks.WHITE_WIDOW_FLOWER;
+        Block potted = ModBlocks.POTTED_WHITE_WIDOW_FLOWER;
+        TextureMapping open = TextureMapping.cross(TextureMapping.getBlockTexture(flower, "_open"));
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(flower)
+                .with(PropertyDispatch.initial(WhiteWidowFlowerBlock.OPEN)
+                        .select(false, BlockModelGenerators.plainVariant(
+                                ModelTemplates.CROSS.create(flower, TextureMapping.cross(flower), generator.modelOutput)))
+                        .select(true, BlockModelGenerators.plainVariant(
+                                ModelTemplates.CROSS.createWithSuffix(flower, "_open", open, generator.modelOutput)))));
+        generator.registerSimpleItemModel(flower.asItem(),
+                generator.createFlatItemModelWithBlockTexture(flower.asItem(), flower));
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(potted)
+                .with(PropertyDispatch.initial(WhiteWidowFlowerBlock.OPEN)
+                        .select(false, BlockModelGenerators.plainVariant(ModelTemplates.FLOWER_POT_CROSS.create(potted,
+                                TextureMapping.plant(flower), generator.modelOutput)))
+                        .select(true, BlockModelGenerators.plainVariant(ModelTemplates.FLOWER_POT_CROSS.createWithSuffix(
+                                potted, "_open", TextureMapping.plant(TextureMapping.getBlockTexture(flower, "_open")),
+                                generator.modelOutput)))));
+    }
+
     private static void registerTallFlowerPotPlant(BlockModelGenerators generator, Block flower, Block potted) {
         MultiVariant top = BlockModelGenerators.plainVariant(
                 ModelTemplates.TINTED_CROSS.createWithSuffix(flower, "_top",

@@ -1,0 +1,48 @@
+{
+  "air": {
+    "open": 1.0,
+    "still": 6.0,
+    "stirred": 3.0
+  },
+  "biome": {
+    "dry_below_downfall": 0.3,
+    "wet_from_downfall": 0.85,
+    "wet_from_temperature": 0.5
+  },
+  "bone_meal_fails_one_in": 3,
+  "dehumidifier": {
+    "above": 2,
+    "below": 2,
+    "dries": 2,
+    "reach": 4,
+    "steps_per_level": 64
+  },
+  "fan": {
+    "above": 1,
+    "ahead": 9,
+    "below": 3,
+    "side": 2
+  },
+  "humidity": {
+    "damp": 2.0,
+    "dry": 0.5,
+    "normal": 1.0,
+    "soaked": 4.0
+  },
+  "onset_one_in": 1500,
+  "spread_one_in": 100,
+  "stress": {
+    "dry_bed_one_in": 3,
+    "dry_field_one_in": 20,
+    "overfed_one_in": 9,
+    "overwatered_one_in": 4,
+    "stagnant_one_in": 6
+  },
+  "trimmed": 0.75,
+  "uvc_lamp": {
+    "cure_one_in": 16,
+    "night_factor": 0.5,
+    "reach": 2
+  },
+  "wet_reach": 2
+}

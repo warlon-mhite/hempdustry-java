@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.compat.rei;
 
+import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCustomShapedDisplay;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
@@ -55,13 +56,13 @@ public class HempdustryReiPlugin implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         // The note-line counts are fixed per category rather than measured, because REI asks for a
         // category's height once and uses it for every page in it.
-        add(registry, DECARBOXYLATING, ModBlocks.DECARBOXYLATOR, 1);
-        add(registry, INFUSING, ModBlocks.INFUSER, 4);
-        add(registry, CAULDRON, Blocks.WATER_CAULDRON, 1);
-        add(registry, PRESSING, ModBlocks.HEMP_PRESS, 2);
-        add(registry, SIFTING, ModBlocks.SIFTING_BOX, 1);
-        add(registry, ICE_O_LATOR, ModBlocks.SIFTING_BOX, 2);
-        add(registry, WORLD, Items.SHEARS, 2);
+        add(registry, DECARBOXYLATING, ModBlocks.DECARBOXYLATOR, ViewerRecipes.noteLines(ViewerRecipes.DECARBOXYLATING));
+        add(registry, INFUSING, ModBlocks.INFUSER, ViewerRecipes.noteLines(ViewerRecipes.INFUSING));
+        add(registry, CAULDRON, Blocks.WATER_CAULDRON, ViewerRecipes.noteLines(ViewerRecipes.CAULDRON));
+        add(registry, PRESSING, ModBlocks.HEMP_PRESS, ViewerRecipes.noteLines(ViewerRecipes.PRESSING));
+        add(registry, SIFTING, ModBlocks.SIFTING_BOX, ViewerRecipes.noteLines(ViewerRecipes.SIFTING));
+        add(registry, ICE_O_LATOR, ModBlocks.SIFTING_BOX, ViewerRecipes.noteLines(ViewerRecipes.ICE_O_LATOR));
+        add(registry, WORLD, Items.SHEARS, ViewerRecipes.noteLines(ViewerRecipes.WORLD));
 
         // The block you stand in front of to do the thing. REI draws these beside the category and
         // lets a player click one to get here from the item.
@@ -107,7 +108,7 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         add(registry, SIFTING, ViewerRecipes.sifting(client.level));
         add(registry, ICE_O_LATOR, ViewerRecipes.iceOLator(client.level));
         add(registry, WORLD, ViewerRecipes.world(client.level));
-        ViewerRecipes.info().forEach((item, text) -> BuiltinClientPlugin.getInstance()
+        ViewerRecipes.info(client.level.registryAccess()).forEach((item, text) -> BuiltinClientPlugin.getInstance()
                 .registerInformation(EntryStacks.of(item), item.getName(), lines -> {
                     lines.add(text);
                     return lines;
@@ -117,11 +118,18 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         // makes REI's built-in "move ingredients into the grid" work on it without a transfer
         // handler of our own. See ViewerRecipes#packing. Each slot is built from stacks, so the
         // moon rock shows its load and the bong slot every glass.
-        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(client.level.registryAccess())) {
+        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(client.level)) {
             registry.add(new DefaultCustomShapelessDisplay(
                     packing.inputs().stream().map(EntryIngredients::ofItemStacks).toList(),
                     List.of(EntryIngredients.of(packing.output())),
                     Optional.empty()));
+        }
+        // The Stash Jar's upgrades into the same category, as shaped 3 x 3 rows (ViewerRecipes#stashJarUpgrades).
+        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(client.level)) {
+            registry.add(new DefaultCustomShapedDisplay(
+                    upgrade.inputs().stream().map(EntryIngredients::ofItemStacks).toList(),
+                    List.of(EntryIngredients.of(upgrade.output())),
+                    Optional.empty(), 3, 3));
         }
     }
 }
