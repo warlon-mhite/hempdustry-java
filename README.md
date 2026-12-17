@@ -18,13 +18,13 @@ its own jars for its own loaders.
 ## Which version to use
 
 Pick the row for your Minecraft version. Each release jar is named for its mod version and Minecraft
-version, `2.1.2+26.3` for example, and the loader is the one the jar is built for.
+version, `2.2.0+26.3` for example, and the loader is the one the jar is built for.
 
 | Minecraft | Loaders | Branch | Support | Latest release |
 |---|---|---|---|---|
-| 26.3 | Fabric, NeoForge | `26.3-2.1` | **Active** | `v2.1.2+26.3` |
-| 1.21.11 | Fabric, NeoForge | `2.1` | **Active** | `v2.1.2` |
-| 1.21.1 | Fabric, NeoForge | `1.21.1-2.1` | **Active** | `v2.1.2+1.21.1` |
+| 26.3 | Fabric, NeoForge | `26.3` | **Active** | `v2.2.0+26.3` |
+| 1.21.11 | Fabric, NeoForge | `1.21.11` | **Active** | `v2.2.0` |
+| 1.21.1 | Fabric, NeoForge | `1.21.1` | **Active** | `v2.2.0+1.21.1` |
 | 1.20.1 | Forge | `1.20.1-2.1` | **Maintained** | `v2.1.2+1.20.1` |
 | 26.2 | Fabric, NeoForge | `26.2-2.1` | End of life | `v2.1.2+26.2` |
 | 26.1.2 | Fabric, NeoForge | `26.1.2-2.1` | End of life | `v2.1.2+26.1.2` |
@@ -32,10 +32,11 @@ version, `2.1.2+26.3` for example, and the loader is the one the jar is built fo
 | 1.18.2 | Forge | `1.18.2-2.1` | End of life | `v2.1.0+1.18.2` |
 | 1.16.5 | Forge | `1.16.5-2.1` | End of life | `v2.1.0+1.16.5` |
 | 1.21.11 (2.0.3) | Fabric | `master` | End of life | `v2.0.3` |
-| 1.21.1 (2.0.3) | Fabric | `1.21.1` | End of life | `v2.0.3+1.21.1` |
+| 1.21.1 (2.0.3) | Fabric | `1.21.1-2.0` | End of life | `v2.0.3+1.21.1` |
 
-The 1.21.11 release of 2.1.2 is tagged `v2.1.2` and every line's 2.1.2 jars are on that GitHub
-release; the other lines also have their own `v<version>+<minecraft>` tag.
+The 1.21.11 release of 2.2.0 is tagged `v2.2.0`, and the 2.2.0 jars of all three Active lines are on
+that GitHub release; the other lines also have their own `v<version>+<minecraft>` tag. The lines below
+the Active ones stay on 2.1: their last jars are on the `v2.1.2` or `v2.1.0` release.
 
 1.20.1 on Forge is maintained: it gets fixes for crashes, world loss and world imports.
 
@@ -62,8 +63,10 @@ current decision.
 
 ## Branches
 
-- **Naming:** `<minecraft>-2.1` for every line of the 2.1 series. The 1.21.11 line predates the
-  pattern and is simply `2.1`.
+- **Naming:** an Active line's branch is named for its Minecraft version alone: `26.3`, `1.21.11`,
+  `1.21.1`. A line that stayed on the 2.1 series is `<minecraft>-2.1`, and the 2.0.3 lines are `master`
+  (1.21.11) and `1.21.1-2.0`. Until 2.2.0 the Active lines were `26.3-2.1`, `2.1` and `1.21.1-2.1`;
+  GitHub still forwards links to those names.
 - **Each branch stands alone.** It has its own Gradle build, its own pinned versions and its own CI.
   A branch never builds for a Minecraft version other than its name.
 - **`master`** is the old 2.0.3 Fabric trunk for 1.21.11, closed. It is kept for history and holds two
@@ -85,7 +88,7 @@ forge/        Forge entry points (1.16.5, 1.18.2, 1.20.1)
 buildSrc/     shared Gradle build logic
 scripts/      the checks run by scripts/gates.py (and scripts/twins.py on the 1.21.11 and 26.x lines)
 textures-src/ editable sources for the generated placeholder textures
-updates/      the update manifest (master, 2.1, 26.3-2.1 and 26.2-2.1; master's copy is the live one)
+updates/      the update manifest (master, 1.21.11, 26.3 and 26.2-2.1; master's copy is the live one)
 ```
 
 Generated data (recipes, loot tables, tags, advancements, models, worldgen) is committed, and the
@@ -106,8 +109,8 @@ What differs by line:
 
 | Lines | Java to build with |
 |---|---|
-| `2.1`, `1.21.1-2.1`, `1.20.1-2.1` | 21 (1.20.1 targets bytecode 17) |
-| `26.3-2.1`, `26.1.2-2.1`, `26.2-2.1` | 25 |
+| `1.21.11`, `1.21.1`, `1.20.1-2.1` | 21 (1.20.1 targets bytecode 17) |
+| `26.3`, `26.1.2-2.1`, `26.2-2.1` | 25 |
 | `1.18.2-2.1` | 17 |
 | `1.16.5-2.1` | 17 toolchain, Java 8 bytecode through Jabel |
 
@@ -118,7 +121,7 @@ at one it does not find.
 ### Build and run
 
 ```bash
-git clone -b 26.3-2.1 https://github.com/warlon-mhite/hempdustry-java.git
+git clone -b 26.3 https://github.com/warlon-mhite/hempdustry-java.git
 cd hempdustry-java
 ./gradlew build                  # both loaders' jars, in each module's build/libs/
 ./gradlew :fabric:runClient      # dev client, Fabric (JEI on the runtime; -Pviewer=rei or -Pviewer=none)
@@ -200,15 +203,21 @@ The two music discs are **[Nefuß](https://nefu1.bandcamp.com/)** — *Moonlight
 ([Bandcamp](https://nefu1.bandcamp.com/track/robadob-2) ·
 [SoundCloud](https://soundcloud.com/user-427551104/robadob)) — both written for this mod.
 
-The Russian translation is **MargoxaTheGamer**'s, translated by hand from English.
+The Russian translation is **MargoxaTheGamer**'s, translated by hand from English. It is incomplete
+in 2.2: the text 2.2 added shows in English.
 
 The German translation is **Gülps'sch420**'s — German and Swiss German, translated by hand from
 English.
 
+The Spanish translation is **Geanator**'s — Spain, Chile, Argentina, Mexico and Uruguay, translated by
+hand from English and adapted to each country.
+
 American English and French are Warlon Mhite's. The other regional locales (British, Canadian,
-Australian and New Zealand English, Canadian and Swiss French, and Austrian German) were adapted with
-a Large Language Model from those and from Gülps'sch420's German, and no native speaker has read them
-yet.
+Australian and New Zealand English, Canadian and Swiss French, Austrian German, and Ecuadorian and
+Venezuelan Spanish) were adapted with a Large Language Model from those, from Gülps'sch420's German
+and from Geanator's Spanish, and no native speaker has read them yet.
+
+The *Gondwana* painting is **Geanator**'s, a pixelated album cover of the reggae band Gondwana.
 
 Some of the textures were drawn by a commissioned pixel artist who asked not to be credited by name.
 Everything else is Warlon Mhite's.
@@ -220,8 +229,8 @@ The mod is not all under one licence:
 - **Code and data** — [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).
 - **Art and music** — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), the
   music by Nefuß and the rest by Warlon Mhite.
-- **Not covered by either**: the people depicted in the paintings, a handful of textures derived
-  from Minecraft's own, and the name "Hempdustry". None of those are the author's to license.
+- **Not covered by either**: the people depicted in the paintings, the album cover behind the
+  *Gondwana* painting, a handful of textures derived from Minecraft's own, and the name "Hempdustry". None of those are the author's to license.
 
 **Pack makers: the ordinary case is fine, including a pack that earns money.** If your pack lists
 Hempdustry and the launcher fetches it from Modrinth, you have not copied anything and no licence
