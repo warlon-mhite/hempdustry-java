@@ -1,11 +1,15 @@
 package com.warlonmhite.hempdustry.block.custom.stash;
 
+import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.config.ClientConfig;
 import com.warlonmhite.hempdustry.strain.internal.Terpenes;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.particle.TerpenePuffOption;
 import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.strain.Terpene;
+import com.warlonmhite.hempdustry.util.Christmas;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +22,10 @@ import net.minecraft.world.item.ItemStack;
  * smoke colour of what came out. Hoppers, pipes and the inventory let off nothing: no hand opened a
  * jar standing in the world. Cosmetic only. Only an epic jar makes a sound of its own, vanilla's amethyst chime
  * over the take-out's bundle sound, heard by everyone near: the best stash is the one that rings.
+ *
+ * <p>At Christmas ({@link Christmas}, by the server's clock) a jar holding any pinene, the pine needle's terpene,
+ * opens festive: its own puff for its own nose, with the epic one's double helix, trichome glints and chime added.
+ * The lid and the puff's own wisps still tell the jar's true quality; only an Epic jar pops and hangs as one.
  */
 public final class TerpenePuff {
     /** Stale hay: schwag's smoke, and the colour of any jar gone stale whatever came out. */
@@ -38,19 +46,41 @@ public final class TerpenePuff {
         return ClientConfig.get().terpenePuffs();
     }
 
-    /** The puff a jar of this {@code nose} lets off as {@code out} comes out of it. */
-    public static TerpenePuffOption of(ServerLevel level, StashNose nose, ItemStack out) {
-        return new TerpenePuffOption(colourOf(level, nose, out), nose);
+    /** The puff a jar of this {@code nose} lets off as {@code out} comes out of it; {@code festive} adds the helix. */
+    public static TerpenePuffOption of(ServerLevel level, StashNose nose, boolean festive, ItemStack out) {
+        return new TerpenePuffOption(colourOf(level, nose, out), nose, festive);
+    }
+
+    /**
+     * Whether a jar holding {@code contents}, opened now, opens festive: Christmas by the server's clock and any
+     * pinene inside, however little. Read off the whole jar before the take-out, as its nose is.
+     */
+    public static boolean festive(ServerLevel level, StashContents contents) {
+        return Christmas.today() && holdsPinene(level.registryAccess(), contents);
+    }
+
+    /** Whether any buds in {@code contents} are of a strain whose terpene is pinene. Schwag has no strain. */
+    public static boolean holdsPinene(HolderLookup.Provider registries, StashContents contents) {
+        for (StashContents.Entry entry : contents.entries()) {
+            boolean pinene = Strain.fromBuds(registries, entry.item().typeHolder().value())
+                    .flatMap(strain -> strain.value().traits().terpene())
+                    .filter(Terpene.PINENE::equals)
+                    .isPresent();
+            if (pinene) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Lets the puff off at the jar at {@code pos}; returns how many players it was sent to. */
-    public static int release(ServerLevel level, BlockPos pos, StashNose nose, ItemStack out) {
-        if (nose == StashNose.EPIC) {
+    public static int release(ServerLevel level, BlockPos pos, StashNose nose, boolean festive, ItemStack out) {
+        if (nose == StashNose.EPIC || festive) {
             level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F,
                     1.1F + level.getRandom().nextFloat() * 0.2F);
         }
         // Count 0 sends the one particle exactly where it is put, its speed unused.
-        return level.sendParticles(of(level, nose, out), pos.getX() + 0.5, pos.getY() + LID, pos.getZ() + 0.5,
+        return level.sendParticles(of(level, nose, festive, out), pos.getX() + 0.5, pos.getY() + LID, pos.getZ() + 0.5,
                 0, 0.0, 0.0, 0.0, 0.0);
     }
 

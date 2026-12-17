@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.stash.StashNose;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
+import com.warlonmhite.hempdustry.util.Christmas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -42,6 +43,11 @@ import org.jetbrains.annotations.Nullable;
  * longest, a soft one barely lifts, a rotten one rattles as if the jar did not want to be opened. Putting buds
  * in lifts it briefly.
  *
+ * <p>At Christmas by the player's own clock ({@link Christmas}), as vanilla's {@code ChestRenderer} wraps its chests,
+ * every jar wears a ribbon: bands down its sides ({@code block/stash_jar_ribbon}) and over its lid with a bow on top
+ * ({@code block/stash_jar_ribbon_lid}), which lifts with the lid. Only drawn: the jar's block and data are the same
+ * all year.
+ *
  * <p>The lids are block models ({@code block/stash_jar_lid}, {@code block/diamond_stash_jar_lid},
  * {@code block/netherite_stash_jar_lid}) drawn through the item pipeline, as the Hemp Press draws its moving
  * parts: a client item definition is the one place vanilla looks a model up by id alone.
@@ -50,6 +56,8 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
     private static final ItemStackTemplate PLAIN = lid("stash_jar_lid");
     private static final ItemStackTemplate DIAMOND = lid("diamond_stash_jar_lid");
     private static final ItemStackTemplate NETHERITE = lid("netherite_stash_jar_lid");
+    private static final ItemStackTemplate RIBBON = lid("stash_jar_ribbon");
+    private static final ItemStackTemplate RIBBON_LID = lid("stash_jar_ribbon_lid");
     /** The lid's centre, from the middle of the block: what it turns about. */
     private static final float PIVOT_Y = 11.75F / 16.0F - 0.5F;
 
@@ -81,6 +89,10 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
 
     public static class State extends BlockEntityRenderState {
         final ItemStackRenderState lid = new ItemStackRenderState();
+        final ItemStackRenderState ribbon = new ItemStackRenderState();
+        final ItemStackRenderState ribbonLid = new ItemStackRenderState();
+        /** Whether the jar wears its Christmas ribbon. */
+        boolean gift;
         /** Blocks the lid is lifted by. */
         float lift;
         /** Radians it is tipped by, its near edge up. */
@@ -101,6 +113,13 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
         BlockEntityRenderer.super.extractRenderState(jar, state, partialTick, cameraPos, crumblingOverlay);
         itemModels.updateForTopItem(state.lid, stackOf(jar.getLevel(), lidOf(jar.getBlockState().getBlock())),
                 ItemDisplayContext.NONE, jar.getLevel(), null, 0);
+        state.gift = Christmas.today();
+        if (state.gift) {
+            itemModels.updateForTopItem(state.ribbon, stackOf(jar.getLevel(), RIBBON), ItemDisplayContext.NONE,
+                    jar.getLevel(), null, 0);
+            itemModels.updateForTopItem(state.ribbonLid, stackOf(jar.getLevel(), RIBBON_LID), ItemDisplayContext.NONE,
+                    jar.getLevel(), null, 0);
+        }
         int event = jar.lidMotion();
         Motion motion = Motion.of(event & 7);
         state.toward = Direction.from2DDataValue(event >> 3);
@@ -124,7 +143,11 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
     public void submit(State state, PoseStack matrices, SubmitNodeCollector queue, CameraRenderState camera) {
         matrices.pushPose();
         // The item pipeline draws a model centred on the origin, so stand it in the middle of the block.
-        matrices.translate(0.5F, 0.5F + state.lift, 0.5F);
+        matrices.translate(0.5F, 0.5F, 0.5F);
+        if (state.gift) {
+            state.ribbon.submit(matrices, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        }
+        matrices.translate(0.0F, state.lift, 0.0F);
         if (state.tip != 0.0F || state.rock != 0.0F) {
             // Turning about the axis level with the lid and square to the opener lifts the edge on their side.
             float nx = state.toward.getStepX();
@@ -133,6 +156,9 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
             matrices.rotateAround(turn, 0.0F, PIVOT_Y, 0.0F);
         }
         state.lid.submit(matrices, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        if (state.gift) {
+            state.ribbonLid.submit(matrices, queue, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        }
         matrices.popPose();
     }
 

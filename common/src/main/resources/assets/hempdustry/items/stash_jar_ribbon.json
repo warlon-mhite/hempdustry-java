@@ -1,0 +1,10 @@
+{
+  "_comment": [
+    "Not an item. StashJarLidRenderer draws the ribbon a placed Stash Jar wears at Christmas through the item",
+    "pipeline, as it draws the lid; a client item definition is the one place vanilla looks a model up by id alone."
+  ],
+  "model": {
+    "type": "minecraft:model",
+    "model": "hempdustry:block/stash_jar_ribbon"
+  }
+}

@@ -412,6 +412,10 @@ public final class HempdustryGameTests {
         register("an_opened_jar_puffs_for_everyone_near", StashPuffGameTest::anOpenedJarPuffsForEveryoneNear);
         register("a_hand_opening_a_jar_lifts_its_lid", StashPuffGameTest::aHandOpeningAJarLiftsItsLid);
         register("the_puff_switches_are_each_clients_own", StashPuffGameTest::thePuffSwitchesAreEachClientsOwn);
+        register("christmas_is_vanillas_three_days", ChristmasGameTest::christmasIsVanillasThreeDays);
+        register("pinene_is_any_ruderalis_in_the_jar", ChristmasGameTest::pineneIsAnyRuderalisInTheJar);
+        register("a_pinene_jar_opens_festive_at_christmas", ChristmasGameTest::aPineneJarOpensFestiveAtChristmas);
+        register("every_jar_item_is_wrapped_on_the_same_days", ChristmasGameTest::everyJarItemIsWrappedOnTheSameDays);
         register("the_tier_table_is_vanillas_luck_grammar", TierGameTest::theTierTableIsVanillasLuckGrammar);
         register("a_plant_rolls_its_gene_and_knows_its_ceiling", TierGameTest::aPlantRollsItsGeneAndKnowsItsCeiling);
         register("grow_luck_adds_up", TierGameTest::growLuckAddsUp);

@@ -34,6 +34,10 @@ import net.minecraft.util.RandomSource;
  *       the glass and spread over the floor, and a few flies come buzzing round the lid.</li>
  * </ul>
  *
+ * <p>A festive puff (a jar holding pinene, opened at Christmas) plays its own nose's puff and the epic one's
+ * double helix and trichome glints over it, never the epic's pop or its hanging bloom: those stay the sign of a
+ * perfect jar.
+ *
  * <p>The sprites are one set (particles/terpene_puff.json) read in ranges: the mod's aroma wisp, vanilla's
  * glitter, vanilla's noxious gas, vanilla's smallest dot. Every particle skips the world collision query
  * ({@code hasPhysics} off) and moves by arithmetic alone, like the ripe plant's wisp; the most a puff
@@ -57,9 +61,12 @@ public class TerpenePuffParticle extends NoRenderParticle {
     /** The murk a rotten jar breathes out: stale hay gone olive and brown. */
     private static final int[] MURK = {TerpenePuff.STALE_HAY, 0x8C8A3E, 0x7A6A35, 0x6F7432};
     private static final int FLY = 0x17150F;
+    /** How long the epic puff plays: its helix and glints, so a festive puff plays at least as long. */
+    private static final int EPIC_LIFETIME = 42;
 
     private final SpriteSet sprites;
     private final StashNose nose;
+    private final boolean festive;
     private final int colour;
     /** The block the jar stands in: its floor is where a rotten puff settles. */
     private final double floorY;
@@ -68,15 +75,19 @@ public class TerpenePuffParticle extends NoRenderParticle {
         super(level, x, y, z);
         this.sprites = sprites;
         this.nose = option.nose();
+        this.festive = option.festive();
         this.colour = option.colour() & 0xFFFFFF;
         this.floorY = Math.floor(y) + 0.03;
         this.lifetime = switch (nose) {
-            case EPIC -> 42;
+            case EPIC -> EPIC_LIFETIME;
             case STRONG -> 16;
             case DECENT -> 10;
             case ROTTEN -> 14;
             case SOFT, STALE -> 1;
         };
+        if (festive) {
+            this.lifetime = Math.max(lifetime, EPIC_LIFETIME);
+        }
     }
 
     @Override
@@ -88,6 +99,10 @@ public class TerpenePuffParticle extends NoRenderParticle {
             case EPIC -> epic();
             case STALE -> stale();
             case ROTTEN -> rotten();
+        }
+        if (festive && nose != StashNose.EPIC) {
+            helix();
+            glints();
         }
         if (++age >= lifetime) {
             remove();
@@ -133,16 +148,8 @@ public class TerpenePuffParticle extends NoRenderParticle {
                         .friction(0.86F).life(18, 6).size(0.14F).spread(1.5F).alpha(0.75F).fadeIn(1).add();
             }
         }
-        if (age % 2 == 0 && age <= 18) {
-            // The double helix: two strands half a turn apart, each wisp climbing as it circles.
-            int i = age / 2;
-            float angle = (i % 2) * Mth.PI + i * 0.35F;
-            wisp(0.0, 0.0, tint(1.0F)).orbit(angle, 0.12, 0.006, 0.12F).rise(0.012).life(75, 20).size(0.24F)
-                    .spread(1.3F).alpha(0.9F).add();
-        }
-        if (age >= 3 && age <= 40 && age % 2 == 1) {
-            glint(0.38, tint(0.45F));
-        }
+        helix();
+        glints();
         if (age == 22) {
             // The smell hangs in the air above the jar, wide and slow.
             for (int i = 0; i < 2; i++) {
@@ -150,6 +157,23 @@ public class TerpenePuffParticle extends NoRenderParticle {
                 wisp(side, 0.95 + random.nextDouble() * 0.2, tint(0.9F)).rise(0.002).life(70, 10).size(0.5F)
                         .spread(1.2F).alpha(0.45F).fadeIn(12).add();
             }
+        }
+    }
+
+    /** The double helix: two strands half a turn apart, each wisp climbing as it circles. */
+    private void helix() {
+        if (age % 2 == 0 && age <= 18) {
+            int i = age / 2;
+            float angle = (i % 2) * Mth.PI + i * 0.35F;
+            wisp(0.0, 0.0, tint(1.0F)).orbit(angle, 0.12, 0.006, 0.12F).rise(0.012).life(75, 20).size(0.24F)
+                    .spread(1.3F).alpha(0.9F).add();
+        }
+    }
+
+    /** Trichomes glinting up through the helix. */
+    private void glints() {
+        if (age >= 3 && age <= 40 && age % 2 == 1) {
+            glint(0.38, tint(0.45F));
         }
     }
 
