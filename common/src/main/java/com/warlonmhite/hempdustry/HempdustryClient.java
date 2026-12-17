@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import com.warlonmhite.hempdustry.block.custom.stash.StashPieces;
 import net.minecraft.client.multiplayer.ClientLevel;
 import com.warlonmhite.hempdustry.block.custom.stash.StashFill;
+import com.warlonmhite.hempdustry.util.Christmas;
 import com.warlonmhite.hempdustry.item.custom.StashJarItem;
 import com.warlonmhite.hempdustry.client.StashJarTooltip;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
@@ -356,7 +357,8 @@ public class HempdustryClient {
      */
     /**
      * A carried Stash Jar: its item model switches on {@code hempdustry:stash_fill} (empty, low, mid,
-     * full, as the placed jar's fill level reads), and tint indices 1 to 10 are its pieces, two to a
+     * full, as the placed jar's fill level reads) and on {@code hempdustry:christmas} (its ribbon, on the days of
+     * {@link Christmas} by the player's clock), and tint indices 1 to 10 are its pieces, two to a
      * piece, body then pistils, in the colour of the strain each piece is a share of; every other face
      * is drawn as it is. A piece past what the jar holds takes the plain bud's colours. The stash's
      * tooltip is a component of its own.
@@ -368,6 +370,8 @@ public class HempdustryClient {
             client.itemProperty(jar, ModItemProperties.STASH_FILL, (stack, world, entity, seed) ->
                     stack.getItem() instanceof StashJarItem item
                             ? StashFill.of(StashJarItem.contentsOf(stack).count(), item.capacity()).ordinal() : 0.0F);
+            client.itemProperty(jar, ModItemProperties.CHRISTMAS, (stack, world, entity, seed) ->
+                    Christmas.today() ? 1.0F : 0.0F);
         }
         client.itemColor((stack, tintIndex) -> {
             if (tintIndex < 1) {
