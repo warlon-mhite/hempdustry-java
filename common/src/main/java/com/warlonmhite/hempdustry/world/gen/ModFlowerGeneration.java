@@ -50,5 +50,75 @@ public class ModFlowerGeneration {
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.BELDIA_PLACED_KEY
         );
+
+        // Ditchweed, the feral fibre crop: temperate lowland water — plains and their rivers.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.DITCHWEED_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.DITCHWEED_PLACED_KEY
+        );
+
+        // Ruderalis, ripe and wild, in the two taigas: a few stands survive where the plant came
+        // from, at a fraction of any other plant's rate, about twice as often in the snowy one. Digging
+        // it up is the route that works.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.RUDERALIS_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.RUDERALIS_PLACED_KEY
+        );
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.RUDERALIS_SNOWY_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.RUDERALIS_SNOWY_PLACED_KEY
+        );
+
+        // Warped Kush, ripe and wild, in warped forests.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.WARPED_KUSH_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.WARPED_KUSH_PLACED_KEY
+        );
+
+        // Crimson Weed, ripe and wild, hanging under the crimson forest's canopy.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.CRIMSON_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.CRIMSON_PLACED_KEY
+        );
+
+        // Cherry Wine, ripe and wild, in cherry groves.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.CHERRY_WINE_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.CHERRY_WINE_PLACED_KEY
+        );
+
+        // White Widow, wild, in pale gardens.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.WHITE_WIDOW_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.WHITE_WIDOW_PLACED_KEY
+        );
+
+        // Maui Wowie, wild, in the warm and lukewarm shallows.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.MAUI_WOWIE_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.MAUI_WOWIE_PLACED_KEY
+        );
+
+        // Echo OG, ripe and wild, on the sculk floors of Ancient Cities -- never the open deep dark.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.ECHO_OG_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.ECHO_OG_PLACED_KEY
+        );
+
+        // Ender Haze, ripe and wild, on the outer End islands -- never the dragon's.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.ENDER_HAZE_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.ENDER_HAZE_PLACED_KEY
+        );
     }
 }

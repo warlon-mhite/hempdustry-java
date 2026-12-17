@@ -1,11 +1,15 @@
 package com.warlonmhite.hempdustry.item.custom;
 
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.EffectLabel;
 import com.warlonmhite.hempdustry.balance.EdibleBundle;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.config.EffectPolicy;
 import com.warlonmhite.hempdustry.platform.Services;
 import java.util.function.Consumer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
@@ -120,19 +124,36 @@ public final class EdibleEffects {
      * from either call site. An edible added later joins by using the same door.
      */
     public static void consume(Player player, int tier, Quality quality) {
-        if (tier <= 0) {
+        consume(player, tier, 0, quality);
+    }
+
+    /**
+     * Eats an edible of THC tier {@code tier} and CBD tier {@code cbdTier} (0 for none of either).
+     * The addon event reports the THC tier, 1..4, as it always has, and so fires only when there is
+     * one: a CBD-only edible is eaten without it, as its contract says of a tier-0 edible.
+     */
+    public static void consume(Player player, int tier, int cbdTier, Quality quality) {
+        if (tier <= 0 && cbdTier <= 0) {
             // Undosed: nothing is queued, so nothing was consumed in the sense a listener cares
             // about, and no event fires.
             return;
         }
         EdibleBundle data = EdibleBundle.of(player.registryAccess());
-        for (Dose dose : bundle(data, tier, quality, rollOnsetTicks(data, quality, ThreadLocalRandom.current()))) {
-            queue(player, dose.delay(), dose.effect());
+        List<Dose> doses = allowed(bundle(data, tier, cbdTier, quality, rollOnsetTicks(data, quality, ThreadLocalRandom.current())));
+        // The first dose to land is the edible kicking in; it carries the mark the trigger reads. Chosen among
+        // the doses the config lets through, so an edible whose earliest dose is switched off (Slowness, with
+        // debuffs off) still kicks in with the next. "CBD-dominant" is what the tooltip shows: a CBD tier above
+        // the THC tier.
+        Dose first = doses.stream().min(Comparator.comparingInt(Dose::delay)).orElse(null);
+        for (Dose dose : doses) {
+            EdibleScheduler.schedule(player, dose.delay(), dose.effect(), dose == first, cbdTier > tier);
         }
 
         // Fired on the swallow, not on the onset: the effects above are queued behind a come-up and
         // then ramp in stages, so there is no single later instant that means "this happened".
-        Services.ADDON_EVENTS.afterEat(player, tier, quality);
+        if (tier > 0) {
+            Services.ADDON_EVENTS.afterEat(player, tier, quality);
+        }
     }
 
     /**
@@ -142,19 +163,56 @@ public final class EdibleEffects {
      *
      * <p>Each effect lands its {@code arrives_ticks} after the onset and, unless it has a length of
      * its own per tier, ends with the high rather than outlasting it: the heaviness is what lingers,
-     * which is the right way round. A per-tier length is not scaled by the server's duration
-     * multiplier, as Regeneration's never was.
+     * which is the right way round. A per-tier length (Regeneration's) is scaled by the server's
+     * duration multiplier as the high is, so the heal it buys grows and shrinks with everything else.
      */
     public static List<Dose> bundle(EdibleBundle data, int tier, Quality quality, int onset) {
-        int index = Mth.clamp(tier, 1, MAX_TIER) - 1;
-        int duration = (int) (durationTicks(data, quality) * (double) data.tierShare().get(index));
+        return bundle(data, tier, 0, quality, onset);
+    }
+
+    /**
+     * What an edible of THC tier {@code tier} and CBD tier {@code cbdTier} queues. A THC effect reads
+     * the THC tier exactly as before; a CBD effect reads the CBD tier for its length and stays at
+     * level I. An effect that answers both takes the longer of its two runs and the higher of its
+     * two levels, never their sum: CBD adds no strength to a high and takes none away.
+     */
+    public static List<Dose> bundle(EdibleBundle data, int tier, int cbdTier, Quality quality, int onset) {
         List<Dose> out = new ArrayList<>();
         for (EdibleBundle.Effect effect : data.effects()) {
-            int length = effect.durationByTier().map(ticks -> ticks.get(index))
-                    .orElse(duration - effect.arrivesTicks());
-            add(out, onset + effect.arrivesTicks(), effect.effect(), effect.amplifier(index, quality), length);
+            int amplifier = -1;
+            int length = 0;
+            if (tier > 0 && effect.answers(EffectLabel.THC)) {
+                int index = Mth.clamp(tier, 1, MAX_TIER) - 1;
+                amplifier = effect.amplifier(index, quality);
+                length = lengthAt(data, effect, index, quality);
+            }
+            if (cbdTier > 0 && effect.answers(EffectLabel.CBD)) {
+                int index = Mth.clamp(cbdTier, 1, MAX_TIER) - 1;
+                amplifier = Math.max(amplifier, 0);
+                length = Math.max(length, lengthAt(data, effect, index, quality));
+            }
+            if (amplifier >= 0) {
+                add(out, onset + effect.arrivesTicks(), effect.effect(), amplifier, length);
+            }
         }
         return out;
+    }
+
+    /**
+     * How long {@code effect} lasts at tier {@code index + 1}, after the server's duration multiplier: its own
+     * length for the tier where it has one, or the high's length less its arrival. A length of its own is scaled
+     * here, the high's already is in {@link #durationTicks}, and a zero stays zero (no effect at that tier).
+     */
+    private static int lengthAt(EdibleBundle data, EdibleBundle.Effect effect, int index, Quality quality) {
+        int duration = (int) (durationTicks(data, quality) * (double) data.tierShare().get(index));
+        return effect.durationByTier().map(ticks -> ticks.get(index))
+                .map(ticks -> ticks > 0 ? EffectPolicy.duration(ticks) : ticks)
+                .orElse(duration - effect.arrivesTicks());
+    }
+
+    /** An edible's CBD tier, 0 for none. */
+    public static int cbdPotencyOf(ItemStack stack) {
+        return stack.getOrDefault(ModComponents.CBD_POTENCY, 0);
     }
 
     private static void add(List<Dose> out, int delay, Holder<MobEffect> effect,
@@ -164,14 +222,18 @@ public final class EdibleEffects {
         }
     }
 
-    private static void queue(Player player, int delay, MobEffectInstance effect) {
+    private static List<Dose> allowed(List<Dose> doses) {
         // Through the same gate as everything else: an edible obeys effects.enabled, the debuff and
         // munchies switches and the level cap exactly as a bong hit does. Durations arrive already
         // scaled from durationTicks, so the policy's own scaling is not applied twice here -- it is
         // filter() that is wanted, and it returns nothing when the effect is switched off.
-        for (MobEffectInstance allowed : EffectPolicy.filterKeepingDuration(List.of(effect))) {
-            EdibleScheduler.schedule(player, delay, allowed);
+        List<Dose> allowed = new ArrayList<>();
+        for (Dose dose : doses) {
+            for (MobEffectInstance effect : EffectPolicy.filterKeepingDuration(List.of(dose.effect()))) {
+                allowed.add(new Dose(dose.delay(), effect));
+            }
         }
+        return allowed;
     }
 
     /**
@@ -184,11 +246,19 @@ public final class EdibleEffects {
      */
     public static void appendTooltip(ItemStack stack, Consumer<Component> tooltip) {
         int potency = potencyOf(stack);
-        if (potency <= 0) {
+        int cbd = cbdPotencyOf(stack);
+        if (potency <= 0 && cbd <= 0) {
             return;
         }
-        tooltip.accept(Component.translatable("hempdustry.edible.potency",
-                Component.translatable("enchantment.level." + potency)).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Chemotypes.tooltipLine(Chemotype.of(stack)));
+        if (potency > 0) {
+            tooltip.accept(Component.translatable("hempdustry.edible.potency",
+                    Component.translatable("enchantment.level." + potency)).withStyle(ChatFormatting.GRAY));
+        }
+        if (cbd > 0) {
+            tooltip.accept(Component.translatable("hempdustry.edible.cbd_potency",
+                    Component.translatable("enchantment.level." + cbd)).withStyle(ChatFormatting.GRAY));
+        }
         Quality quality = stack.get(ModComponents.QUALITY);
         if (quality != null) {
             tooltip.accept(Component.translatable("hempdustry.edible.quality",

@@ -1,9 +1,11 @@
 package com.warlonmhite.hempdustry.loot;
 
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -31,6 +33,29 @@ public class ModLootEntryTypes {
 
     public static final MapCodec<SpoilingEntry> SPOILING = Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE,
             Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "spoiling"), SpoilingEntry.CODEC);
+
+    /** {@code hempdustry:set_chemotype}: a dropped leaf, schwag or hash takes its source's chemotype. */
+    public static final MapCodec<SetChemotypeFunction> SET_CHEMOTYPE = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "set_chemotype"), SetChemotypeFunction.CODEC);
+
+    /** {@code hempdustry:set_potency}: a harvested bud takes its plant's band, a leaf its high mark. */
+    public static final MapCodec<SetPotencyFunction> SET_POTENCY = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "set_potency"), SetPotencyFunction.CODEC);
+
+    public static final MapCodec<SetTierFunction> SET_TIER = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "set_tier"), SetTierFunction.CODEC);
+
+    /** {@code hempdustry:set_resin}: a harvested bud takes its plant's resin step. */
+    public static final MapCodec<SetResinFunction> SET_RESIN = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "set_resin"), SetResinFunction.CODEC);
+
+    /** {@code hempdustry:roll_genetics}: a bud found as loot rolls a grown bud's band, tier and resin from its strain. */
+    public static final MapCodec<RollGeneticsFunction> ROLL_GENETICS = Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "roll_genetics"), RollGeneticsFunction.CODEC);
+
+    /** {@code hempdustry:ventilated}: a ripe plant that grew in a Grow Fan's wind; its table pays it a stem more. */
+    public static final MapCodec<VentilatedCondition> VENTILATED = Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "ventilated"), VentilatedCondition.CODEC);
 
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
@@ -124,12 +149,13 @@ public class ModLootEntryTypes {
                 public void createItemStack(Consumer<ItemStack> lootConsumer, LootContext lootContext) {
                     RandomSource random = RandomSource.create(lootContext.getRandom().nextLong());
                     int level = level(lootContext);
-                    choice.createItemStack(stack -> spoil(stack, random, level, lootConsumer), lootContext);
+                    choice.createItemStack(stack -> spoil(stack, random, level, lootContext, lootConsumer), lootContext);
                 }
             }));
         }
 
-        private void spoil(ItemStack stack, RandomSource random, int level, Consumer<ItemStack> lootConsumer) {
+        private void spoil(ItemStack stack, RandomSource random, int level, LootContext context,
+                           Consumer<ItemStack> lootConsumer) {
             int spoiled = 0;
             if (stack.getCount() > 0 && random.nextFloat() < chance(oneItemChances, level)) {
                 spoiled = 1;
@@ -143,7 +169,9 @@ public class ModLootEntryTypes {
                 }
             }
             if (spoiled > 0) {
-                lootConsumer.accept(new ItemStack(into, spoiled));
+                // Spoiled bud is still its plant's matter: schwag from a CBD plant is CBD schwag.
+                lootConsumer.accept(Chemotypes.stamp(new ItemStack(into, spoiled),
+                        Chemotype.ofMatter(stack, context.getLevel().registryAccess())));
                 stack.shrink(spoiled);
             }
             if (!stack.isEmpty()) {

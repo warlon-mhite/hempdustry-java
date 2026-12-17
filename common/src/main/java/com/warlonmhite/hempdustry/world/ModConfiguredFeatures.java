@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.world;
 
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -10,6 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.levelgen.feature.BlockColumnFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.SimpleBlockFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,6 +40,16 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<Feature> SATIVA_SPARSE_KEY = registerKey("sativa_sparse");
     public static final ResourceKey<Feature> SATIVA_RARE_KEY = registerKey("sativa_rare");
     public static final ResourceKey<Feature> BELDIA_KEY = registerKey("beldia");
+
+    public static final ResourceKey<Feature> DITCHWEED_KEY = registerKey("ditchweed");
+    public static final ResourceKey<Feature> WARPED_KUSH_KEY = registerKey("warped_kush");
+    public static final ResourceKey<Feature> RUDERALIS_KEY = registerKey("ruderalis");
+    public static final ResourceKey<Feature> CRIMSON_KEY = registerKey("crimson");
+    public static final ResourceKey<Feature> ENDER_HAZE_KEY = registerKey("ender_haze");
+    public static final ResourceKey<Feature> ECHO_OG_KEY = registerKey("echo_og");
+    public static final ResourceKey<Feature> CHERRY_WINE_KEY = registerKey("cherry_wine");
+    public static final ResourceKey<Feature> WHITE_WIDOW_KEY = registerKey("white_widow");
+    public static final ResourceKey<Feature> MAUI_WOWIE_KEY = registerKey("maui_wowie");
 
     public static ResourceKey<Feature> registerKey(String name) {
         return ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
@@ -75,6 +88,74 @@ public class ModConfiguredFeatures {
                 BlockColumnFeature.layer(ConstantInt.of(1),
                         BlockStateProvider.of(ripe.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
                 Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+
+        // Wild Cherry Wine: a flower of its own, as Wild Purple Kush is.
+        register(context, CHERRY_WINE_KEY, flower(ModBlocks.CHERRY_WINE_FLOWER));
+
+        // Wild White Widow: a flower of its own, as Wild Purple Kush is. It generates closed and
+        // opens at its first night's random tick, as a flower set down by day would.
+        register(context, WHITE_WIDOW_KEY, flower(ModBlocks.WHITE_WIDOW_FLOWER));
+
+        // Wild Maui Wowie: a flower of its own, set into the sea; the block holds the water it replaces.
+        register(context, MAUI_WOWIE_KEY, flower(ModBlocks.MAUI_WOWIE_FLOWER));
+
+        // Ditchweed, feral Industrial Hemp: one plant. It grows where escaped fibre crops do, along
+        // water, which is the placed feature's filter to say, as it is for vanilla's sugar cane.
+        register(context, DITCHWEED_KEY, flower(ModBlocks.DITCHWEED));
+
+        // Warped Kush grows wild as its own crop, RIPE: the Nether's wild plants are always ready.
+        // A simple block only places both halves of a vanilla DoublePlantBlock, so a two-layer block
+        // column puts down the LOWER and the UPPER at age 7 together, as Beldía's does. Where it may
+        // stand — warped nylium, air for both halves — is the placed feature's to say.
+        BlockState ripeWarped = ModBlocks.WARPED_KUSH_CROP.defaultBlockState().setValue(IndicaCropBlock.AGE, IndicaCropBlock.MAX_AGE);
+        register(context, WARPED_KUSH_KEY, new BlockColumnFeature(List.of(
+                BlockColumnFeature.layer(ConstantInt.of(1),
+                        BlockStateProvider.of(ripeWarped.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
+                BlockColumnFeature.layer(ConstantInt.of(1),
+                        BlockStateProvider.of(ripeWarped.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
+                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+
+        // Ruderalis grows wild as its own crop, RIPE, so one find is a bud and the four seeds that
+        // start a patch. One block tall, so a simple block does it. Where it may stand — vanilla's own
+        // "would this survive here", which asks the block itself: the sniffer-diggable soils, and
+        // nothing about light, since this plant stands in the dark rather than breaking (see
+        // RuderalisCropBlock) — is the placed feature's to say. Never in
+        // #minecraft:can_spawn_from_bone_meal: the rarest seeds in the mod would fall out of a stack
+        // of bone meal in every taiga.
+        // Crimson Weed grows wild as its own crop, RIPE, hanging from the crimson forest's canopy:
+        // Warped Kush's two-layer block column turned DOWN, the root (UPPER) at the spot and the tip
+        // (LOWER) under it. The canopy over it is the placed feature's to find.
+        BlockState ripeCrimson = ModBlocks.CRIMSON_CROP.defaultBlockState().setValue(IndicaCropBlock.AGE, IndicaCropBlock.MAX_AGE);
+        register(context, CRIMSON_KEY, new BlockColumnFeature(List.of(
+                BlockColumnFeature.layer(ConstantInt.of(1),
+                        BlockStateProvider.of(ripeCrimson.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER))),
+                BlockColumnFeature.layer(ConstantInt.of(1),
+                        BlockStateProvider.of(ripeCrimson.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER)))),
+                Direction.DOWN, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+
+        // Ender Haze grows wild as its own crop, RIPE, on the outer End islands: a block column of all
+        // five segments, root first. Where it may stand is the placed feature's to say.
+        BlockState ripeEnderHaze = ModBlocks.ENDER_HAZE_CROP.defaultBlockState().setValue(EnderHazeCropBlock.AGE, EnderHazeCropBlock.MAX_AGE);
+        List<BlockColumnFeature.Layer> enderHazeLayers = new ArrayList<>();
+        for (int segment = 0; segment < EnderHazeCropBlock.HEIGHT; segment++) {
+            enderHazeLayers.add(BlockColumnFeature.layer(ConstantInt.of(1),
+                    BlockStateProvider.of(ripeEnderHaze.setValue(EnderHazeCropBlock.SEGMENT, segment))));
+        }
+        register(context, ENDER_HAZE_KEY, new BlockColumnFeature(enderHazeLayers, Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+
+        // Echo OG grows wild as its own crop, RIPE, on the Ancient Cities' sculk: Warped Kush's two-layer
+        // block column. Where it may stand -- sculk under it, air for both halves, inside a city -- is the
+        // placed feature's to say.
+        BlockState ripeEcho = ModBlocks.ECHO_OG_CROP.defaultBlockState().setValue(IndicaCropBlock.AGE, IndicaCropBlock.MAX_AGE);
+        register(context, ECHO_OG_KEY, new BlockColumnFeature(List.of(
+                BlockColumnFeature.layer(ConstantInt.of(1),
+                        BlockStateProvider.of(ripeEcho.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
+                BlockColumnFeature.layer(ConstantInt.of(1),
+                        BlockStateProvider.of(ripeEcho.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
+                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+
+        register(context, RUDERALIS_KEY, new SimpleBlockFeature(BlockStateProvider.of(
+                ModBlocks.RUDERALIS_CROP.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE))));
     }
 
     /**

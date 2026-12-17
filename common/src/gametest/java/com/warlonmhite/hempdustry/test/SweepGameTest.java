@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -13,16 +14,22 @@ import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import com.warlonmhite.hempdustry.config.EffectPolicy;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
+import com.warlonmhite.hempdustry.item.custom.StashJarItem;
 import com.warlonmhite.hempdustry.item.custom.EdibleEffects;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
+import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
+import com.warlonmhite.hempdustry.recipe.Stamping;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.util.ModTags;
 
@@ -33,11 +40,16 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -52,13 +64,16 @@ import net.minecraft.tags.FeatureTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.DyeRecipe;
@@ -66,16 +81,23 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.item.crafting.SingleItemRecipe;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -349,13 +371,7 @@ public final class SweepGameTest {
     public static void everyStackSurvivesASaveAndTheWire(GameTestHelper context) {
         ServerLevel world = context.getLevel();
         RegistryAccess registries = world.registryAccess();
-        ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.buildContents(new CreativeModeTab.ItemDisplayParameters(
-                world.enabledFeatures(), true, registries));
-        List<ItemStack> stacks = new ArrayList<>(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getDisplayItems());
-        stacks.addAll(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getSearchTabDisplayItems());
-        for (Sample sample : samples(world, false, new HashMap<>())) {
-            stacks.add(craft(sample.recipe().value(), sample.input(), world));
-        }
+        List<ItemStack> stacks = everyStack(world);
 
         Map<String, String> findings = new TreeMap<>();
         DynamicOps<Tag> nbt = registries.createSerializationContext(NbtOps.INSTANCE);
@@ -386,6 +402,265 @@ public final class SweepGameTest {
         Sweep.atLeast(context, "entries of our dynamic registries", dynamic, 5);
         Sweep.report(context, "Every stack and registry entry of ours reads back what it wrote", findings, Map.of());
         context.succeed();
+    }
+
+    /** Every stack the creative tab shows (and its search tab) and every recipe of ours makes from its samples. */
+    private static List<ItemStack> everyStack(ServerLevel world) {
+        ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.buildContents(new CreativeModeTab.ItemDisplayParameters(
+                world.enabledFeatures(), true, world.registryAccess()));
+        List<ItemStack> stacks = new ArrayList<>(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getDisplayItems());
+        stacks.addAll(ModItemGroups.HEMPDUSTRY_ITEMS_GROUP.getSearchTabDisplayItems());
+        for (Sample sample : samples(world, false, new HashMap<>())) {
+            stacks.add(craft(sample.recipe().value(), sample.input(), world));
+        }
+        return stacks;
+    }
+
+    /** The number the count sweep writes into each place a save holds a whole number, one place at a time. */
+    private static final int INFLATED = 100_000;
+
+    /** The most stacks anything of ours may let out at once: a double chest's. */
+    private static final int MOST_STACKS = 54;
+
+    /**
+     * No item or block of ours lets out more than a double chest's worth of stacks when it is destroyed or broken,
+     * whatever number its saved data holds. Every whole number in every component of ours, on every stack the tab
+     * and the recipes make, and in every block entity's save, is written as 100,000 in turn, read back, and the item
+     * burnt (its {@code onDestroyed}) or the block broken.
+     *
+     * <p>A Stash Jar took any count from a save or from a creative client's packet: written with 640,000 buds it let
+     * out 10,000 item entities when it burnt, and the server fell seconds behind. The class is a count read from
+     * data that sizes a spill, so each such number must be held by its codec or its reader, as the jar's now is to
+     * the largest jar. A vanilla item stack's own count is left alone (vanilla holds it to 99), and so are a block's
+     * position and its vanilla container slots. The tab's containers are empty, so a filled one of each is added.
+     */
+    public static void everyCountReadFromDataIsBounded(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        RegistryAccess registries = world.registryAccess();
+        DynamicOps<Tag> nbt = registries.createSerializationContext(NbtOps.INSTANCE);
+        BlockPos pos = context.absolutePos(AT);
+        Map<String, String> findings = new TreeMap<>();
+        List<ItemStack> stacks = everyStack(world);
+        for (ItemStack stack : List.copyOf(stacks)) {
+            if (stack.getItem() instanceof StashJarItem jar && StashJarItem.contentsOf(stack).isEmpty()) {
+                StashContents.Mutable filled = StashContents.EMPTY.mutable();
+                for (ItemStack kind : stacks) {
+                    if (StashContents.storable(kind)) filled.insert(kind.copyWithCount(1), jar.capacity());
+                }
+                ItemStack full = stack.copy();
+                StashJarItem.setContents(full, filled.toImmutable());
+                stacks.add(full);
+            }
+        }
+
+        int places = 0;
+        Map<Item, ItemStack> richest = new HashMap<>();
+        for (ItemStack stack : stacks) {
+            if (stack.isEmpty()) continue;
+            String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            int ours = 0;
+            for (TypedDataComponent<?> component : stack.getComponents()) {
+                Identifier type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(component.type());
+                if (type == null || !Sweep.ours(type) || component.type().codec() == null) continue;
+                ours++;
+                Tag written = component.encodeValue(nbt).result().orElse(null);
+                if (written == null) continue;
+                for (Map.Entry<String, Tag> inflation : inflations(written, Set.of())) {
+                    ItemStack read = withParsed(stack, component.type(), nbt, inflation.getValue());
+                    if (read == null) continue; // the codec refuses the number: bounded
+                    places++;
+                    ItemEntity burning = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, read);
+                    read.getItem().onDestroyed(burning);
+                    int out = take(world, pos).size();
+                    if (out > MOST_STACKS) {
+                        findings.putIfAbsent(id + " " + type + inflation.getKey(), "with " + INFLATED + " there, it lets out "
+                                + out + " stacks when it burns");
+                    }
+                }
+            }
+            int mine = ours;
+            richest.merge(stack.getItem(), stack, (kept, next) -> mine > countOurs(kept) ? next : kept);
+        }
+
+        int blocks = 0;
+        for (Block block : blocksWithEntities()) {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            BlockState state = block.defaultBlockState();
+            world.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            BlockEntity entity = world.getBlockEntity(pos);
+            if (entity != null) {
+                ItemStack sample = richest.get(block.asItem());
+                if (sample != null) entity.applyComponentsFromItemStack(sample);
+                CompoundTag saved = entity.saveWithFullMetadata(registries);
+                blocks++;
+                for (Map.Entry<String, Tag> inflation : inflations(saved, Set.of("x", "y", "z", "Items"))) {
+                    places++;
+                    world.removeBlock(pos, false);
+                    take(world, pos);
+                    world.setBlock(pos, state, Block.UPDATE_CLIENTS);
+                    BlockEntity loaded = BlockEntity.loadStatic(pos, state, (CompoundTag) inflation.getValue(), registries);
+                    if (loaded != null) world.setBlockEntity(loaded);
+                    world.destroyBlock(pos, true);
+                    int out = take(world, pos).size();
+                    if (out > MOST_STACKS) {
+                        findings.putIfAbsent(id + inflation.getKey(), "with " + INFLATED + " there, it lets out " + out
+                                + " stacks when broken");
+                    }
+                }
+            }
+            world.removeBlock(pos, false);
+            take(world, pos);
+        }
+        Sweep.atLeast(context, "blocks with a block entity", blocks, 5);
+        Sweep.atLeast(context, "saved numbers written large", places, 50);
+        Sweep.report(context, "Every count read from data is bounded", findings, Map.of());
+        context.succeed();
+    }
+
+    private static int countOurs(ItemStack stack) {
+        int ours = 0;
+        for (TypedDataComponent<?> component : stack.getComponents()) {
+            Identifier type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(component.type());
+            if (type != null && Sweep.ours(type)) ours++;
+        }
+        return ours;
+    }
+
+    /** {@code stack} with {@code type} read from {@code tag}, or null when its codec refuses it. */
+    private static <T> ItemStack withParsed(ItemStack stack, DataComponentType<T> type, DynamicOps<Tag> ops, Tag tag) {
+        return type.codecOrThrow().parse(ops, tag).result().map(value -> {
+            ItemStack copy = stack.copy();
+            copy.set(type, value);
+            return copy;
+        }).orElse(null);
+    }
+
+    /**
+     * A copy of {@code root} for each whole number in it (an int or a long, not an array), with that one number
+     * written as {@link #INFLATED}, keyed by its path. Keys in {@code skip} are passed over, and so is a vanilla item
+     * stack's own count (a compound with an {@code id} beside it).
+     */
+    private static List<Map.Entry<String, Tag>> inflations(Tag root, Set<String> skip) {
+        List<Map.Entry<String, Tag>> out = new ArrayList<>();
+        inflations(root, root, new ArrayList<>(), skip, out);
+        return out;
+    }
+
+    private static void inflations(Tag root, Tag here, List<Object> path, Set<String> skip, List<Map.Entry<String, Tag>> out) {
+        if (here instanceof IntTag || here instanceof LongTag) {
+            Tag large = here instanceof IntTag ? IntTag.valueOf(INFLATED) : LongTag.valueOf(INFLATED);
+            if (path.isEmpty()) {
+                out.add(Map.entry("", large));
+                return;
+            }
+            Tag copy = root.copy();
+            Tag parent = copy;
+            for (int i = 0; i + 1 < path.size(); i++) {
+                parent = path.get(i) instanceof String key ? ((CompoundTag) parent).get(key) : ((ListTag) parent).get((Integer) path.get(i));
+            }
+            if (path.getLast() instanceof String key) ((CompoundTag) parent).put(key, large);
+            else ((ListTag) parent).set((Integer) path.getLast(), large);
+            out.add(Map.entry(" " + path, copy));
+        } else if (here instanceof CompoundTag compound) {
+            for (String key : compound.keySet()) {
+                if (skip.contains(key) || key.equals("count") && compound.contains("id")) continue;
+                path.add(key);
+                inflations(root, compound.get(key), path, skip, out);
+                path.removeLast();
+            }
+        } else if (here instanceof ListTag list) {
+            for (int i = 0; i < list.size(); i++) {
+                path.add(i);
+                inflations(root, list.get(i), path, skip, out);
+                path.removeLast();
+            }
+        }
+    }
+
+    /**
+     * Every recipe of ours that another mod's machine can copy makes what its file writes, whatever
+     * chemotype goes in; a grid recipe whose result is made from its inputs is kept out of Create's
+     * machines instead.
+     *
+     * <p>A machine of another mod often reads a recipe's written result rather than assembling it:
+     * Mekanism's smelter, Create's fan, its mixer and its press all did, in All the Mods 10. The one
+     * {@code scorched_hemp} recipe for every leaf wrote a plain result, so a CBD or Dud Weed leaf came out
+     * THC scorched hemp there, and the stamped grid recipes (the blocks of nine, hash bars, moon rocks)
+     * lost their chemotype, tier and band the same way, until 2.2.0. So every furnace recipe of ours must
+     * write the very stack it makes, for every chemotype of every input it takes (one recipe per
+     * chemotype, by {@link ChemotypeIngredient}), and every grid recipe whose result differs from its
+     * written one must have its serializer in {@code #create:automation_ignore}. Each input is tried
+     * as each chemotype too, since an unstamped leaf alone would pass a recipe that turns CBD into THC.
+     * Special recipes write no result, and the mod's own machine types run only in the mod's machines.
+     */
+    public static void everyWrittenResultIsWhatTheRecipeMakes(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        TagKey<RecipeSerializer<?>> ignored = TagKey.create(Registries.RECIPE_SERIALIZER,
+                Identifier.fromNamespaceAndPath("create", "automation_ignore"));
+        ContextMap display = SlotDisplayContext.fromLevel(world);
+        Map<String, String> findings = new TreeMap<>();
+        int checked = 0;
+        for (Sample sample : samples(world, true, new HashMap<>())) {
+            Recipe<?> recipe = sample.recipe().value();
+            boolean grid = recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe;
+            if (!grid && !(recipe instanceof AbstractCookingRecipe)) continue;
+            String id = sample.recipe().id().identifier().toString();
+            if (recipe.display().isEmpty()) {
+                findings.putIfAbsent(id, "shows no result, so the sweep cannot read what it writes");
+                continue;
+            }
+            ItemStack written = recipe.display().getFirst().result().resolveForFirstStack(display);
+            boolean leftAlone = BuiltInRegistries.RECIPE_SERIALIZER.wrapAsHolder(recipe.getSerializer()).is(ignored);
+            for (RecipeInput input : asEveryChemotype(sample.input())) {
+                if (!matches(recipe, input, world)) continue;
+                checked++;
+                ItemStack made = craft(recipe, input, world);
+                if (ItemStack.matches(made, written) || (grid && leftAlone)) continue;
+                findings.putIfAbsent(id, "makes " + describe(made) + " from " + chemotypes(input) + " but writes "
+                        + describe(written) + (grid ? ", and Create's machines are not told to leave its serializer alone"
+                        : ": a machine that copies the written result makes the wrong one"));
+            }
+        }
+        Sweep.atLeast(context, "recipe inputs tried as every chemotype", checked, 300);
+        Sweep.report(context, "Every recipe another mod can copy makes what it writes", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * {@code input}, then once more for each chemotype with every piece of stamped matter in it stamped
+     * that way: a craft takes one chemotype of stamped matter, so they change together.
+     */
+    private static List<RecipeInput> asEveryChemotype(RecipeInput input) {
+        List<RecipeInput> all = new ArrayList<>(List.of(input));
+        for (Chemotype chemotype : Chemotype.values()) {
+            if (input instanceof SingleRecipeInput single) {
+                if (Stamping.stampOf(single.item()).isPresent()) {
+                    all.add(new SingleRecipeInput(Stamping.apply(single.item().copy(), chemotype)));
+                }
+            } else if (input instanceof CraftingInput grid) {
+                List<ItemStack> stamped = new ArrayList<>();
+                boolean any = false;
+                for (ItemStack stack : grid.items()) {
+                    boolean matter = Stamping.stampOf(stack).isPresent();
+                    any |= matter;
+                    stamped.add(matter ? Stamping.apply(stack.copy(), chemotype) : stack);
+                }
+                if (any) all.add(CraftingInput.of(grid.width(), grid.height(), stamped));
+            }
+        }
+        return all;
+    }
+
+    /** The items of {@code input}, each with its chemotype when it has one. */
+    private static String chemotypes(RecipeInput input) {
+        List<String> items = new ArrayList<>();
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
+            if (stack.isEmpty()) continue;
+            items.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()
+                    + Stamping.stampOf(stack).map(chemotype -> " (" + chemotype + ")").orElse(""));
+        }
+        return items.toString();
     }
 
     /**
@@ -588,8 +863,132 @@ public final class SweepGameTest {
         }
         Sweep.atLeast(context, "solid blocks", checked, 20);
         Sweep.report(context, "Every solid block of ours is a roof", findings, Map.of(
-                "hempdustry:grow_lamp", "a light hung over a plant, not a ceiling: the plant under it keeps its sky"));
+                "hempdustry:grow_lamp", "a light hung over a plant, not a ceiling: the plant under it keeps its sky",
+                "hempdustry:uvc_lamp", "a lamp hung over a plant, not a ceiling: the plant under it keeps its sky"));
+
+        // And the other way: a block of ours in the roof tags is solid, or a torch or a crop would roof a plant.
+        Map<String, String> loose = new TreeMap<>();
+        int roofs = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            BlockState state = block.defaultBlockState();
+            if (!Sweep.ours(id) || !state.is(BlockTags.BLOCKS_MOTION) && !state.is(BlockTags.BLOCKS_MOTION_NO_LEAVES)) {
+                continue;
+            }
+            roofs++;
+            if (block.getStateDefinition().getPossibleStates().stream().noneMatch(BlockState::isSolid)) {
+                loose.put(id.toString(), "a roof, and solid in no state");
+            }
+        }
+        Sweep.atLeast(context, "roof blocks", roofs, 20);
+        String hanging = "a hanging sign: vanilla's own tag takes in #minecraft:all_hanging_signs, so every hanging sign is a roof";
+        Sweep.report(context, "Every roof block of ours is solid", loose, Map.of(
+                "hempdustry:hemp_planks_hanging_sign", hanging,
+                "hempdustry:hemp_planks_wall_hanging_sign", hanging));
         context.succeed();
+    }
+
+    /**
+     * Every plant of ours, and every pot holding one, washes away in flowing water as vanilla's crops, flowers
+     * and pots do. Since 26.3 a fluid flows into a block that is not full only if the block is in
+     * {@code #minecraft:washed_away_by_fluids} or holds a fluid itself ({@code FlowingFluid#canHoldAnyFluid});
+     * a plant left out stops water like a wall, and a water-flush harvest does nothing to it.
+     */
+    public static void everyPlantOfOursWashesAway(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int checked = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!Sweep.ours(id) || !(block instanceof VegetationBlock || block instanceof FlowerPotBlock)) {
+                continue;
+            }
+            checked++;
+            boolean washes = block.defaultBlockState().is(BlockTags.WASHED_AWAY_BY_FLUIDS);
+            if (block instanceof LiquidBlockContainer) {
+                if (washes) findings.put(id.toString(), "holds its own water, and is in #washed_away_by_fluids too");
+            } else if (!washes) {
+                findings.put(id.toString(), "a plant, and not in #washed_away_by_fluids");
+            }
+        }
+        Sweep.atLeast(context, "plants and pots", checked, 20);
+        Sweep.report(context, "Every plant of ours washes away", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * No loot of ours decays in an explosion twice. A table that applies {@code explosion_decay} to everything it drops
+     * already decays each entry once; a pool or an entry inside it that decays as well survives an explosion of radius
+     * r at (1/r)^2 instead of 1/r. The fan's extra stem did, in every crop's table.
+     */
+    public static void noLootOfOursDecaysTwice(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int checked = 0;
+        for (Map.Entry<String, java.nio.file.Path> file : Sweep.modFiles().entrySet()) {
+            if (!file.getKey().matches("data/hempdustry/loot_table/.+\\.json")) {
+                continue;
+            }
+            com.google.gson.JsonObject table;
+            try {
+                table = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file.getValue())).getAsJsonObject();
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+            if (!decays(table)) {
+                continue;
+            }
+            checked++;
+            if (table.has("pools")) {
+                for (com.google.gson.JsonElement pool : table.getAsJsonArray("pools")) {
+                    if (decaysInside(pool)) {
+                        findings.put(file.getKey(), "the table decays, and a pool or an entry in it decays again");
+                    }
+                }
+            }
+        }
+        Sweep.atLeast(context, "loot tables that decay", checked, 11);
+        Sweep.report(context, "No loot of ours decays twice", findings, Map.of());
+        context.succeed();
+    }
+
+    /** Whether {@code node}'s own modifiers (one, or a list) hold an explosion decay. */
+    private static boolean decays(com.google.gson.JsonObject node) {
+        com.google.gson.JsonElement modifier = node.get("modifier");
+        if (modifier == null) {
+            return false;
+        }
+        Iterable<com.google.gson.JsonElement> all = modifier.isJsonArray() ? modifier.getAsJsonArray() : List.of(modifier);
+        for (com.google.gson.JsonElement one : all) {
+            if (one.isJsonObject() && "minecraft:explosion_decay".equals(
+                    one.getAsJsonObject().has("type") ? one.getAsJsonObject().get("type").getAsString() : null)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether anything nested in {@code node} (its entries, their children, every modifier on the way) decays. */
+    private static boolean decaysInside(com.google.gson.JsonElement node) {
+        if (node.isJsonArray()) {
+            for (com.google.gson.JsonElement each : node.getAsJsonArray()) {
+                if (decaysInside(each)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (!node.isJsonObject()) {
+            return false;
+        }
+        com.google.gson.JsonObject object = node.getAsJsonObject();
+        if (decays(object)) {
+            return true;
+        }
+        for (Map.Entry<String, com.google.gson.JsonElement> value : object.entrySet()) {
+            if (decaysInside(value.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -921,11 +1320,36 @@ public final class SweepGameTest {
                 grids(entry, 3, 3, slots, everyChoice, samples, findings);
             } else if (recipe instanceof PackingRecipe) {
                 // A special recipe lists no ingredients; the rows the recipe viewers draw are every load it packs.
-                for (ViewerRecipes.Packing row : ViewerRecipes.packing(world.registryAccess())) {
+                for (ViewerRecipes.Packing row : ViewerRecipes.packing(world)) {
                     grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
                 }
+            } else if (recipe instanceof StashJarUpgradeRecipe) {
+                // Special too: the viewers' rows are each step, a jar in a ring of eight.
+                for (ViewerRecipes.Upgrade row : ViewerRecipes.stashJarUpgrades(world)) {
+                    grids(entry, 3, 3, new ArrayList<>(row.inputs()), everyChoice, samples, findings);
+                }
+            } else if (recipe instanceof SmithingRecipe smithing) {
+                // Template, base and addition, each slot's first choice, and with everyChoice one input per
+                // other item a slot takes.
+                List<List<ItemStack>> parts = List.of(
+                        smithing.templateIngredient().map(SweepGameTest::choices).orElse(List.of(ItemStack.EMPTY)),
+                        choices(smithing.baseIngredient()),
+                        smithing.additionIngredient().map(SweepGameTest::choices).orElse(List.of(ItemStack.EMPTY)));
+                if (parts.stream().anyMatch(List::isEmpty)) {
+                    findings.putIfAbsent(id.toString(), "has an ingredient nothing satisfies");
+                    continue;
+                }
+                samples.add(new Sample(entry, new SmithingRecipeInput(parts.get(0).getFirst(), parts.get(1).getFirst(),
+                        parts.get(2).getFirst())));
+                for (int i = 0; everyChoice && i < 3; i++) {
+                    for (ItemStack other : parts.get(i).subList(1, parts.get(i).size())) {
+                        ItemStack[] three = {parts.get(0).getFirst(), parts.get(1).getFirst(), parts.get(2).getFirst()};
+                        three[i] = other;
+                        samples.add(new Sample(entry, new SmithingRecipeInput(three[0], three[1], three[2])));
+                    }
+                }
             } else if (recipe instanceof SingleItemRecipe || recipe instanceof DecarboxylatingRecipe
-                    || recipe instanceof PressingRecipe || recipe instanceof InfusingRecipe) {
+                    || recipe instanceof PressingRecipe || recipe instanceof InfusingRecipe || recipe instanceof SiftingRecipe) {
                 for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
                     List<ItemStack> choices = choices(ingredient);
                     if (choices.isEmpty()) findings.putIfAbsent(id.toString(), "has an ingredient nothing satisfies");
@@ -943,6 +1367,11 @@ public final class SweepGameTest {
     }
 
     private static List<ItemStack> choices(Ingredient ingredient) {
+        // A chemotype ingredient takes its items only stamped with its chemotype.
+        Optional<ChemotypeIngredient> chemotype = ChemotypeIngredient.in(ingredient);
+        if (chemotype.isPresent()) {
+            return chemotype.get().templates().stream().limit(CHOICES).map(ItemStackTemplate::create).toList();
+        }
         return ingredient.items().limit(CHOICES).map(ItemStack::new).toList();
     }
 
@@ -973,6 +1402,17 @@ public final class SweepGameTest {
     private static RecipeInput stacked(RecipeInput input) {
         if (input instanceof SingleRecipeInput single) {
             return single.item().getMaxStackSize() > 1 ? new SingleRecipeInput(single.item().copyWithCount(2)) : null;
+        }
+        if (input instanceof SmithingRecipeInput smithing) {
+            ItemStack[] three = {smithing.template(), smithing.base(), smithing.addition()};
+            boolean any = false;
+            for (int i = 0; i < 3; i++) {
+                if (!three[i].isEmpty() && three[i].getMaxStackSize() > 1) {
+                    three[i] = three[i].copyWithCount(2);
+                    any = true;
+                }
+            }
+            return any ? new SmithingRecipeInput(three[0], three[1], three[2]) : null;
         }
         CraftingInput grid = (CraftingInput) input;
         boolean any = false;

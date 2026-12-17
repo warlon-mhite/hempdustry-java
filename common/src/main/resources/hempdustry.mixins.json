@@ -3,13 +3,26 @@
 	"package": "com.warlonmhite.hempdustry.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AbstractContainerMenuMixin",
 		"BeeGrowCropsGoalMixin",
-		"CreeperEntityMixin",
 		"DataFixersMixin",
+		"ItemComponentsSchemaMixin",
 		"ItemStackComponentizationFixMixin",
+		"LivingEntityVisibilityMixin",
+		"MobGoalsMixin",
+		"EnderManMixin",
+		"ExperienceOrbAccessor",
+		"PlayerAttackMixin",
+		"PlayerSmellMixin",
 		"PointOfInterestTypesAccessor",
 		"ReloadableServerRegistriesMixin",
-		"Schema1460Mixin"
+		"Schema1460Mixin",
+		"SculkBlockMixin",
+		"ServerPlayerGameModeMixin",
+		"SniffingMixin",
+		"SpongeBlockMixin",
+		"VibrationListenerMixin",
+		"WorldGenRegionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

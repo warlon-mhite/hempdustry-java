@@ -20,6 +20,12 @@ public class ModRecipes {
             Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "packing"),
             new RecipeSerializer<>(PackingRecipe.MAP_CODEC, PackingRecipe.STREAM_CODEC));
 
+    /** A Stash Jar one size up with its contents kept (see {@link StashJarUpgradeRecipe}). */
+    public static final RecipeSerializer<StashJarUpgradeRecipe> STASH_JAR_UPGRADE = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_jar_upgrade"),
+            new RecipeSerializer<>(StashJarUpgradeRecipe.MAP_CODEC, StashJarUpgradeRecipe.STREAM_CODEC));
+
     /**
      * Shapeless, but the ingredients' containers travel into the result rather than being handed
      * back. Bhang needs it: a milk bucket's remainder plus a bucket returned on drinking is one
@@ -57,6 +63,21 @@ public class ModRecipes {
      * <p>A {@code RecipeType} is two registrations, not one — the type itself, which is what
      * {@code RecipeManager} files a loaded recipe under, and the serializer that reads its JSON.
      */
+    public static final RecipeSerializer<StampedShapedRecipe> STAMPED_SHAPED = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "stamped_shaped"),
+            new RecipeSerializer<>(StampedShapedRecipe.MAP_CODEC, StampedShapedRecipe.STREAM_CODEC));
+
+    public static final RecipeSerializer<StampedShapelessRecipe> STAMPED_SHAPELESS = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "stamped_shapeless"),
+            new RecipeSerializer<>(StampedShapelessRecipe.MAP_CODEC, StampedShapelessRecipe.STREAM_CODEC));
+
+    public static final RecipeSerializer<StampedSmeltingRecipe> STAMPED_SMELTING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "stamped_smelting"),
+            new RecipeSerializer<>(StampedSmeltingRecipe.MAP_CODEC, StampedSmeltingRecipe.STREAM_CODEC));
+
     public static final RecipeType<DecarboxylatingRecipe> DECARBOXYLATING_TYPE = Registry.register(
             BuiltInRegistries.RECIPE_TYPE,
             Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "decarboxylating"),
@@ -87,6 +108,21 @@ public class ModRecipes {
             BuiltInRegistries.RECIPE_SERIALIZER,
             Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "pressing"),
             new RecipeSerializer<>(PressingRecipe.MAP_CODEC, PressingRecipe.STREAM_CODEC));
+
+    /**
+     * What the Sifting Box takes and how far each piece moves its screen. The box is a vessel, not a machine,
+     * and has no screen or slot; its rates are recipes so a datapack or a pack script can set them and a
+     * recipe viewer can read them. See {@link SiftingRecipe}.
+     */
+    public static final RecipeType<SiftingRecipe> SIFTING_TYPE = Registry.register(
+            BuiltInRegistries.RECIPE_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting"),
+            recipeType("sifting"));
+
+    public static final RecipeSerializer<SiftingRecipe> SIFTING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting"),
+            new RecipeSerializer<>(SiftingRecipe.MAP_CODEC, SiftingRecipe.STREAM_CODEC));
 
     /**
      * A bare {@code RecipeType}, ready to be registered.
@@ -128,14 +164,24 @@ public class ModRecipes {
         Services.REGISTRATION.syncRecipes(DECARBOXYLATING_TYPE, DECARBOXYLATING);
         Services.REGISTRATION.syncRecipes(INFUSING_TYPE, INFUSING);
         Services.REGISTRATION.syncRecipes(PRESSING_TYPE, PRESSING);
+        // The Sifting Box asks on both sides: a client predicts what a click takes.
+        Services.REGISTRATION.syncRecipes(SIFTING_TYPE, SIFTING);
+        // Scorched hemp is vanilla smelting under a serializer of ours, which Fabric sends a client only
+        // when asked: without this a viewer on Fabric shows no furnace row for it at all.
+        Services.REGISTRATION.syncRecipes(RecipeType.SMELTING, STAMPED_SMELTING);
         // Our crafting recipes too. Fabric asks by serializer, and a viewer there opts in only
-        // vanilla's own, so without these the edibles, bhang and hemp milk craft but show on no
-        // page. Packing is sent as NeoForge sends it, with the rest of the crafting type: a special
-        // recipe the viewers skip, drawing its rows from ViewerRecipes#packing instead.
+        // vanilla's own, so without these the edibles, bhang, hemp milk and every stamped craft (the
+        // hash bars, the leaves, charas) craft but show on no page. Packing and the Stash Jar's
+        // upgrades are sent as NeoForge sends them, with the rest of the crafting type: special
+        // recipes the viewers skip, drawing their rows from ViewerRecipes instead.
         Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, INFUSED_SHAPED);
         Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, INFUSED_SHAPELESS);
         Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, CONTAINER_CARRIED);
+        Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, STAMPED_SHAPED);
+        Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, STAMPED_SHAPELESS);
         Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, PACKING);
+        Services.REGISTRATION.syncRecipes(RecipeType.CRAFTING, STASH_JAR_UPGRADE);
         PackingRecipe.trackServerRegistries();
+        Services.EVENTS.onServerStarted(DecarboxylatingRecipe::reportOverrides);
     }
 }

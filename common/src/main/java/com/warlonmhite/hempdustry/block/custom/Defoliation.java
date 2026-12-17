@@ -1,8 +1,18 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.balance.Genetics;
+import com.warlonmhite.hempdustry.strain.internal.Resins;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Bands;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
+import com.warlonmhite.hempdustry.strain.ResinStep;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
  *   <tr><td>0–2</td><td>too young — a seedling with no canopy to take</td><td>—</td></tr>
  *   <tr><td>3</td><td>late vegetative trim — the last age the plant is one block tall</td><td>{@link #TRIMMED_EARLY}</td></tr>
  *   <tr><td>4–5</td><td>early flowering trim — after the stretch into two blocks</td><td>{@link #TRIMMED_LATE}</td></tr>
- *   <tr><td>6–7</td><td><b>ripe — rub it for resin.</b> One sugar leaf, always, and a 1-in-{@value #CHARAS_CHANCE_ONE_IN} pinch of charas, once per plant</td><td>{@link #RUBBED}</td></tr>
+ *   <tr><td>6–7</td><td><b>ripe — rub it for resin.</b> One sugar leaf, always, and a pinch of charas at the plant's resin's odds (1 in {@value #CHARAS_CHANCE_ONE_IN} for an average plant), once per plant</td><td>{@link #RUBBED}</td></tr>
  * </table>
  *
  * <p><b>Every window takes exactly one leaf, and every one of those leaves comes off the harvest.</b>
@@ -149,6 +159,41 @@ public final class Defoliation {
      */
     public static final int CHARAS_CHANCE_ONE_IN_UNDER_LIGHTS = 8;
 
+    /**
+     * The Nether plants' odds, Warped Kush's and Crimson Weed's: a plant grown beside lava carries
+     * more of the resin that is, first of all, the plant's own protection against radiation and heat.
+     * Neither keeps a light record, so the lamp rate never applies to them.
+     */
+    public static final int CHARAS_CHANCE_ONE_IN_WARPED = 2;
+
+    /**
+     * The rub's odds on a plant with no record to read (one from before records, or no resin step), as 1-in-N: a
+     * Nether plant's, else the sun's or the lamps'. A plant with a record rubs by its resin ({@link #charasChance}).
+     */
+    public static int charasOneIn(BlockState lowerState) {
+        if (lowerState.getBlock() instanceof WarpedKushCropBlock || lowerState.getBlock() instanceof CrimsonWeedCropBlock) {
+            return CHARAS_CHANCE_ONE_IN_WARPED;
+        }
+        return lowerState.getValue(GrowLight.PROPERTY).artificial() ? CHARAS_CHANCE_ONE_IN_UNDER_LIGHTS : CHARAS_CHANCE_ONE_IN;
+    }
+
+    /**
+     * The chance that rubbing the plant whose root is {@code lowerState} at {@code lowerPos} pays a charas. A plant
+     * that keeps a record rubs by its resin step and its strain's texture ({@link Resins#rubChance}): 1 in 8 for
+     * a very low plant to 1 in 2 for a very rich sticky one, halved for a plant that grew under any light but the
+     * sun or was stressed, as before. One with no record rubs at {@link #charasOneIn}.
+     */
+    public static float charasChance(Level world, BlockPos lowerPos, BlockState lowerState) {
+        ResinStep step = PlantRecordBlockEntity.resinAt(world, lowerPos).orElse(null);
+        if (step == null) {
+            return 1.0F / charasOneIn(lowerState);
+        }
+        float chance = Resins.rubChance(Genetics.of(world.registryAccess()), step,
+                PlantRecordBlockEntity.textureOf(world, lowerState));
+        boolean lamps = lowerState.hasProperty(GrowLight.PROPERTY) && lowerState.getValue(GrowLight.PROPERTY).artificial();
+        return lamps ? chance / 2.0F : chance;
+    }
+
     private Defoliation() {
     }
 
@@ -172,8 +217,11 @@ public final class Defoliation {
      * and friends rather than relying on the default.
      */
     public static BlockState unworked(BlockState state) {
-        return state.setValue(TRIMMED_EARLY, false).setValue(TRIMMED_LATE, false).setValue(RUBBED, false)
-                .setValue(GrowLight.PROPERTY, GrowLight.NATURAL).setValue(Mildew.PROPERTY, Mildew.CLEAN);
+        state = state.setValue(TRIMMED_EARLY, false).setValue(TRIMMED_LATE, false).setValue(RUBBED, false)
+                .setValue(GrowLight.PROPERTY, GrowLight.NATURAL);
+        // Ender Haze is a worked plant with no mildew record: it has its own crop class, not the two
+        // that carry one.
+        return state.hasProperty(Mildew.PROPERTY) ? state.setValue(Mildew.PROPERTY, Mildew.CLEAN) : state;
     }
 
     /**
@@ -184,8 +232,8 @@ public final class Defoliation {
      * A flag the age could have earned stays, as {@code /setblock} writes it.
      *
      * <p>Set back to a seedling, it is a new plant: it carries none of the old one's powdery mildew or sulfur
-     * either, as a plant broken and planted again would not. Kept, a mildewed grow room under a click harvest
-     * would never be rid of it, and every harvest of it would lose buds to schwag.
+     * either, as a plant broken and planted again would not. Kept, a mildewed field under a click harvest would
+     * never be rid of it, and every harvest of it would be Mids.
      */
     public static BlockState onlyEarned(BlockState state, int age) {
         BlockState earned = state.setValue(TRIMMED_EARLY, state.getValue(TRIMMED_EARLY) && age >= EARLY_MIN_AGE)
@@ -209,11 +257,12 @@ public final class Defoliation {
         if (!from.hasProperty(TRIMMED_EARLY) || !to.hasProperty(TRIMMED_EARLY)) {
             return to;
         }
-        return to.setValue(TRIMMED_EARLY, from.getValue(TRIMMED_EARLY))
+        BlockState carried = to.setValue(TRIMMED_EARLY, from.getValue(TRIMMED_EARLY))
                 .setValue(TRIMMED_LATE, from.getValue(TRIMMED_LATE))
                 .setValue(RUBBED, from.getValue(RUBBED))
-                .setValue(GrowLight.PROPERTY, from.getValue(GrowLight.PROPERTY))
-                .setValue(Mildew.PROPERTY, from.getValue(Mildew.PROPERTY));
+                .setValue(GrowLight.PROPERTY, from.getValue(GrowLight.PROPERTY));
+        return from.hasProperty(Mildew.PROPERTY) && to.hasProperty(Mildew.PROPERTY)
+                ? carried.setValue(Mildew.PROPERTY, from.getValue(Mildew.PROPERTY)) : carried;
     }
 
     /**
@@ -243,7 +292,8 @@ public final class Defoliation {
      */
     @Nullable
     public static InteractionResult tryCut(Level world, BlockPos lowerPos, BlockState lowerState,
-                                          int age, ItemStack stack, Player player, InteractionHand hand) {
+                                          int age, ItemStack stack, @Nullable Player player,
+                                          @Nullable InteractionHand hand) {
         // The convention tag rather than Items.SHEARS, so a modded pair of shears works too.
         // SHEAR_TOOLS is #c:tools/shear, which is the widest of the three: Fabric puts vanilla
         // shears in it AND pulls in the older #c:tools/shears and #c:shears as optional sub-tags,
@@ -283,7 +333,8 @@ public final class Defoliation {
             // A trim of a mildewed plant takes the diseased leaves away: the mildew goes, the cut
             // still counts as the window's trim, and no leaf is handed over -- the harvest still takes
             // its leaf back for the flag, so the sick leaf is lost, as it is in a real grow room.
-            boolean cure = !rub && lowerState.getValue(Mildew.PROPERTY) == Mildew.MILDEWED;
+            boolean cure = !rub && lowerState.hasProperty(Mildew.PROPERTY)
+                    && lowerState.getValue(Mildew.PROPERTY) == Mildew.MILDEWED;
             if (cure) {
                 Mildew.write(world, lowerPos, Mildew.CLEAN);
             }
@@ -291,8 +342,15 @@ public final class Defoliation {
             // harvest does not take back. Read off the plant's record, never off the lamp.
             GrowLight light = lowerState.getValue(GrowLight.PROPERTY);
             int leaves = cure ? 0 : !rub && light == GrowLight.GROW_LAMP ? 2 : 1;
+            // What comes off the plant is the plant's chemotype.
+            Chemotype chemotype = Chemotypes.ofPlant(lowerState.getBlock(), world.registryAccess());
             if (leaves > 0) {
-                Block.popResource(world, lowerPos, new ItemStack(ModItems.HEMP_LEAF, leaves));
+                ItemStack leaf = Chemotypes.stamp(new ItemStack(ModItems.HEMP_LEAF, leaves), chemotype);
+                // And of a high or extra-high plant, it is marked: asked of the plant's record.
+                if (Bands.marksLeaf(PlantRecordBlockEntity.bandAt(world, lowerPos))) {
+                    Bands.stamp(leaf, PotencyBand.HIGH);
+                }
+                Block.popResource(world, lowerPos, leaf);
             }
             if (rub) {
                 // The age is untouched, and the charas is a roll on top of the leaf.
@@ -310,10 +368,12 @@ public final class Defoliation {
                 // success-or-not distinction (COMPOSTER_FILL vs COMPOSTER_FILL_SUCCESS), and what
                 // vanilla's composter does before it. Honey is the mod's resin sound -- a hashish
                 // bar is cut to it too -- so "that noise means resin" is one thing to learn.
-                int oneIn = light.artificial() ? CHARAS_CHANCE_ONE_IN_UNDER_LIGHTS : CHARAS_CHANCE_ONE_IN;
-                boolean gotCharas = world.getRandom().nextInt(oneIn) == 0;
+                // A plant with no cannabinoids has no resin to rub off: the roll is still taken, and never pays.
+                // The plant's resin sets the odds (charasChance); one draw, whatever they are.
+                boolean gotCharas = world.getRandom().nextFloat() < charasChance(world, lowerPos, lowerState)
+                        && chemotype != Chemotype.CANNABINOID_FREE;
                 if (gotCharas) {
-                    Block.popResource(world, lowerPos, new ItemStack(ModItems.CHARAS));
+                    Block.popResource(world, lowerPos, Chemotypes.stamp(new ItemStack(ModItems.CHARAS), chemotype));
                 }
                 world.playSound(null, lowerPos,
                         gotCharas ? SoundEvents.HONEY_BLOCK_BREAK
@@ -321,8 +381,12 @@ public final class Defoliation {
                         SoundSource.BLOCKS, gotCharas ? 0.8F : 1.0F,
                         (gotCharas ? 0.7F : 0.6F) + world.getRandom().nextFloat() * 0.2F);
             }
-            stack.hurtAndBreak(1, player,
-                    hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            if (player != null) {
+                stack.hurtAndBreak(1, player,
+                        hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            } else if (world instanceof ServerLevel server) {
+                stack.hurtAndBreak(1, server, null, item -> { });
+            }
         }
 
         // A TRIM's sound is unconditional, so it keeps the two-sided immediate pattern: passing the
@@ -343,9 +407,50 @@ public final class Defoliation {
      * find by looking, and the refused click is the one moment they are testing it. Server side
      * only, or the line would arrive twice.
      */
-    private static void refuse(Level world, Player player, String key) {
-        if (!world.isClientSide()) {
+    private static void refuse(Level world, @Nullable Player player, String key) {
+        if (!world.isClientSide() && player != null) {
             player.sendOverlayMessage(Component.translatable(key));
         }
+    }
+
+    /** A crop shears work on: where its record lives, for a block of it at {@code pos}. */
+    public interface Trimmable {
+        /** The root of the plant one of whose blocks is {@code state} at {@code pos}, if shears work on this plant at all. */
+        @Nullable
+        BlockPos trimRoot(Level world, BlockPos pos, BlockState state);
+    }
+
+    /**
+     * Whether a dispenser holding shears would trim the plant at {@code pos}: one of ours that shears work on, in a
+     * trim window it has not used. Never the rub at 6–7: rubbing the resin off is a hand's work.
+     */
+    public static boolean dispenserCanTrim(Level world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof Trimmable plant)) {
+            return false;
+        }
+        BlockPos root = plant.trimRoot(world, pos, state);
+        if (root == null) {
+            return false;
+        }
+        BlockState lower = world.getBlockState(root);
+        int age = lower.getValue(BlockStateProperties.AGE_7);
+        return age >= EARLY_MIN_AGE && age <= EARLY_MAX_AGE && !lower.getValue(TRIMMED_EARLY)
+                || age >= LATE_MIN_AGE && age <= LATE_MAX_AGE && !lower.getValue(TRIMMED_LATE);
+    }
+
+    /**
+     * A dispenser's shears on the plant at {@code pos}: the trim a player's would give, its leaf dropped in front of
+     * the dispenser, the shears worn a point. So observers on a plant's age and a dispenser beside it are a care farm
+     * with nothing but vanilla parts. Whether it trimmed.
+     */
+    public static boolean trimByDispenser(ServerLevel world, BlockPos pos, ItemStack shears) {
+        if (!dispenserCanTrim(world, pos)) {
+            return false;
+        }
+        BlockState state = world.getBlockState(pos);
+        BlockPos root = ((Trimmable) state.getBlock()).trimRoot(world, pos, state);
+        BlockState lower = world.getBlockState(root);
+        return tryCut(world, root, lower, lower.getValue(BlockStateProperties.AGE_7), shears, null, null) != null;
     }
 }

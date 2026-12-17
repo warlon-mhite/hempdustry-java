@@ -1,7 +1,9 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.util.ModTags;
@@ -33,9 +35,35 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider wrapperLookup) {
         valueLookupBuilder(ModTags.Items.HEMP_SEEDS)
-                .add(ModItems.INDICA_SEEDS)
-                .add(ModItems.SATIVA_SEEDS)
-                .add(ModItems.BELDIA_SEEDS);
+                .addAll(ModCrops.ALL.stream().map(ModCrops.Crop::seeds));
+
+        // Grown only where the world puts them, never in another mod's pot machine: White Widow (its light leak
+        // and timer are the strain) and Maui Wowie (the sea is its home).
+        valueLookupBuilder(ModTags.Items.FIELD_ONLY_SEEDS)
+                .add(ModItems.WHITE_WIDOW_SEEDS)
+                .add(ModItems.MAUI_WOWIE_SEEDS);
+
+        // Striders eat warped fungus, and only that; Warped Kush grows beside it. Joining the tag is
+        // the whole feature -- breeding, and #minecraft:strider_tempt_items includes it, so a strider
+        // follows the seeds too. Seeds rather than buds, the way chickens take seed: breeding
+        // should never burn a smokeable.
+        valueLookupBuilder(ItemTags.STRIDER_FOOD)
+                .add(ModItems.WARPED_KUSH_SEEDS);
+
+        // Piglins covet it. PiglinAi reads this tag to stare at a player holding one, run to one
+        // on the ground, admire it and pocket it (they drop it on death). They never barter for it --
+        // bartering is hardcoded to the gold ingot. The lore is placement, not text: a bastion's
+        // treasure keeps the buds beside the gold, as a 2,700-year-old grave kept flower beside a
+        // warrior's bow, and piglins barter the seed.
+        valueLookupBuilder(ItemTags.PIGLIN_LOVED)
+                .add(ModItems.WARPED_KUSH_BUDS);
+
+        // Hoglins eat crimson fungus, and only that; Crimson Weed hangs over it. Joining the tag is
+        // breeding, and nothing more -- a hoglin follows no food. Seeds rather than buds, as for the
+        // striders: breeding should never burn a smokeable. A Crimson Weed farm is a hoglin ranch,
+        // and the hoglins bring the piglins that hunt them.
+        valueLookupBuilder(ItemTags.HOGLIN_FOOD)
+                .add(ModItems.CRIMSON_SEEDS);
 
         // A tag rather than a hard milk_bucket check in the Infuser, so another mod's milk works
         // and a datapack can widen it without a code change.
@@ -223,11 +251,52 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
             Strain strain = strains.getOrThrow(key).value();
             // Only things that grew on a plant are plant matter. Hashish is a strain entry too, but
             // its "buds" are resin, and resin never goes back into the screen: only kief re-sifts.
-            // Beldía's buds sit in their own tag below, at their own rate.
-            if (strain.wildFlower().isPresent() && strain.buds() != ModItems.BELDIA_BUDS) {
+            // Beldía's buds sit in their own tag below, at their own rate. A strain with no cannabinoids
+            // has no resin worth the screen, and the box refuses it.
+            if (strain.wildFlower().isPresent() && strain.buds() != ModItems.BELDIA_BUDS
+                    && strain.traits().chemotype() != Chemotype.CANNABINOID_FREE) {
                 flower.add(strain.buds());
             }
         }
+        // Every bud that grew on a plant of a strain. Off the strain registry like the screen's, so a new
+        // strain's buds go in the day it exists. A Stash Jar takes them, and schwag.
+        var buds = valueLookupBuilder(ModTags.Items.BUDS);
+        for (ResourceKey<Strain> key : ModStrains.BUILT_IN) {
+            Strain strain = strains.getOrThrow(key).value();
+            if (strain.wildFlower().isPresent()) {
+                buds.add(strain.buds());
+            }
+        }
+        valueLookupBuilder(ModTags.Items.STASH_JAR_STORABLE)
+                .addTag(ModTags.Items.BUDS)
+                .add(ModItems.SCHWAG);
+        // The carried bags that let the smell of buds out (StashSmell); everything else that holds items holds it in.
+        // Vanilla's bundles, and the backpack mods of Minecraft 26.3 that keep their contents on the stack or behind
+        // the loader's item API, each optional: Sophisticated Backpacks by id, Traveler's Backpack and Nemo's
+        // Backpacks by the tags that list every backpack of theirs, yyz's Backpack by id.
+        builder(ModTags.Items.LEAKS_THE_SMELL)
+                .forceAddTag(ItemTags.BUNDLES)
+                .addOptional(item("sophisticatedbackpacks", "backpack"))
+                .addOptional(item("sophisticatedbackpacks", "copper_backpack"))
+                .addOptional(item("sophisticatedbackpacks", "iron_backpack"))
+                .addOptional(item("sophisticatedbackpacks", "gold_backpack"))
+                .addOptional(item("sophisticatedbackpacks", "diamond_backpack"))
+                .addOptional(item("sophisticatedbackpacks", "netherite_backpack"))
+                .addOptionalTag(TagKey.create(Registries.ITEM,
+                        Identifier.fromNamespaceAndPath("travelersbackpack", "custom_travelers_backpack")))
+                .addOptionalTag(TagKey.create(Registries.ITEM,
+                        Identifier.fromNamespaceAndPath("nemos_backpacks", "backpacks/all")))
+                .addOptional(item("yyzsbackpack", "iron_backpack"))
+                .addOptional(item("yyzsbackpack", "gold_backpack"))
+                .addOptional(item("yyzsbackpack", "diamond_backpack"))
+                .addOptional(item("yyzsbackpack", "netherite_backpack"));
+        // Serene Seasons names a seed's seasons in its tooltip from these: the same rule as the crops' block tags.
+        for (TagKey<Item> season : ModTags.SereneSeasons.GROWING_SEASON_SEEDS) {
+            valueLookupBuilder(season).addAllOptional(ModCrops.ALL.stream()
+                    .filter(crop -> !crop.seasons().yearRound()).map(ModCrops.Crop::seeds));
+        }
+        valueLookupBuilder(ModTags.SereneSeasons.YEAR_ROUND_SEEDS).addAllOptional(ModCrops.ALL.stream()
+                .filter(crop -> crop.seasons().yearRound()).map(ModCrops.Crop::seeds));
         valueLookupBuilder(ModTags.Items.SIFTABLE_RESINOUS)
                 .add(ModItems.BELDIA_BUDS);
         valueLookupBuilder(ModTags.Items.SIFTABLE_TRIM)
@@ -249,9 +318,7 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         // means a stripped-down Fabric API that omits one cannot take the whole tag down with it
         // (one unresolvable *required* entry drops every other entry in the file).
         valueLookupBuilder(ModTags.Conventional.HEMP_CROPS)
-                .add(ModItems.INDICA_BUDS)
-                .add(ModItems.SATIVA_BUDS)
-                .add(ModItems.BELDIA_BUDS)
+                .addAll(ModCrops.ALL.stream().flatMap(crop -> crop.buds().stream()))
                 .add(ModItems.HEMP_LEAF);
         valueLookupBuilder(ConventionalItemTags.CROPS)
                 .addOptionalTag(ModTags.Conventional.HEMP_CROPS);
@@ -319,10 +386,10 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
 
         // Farmer villagers plant what is in this vanilla tag and reap it ripe with destroyBlock, which takes a
         // tall plant whole; a village with a hemp seed grows a hemp field, as villages grew it for rope and
-        // cloth. Not Beldía: it stands only on sand, and a villager plants on farmland.
+        // cloth. Every crop that stands on farmland, and only those: a villager plants on farmland without
+        // asking whether the plant survives there (Beldía, a sand plant, would pop off and be planted again).
         valueLookupBuilder(ItemTags.VILLAGER_PLANTABLE_SEEDS)
-                .add(ModItems.INDICA_SEEDS)
-                .add(ModItems.SATIVA_SEEDS);
+                .addAll(ModCrops.ALL.stream().filter(ModCrops.Crop::farmland).map(ModCrops.Crop::seeds));
 
         valueLookupBuilder(ItemTags.PLANKS).add(ModBlocks.HEMP_PLANKS.asItem());
         valueLookupBuilder(ItemTags.WOODEN_SLABS).add(ModBlocks.HEMP_PLANKS_SLAB.asItem());
@@ -409,5 +476,10 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         valueLookupBuilder(ItemTags.SULFUR_CUBE_SWALLOWABLE)
                 .addTag(ModTags.Items.FOOTBAG);
         }
+
+    /** Another mod's item, named for an optional tag entry. */
+    private static ResourceKey<Item> item(String namespace, String path) {
+        return ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, path));
+    }
     }
 

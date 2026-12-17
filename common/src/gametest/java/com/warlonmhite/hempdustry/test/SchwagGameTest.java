@@ -104,12 +104,17 @@ public final class SchwagGameTest {
      */
     public static void cropLootTablesValidateClean(GameTestHelper context) {
         ServerLevel world = context.getLevel();
-        for (BlockState ripe : ripeLowers()) {
+        List<net.minecraft.world.level.block.Block> crops = new ArrayList<>();
+        ripeLowers().forEach(ripe -> crops.add(ripe.getBlock()));
+        // The fibre crop and its wild form carry schwag pools of their own, alternatives included.
+        crops.add(ModBlocks.INDUSTRIAL_HEMP_CROP);
+        crops.add(ModBlocks.DITCHWEED);
+        for (net.minecraft.world.level.block.Block crop : crops) {
             LootTable table = world.getServer().reloadableRegistries()
-                    .getLootTable(ripe.getBlock().getLootTable().orElseThrow());
+                    .getLootTable(crop.getLootTable().orElseThrow());
             ProblemReporter.Collector errors = new ProblemReporter.Collector();
             table.validate(new ValidationContext(errors, LootContextParamSets.BLOCK));
-            context.assertTrue(errors.isEmpty(), ripe.getBlock().getDescriptionId()
+            context.assertTrue(errors.isEmpty(), crop.getDescriptionId()
                     + "'s loot table does not validate: " + errors.getReport());
         }
         context.succeed();
@@ -124,6 +129,9 @@ public final class SchwagGameTest {
         ServerLevel world = context.getLevel();
         float[] expected = {0.25F, 0.20F, 0.15F, 0.10F};
         for (BlockState ripe : ripeLowers()) {
+            if (!ripe.hasProperty(GrowLight.PROPERTY)) {
+                continue; // a plant that keeps no light record is never stressed
+            }
             String crop = ripe.getBlock().getDescriptionId();
             BlockState stressed = ripe.setValue(GrowLight.PROPERTY, GrowLight.STRESSED);
             for (int level = 0; level < expected.length; level++) {
@@ -160,6 +168,9 @@ public final class SchwagGameTest {
         float[][] expected = {{0.25F, 0.20F, 0.15F, 0.10F}, {0.10F, 0.08F, 0.06F, 0.04F}};
         Mildew[] kinds = {Mildew.MILDEWED, Mildew.SULFURED};
         for (BlockState ripe : ripeLowers()) {
+            if (!ripe.hasProperty(Mildew.PROPERTY)) {
+                continue; // Ruderalis: a plain crop with no mildew record, so nothing here to read.
+            }
             String crop = ripe.getBlock().getDescriptionId();
             for (int kind = 0; kind < kinds.length; kind++) {
                 BlockState sick = ripe.setValue(Mildew.PROPERTY, kinds[kind]);
@@ -314,7 +325,18 @@ public final class SchwagGameTest {
                         .setValue(IndicaCropBlock.AGE, IndicaCropBlock.MAX_AGE)),
                 Defoliation.unworked(ModBlocks.SATIVA_CROP.defaultBlockState()
                         .setValue(SativaCropBlock.SEGMENT, TriplePlantSegment.LOWER)
-                        .setValue(SativaCropBlock.AGE, SativaCropBlock.MAX_AGE)));
+                        .setValue(SativaCropBlock.AGE, SativaCropBlock.MAX_AGE)),
+                // Its own table builder would be a hole nobody noticed: every plant strain spoils.
+                Defoliation.unworked(ModBlocks.WARPED_KUSH_CROP.defaultBlockState()
+                        .setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER)
+                        .setValue(IndicaCropBlock.AGE, IndicaCropBlock.MAX_AGE)),
+                // Hanging, so its root is the UPPER half: the only one its table pays from.
+                Defoliation.unworked(ModBlocks.CRIMSON_CROP.defaultBlockState()
+                        .setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)
+                        .setValue(IndicaCropBlock.AGE, IndicaCropBlock.MAX_AGE)),
+                // One block, no trims and no light record -- and the healthy odds all the same.
+                ModBlocks.RUDERALIS_CROP.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE,
+                        net.minecraft.world.level.block.CropBlock.MAX_AGE));
     }
 
     /** {buds, schwag} from one roll of the plant's own table, harvested with Fortune {@code level}. */
@@ -333,7 +355,10 @@ public final class SchwagGameTest {
                 .withParameter(LootContextParams.TOOL, tool)
                 .create(LootContextParamSets.BLOCK);
         Item buds = state.is(ModBlocks.INDICA_CROP) ? ModItems.INDICA_BUDS
-                : state.is(ModBlocks.BELDIA_CROP) ? ModItems.BELDIA_BUDS : ModItems.SATIVA_BUDS;
+                : state.is(ModBlocks.BELDIA_CROP) ? ModItems.BELDIA_BUDS
+                : state.is(ModBlocks.WARPED_KUSH_CROP) ? ModItems.WARPED_KUSH_BUDS
+                : state.is(ModBlocks.CRIMSON_CROP) ? ModItems.CRIMSON_BUDS
+                : state.is(ModBlocks.RUDERALIS_CROP) ? ModItems.RUDERALIS_BUDS : ModItems.SATIVA_BUDS;
         int[] counts = new int[2];
         for (ItemStack stack : table.getRandomItems(params, seed)) {
             if (stack.is(buds)) {

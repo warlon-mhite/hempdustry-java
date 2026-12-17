@@ -1,8 +1,23 @@
 {
   "type": "minecraft:block",
-  "modifier": {
-    "type": "minecraft:explosion_decay"
-  },
+  "modifier": [
+    {
+      "type": "minecraft:explosion_decay"
+    },
+    {
+      "type": "hempdustry:set_chemotype",
+      "strain": "hempdustry:beldia"
+    },
+    {
+      "type": "hempdustry:set_potency"
+    },
+    {
+      "type": "hempdustry:set_tier"
+    },
+    {
+      "type": "hempdustry:set_resin"
+    }
+  ],
   "pools": [
     {
       "condition": {
@@ -1118,6 +1133,30 @@
               "name": "hempdustry:hemp_stem"
             }
           ]
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:match_block",
+            "blocks": "hempdustry:beldia_crop",
+            "state": {
+              "half": "lower"
+            }
+          },
+          {
+            "type": "hempdustry:ventilated"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hempdustry:hemp_stem"
         }
       ],
       "rolls": 1

@@ -3,7 +3,14 @@
 	"package": "com.warlonmhite.hempdustry.mixin.client",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"DrawContextMixin"
+		"AbstractContainerScreenMixin",
+		"AvatarRendererMixin",
+		"ClientConfigurationPacketListenerImplMixin",
+		"DrawContextMixin",
+		"FirstPersonHandsAndItemsRendererMixin",
+		"HumanoidModelMixin",
+		"ItemInHandLayerMixin",
+		"PlayerModelMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

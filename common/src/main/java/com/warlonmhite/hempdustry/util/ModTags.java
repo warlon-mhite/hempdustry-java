@@ -4,10 +4,16 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.levelgen.structure.Structure;
+
+import java.util.List;
 
 public class ModTags {
 
@@ -20,6 +26,45 @@ public class ModTags {
         public static final TagKey<Biome> SATIVA_FLOWER_GEN_SPARSE = createTag("sativa_flower_gen_sparse");
         public static final TagKey<Biome> SATIVA_FLOWER_GEN_RARE = createTag("sativa_flower_gen_rare");
         public static final TagKey<Biome> BELDIA_GEN = createTag("beldia_gen");
+        public static final TagKey<Biome> DITCHWEED_GEN = createTag("ditchweed_gen");
+        public static final TagKey<Biome> WARPED_KUSH_GEN = createTag("warped_kush_gen");
+        /** Where Ruderalis grows wild at its plain rate: the taiga. */
+        public static final TagKey<Biome> RUDERALIS_GEN = createTag("ruderalis_gen");
+        /** Where Ruderalis grows wild at its snowy rate, about twice the taiga's: the snowy taiga. */
+        public static final TagKey<Biome> RUDERALIS_SNOWY_GEN = createTag("ruderalis_snowy_gen");
+        /**
+         * Where Crimson Weed grows wild: the crimson forest, and never the warped one. Not
+         * {@code #c:is_nether_forest}, which holds both forests -- a tag cannot take one back out.
+         * A modded crimson biome joins by name.
+         */
+        public static final TagKey<Biome> CRIMSON_GEN = createTag("crimson_gen");
+        /**
+         * Where Ender Haze grows wild: the outer End islands, through {@code #c:is_outer_end_island},
+         * which leaves out the dragon's island and the void gaps between. A modded End biome joins
+         * that tag, or this one by name.
+         */
+        public static final TagKey<Biome> ENDER_HAZE_GEN = createTag("ender_haze_gen");
+        /**
+         * Where Cherry Wine grows wild: the cherry grove. A modded cherry or sakura biome joins by
+         * name.
+         */
+        public static final TagKey<Biome> CHERRY_WINE_GEN = createTag("cherry_wine_gen");
+        /**
+         * Where White Widow grows wild: the pale garden. A modded pale biome joins by name.
+         */
+        public static final TagKey<Biome> WHITE_WIDOW_GEN = createTag("white_widow_gen");
+        /**
+         * Where wild Echo OG may stand: the deep dark, the only biome vanilla builds an Ancient City in.
+         * The plant is placed only inside a structure of {@link Structures#ECHO_OG_STRUCTURES} as well, so a
+         * modded deep-dark biome joins by name and still grows it only inside a city.
+         */
+        public static final TagKey<Biome> ECHO_OG_GEN = createTag("echo_og_gen");
+        /**
+         * Where Maui Wowie grows wild, and where ocean ruin chests hold its seeds: the warm and lukewarm oceans,
+         * vanilla's warm ruins' own. A modded tropical sea joins by name; {@code #c:is_ocean} would take the
+         * cold seas too.
+         */
+        public static final TagKey<Biome> MAUI_WOWIE_GEN = createTag("maui_wowie_gen");
         private static TagKey<Biome> createTag(String name) {
             return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
         }
@@ -29,6 +74,12 @@ public class ModTags {
     public static class Items {
 
         public static final TagKey<Item> HEMP_SEEDS = createTag("hemp_seeds");
+        /**
+         * Seeds of strains that only grow where the world puts them, never in another mod's pot machine (a
+         * Botany Pot, a cloche, a planter): White Widow, whose light leak and timer are the strain, and Maui
+         * Wowie, which lives under the sea. A compat recipe that grows a seed skips every seed in here.
+         */
+        public static final TagKey<Item> FIELD_ONLY_SEEDS = createTag("field_only_seeds");
         /**
          * What feeds a Grow Pot or a Hydro Tray: every {@code c:fertilizers} item, plus the fertilisers of
          * mods that leave theirs out of it (Immersive Engineering's, Farming for Blockheads' three).
@@ -121,6 +172,25 @@ public class ModTags {
          * {@code #minecraft:sulfur_cube_swallowable} lists, so this tag is in that one too.
          */
         public static final TagKey<Item> FOOTBAG = createTag("sulfur_cube_archetype/footbag");
+
+        /**
+         * Every strain's buds: what grew on a plant of a strain, and so not schwag, which is a bud gone
+         * wrong. Strain Gauge is any of them; the Stash Jar takes them. A datapack strain or a pack adds its
+         * own buds here.
+         */
+        public static final TagKey<Item> BUDS = createTag("buds");
+
+        /**
+         * What a Stash Jar takes: {@link #BUDS} and schwag. The jar's only filter, on every way in (a click,
+         * a hopper, a pipe).
+         */
+        public static final TagKey<Item> STASH_JAR_STORABLE = createTag("stash_jar_storable");
+        /**
+         * Carried bags that let the smell of the buds inside them out: vanilla's bundles and other mods'
+         * backpacks, listed by id. Every other carried item that holds items holds the smell in, as a Stash Jar
+         * does until a hand opens it: a chest, a shulker box, a crate no one listed. Packs add their own bags.
+         */
+        public static final TagKey<Item> LEAKS_THE_SMELL = createTag("leaks_the_smell");
         private static TagKey<Item> createTag(String name) {
             return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
         }
@@ -247,8 +317,154 @@ public class ModTags {
          * does is folklore, so none of ours claims it. It is here for a datapack or an addon crop.
          */
         public static final TagKey<Block> MILDEW_RESISTANT = createTag("mildew_resistant");
+
+        /**
+         * The ceiling Crimson Weed hangs from, and generates under: the nether wart block, the crimson
+         * forest's canopy. Deliberately not {@code #minecraft:wart_blocks}, which holds the warped wart
+         * block too and would hang it in Warped Kush's forest. A tag of our own, so a pack or a Nether
+         * mod can add its own canopy.
+         */
+        public static final TagKey<Block> CRIMSON_CANOPY = createTag("crimson_canopy");
+
+        /**
+         * What Ender Haze grows on: end stone by name, and {@code #c:end_stones} optionally, so a
+         * modded End's own end stones join wherever that tag exists. Never farmland.
+         */
+        public static final TagKey<Block> ENDER_HAZE_SOIL = createTag("ender_haze_soil");
+
+        /** What Echo OG grows on: sculk by name, and nothing else. Never farmland, a pot or a tray. */
+        public static final TagKey<Block> ECHO_OG_SOIL = createTag("echo_og_soil");
+
+        /**
+         * What Maui Wowie grows on, under the sea: sand, red sand, gravel, clay and mud by name. Never
+         * {@code #minecraft:sand}, which holds suspicious sand, and never farmland, a pot or a tray.
+         */
+        public static final TagKey<Block> MAUI_WOWIE_SOIL = createTag("maui_wowie_soil");
+
+        /**
+         * The seagrass meadow that is Maui Wowie's farmland: seagrass, tall seagrass and kelp. A plant of these
+         * beside its root counts as watered farmland counts for a land crop.
+         */
+        public static final TagKey<Block> MAUI_WOWIE_MEADOW = createTag("maui_wowie_meadow");
+
+        /**
+         * What a sponge takes with its drops as it soaks up the water, beside vanilla's own list (kelp and
+         * seagrass): the blocks of ours that hold their own water.
+         */
+        public static final TagKey<Block> SPONGE_CLEARS = createTag("sponge_clears");
+
+        /**
+         * What a Grow Fan's wind blows through whatever its shape ({@code FanWind}): open work the air goes through
+         * though a player cannot — bars, fences, fence gates, copper grates, mangrove roots. Anything else stops the
+         * wind when its collision shape covers three quarters of its face. A pack adds its own grilles and meshes.
+         */
+        public static final TagKey<Block> FAN_PASSES_THROUGH = createTag("fan_passes_through");
+
         private static TagKey<Block> createTag(String name) {
             return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
+        }
+    }
+
+    public static class Structures {
+
+        /**
+         * The structures wild Echo OG grows inside: the Ancient City. A pack adds its own deep-dark ruin
+         * here, and its biome to {@link Biomes#ECHO_OG_GEN}.
+         */
+        public static final TagKey<Structure> ECHO_OG_STRUCTURES = createTag("echo_og_structures");
+
+        private static TagKey<Structure> createTag(String name) {
+            return TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
+        }
+    }
+
+    public static class GameEvents {
+
+        /**
+         * The vibrations Hush silences: those a body makes by itself — steps, swimming, flapping, landing,
+         * splashing, eating, drinking, putting armour on and off, gliding, using an item, a bow's shot.
+         * Vanilla's {@code #ignore_vibrations_sneaking} in the same grammar, so a pack can tune it.
+         * Whatever a body does to the world (a block broken or placed, a chest opened, a projectile
+         * landing, a hit taken) is not in it, and is still heard.
+         */
+        public static final TagKey<GameEvent> HUSH_SILENCES = createTag("hush_silences");
+
+        private static TagKey<GameEvent> createTag(String name) {
+            return TagKey.create(Registries.GAME_EVENT, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
+        }
+    }
+
+    public static class EntityTypes {
+
+        /**
+         * The mobs that now and then wander into a grown, open-sky hemp field and lurk in it ({@code SeekHempCropGoal}):
+         * vanilla's creeper. A mob joins by being listed; a pack takes one out by writing the tag with
+         * {@code "replace": true}. Only a mob that walks by paths can take the walk; any other listed is passed over.
+         * The endermen's Ender Haze and the drowned's Maui Wowie are walks of their own, not in it.
+         */
+        public static final TagKey<EntityType<?>> DRAWN_TO_HEMP = createTag("drawn_to_hemp");
+
+        /**
+         * The mobs a stash draws ({@code StashSmell}): an opened Stash Jar brings them to it, and loose buds let them
+         * notice a player from further away and keep after them as far. Vanilla's creeper, as the tag above.
+         */
+        public static final TagKey<EntityType<?>> DRAWN_TO_STASH = createTag("drawn_to_stash");
+
+        private static TagKey<EntityType<?>> createTag(String name) {
+            return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
+        }
+    }
+
+    /**
+     * Serene Seasons' crop tags, which we only add to: a crop listed in a season's tag grows in that season and
+     * rests in the others (in its default setting it grows a sixth as often, and its bone meal mostly does
+     * nothing); a crop in none of them grows all year as if there were no seasons. The mod puts its
+     * {@code year_round_crops} inside every season's tag itself, on the block side and the item side, and the item
+     * side is what names a seed's seasons in its tooltip. Every entry of ours is optional, and a tag in another
+     * mod's namespace is read by nothing where that mod is not installed.
+     */
+    public static class SereneSeasons {
+        private static final String NAMESPACE = "sereneseasons";
+
+        /** The three seasons of hemp's growing year, in the order of the year: spring, summer, autumn. */
+        public static final List<TagKey<Block>> GROWING_SEASON = List.of(
+                blockTag("spring_crops"), blockTag("summer_crops"), blockTag("autumn_crops"));
+        /** The same three, for the seeds. */
+        public static final List<TagKey<Item>> GROWING_SEASON_SEEDS = List.of(
+                itemTag("spring_crops"), itemTag("summer_crops"), itemTag("autumn_crops"));
+        /** The crops that grow all year, in every season's tag. */
+        public static final TagKey<Block> YEAR_ROUND = blockTag("year_round_crops");
+        /** The same, for the seeds: their tooltip reads "Year-Round". */
+        public static final TagKey<Item> YEAR_ROUND_SEEDS = itemTag("year_round_crops");
+        /**
+         * The crops its "break out of season" setting spares: they wait instead, as in its "never grow" setting.
+         * It breaks the block it random-ticks, which for hemp is a plant's root at any age, so without this a
+         * plant would go whole, harvest and record with it, even when ripe.
+         */
+        public static final TagKey<Block> UNBREAKABLE = blockTag("unbreakable_infertile_crops");
+
+        private static TagKey<Block> blockTag(String path) {
+            return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(NAMESPACE, path));
+        }
+
+        private static TagKey<Item> itemTag(String path) {
+            return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(NAMESPACE, path));
+        }
+    }
+
+    public static class MobEffects {
+
+        /**
+         * Effects the {@code debuffs} switch takes away although vanilla does not file them as
+         * harmful. Glowing is neutral to vanilla because it does nothing to the body, but every
+         * vanilla source of it -- a spectral arrow, a raid bell -- puts it on someone to give them
+         * away, and as a strain's cost it is one. Bad Omen and the other omens are left out: vanilla
+         * has a player take those on by choice. A pack may add to it.
+         */
+        public static final TagKey<MobEffect> COUNTS_AS_HARMFUL = createTag("counts_as_harmful");
+
+        private static TagKey<MobEffect> createTag(String name) {
+            return TagKey.create(Registries.MOB_EFFECT, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
         }
     }
 }

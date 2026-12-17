@@ -1,7 +1,18 @@
 package com.warlonmhite.hempdustry.compat;
 
+import com.warlonmhite.hempdustry.config.ShownConfig;
+import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
+import com.warlonmhite.hempdustry.component.StashContents;
+import com.warlonmhite.hempdustry.item.custom.StampedItem;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
+import com.warlonmhite.hempdustry.balance.Genetics;
+import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.strain.ResinStep;
+import com.warlonmhite.hempdustry.strain.ResinTexture;
+import com.warlonmhite.hempdustry.strain.internal.Resins;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.ModCauldronBehaviors;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
@@ -17,7 +28,9 @@ import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
+import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
 import net.minecraft.ChatFormatting;
@@ -33,9 +46,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import com.warlonmhite.hempdustry.util.ModTags;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +98,21 @@ public final class ViewerRecipes {
     public static final Identifier WORLD = Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "world");
 
     /**
+     * How many lines of notes a page of each category has room for. Both viewers ask a category for its height
+     * once and use it for every page, so the room is fixed per category, and a note past it is drawn over the
+     * next page: every entry's notes must fit (held by a game test over every category's rows, and for the sieve
+     * pages over a world's genetics too). A sieve row is a rate line and up to two resin lines (a range, and a
+     * second where a step sifts nothing, which a pack's genetics may set), and a wash row one jacket line more.
+     */
+    private static final Map<Identifier, Integer> NOTE_LINES = Map.of(
+            DECARBOXYLATING, 1, INFUSING, 4, CAULDRON, 1, PRESSING, 2, SIFTING, 3, ICE_O_LATOR, 4, WORLD, 3);
+
+    /** The lines of notes a page of {@code category} has room for. */
+    public static int noteLines(Identifier category) {
+        return NOTE_LINES.getOrDefault(category, 1);
+    }
+
+    /**
      * One row in a viewer: what goes in, what comes out, and the lines of text that carry whatever
      * the slots cannot say.
      *
@@ -107,9 +139,13 @@ public final class ViewerRecipes {
         List<Entry> out = new ArrayList<>();
         for (RecipeHolder<DecarboxylatingRecipe> entry : ModRecipes.allOfType(world, ModRecipes.DECARBOXYLATING_TYPE)) {
             DecarboxylatingRecipe recipe = entry.value();
-            out.add(new Entry(entry.id().identifier(), List.of(recipe.ingredient()), recipe.result().create(),
+            // A bud's page shows its strain's base, which is what the oven pays a mid one.
+            ItemStack output = recipe.result().create();
+            recipe.ingredient().items().findFirst().ifPresent(item ->
+                    output.setCount(recipe.midCount(new ItemStack(item), world.registryAccess())));
+            out.add(new Entry(entry.id().identifier(), List.of(recipe.ingredient()), output,
                     List.of(Component.translatable("hempdustry.category.decarboxylating.info",
-                            seconds(DecarboxylatorBlockEntity.cookTime()))),
+                            seconds(DecarboxylatorBlockEntity.cookTime(ShownConfig.machineSpeedMultiplier())))),
                     false));
         }
         return out;
@@ -137,8 +173,8 @@ public final class ViewerRecipes {
                     Component.translatable("hempdustry.category.infusing.heat"),
                     Component.translatable("hempdustry.category.infusing.batch",
                             InfuserBlockEntity.BATCH_CAP,
-                            minutes(InfuserBlockEntity.minTime()),
-                            minutes(InfuserBlockEntity.fullTime()))));
+                            minutes(ShownConfig.infuser().minTimeTicks()),
+                            minutes(ShownConfig.infuser().fullTimeTicks()))));
             // Scorched hemp's whole price is invisible from its slot: it counts a quarter and holds
             // the grade down. A player comparing it with the oven's hemp on this page is exactly the
             // one who needs telling -- and a pack that dropped it gets neither the slot nor the note.
@@ -160,76 +196,138 @@ public final class ViewerRecipes {
             out.add(new Entry(entry.id().identifier(), List.of(recipe.ingredient()), recipe.result().create(),
                     List.of(Component.translatable("hempdustry.category.pressing.heat"),
                             Component.translatable("hempdustry.category.pressing.info",
-                                    seconds(HempPressBlockEntity.pressTime()))),
+                                    seconds(HempPressBlockEntity.pressTime(ShownConfig.machineSpeedMultiplier())))),
                     false));
         }
         return out;
     }
 
     /**
-     * The Sifting Box's two modes, neither of which has a recipe to read: it is a vessel, so what it
-     * takes and what it makes are constants in a block rather than data anybody can see. Both are
-     * built from those same constants, the way the cauldron's page is, so a page cannot drift from
-     * the code.
+     * The Sifting Box's dry screens, one row per {@code hempdustry:sifting} recipe: what it takes, what the
+     * screen makes of it and about how many fill a batch. Read from the recipes the server sent, so a datapack's
+     * rate or input is on the page; plant screens first, then by id. A recipe that moves a screen neither at its
+     * {@code levels} nor at a bud's step sifts nothing and has no row.
      *
      * <p>Two categories rather than one, because <b>the water changes what comes out</b> and a
      * single page could not say that without lying about one of the two.
      */
     public static List<Entry> sifting(Level world) {
-        return List.of(
-                screen(world, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE,
-                        ModItems.KIEF, "flower"),
-                screen(world, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE,
-                        ModItems.KIEF, "resinous"),
-                screen(world, ModTags.Items.SIFTABLE_TRIM, SiftingBoxBlock.TRIM_CHANCE,
-                        ModItems.KIEF, "trim"),
-                // The re-sift, which is the one row a player will not guess: the same box, a second
-                // pass, and a different product out. Its cost is the whole reason the ice room is
-                // worth building, so it has to be visible rather than discovered.
-                screen(world, ModTags.Items.SIFTABLE_KIEF, SiftingBoxBlock.KIEF_CHANCE,
-                        ModItems.FILTERED_KIEF, "kief"));
+        List<Entry> out = new ArrayList<>();
+        Genetics genetics = Genetics.of(world.registryAccess());
+        for (RecipeHolder<SiftingRecipe> holder : siftingRecipes(world)) {
+            SiftingRecipe recipe = holder.value();
+            List<Component> notes = new ArrayList<>();
+            notes.addAll(rates(recipe, genetics, 1.0F));
+            out.add(new Entry(holder.id().identifier(), List.of(recipe.ingredient()),
+                    new ItemStack(SiftingBoxBlock.yieldOf(recipe.screen(), false), SiftingBoxBlock.YIELD), notes, true));
+        }
+        return out;
     }
 
-    private static Entry screen(Level world, TagKey<Item> input, float chance, Item output, String name) {
-        return new Entry(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting/" + name),
-                List.of(ofTag(world, input)),
-                new ItemStack(output, SiftingBoxBlock.YIELD),
-                List.of(Component.translatable("hempdustry.category.sifting.info",
-                        Math.round(SiftingBoxBlock.FULL_LEVEL / chance))),
-                true);
-    }
+    /** The three jackets a wash page shows, best first, at the rates the box runs them. */
+    private static final List<Item> JACKETS = List.of(Items.BLUE_ICE, Items.PACKED_ICE, Items.ICE);
 
     /**
      * The ice-water wash — the same block with a bucket of water in it and ice on all four sides.
      *
-     * <p><b>Three rows, one per jacket</b>, because the jacket is the entire mechanic and a page
-     * that showed only "plant in, powder out" would be hiding the one thing a player has to know.
-     * The counts are the same arithmetic the block runs: {@code FULL_LEVEL} over the rate.
+     * <p><b>Three rows per plant recipe, one per jacket</b>, because the jacket is the entire mechanic and a
+     * page that showed only "plant in, powder out" would be hiding the one thing a player has to know. The
+     * count is the same arithmetic the block runs: {@code FULL_LEVEL} over the recipe's levels times the
+     * jacket's rate. A kief recipe has no wash rows: a wash takes plant matter and nothing else.
      */
     public static List<Entry> iceOLator(Level world) {
-        return List.of(
-                wash(world, Items.BLUE_ICE, SiftingBoxBlock.BLUE_ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
-                wash(world, Items.PACKED_ICE, SiftingBoxBlock.PACKED_ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
-                wash(world, Items.ICE, SiftingBoxBlock.ICE_RATE, ModTags.Items.SIFTABLE_FLOWER, SiftingBoxBlock.FLOWER_CHANCE, ""),
-                // The same three jackets for resinous buds, so the wash page shows what Beldía costs
-                // rather than leaving it off the page.
-                wash(world, Items.BLUE_ICE, SiftingBoxBlock.BLUE_ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"),
-                wash(world, Items.PACKED_ICE, SiftingBoxBlock.PACKED_ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"),
-                wash(world, Items.ICE, SiftingBoxBlock.ICE_RATE, ModTags.Items.SIFTABLE_RESINOUS, SiftingBoxBlock.RESINOUS_CHANCE, "resinous/"));
+        List<Entry> out = new ArrayList<>();
+        Genetics genetics = Genetics.of(world.registryAccess());
+        for (RecipeHolder<SiftingRecipe> holder : siftingRecipes(world)) {
+            SiftingRecipe recipe = holder.value();
+            if (recipe.screen() != SiftingBoxBlock.Content.PLANT) {
+                continue;
+            }
+            Identifier id = holder.id().identifier();
+            String name = id.getPath().startsWith("sifting/") ? id.getPath().substring("sifting/".length()) : id.getPath();
+            for (Item jacket : JACKETS) {
+                float rate = SiftingBoxBlock.iceRate(Block.byItem(jacket).defaultBlockState());
+                List<Component> notes = new ArrayList<>();
+                notes.add(Component.translatable("hempdustry.category.ice_o_lator.jacket").withStyle(ChatFormatting.DARK_GRAY));
+                notes.addAll(rates(recipe, genetics, rate));
+                out.add(new Entry(Identifier.fromNamespaceAndPath(id.getNamespace(),
+                                "ice_o_lator/" + name + "/" + BuiltInRegistries.ITEM.getKey(jacket).getPath()),
+                        List.of(recipe.ingredient(), Ingredient.of(Items.WATER_BUCKET), Ingredient.of(jacket)),
+                        new ItemStack(SiftingBoxBlock.yieldOf(recipe.screen(), true), SiftingBoxBlock.YIELD), notes, true));
+            }
+        }
+        return out;
     }
 
-    private static Entry wash(Level world, Item jacket, float rate, TagKey<Item> buds, float budChance, String idPrefix) {
-        int budCount = Math.round(SiftingBoxBlock.FULL_LEVEL / (budChance * rate));
-        int leaves = Math.round(SiftingBoxBlock.FULL_LEVEL / (SiftingBoxBlock.TRIM_CHANCE * rate));
-        return new Entry(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "ice_o_lator/" + idPrefix + BuiltInRegistries.ITEM.getKey(jacket).getPath()),
-                List.of(ofTag(world, buds),
-                        Ingredient.of(Items.WATER_BUCKET),
-                        Ingredient.of(jacket)),
-                new ItemStack(ModItems.BUBBLE_HASH, SiftingBoxBlock.YIELD),
-                List.of(Component.translatable("hempdustry.category.ice_o_lator.jacket")
-                                .withStyle(ChatFormatting.DARK_GRAY),
-                        Component.translatable("hempdustry.category.ice_o_lator.info", budCount, leaves)),
-                true);
+    /**
+     * A row's rates at {@code rate} (a jacket's, or 1 dry): about how many pieces with no resin step fill a batch, and
+     * for a recipe that reads a bud's step, about how many stepped buds do ({@link #sieveResin}).
+     */
+    private static List<Component> rates(SiftingRecipe recipe, Genetics genetics, float rate) {
+        List<Component> notes = new ArrayList<>();
+        if (recipe.levels() > 0.0F) {
+            notes.add(Component.translatable("hempdustry.category.sifting.info", perBatch(recipe.levels() * rate)));
+        }
+        // Buds sieve by their plant's resin, so their rows say so; leaves and kief carry none.
+        recipe.resinLevels().ifPresent(resin -> notes.addAll(sieveResin(genetics, resin * rate)));
+        return notes;
+    }
+
+    /**
+     * Every sifting recipe that moves a screen at all, at its {@code levels} or at a bud's resin step: plant screens
+     * first, then by id.
+     */
+    private static List<RecipeHolder<SiftingRecipe>> siftingRecipes(Level world) {
+        return ModRecipes.allOfType(world, ModRecipes.SIFTING_TYPE).stream()
+                .filter(holder -> holder.value().levels() > 0.0F || holder.value().resinLevels().orElse(0.0F) > 0.0F)
+                .sorted(Comparator.<RecipeHolder<SiftingRecipe>, Boolean>comparing(
+                                holder -> holder.value().screen() != SiftingBoxBlock.Content.PLANT)
+                        .thenComparing(holder -> holder.id().identifier()))
+                .toList();
+    }
+
+    /** About how many pieces fill a screen at {@code levels} a piece: one at the least, as one piece always does. */
+    private static int perBatch(float levels) {
+        return Math.max(1, Math.round(SiftingBoxBlock.FULL_LEVEL / levels));
+    }
+
+    /**
+     * The sieve pages' resin lines for a recipe whose stepped buds move {@code resinLevels} times their step's factor:
+     * about how many of the richest and of the poorest fill a batch, by the lowest and the highest factor any step and
+     * texture has in {@code genetics}, the world's (4 to 14 at one level built in), so a datapack that moves the steps
+     * or the recipe moves the page with them. Where the poorest sift nothing at all, a second line says so; where none
+     * sifts, that line alone. Both viewers build their pages from here.
+     */
+    public static List<Component> sieveResin(Genetics genetics, float resinLevels) {
+        float lowest = Float.MAX_VALUE;
+        float highest = 0.0F;
+        boolean nothing = false;
+        for (ResinStep step : ResinStep.values()) {
+            for (ResinTexture texture : ResinTexture.values()) {
+                float levels = resinLevels * Resins.sieveFactor(genetics, step, texture);
+                if (levels <= 0.0F) {
+                    nothing = true;
+                } else {
+                    lowest = Math.min(lowest, levels);
+                    highest = Math.max(highest, levels);
+                }
+            }
+        }
+        List<Component> lines = new ArrayList<>();
+        if (highest > 0.0F) {
+            lines.add(Component.translatable("hempdustry.category.sifting.resin", perBatch(highest), perBatch(lowest)));
+        }
+        if (nothing) {
+            lines.add(Component.translatable("hempdustry.category.sifting.resin.none"));
+        }
+        return lines;
+    }
+
+    /** The rubbing page's resin line: the worst and the best odds of a charas in {@code genetics} (1 in 8 to 1 in 2). */
+    public static Component rubResin(Genetics genetics) {
+        float[] range = Resins.rubRange(genetics);
+        return Component.translatable("hempdustry.category.world.rubbing.resin",
+                Math.round(1.0F / range[0]), Math.round(1.0F / range[1]));
     }
 
     /**
@@ -238,10 +336,6 @@ public final class ViewerRecipes {
      * An unresolvable tag answers empty rather than throwing: a missing tag is a datapack problem,
      * not a reason for a recipe viewer to fail to open.
      */
-    private static Ingredient ofTag(Level world, TagKey<Item> tag) {
-        return ofTag(world, tag, ModItems.HEMP_LEAF);
-    }
-
     private static Ingredient ofTag(Level world, TagKey<Item> tag, Item fallback) {
         return world.registryAccess().lookupOrThrow(Registries.ITEM).get(tag)
                 .map(Ingredient::of).orElse(Ingredient.of(fallback));
@@ -298,7 +392,8 @@ public final class ViewerRecipes {
             out.add(inWorld("rubbing", List.of(plant, shears), new ItemStack(ModItems.CHARAS),
                     Component.translatable("hempdustry.category.world.rubbing", Defoliation.CHARAS_CHANCE_ONE_IN),
                     Component.translatable("hempdustry.category.world.rubbing.lamps",
-                            Defoliation.CHARAS_CHANCE_ONE_IN_UNDER_LIGHTS)));
+                            Defoliation.CHARAS_CHANCE_ONE_IN_UNDER_LIGHTS),
+                    rubResin(Genetics.of(world.registryAccess()))));
             out.add(inWorld("schwag", List.of(plant), new ItemStack(ModItems.SCHWAG),
                     Component.translatable("hempdustry.category.world.schwag"),
                     Component.translatable("hempdustry.category.world.schwag.fortune")));
@@ -335,8 +430,23 @@ public final class ViewerRecipes {
      * packed bong sets down only while sneaking, because a plain right-click is how it is smoked,
      * and no crafting row can say so. The indoor-growing blocks can only be shown being crafted:
      * what each one does is a paragraph, not a row of slots.
+     * And Dud Weed has no wild plant and no recipe: its seeds say where they come from. Echo OG's say how
+     * it grows, since nothing it eats (experience, a catalyst's charge) is an item a row could show.
+     * The Stash Jar says what no row can: that it keeps the smell of buds in until a hand takes some out, and that
+     * taking buds out of any storage lets it out, which nothing in the world shows (no puff, no sound).
+     *
+     * <p>The Grow Fan's and the Dehumidifier's reach come from the world's grow climate, a synced datapack
+     * registry, so a pack that moves them moves the text: whole blocks only, and a width as the blocks it covers
+     * ({@code 2 × side + 1}). The Dehumidifier's page names one height for up and down, the greater of the two.
      */
-    public static Map<Item, Component> info() {
+    public static Map<Item, Component> info(HolderLookup.Provider registries) {
+        return info(GrowClimate.of(registries));
+    }
+
+    /** {@link #info(HolderLookup.Provider)} at {@code climate}. */
+    public static Map<Item, Component> info(GrowClimate climate) {
+        GrowClimate.Fan fan = climate.fan();
+        GrowClimate.Drier drier = climate.dehumidifier();
         Map<Item, Component> out = new LinkedHashMap<>();
         for (Item bong : ModItems.bongs()) {
             out.put(bong, Component.translatable("hempdustry.info.bong"));
@@ -344,6 +454,20 @@ public final class ViewerRecipes {
         out.put(ModBlocks.GROW_POT.asItem(), Component.translatable("hempdustry.info.grow_pot"));
         out.put(ModBlocks.HYDRO_TRAY.asItem(), Component.translatable("hempdustry.info.hydro_tray"));
         out.put(ModBlocks.GROW_LAMP.asItem(), Component.translatable("hempdustry.info.grow_lamp"));
+        out.put(ModBlocks.GROW_FAN.asItem(), Component.translatable("hempdustry.info.grow_fan",
+                fan.ahead(), 2 * fan.side() + 1, fan.below()));
+        out.put(ModBlocks.DEHUMIDIFIER.asItem(), Component.translatable("hempdustry.info.dehumidifier",
+                2 * drier.reach() + 1, Math.max(drier.above(), drier.below())));
+        out.put(ModBlocks.HYGROMETER.asItem(), Component.translatable("hempdustry.info.hygrometer"));
+        out.put(ModBlocks.UVC_LAMP.asItem(), Component.translatable("hempdustry.info.uvc_lamp",
+                2 * climate.uvcLamp().reach() + 1));
+        for (Block jar : List.of(ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR,
+                ModBlocks.NETHERITE_STASH_JAR)) {
+            out.put(jar.asItem(), Component.translatable("hempdustry.info.stash_jar"));
+        }
+        out.put(ModItems.DUD_WEED_SEEDS, Component.translatable("hempdustry.info.dud_weed_seeds"));
+        out.put(ModItems.ECHO_OG_SEEDS, Component.translatable("hempdustry.info.echo_og_seeds"));
+        out.put(ModItems.MAUI_WOWIE_SEEDS, Component.translatable("hempdustry.info.maui_wowie_seeds"));
         return out;
     }
 
@@ -369,7 +493,18 @@ public final class ViewerRecipes {
      * need what an ingredient cannot say: the moon rock carries its load in a component, and the
      * bong's slot takes all eighteen glasses.
      */
-    public static List<Packing> packing(HolderLookup.Provider registries) {
+    public static List<Packing> packing(Level world) {
+        return packing(world.registryAccess(), ModRecipes.allOfType(world, RecipeType.CRAFTING));
+    }
+
+    /**
+     * The packing rows, given the crafting recipes a world holds: none when a pack has removed {@code
+     * hempdustry:packing}, which crafts every one of them.
+     */
+    public static List<Packing> packing(HolderLookup.Provider registries, Collection<? extends RecipeHolder<?>> crafting) {
+        if (!holds(crafting, PackingRecipe.class)) {
+            return List.of();
+        }
         List<Packing> out = new ArrayList<>();
         HolderLookup.RegistryLookup<Strain> registry = Strain.registry(registries);
         // The three coats, in the order their recipes are written. A coat a datapack removed is
@@ -464,6 +599,65 @@ public final class ViewerRecipes {
     }
 
     /**
+     * The Stash Jar's two upgrades as plain 3 × 3 grids, for each viewer's crafting page: the jar in the
+     * middle, the ring around it. The recipe is special ({@code hempdustry:stash_jar_upgrade}), so the
+     * recipe book cannot show it, and these rows are the only place a player finds it.
+     *
+     * <p>The jar in the middle carries a small stash, and so does the result, the same one: hovering
+     * either shows it, which is how the page says the contents come along. The rows are real, the
+     * result is what crafting that grid gives.
+     */
+    public static List<Upgrade> stashJarUpgrades(Level world) {
+        return stashJarUpgrades(world.registryAccess(), ModRecipes.allOfType(world, RecipeType.CRAFTING));
+    }
+
+    /**
+     * The upgrade rows, given the crafting recipes a world holds: none when a pack has removed {@code
+     * hempdustry:stash_jar_upgrade}, which crafts both steps.
+     */
+    public static List<Upgrade> stashJarUpgrades(HolderLookup.Provider registries, Collection<? extends RecipeHolder<?>> crafting) {
+        if (!holds(crafting, StashJarUpgradeRecipe.class)) {
+            return List.of();
+        }
+        StashContents.Mutable sample = StashContents.EMPTY.mutable();
+        sample.insert(new ItemStack(ModItems.INDICA_BUDS, 32), Integer.MAX_VALUE);
+        sample.insert(new ItemStack(ModItems.SATIVA_BUDS, 16), Integer.MAX_VALUE);
+        StashContents stash = sample.toImmutable();
+        List<Upgrade> out = new ArrayList<>();
+        for (StashJarUpgradeRecipe.Step step : StashJarUpgradeRecipe.steps()) {
+            List<ItemStack> ring = registries.lookupOrThrow(Registries.ITEM).get(step.ring())
+                    .map(set -> set.stream().map(holder -> new ItemStack(holder.value())).toList())
+                    .orElse(List.of());
+            if (ring.isEmpty()) {
+                continue; // a pack emptied the tag: nothing can make this step
+            }
+            ItemStack jar = new ItemStack(step.from());
+            jar.set(ModComponents.STASH_CONTENTS, stash);
+            ItemStack result = new ItemStack(step.to());
+            result.set(ModComponents.STASH_CONTENTS, stash);
+            List<List<ItemStack>> grid = new ArrayList<>();
+            for (int slot = 0; slot < 9; slot++) {
+                grid.add(slot == 4 ? List.of(jar) : ring);
+            }
+            out.add(new Upgrade(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID,
+                    "/stash_jar_upgrade/" + BuiltInRegistries.ITEM.getKey(step.to()).getPath()), grid, result));
+        }
+        return out;
+    }
+
+    /** One Stash Jar upgrade, shaped for whatever a viewer calls a shaped 3 × 3 crafting recipe. */
+    public record Upgrade(Identifier id, List<List<ItemStack>> inputs, ItemStack output) {
+    }
+
+    /**
+     * Whether {@code crafting} holds a recipe of {@code kind}. A special recipe lists no ingredients, so a
+     * viewer draws its rows from here, and a datapack can remove the one recipe that crafts them all.
+     */
+    private static boolean holds(Collection<? extends RecipeHolder<?>> crafting, Class<?> kind) {
+        return crafting.stream().anyMatch(holder -> kind.isInstance(holder.value()));
+    }
+
+    /**
      * An id marked as made-up, EMI's way: a leading {@code /} on the path.
      *
      * <p>EMI checks every recipe id against the recipe manager and logs an error for each one it
@@ -517,6 +711,29 @@ public final class ViewerRecipes {
      * viewer that a packed vaporizer and an empty one are different entries, and a device left out
      * of it silently folds every load of that device into the empty one in the item list.
      */
+    /**
+     * What sets one piece of stamped matter apart from another of the same item in a viewer's list:
+     * its chemotype, and a leaf's high mark. Empty for a plain THC-dominant, unmarked piece, so every
+     * stack 2.1 made keeps the one entry it always had.
+     */
+    public static String stampKey(ItemStack stack) {
+        Chemotype chemotype = Chemotype.of(stack);
+        PotencyBand band = PotencyBand.of(stack);
+        String key = chemotype == Chemotype.THC_DOMINANT ? "" : chemotype.getSerializedName();
+        return band == PotencyBand.MID ? key : key + "/" + band.getSerializedName();
+    }
+
+    /** The items {@link #stampKey} applies to: every piece of stamped hemp matter. */
+    public static List<Item> stamped() {
+        List<Item> out = new ArrayList<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof StampedItem) {
+                out.add(item);
+            }
+        }
+        return out;
+    }
+
     public static List<Item> smokeables() {
         List<Item> out = new ArrayList<>();
         out.add(ModItems.SPLIFF);

@@ -98,6 +98,8 @@ public class ModItemGroups {
                             }
                         };
                         strains.forEach(strain -> strain.value().seedItem().ifPresent(addOnce));
+                        // Industrial Hemp is no strain (nothing to smoke), so it is listed by hand.
+                        addOnce.accept(ModItems.INDUSTRIAL_HEMP_SEEDS);
                         strains.forEach(strain -> {
                             if (strain.value().wildFlower().isPresent()) {
                                 addOnce.accept(strain.value().buds());
@@ -106,12 +108,16 @@ public class ModItemGroups {
                         // The bud gone wrong, at the end of the buds it can come from. Not a plant
                         // strain, so the run above never adds it.
                         entries.accept(ModItems.SCHWAG);
-                        // Beldía's wild flower is its own crop, and a crop block's item IS its
-                        // seeds -- already in the run above, which addOnce remembers. A flower with
-                        // no item at all is skipped: the tab refuses an empty stack.
+                        // Beldía's and Warped Kush's wild flower is each its own crop, and a crop
+                        // block's item IS its seeds -- already in the run above, which addOnce
+                        // remembers. A flower with no item at all is skipped: the tab refuses an
+                        // empty stack.
                         strains.forEach(strain -> strain.value().wildFlower().map(Block::asItem)
                                 .filter(item -> item != Items.AIR)
                                 .ifPresent(addOnce));
+                        // Ditchweed is no strain's flower, for the same reason its crop is no strain:
+                        // there is nothing on it to smoke. Listed by hand, like its seeds above.
+                        addOnce.accept(ModBlocks.DITCHWEED);
                         entries.accept(ModItems.HEMP_STEM);
                         entries.accept(ModItems.RETTED_HEMP_STEM);
                         entries.accept(ModItems.HEMP_LEAF);
@@ -129,6 +135,10 @@ public class ModItemGroups {
                         entries.accept(ModBlocks.GROW_POT);
                         entries.accept(ModBlocks.GROW_LAMP);
                         entries.accept(ModBlocks.HYDRO_TRAY);
+                        entries.accept(ModBlocks.GROW_FAN);
+                        entries.accept(ModBlocks.DEHUMIDIFIER);
+                        entries.accept(ModBlocks.HYGROMETER);
+                        entries.accept(ModBlocks.UVC_LAMP);
 
                         // --- Processed hemp, raw to refined ----------------------------
                         // Strain-agnostic by construction: decarboxylation is where strain
@@ -201,6 +211,11 @@ public class ModItemGroups {
                         // sixteen dyed ones. A packed coloured bong differs from a packed clear one
                         // by glass alone, so listing its loads would be the matrix all over again.
                         ModItems.COLORED_BONGS.forEach(entries::accept);
+                        // Where the buds go between the harvest and the bowl: the four jars, empty, smallest first.
+                        entries.accept(ModBlocks.STASH_JAR);
+                        entries.accept(ModBlocks.GILDED_STASH_JAR);
+                        entries.accept(ModBlocks.DIAMOND_STASH_JAR);
+                        entries.accept(ModBlocks.NETHERITE_STASH_JAR);
 
                         // --- Armour, head to foot --------------------------------------
                         entries.accept(ModItems.HEMP_BEANIE);

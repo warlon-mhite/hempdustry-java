@@ -1,15 +1,26 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.config.ModGameRules;
+import com.warlonmhite.hempdustry.balance.GrowClimate;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
+import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
 import com.warlonmhite.hempdustry.block.custom.HydroTrayBlock;
+import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.PlantStress;
+import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
+import com.warlonmhite.hempdustry.block.custom.StressCause;
+import com.warlonmhite.hempdustry.strain.Resistance;
+import com.warlonmhite.hempdustry.strain.ResistanceGenes;
+import com.warlonmhite.hempdustry.strain.StressPhenomenon;
 import java.util.List;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,17 +80,17 @@ public final class PlantStressGameTest {
         BlockState dryField = Blocks.FARMLAND.defaultBlockState();
         BlockState pot = ModBlocks.GROW_POT.defaultBlockState();
         BlockState tray = ModBlocks.HYDRO_TRAY.defaultBlockState();
-        odds(context, dryField, PlantStress.DRY_FIELD, "bone-dry farmland");
-        odds(context, moist(), 0.0F, "moist farmland");
-        odds(context, dryField.setValue(FarmlandBlock.MOISTURE, 1), 0.0F, "farmland drying out but not yet dry");
-        odds(context, Blocks.SAND.defaultBlockState(), 0.0F, "sand");
-        odds(context, pot, PlantStress.DRY_BED, "a dry Grow Pot");
-        odds(context, pot.setValue(GrowPotBlock.WATERED, true), 0.0F, "a watered Grow Pot");
-        odds(context, tray.setValue(HydroTrayBlock.POWERED, true), PlantStress.DRY_BED, "a dry tray, pump running");
-        odds(context, tray.setValue(HydroTrayBlock.LEVEL, 3), PlantStress.STAGNANT, "a watered tray with its pump off");
-        odds(context, tray.setValue(HydroTrayBlock.LEVEL, 3).setValue(HydroTrayBlock.FED, true), PlantStress.STAGNANT,
+        odds(context, dryField, StressCause.dryGround(PlantStress.DRY_FIELD), "bone-dry farmland");
+        odds(context, moist(), StressCause.NONE, "moist farmland");
+        odds(context, dryField.setValue(FarmlandBlock.MOISTURE, 1), StressCause.NONE, "farmland drying out but not yet dry");
+        odds(context, Blocks.SAND.defaultBlockState(), StressCause.NONE, "sand");
+        odds(context, pot, StressCause.dryGround(PlantStress.DRY_BED), "a dry Grow Pot");
+        odds(context, pot.setValue(GrowPotBlock.WATERED, true), StressCause.NONE, "a watered Grow Pot");
+        odds(context, tray.setValue(HydroTrayBlock.POWERED, true), StressCause.dryGround(PlantStress.DRY_BED), "a dry tray, pump running");
+        odds(context, tray.setValue(HydroTrayBlock.LEVEL, 3), StressCause.overwatering(PlantStress.STAGNANT), "a watered tray with its pump off");
+        odds(context, tray.setValue(HydroTrayBlock.LEVEL, 3).setValue(HydroTrayBlock.FED, true), StressCause.overwatering(PlantStress.STAGNANT),
                 "a fed tray with its pump off");
-        odds(context, tray.setValue(HydroTrayBlock.LEVEL, 3).setValue(HydroTrayBlock.POWERED, true), 0.0F,
+        odds(context, tray.setValue(HydroTrayBlock.LEVEL, 3).setValue(HydroTrayBlock.POWERED, true), StressCause.NONE,
                 "a watered tray with its pump running");
 
         // A field plant can be stressed now — but only flowering, only bone dry, and only on a hit.
@@ -145,6 +156,95 @@ public final class PlantStressGameTest {
     }
 
     /**
+     * A plant's resistances scale every cause by its own phenomenon: a dry bed by its dry-ground step, a dead
+     * pump, overfeeding and a bottle by its overwatering step, and with two causes the worse after each is scaled.
+     * A lost light stresses a weak plant a stage early and a resistant one only now and then.
+     */
+    public static void aPlantsResistanceScalesItsStress(GameTestHelper context) {
+        Block indica = ModBlocks.INDICA_CROP;
+        BlockState pot = ModBlocks.GROW_POT.defaultBlockState();
+        ResistanceGenes neutral = ResistanceGenes.NEUTRAL;
+
+        // A dry pot, 1 in 3 at neutral: very weak 2 in 3, very resistant 1 in 12.
+        ResistanceGenes dryWeak = neutral.with(StressPhenomenon.DRY_GROUND, Resistance.VERY_WEAK);
+        ResistanceGenes dryHardy = neutral.with(StressPhenomenon.DRY_GROUND, Resistance.VERY_RESISTANT);
+        expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, decided(0.6F), dryWeak), GrowLight.STRESSED,
+                "a plant very weak to dry ground in a dry pot, at 0.6");
+        expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, decided(0.6F), neutral), GrowLight.NATURAL,
+                "a neutral plant in a dry pot, at 0.6");
+        expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, decided(0.08F), dryHardy), GrowLight.STRESSED,
+                "a plant very resistant to dry ground in a dry pot, at 0.08");
+        expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, decided(0.09F), dryHardy), GrowLight.NATURAL,
+                "a plant very resistant to dry ground in a dry pot, at 0.09");
+        // A dry pot is dry ground, not wet roots.
+        expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, decided(0.6F),
+                        neutral.with(StressPhenomenon.OVERWATERING, Resistance.VERY_WEAK)), GrowLight.NATURAL,
+                "a plant very weak to wet roots in a dry pot, at 0.6");
+        // Still water with the pump off, 1 in 6: wet roots, so its overwatering step, not its dry-ground one.
+        BlockState stagnant = ModBlocks.HYDRO_TRAY.defaultBlockState().setValue(HydroTrayBlock.LEVEL, 3);
+        expect(context, step(context, indica, stagnant, 4, GrowLight.NATURAL, decided(0.3F),
+                        neutral.with(StressPhenomenon.OVERWATERING, Resistance.VERY_WEAK)), GrowLight.STRESSED,
+                "a plant very weak to wet roots over still water, at 0.3");
+        expect(context, step(context, indica, stagnant, 4, GrowLight.NATURAL, decided(0.3F), dryWeak), GrowLight.NATURAL,
+                "a plant very weak to dry ground over still water, at 0.3");
+        // Two causes, each scaled by its own step: a dry fed pot and bone meal, dry 1 in 3 and overfed 1 in 9.
+        // Very resistant to dry ground (1 in 12) and very weak to overfeeding (2 in 9): the worse is 2 in 9.
+        BlockState dryFed = pot.setValue(GrowPotBlock.FERTILITY, 3);
+        expect(context, step(context, indica, dryFed, 4, GrowLight.NATURAL, decided(0.2F),
+                        dryHardy.with(StressPhenomenon.OVERWATERING, Resistance.VERY_WEAK)), GrowLight.STRESSED,
+                "bone meal on a plant hardy to dry ground but very weak to overfeeding, in a dry fed pot, at 0.2");
+        expect(context, step(context, indica, dryFed, 4, GrowLight.NATURAL, decided(0.2F),
+                        dryHardy.with(StressPhenomenon.OVERWATERING, Resistance.VERY_RESISTANT)), GrowLight.NATURAL,
+                "bone meal on a plant very resistant to both, in a dry fed pot, at 0.2");
+
+        // A bottle into a wet pot, 1 in 4: very resistant 1 in 16, very weak 1 in 2; a roll of 0.3 stresses only the weak.
+        ServerLevel world = context.getLevel();
+        BlockPos soil = context.absolutePos(SOIL);
+        BlockState wet = pot.setValue(GrowPotBlock.WATERED, true);
+        for (Resistance step : new Resistance[]{Resistance.VERY_RESISTANT, Resistance.NEUTRAL, Resistance.VERY_WEAK}) {
+            plant(context, indica, wet, 4, GrowLight.NATURAL);
+            Genes.set(context, CROP, neutral.with(StressPhenomenon.OVERWATERING, step));
+            GrowPotBlock.water(world, soil, world.getBlockState(soil), decided(0.3F));
+            GrowLight expected = step == Resistance.VERY_WEAK ? GrowLight.STRESSED : GrowLight.NATURAL;
+            expect(context, context.getBlockState(CROP).getValue(GrowLight.PROPERTY), expected,
+                    "a bottle into a wet pot on a plant " + step + " to wet roots, at 0.3");
+        }
+        plant(context, indica, wet, 4, GrowLight.NATURAL);
+        Genes.set(context, CROP, neutral.with(StressPhenomenon.OVERWATERING, Resistance.VERY_RESISTANT));
+        GrowPotBlock.water(world, soil, world.getBlockState(soil), decided(0.06F));
+        expect(context, context.getBlockState(CROP).getValue(GrowLight.PROPERTY), GrowLight.STRESSED, "a bottle into a wet pot on a very resistant plant, at 0.06");
+
+        // A lost light: no lamp hangs over these plants, so a record of one is a lamp taken away.
+        BlockState moist = moist();
+        for (Resistance step : Resistance.values()) {
+            GrowLight young = step(context, indica, moist, 2, GrowLight.GROW_LAMP, MISS,
+                    neutral.with(StressPhenomenon.LIGHT, step));
+            GrowLight expected = step.compareTo(Resistance.NEUTRAL) < 0 ? GrowLight.STRESSED : GrowLight.NATURAL;
+            expect(context, young, expected, "a plant " + step + " to light losing its lamp stepping from age 2 to 3");
+        }
+        float[][] ignores = {{0.49F, 0.51F}, {0.74F, 0.76F}};
+        Resistance[] hardy = {Resistance.RESISTANT, Resistance.VERY_RESISTANT};
+        for (int i = 0; i < 2; i++) {
+            ResistanceGenes genes = neutral.with(StressPhenomenon.LIGHT, hardy[i]);
+            expect(context, step(context, indica, moist, 4, GrowLight.GROW_LAMP, decided(ignores[i][0]), genes),
+                    GrowLight.NATURAL, "a plant " + hardy[i] + " to light losing its lamp while flowering, at " + ignores[i][0]);
+            expect(context, step(context, indica, moist, 4, GrowLight.GROW_LAMP, decided(ignores[i][1]), genes),
+                    GrowLight.STRESSED, "a plant " + hardy[i] + " to light losing its lamp while flowering, at " + ignores[i][1]);
+        }
+        expect(context, step(context, indica, moist, 4, GrowLight.GROW_LAMP, HIT, neutral), GrowLight.STRESSED,
+                "a neutral plant losing its lamp while flowering, on any roll");
+        // A bee's step reads the same genes.
+        plant(context, indica, moist, 4, GrowLight.GROW_LAMP);
+        Genes.set(context, CROP, neutral.with(StressPhenomenon.LIGHT, Resistance.VERY_RESISTANT));
+        BlockPos crop = context.absolutePos(CROP);
+        BlockState current = world.getBlockState(crop);
+        BlockState bee = PlantStress.beeStep(world, crop, current, ((CropBlock) indica).getStateForAge(5), decided(0.7F));
+        expect(context, bee.getValue(GrowLight.PROPERTY), GrowLight.NATURAL,
+                "a bee's step on a plant very resistant to light, losing its lamp, at 0.7");
+        context.succeed();
+    }
+
+    /**
      * A bee's step is a growth step: it reads the light and rolls like any other. Before, the bee
      * mixin only carried the record across, so a bee could see a plant through a dry flowering.
      */
@@ -173,6 +273,174 @@ public final class PlantStressGameTest {
         context.assertTrue(PlantStress.beeStep(world, pos, wheat, ((CropBlock) Blocks.WHEAT).getStateForAge(1), HIT)
                         == ((CropBlock) Blocks.WHEAT).getStateForAge(1), "a bee's step on wheat was changed");
         context.succeed();
+    }
+
+    // ----- the odds as data -----
+
+    /**
+     * The stress odds and the share of bone meal that fails are the grow climate's: the built-in numbers are the
+     * agreed ones, the shipped file holds them, and a changed number changes what the game does. Rolls come from
+     * seeds drawn off a seeded {@link java.util.Random}, so the counts are the same every run.
+     */
+    public static void theStressAndBoneMealOddsAreData(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        GrowClimate.Stress built = GrowClimate.Stress.DEFAULT;
+        context.assertTrue(built.equals(new GrowClimate.Stress(9, 4, 3, 6, 20)) && GrowClimate.BUILT_IN.stress().equals(built),
+                "the built-in stress odds are not 1 in 9 overfed, 4 overwatered, 3 dry bed, 6 stagnant, 20 dry field: " + built);
+        context.assertTrue(built.overfed() == PlantStress.OVERFED && built.overwatered() == PlantStress.OVERWATERED
+                        && built.dryBed() == PlantStress.DRY_BED && built.stagnant() == PlantStress.STAGNANT
+                        && built.dryField() == PlantStress.DRY_FIELD && PlantStress.DRY_FIELD == 1.0F / 20,
+                "the grow climate's stress odds are not PlantStress's");
+        context.assertTrue(GrowClimate.BUILT_IN.boneMealFailsOneIn() == 3 && IndicaCropBlock.BONEMEAL_FAILURE_CHANCE == 3
+                        && SativaCropBlock.BONEMEAL_FAILURE_CHANCE == 3 && EnderHazeCropBlock.BONEMEAL_FAILURE_CHANCE == 3,
+                "bone meal does not fail 1 in 3 on every hemp crop");
+        GrowClimate shipped = GrowClimate.of(world.registryAccess());
+        context.assertTrue(shipped.stress().equals(built) && shipped.boneMealFailsOneIn() == 3,
+                "the shipped grow_climate/default.json does not hold the built-in stress and bone meal odds: " + shipped);
+
+        // Every bed's cause reads the odds it is handed.
+        GrowClimate.Stress changed = new GrowClimate.Stress(5, 7, 10, 12, 2);
+        BlockState dryField = Blocks.FARMLAND.defaultBlockState();
+        BlockState tray = ModBlocks.HYDRO_TRAY.defaultBlockState();
+        context.assertTrue(PlantStress.ofGround(dryField, changed).equals(StressCause.dryGround(1.0F / 2))
+                        && PlantStress.ofGround(ModBlocks.GROW_POT.defaultBlockState(), changed).equals(StressCause.dryGround(1.0F / 10))
+                        && PlantStress.ofGround(tray, changed).equals(StressCause.dryGround(1.0F / 10))
+                        && PlantStress.ofGround(tray.setValue(HydroTrayBlock.LEVEL, 3), changed)
+                        .equals(StressCause.overwatering(1.0F / 12)),
+                "a bed does not stress at the odds it is handed");
+
+        // A neutral flowering plant on bone-dry farmland, stepped on the same seeds at three odds.
+        plant(context, ModBlocks.INDICA_CROP, dryField, 3, GrowLight.NATURAL);
+        Genes.set(context, CROP, ResistanceGenes.NEUTRAL);
+        BlockPos lower = context.absolutePos(CROP);
+        Random seeds = new Random(4207L);
+        int steps = 400;
+        int atDefault = 0;
+        int atChanged = 0;
+        for (int i = 0; i < steps; i++) {
+            long seed = seeds.nextLong();
+            boolean inWorld = PlantStress.afterStep(world, lower, GrowLight.NATURAL, 3, 4, 2, StressCause.NONE,
+                    RandomSource.create(seed), true, false, false) == GrowLight.STRESSED;
+            boolean atBuilt = dryFieldStep(world, lower, seed, built);
+            boolean atTwo = dryFieldStep(world, lower, seed, changed);
+            context.assertTrue(inWorld == atBuilt, "a step on seed " + seed + " read other odds than the world's");
+            context.assertTrue(!atBuilt || atTwo, "a step stressed at 1 in 20 was not at 1 in 2, on seed " + seed);
+            atDefault += atBuilt ? 1 : 0;
+            atChanged += atTwo ? 1 : 0;
+        }
+        context.assertTrue(atDefault >= 8 && atDefault <= 35,
+                atDefault + " of " + steps + " steps on bone-dry farmland stressed at 1 in 20");
+        context.assertTrue(atChanged >= 160 && atChanged <= 240,
+                atChanged + " of " + steps + " steps on bone-dry farmland stressed at 1 in 2");
+
+        // Bone meal: each crop rolls as the world's climate does, and the climate's number decides it.
+        BlockPos pos = context.absolutePos(CROP);
+        for (Block crop : List.of(ModBlocks.INDICA_CROP, ModBlocks.SATIVA_CROP, ModBlocks.ENDER_HAZE_CROP)) {
+            BlockState state = crop.defaultBlockState();
+            Random cropSeeds = new Random(420L);
+            for (int i = 0; i < 300; i++) {
+                long seed = cropSeeds.nextLong();
+                context.assertTrue(((CropBlock) crop).isBonemealSuccess(world, RandomSource.create(seed), pos, state,
+                                BonemealSource.INTERACTION) == GrowClimate.BUILT_IN.boneMealTakes(RandomSource.create(seed)),
+                        BuiltInRegistries.BLOCK.getKey(crop) + "'s bone meal on seed " + seed + " read other odds than the world's");
+            }
+        }
+        context.assertTrue(takes(GrowClimate.BUILT_IN, 300) >= 170 && takes(GrowClimate.BUILT_IN, 300) <= 230,
+                takes(GrowClimate.BUILT_IN, 300) + " of 300 bone meal took at 1 in 3 failing");
+        context.assertTrue(takes(boneMealFailing(1), 300) == 0, "bone meal failing 1 in 1 still took");
+        context.assertTrue(takes(boneMealFailing(1_000_000), 300) == 300,
+                "bone meal failing 1 in a million failed " + (300 - takes(boneMealFailing(1_000_000), 300)) + " of 300 times");
+        context.succeed();
+    }
+
+    /**
+     * {@code world.plantStress} off: no cause stresses a plant on a roll that would, a lost lamp leaves it the sun's
+     * record, and a plant stressed already is healthy again on its next random tick, every block of it. On again, the
+     * same roll stresses as before.
+     */
+    public static void plantStressCanBeSwitchedOff(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Block indica = ModBlocks.INDICA_CROP;
+        BlockState pot = ModBlocks.GROW_POT.defaultBlockState();
+        BlockState wetPot = pot.setValue(GrowPotBlock.WATERED, true);
+        BlockState stagnant = ModBlocks.HYDRO_TRAY.defaultBlockState().setValue(HydroTrayBlock.LEVEL, 3);
+        // Stressed with the switch on, so the random tick that sets the plant up keeps it stressed.
+        plant(context, ModBlocks.SATIVA_CROP, moist(), 7, GrowLight.STRESSED);
+        ConfigGameTest.withConfig("{ \"world\": { \"plantStress\": false } }", () -> {
+            context.assertFalse(PlantStress.switchedOn(world), "world.plantStress=false did not switch stress off");
+            BlockPos lower = context.absolutePos(CROP);
+            world.getBlockState(lower).randomTick(world, lower, MISS);
+            for (int y = 0; y <= 2; y++) {
+                BlockState segment = context.getBlockState(CROP.above(y));
+                context.assertTrue(segment.is(ModBlocks.SATIVA_CROP) && segment.getValue(GrowLight.PROPERTY) == GrowLight.NATURAL,
+                        "a stressed ripe Lemon Haze's random tick with world.plantStress=false left " + segment + " " + y + " up");
+            }
+
+            expect(context, step(context, indica, Blocks.FARMLAND.defaultBlockState(), 3, GrowLight.NATURAL, HIT),
+                    GrowLight.NATURAL, "a step on bone-dry farmland with world.plantStress=false");
+            expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, HIT), GrowLight.NATURAL,
+                    "a step in a dry Grow Pot with world.plantStress=false");
+            expect(context, step(context, indica, stagnant, 4, GrowLight.NATURAL, HIT), GrowLight.NATURAL,
+                    "a step over still water, pump off, with world.plantStress=false");
+            expect(context, step(context, indica, wetPot.setValue(GrowPotBlock.FERTILITY, 3), 4, GrowLight.NATURAL, HIT),
+                    GrowLight.NATURAL, "bone meal in a fed pot with world.plantStress=false");
+            expect(context, step(context, indica, wetPot, 4, GrowLight.GROW_LAMP, HIT), GrowLight.NATURAL,
+                    "a flowering Grow Lamp plant that lost its lamp, with world.plantStress=false");
+
+            plant(context, indica, wetPot, 5, GrowLight.NATURAL);
+            PlantStress.roll(world, lower, StressCause.overwatering(1.0F), HIT);
+            expect(context, context.getBlockState(CROP).getValue(GrowLight.PROPERTY), GrowLight.NATURAL,
+                    "a bottle into a wet pot with world.plantStress=false");
+
+            // Planted stressed; the one random tick plant() gives it is the tick that heals it.
+            plant(context, indica, moist(), 6, GrowLight.STRESSED);
+            for (int y = 0; y <= 1; y++) {
+                expect(context, context.getBlockState(CROP.above(y)).getValue(GrowLight.PROPERTY), GrowLight.NATURAL,
+                        "a stressed Purple Kush's random tick with world.plantStress=false, " + y + " up,");
+            }
+        });
+        // The same off by the world's game rule, the file leaving it on.
+        GameRuleGameTest.withRule(context, ModGameRules.PLANT_STRESS, false, () -> {
+            context.assertFalse(PlantStress.switchedOn(world), "the plant_stress game rule off did not switch stress off");
+            expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, HIT), GrowLight.NATURAL,
+                    "a step in a dry Grow Pot with the plant_stress game rule off");
+            expect(context, step(context, indica, wetPot, 4, GrowLight.GROW_LAMP, HIT), GrowLight.NATURAL,
+                    "a flowering Grow Lamp plant that lost its lamp, with the plant_stress game rule off");
+            plant(context, indica, wetPot, 5, GrowLight.NATURAL);
+            PlantStress.roll(world, context.absolutePos(CROP), StressCause.overwatering(1.0F), HIT);
+            expect(context, context.getBlockState(CROP).getValue(GrowLight.PROPERTY), GrowLight.NATURAL,
+                    "a bottle into a wet pot with the plant_stress game rule off");
+            plant(context, indica, moist(), 6, GrowLight.STRESSED);
+            expect(context, context.getBlockState(CROP).getValue(GrowLight.PROPERTY), GrowLight.NATURAL,
+                    "a stressed Purple Kush's random tick with the plant_stress game rule off");
+        });
+        context.assertTrue(PlantStress.switchedOn(world), "plant stress is not on at the default");
+        expect(context, step(context, indica, pot, 4, GrowLight.NATURAL, HIT), GrowLight.STRESSED,
+                "a step in a dry Grow Pot with the switch back on");
+        expect(context, step(context, indica, wetPot, 4, GrowLight.GROW_LAMP, HIT), GrowLight.STRESSED,
+                "a flowering Grow Lamp plant that lost its lamp, with the switch back on");
+        context.succeed();
+    }
+
+    private static boolean dryFieldStep(ServerLevel world, BlockPos lower, long seed, GrowClimate.Stress odds) {
+        return PlantStress.afterStep(world, lower, GrowLight.NATURAL, 3, 4, 2, StressCause.NONE, RandomSource.create(seed),
+                true, false, false, odds) == GrowLight.STRESSED;
+    }
+
+    /** How many of {@code uses} bone meal grow a plant under {@code climate}, on seeds from one seeded random. */
+    private static int takes(GrowClimate climate, int uses) {
+        Random seeds = new Random(4200L);
+        int took = 0;
+        for (int i = 0; i < uses; i++) {
+            took += climate.boneMealTakes(RandomSource.create(seeds.nextLong())) ? 1 : 0;
+        }
+        return took;
+    }
+
+    private static GrowClimate boneMealFailing(int oneIn) {
+        GrowClimate c = GrowClimate.BUILT_IN;
+        return new GrowClimate(c.onsetOneIn(), c.spreadOneIn(), c.air(), c.humidity(), c.biome(), c.wetReach(),
+                c.trimmed(), c.fan(), c.dehumidifier(), c.uvcLamp(), c.stress(), oneIn);
     }
 
     // ----- the pot's water -----
@@ -332,9 +600,9 @@ public final class PlantStressGameTest {
         return PotionContents.createItemStack(Items.POTION, Potions.WATER);
     }
 
-    private static void odds(GameTestHelper context, BlockState floor, float expected, String what) {
-        float actual = PlantStress.ofGround(floor);
-        context.assertTrue(actual == expected, what + " stresses at " + actual + " a step, expected " + expected);
+    private static void odds(GameTestHelper context, BlockState floor, StressCause expected, String what) {
+        StressCause actual = PlantStress.ofGround(floor, PlantStress.odds(context.getLevel()));
+        context.assertTrue(actual.equals(expected), what + " stresses with " + actual + " a step, expected " + expected);
     }
 
     private static void expect(GameTestHelper context, GrowLight actual, GrowLight expected, String what) {
@@ -355,16 +623,24 @@ public final class PlantStressGameTest {
         context.setBlock(SOIL, soil);
         context.setBlock(CROP, Defoliation.unworked(crop.defaultBlockState())
                 .setValue(BlockStateProperties.AGE_7, age).setValue(GrowLight.PROPERTY, record));
+        Genes.neutral(context, CROP);
         // A random tick reconciles the missing segments; MISS keeps it from growing the plant too.
         ServerLevel world = context.getLevel();
         BlockPos pos = context.absolutePos(CROP);
         world.getBlockState(pos).randomTick(world, pos, MISS);
     }
 
-    /** One bone meal step on a fresh plant, with its roll decided, and the record it leaves. */
+    /** One bone meal step on a fresh neutral plant, with its roll decided, and the record it leaves. */
     private static GrowLight step(GameTestHelper context, Block crop, BlockState soil, int age, GrowLight record,
                                   RandomSource roll) {
+        return step(context, crop, soil, age, record, roll, ResistanceGenes.NEUTRAL);
+    }
+
+    /** One bone meal step on a fresh plant with {@code genes}, with its roll decided, and the record it leaves. */
+    private static GrowLight step(GameTestHelper context, Block crop, BlockState soil, int age, GrowLight record,
+                                  RandomSource roll, ResistanceGenes genes) {
         plant(context, crop, soil, age, record);
+        Genes.set(context, CROP, genes);
         ServerLevel world = context.getLevel();
         BlockPos pos = context.absolutePos(CROP);
         ((CropBlock) crop).performBonemeal(world, roll, pos, world.getBlockState(pos), BonemealSource.INTERACTION);

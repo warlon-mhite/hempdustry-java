@@ -58,11 +58,45 @@ dependencies {
 	// names, ships inside architectury rather than inside REI.
 	compileOnly "me.shedaniel:RoughlyEnoughItems-api-fabric:${rei_version}"
 	compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}"
+	// The animation mods' APIs, for common's client/anim/compat (compile-only).
+	compileOnly "maven.modrinth:not-enough-animations:${nea_fabric_version}"
+	compileOnly "maven.modrinth:entity-model-features:${emf_fabric_version}"
+	compileOnly "maven.modrinth:entitytexturefeatures:${etf_fabric_version}"
 	// ...which on 26.x it no longer is on Fabric: REI's Fabric api lists its dependencies for the
 	// runtime only, so the compile names the two the plugins see -- architectury (the FluidStack in
 	// EntryIngredients) and cloth's basic-math (me.shedaniel.math), at the versions REI depends on.
 	compileOnly "dev.architectury:architectury-fabric:${architectury_version}"
 	compileOnly "me.shedaniel.cloth:basic-math:${basic_math_version}"
+	// The accessory slots a worn backpack is read from, for common's entity/ai/compat (compile-only).
+	compileOnly "maven.modrinth:trinkets-updated:${trinkets_updated_version}"
+	compileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+	// The block-info overlays, for common's compat/jade and compat/wthit (compile-only).
+	compileOnly "maven.modrinth:jade:${jade_fabric_version}"
+	compileOnly "maven.modrinth:wthit:${wthit_fabric_version}"
+
+	//   ./gradlew :fabric:runClient -Pjade           # ...and Jade, to read a plant's grow climate under the crosshair
+	//   ./gradlew :fabric:runClient -Pwthit          # ...or WTHIT (with Bad Packets, which it needs)
+	if (project.hasProperty("jade")) {
+		localRuntime "maven.modrinth:jade:${jade_fabric_version}"
+	}
+	if (project.hasProperty("wthit")) {
+		localRuntime "maven.modrinth:wthit:${wthit_fabric_version}"
+		localRuntime "maven.modrinth:badpackets:${badpackets_fabric_version}"
+	}
+
+	//   ./gradlew :fabric:runClient -Pbackpacks      # ...and Trinkets Updated with Traveler's Backpack
+	//   ./gradlew :fabric:runGametest -Pbackpacks    # the game tests with them, so the worn-bag test reads them
+	if (project.hasProperty("backpacks")) {
+		localRuntime "maven.modrinth:trinkets-updated:${trinkets_updated_version}"
+		localRuntime "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
+		localRuntime "maven.modrinth:forge-config-api-port:${forge_config_api_port_fabric_version}"
+	}
+
+	//   ./gradlew :fabric:runClient -Psereneseasons  # ...and Serene Seasons (with GlitchCore), to see hemp rest in winter
+	if (project.hasProperty("sereneseasons")) {
+		localRuntime "maven.modrinth:serene-seasons:${sereneseasons_fabric_version}"
+		localRuntime "maven.modrinth:glitchcore:${glitchcore_fabric_version}"
+	}
 
 	//   ./gradlew :fabric:runClient                  # JEI on the runtime (default)
 	//   ./gradlew :fabric:runClient -Pviewer=rei     # REI instead
@@ -136,18 +170,44 @@ def expectedGametestLog = [
 	// the first batch starts every test in one tick, and on a slower machine that tick runs long --
 	// the server's own timing, not anything the mod logged
 	~/\(Minecraft\) Can't keep up! Is the server overloaded\?/,
+	// the tests that harvest in the End load it, and its dragon fight, finding no player there to fly at,
+	// says so -- vanilla's, and only as often as the fight happens to tick before the test is done
+	~/\(Minecraft\) Skipping player strafe phase because no player was found/,
 	// a fresh checkout's first run: build/gametest holds no server files yet, and the server says so
 	~/\(Minecraft\) Failed to load properties from file: server\.properties/,
 	~/\(Minecraft\) Failed to load eula\.txt/,
 	// a_broken_config_is_left_alone feeds the loader four broken files on purpose
 	~/\(hempdustry\) .*config\/hempdustry\.json/,
+	// a_broken_client_file_is_left_alone and the reload test do the same with a client file, in a folder of
+	// their own named hempdustry-client…
+	~/\(hempdustry\) .*\/hempdustry-client[^\/]*\//,
+	// the climate test loads a fan file written when its width went to 8, read as 4 on purpose
+	~/\(hempdustry\) Grow climate: a fan's (side|below|above) of 8 is past 4/,
 	// every_config_extreme_keeps_the_numbers_sane pushes every setting past its range, with values
 	// no real config holds -- a shipped default the loader has to clamp still fails the run
 	~/\(hempdustry\) Config \S+ was (-?1000000000|-?1\.0E9|1\.0E-9), clamped to/,
+	// a_stash_read_from_data_holds_no_more_than_a_jar and every_count_read_from_data_is_bounded write stashes past
+	// the largest jar on purpose, and the codec cuts them down with this line
+	~/\(hempdustry\) A Stash Jar was read with some of it left out/,
+	// an_infuser_read_from_a_save_holds_no_more_than_its_batch and every_count_read_from_data_is_bounded write
+	// batches past the tub's 24 on purpose, and the load cuts them down with this line
+	~/\(hempdustry\) An Infuser was read with more hemp in its batch than it can hold/,
+	// a_number_that_is_no_number_never_runs sends a client NaN on purpose
+	~/\(hempdustry\) Config \S+ was NaN, not a number/,
+	// a_reader_of_another_build_is_left_off feeds a reader a missing method on purpose
+	~/\(hempdustry\) This build of a test mod is not the one the mod knows/,
 	// JEI's Fabric build (30.47, the run's viewer) carries a mixin for Amecs, another mod's key
 	// modifiers, and Mixin says once that the class is missing when Amecs is not installed
 	~/\(FabricLoader\/Mixin\) Error loading class: de\/siphalor\/amecs\//,
 ]
+if (project.hasProperty("backpacks")) {
+	expectedGametestLog += [
+		// Forge Config API Port, which Traveler's Backpack needs, recommends Mod Menu, which the run leaves out
+		~/\(FabricLoader\/Resolution\) Warnings were found!/,
+		// Fabric API's note on the other mods' item tags: every one of ours is named (lang_coverage.py)
+		~/\(TranslationConventionLogWarnings\) $/,
+	]
+}
 def gametestLog = file("build/gametest/logs/latest.log")
 tasks.matching { it.name == "runGametest" }.configureEach {
 	doLast {
@@ -178,7 +238,7 @@ tasks.named('processResources', ProcessResources) {
 // Modrinth page is public (it is still in review, so this resolves nowhere yet):
 //
 //   repositories { maven { url = "https://api.modrinth.com/maven" } }
-//   dependencies { implementation "maven.modrinth:hempdustry:2.1.2+26.3" }
+//   dependencies { implementation "maven.modrinth:hempdustry:2.2.0+26.3" }
 //
 // Until then: build this repository with `./gradlew publishToMavenLocal`, add mavenLocal() to the
 // addon's repositories and depend on com.warlonmhite.hempdustry:hempdustry-fabric:<version>

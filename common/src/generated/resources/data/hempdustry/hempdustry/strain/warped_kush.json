@@ -1,0 +1,54 @@
+{
+  "buds": "hempdustry:warped_kush_buds",
+  "chemotype": "thc_dominant",
+  "color": 3526836,
+  "effects": [
+    {
+      "effect": "minecraft:fire_resistance",
+      "scales": false
+    },
+    {
+      "effect": "minecraft:jump_boost"
+    },
+    {
+      "effect": "minecraft:darkness",
+      "scales": false
+    },
+    {
+      "effect": "minecraft:hunger"
+    }
+  ],
+  "flower": "hempdustry:warped_kush_crop",
+  "model_index": 8,
+  "plant": {
+    "grow_quality": {
+      "average": 50,
+      "base_luck": 2,
+      "elite": 10,
+      "good": 25,
+      "poor": 15
+    },
+    "resin": {
+      "average": 10,
+      "rich": 30,
+      "texture": "sticky",
+      "very_rich": 60
+    },
+    "resistances": {
+      "dry_ground": "resistant",
+      "light": "very_resistant",
+      "mildew": "neutral",
+      "overwatering": "neutral"
+    }
+  },
+  "potency": {
+    "base": 4,
+    "extra_high": 5,
+    "high": 25,
+    "low": 20,
+    "mid": 50
+  },
+  "seeds": "hempdustry:warped_kush_seeds",
+  "terpene": "hempdustry:eucalyptol",
+  "translation_key": "hempdustry.strain.warped_kush"
+}

@@ -1,0 +1,16 @@
+{
+  "type": "hempdustry:stamped_smelting",
+  "chemotype": "cbd_dominant",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": [
+    "hempdustry:hemp_leaf",
+    "hempdustry:schwag"
+  ],
+  "result": {
+    "components": {
+      "hempdustry:chemotype": "cbd_dominant"
+    },
+    "id": "hempdustry:scorched_hemp"
+  }
+}

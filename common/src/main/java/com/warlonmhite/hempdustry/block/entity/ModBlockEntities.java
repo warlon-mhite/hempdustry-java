@@ -1,11 +1,16 @@
 package com.warlonmhite.hempdustry.block.entity;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.entity.custom.BongBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.DehumidifierBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.SiftingBoxBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,6 +46,32 @@ public class ModBlockEntities {
                     Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "bong"),
                     Services.REGISTRATION.blockEntityType(BongBlockEntity::new,
                             ModBlocks.DEVICE_BLOCKS.values().toArray(Block[]::new)));
+
+    // On the root of every crop: the plant's own rolls (see PlantRecordBlockEntity). Industrial Hemp grows
+    // no buds and keeps one all the same, for what it rolls beside them.
+    public static final BlockEntityType<PlantRecordBlockEntity> PLANT_RECORD =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "plant_record"),
+                    Services.REGISTRATION.blockEntityType(PlantRecordBlockEntity::new, ModCrops.blocks()));
+
+    // A placed Stash Jar's contents, one type for every jar.
+    public static final BlockEntityType<StashJarBlockEntity> STASH_JAR =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "stash_jar"),
+                    Services.REGISTRATION.blockEntityType(StashJarBlockEntity::new,
+                            ModBlocks.STASH_JARS.toArray(Block[]::new)));
+
+    // A Sifting Box's batch: what its levels are made of (see SiftingBoxBlockEntity).
+    public static final BlockEntityType<SiftingBoxBlockEntity> SIFTING_BOX =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting_box"),
+                    Services.REGISTRATION.blockEntityType(SiftingBoxBlockEntity::new, ModBlocks.SIFTING_BOX));
+
+    // A Dehumidifier's condensate short of a level (see DehumidifierBlockEntity).
+    public static final BlockEntityType<DehumidifierBlockEntity> DEHUMIDIFIER =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "dehumidifier"),
+                    Services.REGISTRATION.blockEntityType(DehumidifierBlockEntity::new, ModBlocks.DEHUMIDIFIER));
 
     public static void registerBlockEntities() {
         Hempdustry.LOGGER.info("Registering Block Entities for " + Hempdustry.MOD_ID);

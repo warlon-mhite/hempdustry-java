@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -7,10 +8,13 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlockContainer;
 import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
@@ -30,8 +34,7 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         // check is this tag, not "is this a CropBlock" — and the unsupported plant then pops off.
         // Vanilla lists every one of its crops here; ours have to opt in the same way.
         valueLookupBuilder(BlockTags.MAINTAINS_FARMLAND)
-                .add(ModBlocks.INDICA_CROP)
-                .add(ModBlocks.SATIVA_CROP);
+                .addAll(ModCrops.ALL.stream().filter(ModCrops.Crop::farmland).map(ModCrops.Crop::crop));
 
         // Nothing in 1.21.1's *code* reads #minecraft:crops (the only class referencing it is the
         // vanilla tag provider that builds it) — its one effect is that #minecraft:bee_growables
@@ -41,19 +44,30 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         // Requires the crops' isMaxAge() override to be in place, or bees decapitate tall plants —
         // see IndicaCropBlock#isMature for why.
         // Beldía joins for the bees and nothing else: it never stands on farmland, so it stays out of
-        // #minecraft:maintains_farmland above.
+        // #minecraft:maintains_farmland above. Ruderalis stays out of both: a bee is an accelerant,
+        // and nothing hurries that plant.
         valueLookupBuilder(BlockTags.CROPS)
-                .add(ModBlocks.INDICA_CROP)
-                .add(ModBlocks.SATIVA_CROP)
-                .add(ModBlocks.BELDIA_CROP);
+                .addAll(ModCrops.ALL.stream().filter(ModCrops.Crop::bees).map(ModCrops.Crop::crop));
 
         // "A hemp plant you can defoliate", strain-agnostic. The "Trim Season" advancement matches
         // shears-used-on-a-block-in-this-tag, which is exactly where Defoliation#tryCut succeeds
         // and nowhere else — see ModAdvancementProvider.
+        // Industrial Hemp is in it too, and cannot be defoliated: the tag is "a hemp plant" (creepers
+        // lurk in it; the trim advancement filters on the trim ages, which shears on it never accept).
         valueLookupBuilder(ModTags.Blocks.HEMP_CROPS)
-                .add(ModBlocks.INDICA_CROP)
-                .add(ModBlocks.SATIVA_CROP)
-                .add(ModBlocks.BELDIA_CROP);
+                .addAll(ModCrops.ALL.stream().map(ModCrops.Crop::crop));
+
+        // Hoglins keep about eight blocks from anything in here (HoglinSpecificSensor), and vanilla's
+        // only plant in it is warped fungus. Warped Kush grows beside it and joins it: a field of it
+        // is the one farm in a crimson forest hoglins leave alone. Deliberately NOT #minecraft:crops
+        // or #minecraft:maintains_farmland -- no bees in the Nether, and no farmland under it.
+        valueLookupBuilder(BlockTags.HOGLIN_REPELLENTS)
+                .add(ModBlocks.WARPED_KUSH_CROP);
+
+        // What Crimson Weed hangs from: the crimson forest's canopy. The nether wart block by name,
+        // never #minecraft:wart_blocks, which holds the warped wart block too.
+        valueLookupBuilder(ModTags.Blocks.CRIMSON_CANOPY)
+                .add(Blocks.NETHER_WART_BLOCK);
 
         // Beldía's ground, read by the crop and by its worldgen feature alike. Sand and red sand by
         // name, because #c:sands is not on every Fabric API and #minecraft:sand carries suspicious
@@ -63,6 +77,54 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(Blocks.SAND)
                 .add(Blocks.RED_SAND)
                 .addOptionalTag(ConventionalBlockTags.SANDS);
+
+        // Ender Haze's ground: end stone by name, so the plant grows on any loader, and #c:end_stones
+        // optionally, which is how a modded End's own end stones join. Never farmland.
+        valueLookupBuilder(ModTags.Blocks.ENDER_HAZE_SOIL)
+                .add(Blocks.END_STONE)
+                .addOptionalTag(ConventionalBlockTags.END_STONES);
+
+        // Echo OG's ground: sculk by name, and nothing else -- not the sensors, shriekers, catalysts or veins
+        // that grow on it, which are no floor. Deliberately NOT #minecraft:crops: bone meal is refused and no
+        // bee hurries this plant, which grows on experience.
+        valueLookupBuilder(ModTags.Blocks.ECHO_OG_SOIL)
+                .add(Blocks.SCULK);
+
+        // Maui Wowie's ground, the sea floor by name: sand, red sand, gravel, clay and mud. Never #minecraft:sand,
+        // which carries suspicious sand. Deliberately NOT #minecraft:crops: no bee flies under water.
+        valueLookupBuilder(ModTags.Blocks.MAUI_WOWIE_SOIL)
+                .add(Blocks.SAND)
+                .add(Blocks.RED_SAND)
+                .add(Blocks.GRAVEL)
+                .add(Blocks.CLAY)
+                .add(Blocks.MUD);
+
+        // The seagrass meadow that is its farmland: seagrass, tall seagrass and kelp, both kelp blocks.
+        valueLookupBuilder(ModTags.Blocks.MAUI_WOWIE_MEADOW)
+                .add(Blocks.SEAGRASS)
+                .add(Blocks.TALL_SEAGRASS)
+                .add(Blocks.KELP)
+                .add(Blocks.KELP_PLANT);
+
+        // What a sponge takes with its drops, beside vanilla's kelp and seagrass: our blocks that hold their
+        // own water. Never a block that merely stands waterlogged -- a sponge drains that and leaves the block.
+        valueLookupBuilder(ModTags.Blocks.SPONGE_CLEARS)
+                .add(ModBlocks.MAUI_WOWIE_CROP)
+                .add(ModBlocks.MAUI_WOWIE_FLOWER);
+
+        // Open work a Grow Fan's wind blows through, though the shape covers the face: joined bars, a joined fence
+        // and a closed gate (their collision is 24 pixels tall and spans the block), the copper grates (full cubes
+        // with holes, in no vanilla tag) and mangrove roots (a full collision cube, an open tangle). Our fences and
+        // gates come in through #minecraft:wooden_fences and #minecraft:fence_gates; other mods' through the
+        // optional #c: tags.
+        ValueTagAppender<Block> passes = valueLookupBuilder(ModTags.Blocks.FAN_PASSES_THROUGH)
+                .forceAddTag(BlockTags.BARS)
+                .forceAddTag(BlockTags.FENCES)
+                .forceAddTag(BlockTags.FENCE_GATES);
+        Blocks.COPPER_GRATE.forEach(passes::add);
+        passes.add(Blocks.MANGROVE_ROOTS)
+                .addOptionalTag(ConventionalBlockTags.FENCES)
+                .addOptionalTag(ConventionalBlockTags.FENCE_GATES);
 
         // The wild flowers were in no tag at all, so a sword took as long over one as a fist did and
         // an enderman walked past them. Both of these are joined DIRECTLY rather than by way of
@@ -85,15 +147,15 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         // Deliberately NOT joined: #minecraft:flowers, #minecraft:small_flowers (bees, above), and
         // the *item* tag #minecraft:small_flowers (suspicious stew -- see ModBlocks).
         valueLookupBuilder(BlockTags.SWORD_EFFICIENT)
-                .add(ModBlocks.INDICA_FLOWER)
-                .add(ModBlocks.SATIVA_FLOWER);
+                .addAll(ModCrops.wilds().map(ModCrops.Wild::flower));
         // SATIVA_FLOWER is deliberately absent: it is two blocks tall, and an enderman lifts ONE
         // block. Taking either half orphans the other, which pops off and rolls the loot table --
         // so the mob destroys the plant instead of relocating it, and the block it carries can only
         // ever be put back down as a lone half that immediately breaks again. Vanilla has no double
-        // plant in this tag for the same reason.
+        // plant in this tag for the same reason. MAUI_WOWIE_FLOWER is absent too: it holds its own water, and
+        // set down on land it would be a block of sea there. Vanilla's seagrass is not holdable either.
         valueLookupBuilder(BlockTags.ENDERMAN_HOLDABLE)
-                .add(ModBlocks.INDICA_FLOWER);
+                .addAll(ModCrops.wilds().filter(ModCrops.Wild::holdable).map(ModCrops.Wild::flower));
 
         // What will heat an Infuser standing on top of it. Anything here that carries a LIT
         // property must also be lit (see InfuserBlockEntity#isHeatedFrom), which is what makes the
@@ -156,7 +218,45 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(ModBlocks.SIFTING_BOX)
                 .add(ModBlocks.GROW_POT)
                 .add(ModBlocks.HYDRO_TRAY)
+                .add(ModBlocks.DEHUMIDIFIER)
                 .add(ModBlocks.SPACE_CAKE);
+
+        // Since 26.3 a fluid flows into a block that is not full only if the block holds a fluid itself
+        // (LiquidBlockContainer) or is in this tag (FlowingFluid#canHoldAnyFluid); vanilla lists its
+        // crops, flowers and #flower_pots by name. Left out, a hemp plant stopped water like a wall, and
+        // a water-flush harvest did nothing to it. Water now breaks it and drops its harvest
+        // (WaterFluid#beforeDestroyingBlock, Block.dropResources with the root's record); lava burns it
+        // to nothing, as it does wheat. Maui Wowie stays out: its crop and its wild plant hold their own
+        // water. The pots join #flower_pots, which this tag includes, as every vanilla pot does.
+        valueLookupBuilder(BlockTags.WASHED_AWAY_BY_FLUIDS)
+                .addAll(ModCrops.ALL.stream().map(ModCrops.Crop::crop)
+                        .filter(crop -> !(crop instanceof LiquidBlockContainer)))
+                .addAll(ModCrops.wilds().map(ModCrops.Wild::flower)
+                        .filter(flower -> !(flower instanceof LiquidBlockContainer)));
+        valueLookupBuilder(BlockTags.FLOWER_POTS)
+                .addAll(ModCrops.wilds().flatMap(wild -> wild.potted().stream()));
+
+        // Carry On lifts any block that keeps a block entity, unless it is listed here; of the rest it refuses
+        // only a door's half. Every three- and five-tall plant keeps its record on the root, so the root came away
+        // from under its other blocks, genetics and all. A tag in another mod's namespace loads as nothing where
+        // that mod is not installed. The Stash Jar stays liftable: carrying a full jar is what Carry On is for.
+        valueLookupBuilder(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("carryon", "block_blacklist")))
+                .forceAddTag(ModTags.Blocks.HEMP_CROPS);
+
+        // Serene Seasons: every hemp crop grows in spring, summer and autumn and rests in winter, as the vanilla crops
+        // beside it do, unless ModCrops names its reason to grow all year (Ruderalis, which flowers by age; the
+        // Nether's and the End's strains, which have no seasons at home). Each entry optional, as the seeds' below.
+        for (TagKey<Block> season : ModTags.SereneSeasons.GROWING_SEASON) {
+            valueLookupBuilder(season).addAllOptional(ModCrops.ALL.stream()
+                    .filter(crop -> !crop.seasons().yearRound()).map(ModCrops.Crop::crop));
+        }
+        valueLookupBuilder(ModTags.SereneSeasons.YEAR_ROUND).addAllOptional(ModCrops.ALL.stream()
+                .filter(crop -> crop.seasons().yearRound()).map(ModCrops.Crop::crop));
+        // Its third setting breaks an out-of-season crop with no drops. Only a hemp plant's root random-ticks, at
+        // any age, so it would take every plant whole, a ripe one too, where vanilla's ripe crops (which stop
+        // ticking) are spared. Every hemp crop is listed: out of season hemp waits, as in its second setting.
+        valueLookupBuilder(ModTags.SereneSeasons.UNBREAKABLE).addAllOptional(ModCrops.ALL.stream()
+                .map(ModCrops.Crop::crop));
 
         // HEMP_LEAVES joins the vanilla leaves tag, which is the only route to shears' 15x mining
         // rule — that rule names this tag rather than a block list (ShearsItem#createToolComponent).
@@ -176,7 +276,11 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(ModBlocks.HEMP_PRESS)
                 .add(ModBlocks.GROW_LAMP)
                 .add(ModBlocks.GROW_POT)
-                .add(ModBlocks.HYDRO_TRAY);
+                .add(ModBlocks.HYDRO_TRAY)
+                .add(ModBlocks.GROW_FAN)
+                .add(ModBlocks.DEHUMIDIFIER)
+                .add(ModBlocks.HYGROMETER)
+                .add(ModBlocks.UVC_LAMP);
 
         valueLookupBuilder(ModTags.Blocks.GROW_LAMPS).add(ModBlocks.GROW_LAMP);
         // Empty on purpose, so the file exists for a datapack or an addon crop to join: see Mildew.

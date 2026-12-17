@@ -1,8 +1,15 @@
 package com.warlonmhite.hempdustry.strain;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Encoder;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.strain.internal.Dosing;
+import com.warlonmhite.hempdustry.strain.internal.FileFields;
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -20,7 +27,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -118,6 +124,30 @@ import net.minecraft.world.level.block.Blocks;
  * The same promise covers every id, tag and data shape a released build had, and the game tests
  * fail on any of them going missing.
  *
+ * <h2>The code shape: 2.1's ten fields and one traits block</h2>
+ *
+ * The record's components are the ten 2.1 shipped and {@link Traits}, which holds everything a strain
+ * gained since: chemotype, terpene, smoke and jar colours, and the sheets its plants roll from. A trait
+ * added later goes inside {@link Traits} as one more accessor and one more {@code with} method, so this
+ * record never needs another component or constructor. Every set of genes in it is a map keyed by what
+ * each entry is (a phenomenon, a band, a step), never a field per entry, so a gene added later (a fifth
+ * phenomenon) is one more key. Build a strain with 2.1's constructor and {@link #withTraits}.
+ *
+ * <p>The types reachable from here are facts: what a strain is, and what a stack or a load carries. The
+ * rules that act on them (how a plant rolls its genes, what a tier or a band does in the bowl, how a batch
+ * mixes) live in {@code com.warlonmhite.hempdustry.strain.internal}, which is not API and may change in any
+ * release; the breeding update replaces the rolls with inheritance.
+ *
+ * <h2>A strain may have no registry id</h2>
+ *
+ * A strain is a sheet. From the breeding update a cross writes a new one, carried by its seeds and buds,
+ * that no registry lists. <b>Never assume a {@code Holder<Strain>} has an id</b>: read the strain off
+ * {@code value()}, test a known one with {@code is(key)}, which is false for a strain with none, and never
+ * {@code unwrapKey().orElseThrow()}. What a load of such a strain does is the same as its registered twin's
+ * already; what cannot be done yet is keep one: a stack writes and sends its strain by id ({@link #ENTRY_CODEC},
+ * {@link #ENTRY_PACKET_CODEC}), and both refuse a strain without. They change with the breeding update, before an
+ * id-less strain can reach a stack.
+ *
  * <h2>A strain is a smokeable material, not necessarily a plant</h2>
  *
  * <b>{@code seeds} and {@code flower} are optional, and {@code buds} is not.</b> Every entry names
@@ -142,7 +172,8 @@ import net.minecraft.world.level.block.Blocks;
  * @param modelIndex      stable art index; {@code 0} means "no art of its own"
  * @param seedItem        the seed item that plants this strain's crop, if it is a plant at all
  * @param buds            the item that packs into a spliff, pipe or bong. Every strain has one
- * @param wildFlower      the wild flower that drops this strain's seeds, if it is a plant at all
+ * @param wildFlower      the wild flower that drops this strain's seeds, if it is a plant at all. Warped
+ *                        Kush's is its own crop block, which the world generates ripe
  * @param greenOutFactor  divides the green-out odds; {@code 2.0} halves the risk. Purity buys
  *                        smoothness, never power — see {@code hashish.md} §4
  * @param dosePerItem     how much dose <em>one</em> of {@link #buds} is worth when packed. Almost
@@ -155,11 +186,22 @@ import net.minecraft.world.level.block.Blocks;
  *                        green-out's: {@code 2.0} halves them, {@code 0.5} doubles them. Beldía's
  *                        harsh leafy smoke is the {@code 0.5}. The cough is a sound, so this is
  *                        flavour rather than balance
+ * @param traits          everything a strain gained after 2.1, in one block that grows (see {@link Traits}): its
+ *                        chemotype, terpene, smoke and jar colours, and the sheets its plants roll at planting
  */
 public record Strain(String translationKey, int color, int modelIndex,
                      Optional<Item> seedItem, Item buds, Optional<Block> wildFlower,
                      float greenOutFactor, int dosePerItem, List<SmokeEffect> smokeEffects,
-                     float coughFactor) {
+                     float coughFactor, Traits traits) {
+
+    /** 2.1's constructor: a strain with the default {@link Traits}, as every strain 2.1 wrote reads. */
+    public Strain(String translationKey, int color, int modelIndex,
+                  Optional<Item> seedItem, Item buds, Optional<Block> wildFlower,
+                  float greenOutFactor, int dosePerItem, List<SmokeEffect> smokeEffects,
+                  float coughFactor) {
+        this(translationKey, color, modelIndex, seedItem, buds, wildFlower, greenOutFactor, dosePerItem, smokeEffects,
+                coughFactor, Traits.DEFAULT);
+    }
 
     /** Every strain written before {@code cough_factor} existed coughs like the device does. */
     public Strain(String translationKey, int color, int modelIndex,
@@ -200,11 +242,210 @@ public record Strain(String translationKey, int color, int modelIndex,
         return wildFlower.orElse(Blocks.AIR);
     }
 
+    /** This strain with {@code traits} in place of its own. */
+    public Strain withTraits(Traits traits) {
+        return new Strain(translationKey, color, modelIndex, seedItem, buds, wildFlower, greenOutFactor, dosePerItem,
+                smokeEffects, coughFactor, traits);
+    }
+
+    /**
+     * Everything a strain gained after 2.1, in one block that grows: a trait added later is one more field here,
+     * read through one more accessor and set through one more {@code with} method, so neither {@link Strain} nor
+     * this class ever needs another constructor. Start from {@link #DEFAULT}, what a strain naming none of them
+     * reads as, and set what differs:
+     *
+     * <pre>{@code
+     * Strain.Traits.DEFAULT.withChemotype(Chemotype.BALANCED).withTerpene(Terpene.MYRCENE)
+     * }</pre>
+     *
+     * <p>In a strain file every trait keeps its own key: {@code chemotype}, {@code terpene}, {@code smoke_color},
+     * {@code potency} and {@code jar_color} at the top level, and what a plant rolls at planting in the
+     * {@code plant} object ({@code grow_quality}, {@code resistances}, {@code resin}). Every key is optional.
+     *
+     * <p>Every value is a fact about the strain, read the same way whether the strain is one of the mod's, a
+     * datapack's, or (from the breeding update) a bred one written on a seed.
+     */
+    public static final class Traits {
+        /** A strain that names no trait: THC-dominant, no terpene, its own colour everywhere, the default sheets. */
+        public static final Traits DEFAULT = new Traits(Chemotype.THC_DOMINANT, Optional.empty(), Optional.empty(),
+                Potency.DEFAULT, Optional.empty(), GrowQuality.DEFAULT, Resistances.DEFAULT, ResinSheet.DEFAULT);
+
+        private final Chemotype chemotype;
+        private final Optional<ResourceKey<Terpene>> terpene;
+        private final Optional<Integer> smokeColor;
+        private final Potency potency;
+        private final Optional<Integer> jarColour;
+        private final GrowQuality quality;
+        private final Resistances resistances;
+        private final ResinSheet resin;
+
+        private Traits(Chemotype chemotype, Optional<ResourceKey<Terpene>> terpene, Optional<Integer> smokeColor,
+                       Potency potency, Optional<Integer> jarColour, GrowQuality quality, Resistances resistances,
+                       ResinSheet resin) {
+            this.chemotype = Objects.requireNonNull(chemotype, "chemotype");
+            this.terpene = Objects.requireNonNull(terpene, "terpene");
+            this.smokeColor = Objects.requireNonNull(smokeColor, "smokeColor");
+            this.potency = Objects.requireNonNull(potency, "potency");
+            this.jarColour = Objects.requireNonNull(jarColour, "jarColour");
+            this.quality = Objects.requireNonNull(quality, "quality");
+            this.resistances = Objects.requireNonNull(resistances, "resistances");
+            this.resin = Objects.requireNonNull(resin, "resin");
+        }
+
+        /**
+         * What the plant makes, THC, CBD, both or neither (see {@link Chemotype}). A bud's and a seed's chemotype is
+         * always their strain's; everything else from the plant is stamped with it as it drops. THC-dominant when
+         * the file names none.
+         */
+        public Chemotype chemotype() {
+            return chemotype;
+        }
+
+        /**
+         * The terpene its smell is known for (see {@link Terpene}), if any, by key: a strain naming a terpene the
+         * world does not define still loads, and smokes plain. A cosmetic: it changes nothing the strain does.
+         */
+        public Optional<ResourceKey<Terpene>> terpene() {
+            return terpene;
+        }
+
+        /** The colour its smoke takes, RGB, when it is not its terpene's: schwag has no terpene and smokes stale hay. */
+        public Optional<Integer> smokeColor() {
+            return smokeColor;
+        }
+
+        /**
+         * Its potency sheet (see {@link Potency}): a mid bud's worth at the oven and the odds of each band a plant
+         * rolls. Read only for the buds of a plant.
+         */
+        public Potency potency() {
+            return potency;
+        }
+
+        /**
+         * The colour of its buds' pistils in a Stash Jar, RGB, when it is not the strain's own {@code color}: a
+         * strain whose colour would vanish on a green bud names another.
+         */
+        public Optional<Integer> jarColour() {
+            return jarColour;
+        }
+
+        /** Its quality sheet: the base luck of its harvests and the odds of each quality gene a plant rolls. */
+        public GrowQuality quality() {
+            return quality;
+        }
+
+        /** Its resistance sheet: the odds of each resistance step a plant rolls, per phenomenon. */
+        public Resistances resistances() {
+            return resistances;
+        }
+
+        /** Its resin: the odds of each resin step a plant rolls, and the texture that decides where a rich one pays. */
+        public ResinSheet resin() {
+            return resin;
+        }
+
+        public Traits withChemotype(Chemotype chemotype) {
+            return new Traits(chemotype, terpene, smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        public Traits withTerpene(ResourceKey<Terpene> terpene) {
+            return new Traits(chemotype, Optional.of(terpene), smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        /** These traits with no terpene: the strain smokes plain, unless it names a smoke colour of its own. */
+        public Traits withoutTerpene() {
+            return new Traits(chemotype, Optional.empty(), smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        public Traits withSmokeColor(int rgb) {
+            return new Traits(chemotype, terpene, Optional.of(rgb), potency, jarColour, quality, resistances, resin);
+        }
+
+        /** These traits with no smoke colour of their own: the smoke takes its terpene's colour, if it has one. */
+        public Traits withoutSmokeColor() {
+            return new Traits(chemotype, terpene, Optional.empty(), potency, jarColour, quality, resistances, resin);
+        }
+
+        public Traits withPotency(Potency potency) {
+            return new Traits(chemotype, terpene, smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        public Traits withJarColour(int rgb) {
+            return new Traits(chemotype, terpene, smokeColor, potency, Optional.of(rgb), quality, resistances, resin);
+        }
+
+        /** These traits with no jar colour of their own: the pistils in a Stash Jar take the strain's {@code color}. */
+        public Traits withoutJarColour() {
+            return new Traits(chemotype, terpene, smokeColor, potency, Optional.empty(), quality, resistances, resin);
+        }
+
+        public Traits withQuality(GrowQuality quality) {
+            return new Traits(chemotype, terpene, smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        public Traits withResistances(Resistances resistances) {
+            return new Traits(chemotype, terpene, smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        public Traits withResin(ResinSheet resin) {
+            return new Traits(chemotype, terpene, smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return this == other || other instanceof Traits that
+                    && chemotype == that.chemotype && terpene.equals(that.terpene)
+                    && smokeColor.equals(that.smokeColor) && potency.equals(that.potency)
+                    && jarColour.equals(that.jarColour) && quality.equals(that.quality)
+                    && resistances.equals(that.resistances) && resin.equals(that.resin);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(chemotype, terpene, smokeColor, potency, jarColour, quality, resistances, resin);
+        }
+
+        @Override
+        public String toString() {
+            return "Traits[chemotype=" + chemotype + ", terpene=" + terpene + ", smokeColor=" + smokeColor
+                    + ", potency=" + potency + ", jarColour=" + jarColour + ", quality=" + quality
+                    + ", resistances=" + resistances + ", resin=" + resin + "]";
+        }
+
+        /** The file's {@code plant} object: what a plant of the strain rolls at planting. */
+        private record PlantSheets(GrowQuality quality, Resistances resistances, ResinSheet resin) {
+            static final PlantSheets DEFAULT = new PlantSheets(GrowQuality.DEFAULT, Resistances.DEFAULT, ResinSheet.DEFAULT);
+
+            static final Codec<PlantSheets> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    FileFields.written(GrowQuality.CODEC, "grow_quality", GrowQuality.DEFAULT).forGetter(PlantSheets::quality),
+                    // Always written, as every key here: the spread round neutral is also what four "neutral"s read
+                    // as, so a strain neutral on every phenomenon would otherwise lose its sheet from its file.
+                    FileFields.written(Resistances.CODEC, "resistances", Resistances.DEFAULT).forGetter(PlantSheets::resistances),
+                    FileFields.written(ResinSheet.CODEC, "resin", ResinSheet.DEFAULT).forGetter(PlantSheets::resin)
+            ).apply(instance, PlantSheets::new));
+        }
+
+        /** The traits' keys in a strain file, beside 2.1's. */
+        static final MapCodec<Traits> FIELDS = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                FileFields.written(Chemotype.CODEC, "chemotype", Chemotype.THC_DOMINANT).forGetter(Traits::chemotype),
+                // By key, looked up when used: a strain naming a terpene the world does not define still
+                // loads, and smokes plain.
+                ResourceKey.codec(Terpene.REGISTRY_KEY).optionalFieldOf("terpene").forGetter(Traits::terpene),
+                Codec.INT.optionalFieldOf("smoke_color").forGetter(Traits::smokeColor),
+                FileFields.written(Potency.CODEC, "potency", Potency.DEFAULT).forGetter(Traits::potency),
+                Codec.INT.optionalFieldOf("jar_color").forGetter(Traits::jarColour),
+                FileFields.written(PlantSheets.CODEC, "plant", PlantSheets.DEFAULT)
+                        .forGetter(traits -> new PlantSheets(traits.quality, traits.resistances, traits.resin))
+        ).apply(instance, (chemotype, terpene, smokeColor, potency, jarColour, plant) -> new Traits(chemotype, terpene,
+                smokeColor, potency, jarColour, plant.quality(), plant.resistances(), plant.resin())));
+    }
+
     /** The dynamic registry itself. Entries load from {@code data/<namespace>/hempdustry/strain/<id>.json}. */
     public static final ResourceKey<Registry<Strain>> REGISTRY_KEY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "strain"));
 
-    public static final Codec<Strain> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    private static final Codec<Strain> FILE = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("translation_key").forGetter(Strain::translationKey),
             Codec.INT.fieldOf("color").forGetter(Strain::color),
             Codec.INT.optionalFieldOf("model_index", 0).forGetter(Strain::modelIndex),
@@ -217,8 +458,25 @@ public record Strain(String translationKey, int color, int modelIndex,
             Codec.FLOAT.optionalFieldOf("green_out_factor", 1.0F).forGetter(Strain::greenOutFactor),
             Codec.INT.optionalFieldOf("dose_per_item", 1).forGetter(Strain::dosePerItem),
             SmokeEffect.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Strain::smokeEffects),
-            Codec.FLOAT.optionalFieldOf("cough_factor", 1.0F).forGetter(Strain::coughFactor)
+            Codec.FLOAT.optionalFieldOf("cough_factor", 1.0F).forGetter(Strain::coughFactor),
+            // Every key a strain gained after 2.1, read into the one traits block; a key added later goes there.
+            Traits.FIELDS.forGetter(Strain::traits)
     ).apply(instance, Strain::new));
+
+    /**
+     * A strain file. Every key of 2.2 is written in full (see {@link FileFields}), but a strain that grows on no
+     * plant (hash, rosin, schwag) is written without the two it would never read: the {@code plant} object, and
+     * {@code potency}, which only a plant's buds are weighed by (at the oven and in the bowl). Its {@code chemotype}
+     * stays: hash smokes as its strain's chemotype.
+     */
+    public static final Codec<Strain> CODEC = Codec.of(new Encoder<>() {
+        @Override
+        public <T> DataResult<T> encode(Strain strain, DynamicOps<T> ops, T prefix) {
+            DataResult<T> written = FILE.encode(strain, ops, prefix);
+            boolean plant = strain.seedItem().isPresent() || strain.wildFlower().isPresent();
+            return plant ? written : written.map(file -> ops.remove(ops.remove(file, "plant"), "potency"));
+        }
+    }, FILE);
 
     /**
      * How a <em>reference</em> to a strain is written — in the {@code smoke_contents} component, and
@@ -325,31 +583,12 @@ public record Strain(String translationKey, int color, int modelIndex,
     /**
      * As above, with every scaling <em>buff</em> raised by {@code buffBonus} levels on top of the
      * dose: how a bud loaded with a concentrate reaches past the cap. Costs are not raised, because
-     * the concentrate is potency, not a bigger dose of the plant.
+     * the concentrate is potency, not a bigger dose of the plant. The strain's own chemotype decides
+     * which effects there are: a balanced plant's bong of three is a THC dose of one.
      */
     public List<MobEffectInstance> effects(int dose, int durationTicks, boolean onExhale, int buffBonus,
                                               RandomGenerator random) {
-        List<MobEffectInstance> out = new ArrayList<>(smokeEffects.size());
-        for (SmokeEffect effect : smokeEffects) {
-            if (effect.onExhale() != onExhale) {
-                continue;
-            }
-            // A certain effect draws nothing, so every strain written before chance existed takes
-            // exactly the random numbers it always did.
-            if (effect.chance() < 1.0F && random.nextFloat() >= effect.chance()) {
-                continue;
-            }
-            int amplifier = effect.baseAmplifier() + (effect.scales() ? Math.max(0, dose - 1) : 0);
-            if (effect.scales() && effect.effect().value().getCategory() == MobEffectCategory.BENEFICIAL) {
-                amplifier += buffBonus;
-            }
-            amplifier = Math.min(effect.maxAmplifier(), amplifier);
-            // At least a tick: a datapack's 0 or negative factor is a very short effect, never one
-            // that silently does not exist.
-            int duration = Math.max(1, Math.round(durationTicks * effect.durationFactor()));
-            out.add(new MobEffectInstance(effect.effect(), duration, amplifier));
-        }
-        return out;
+        return Dosing.effects(this, dose, traits.chemotype(), durationTicks, onExhale, buffBonus, random);
     }
 
     /**
@@ -375,9 +614,18 @@ public record Strain(String translationKey, int color, int modelIndex,
      *                       {@code 1}, level II, because survival vanilla never goes past Poison II
      *                       (the strong potion, the pufferfish) and level III takes a full-health
      *                       player to half a heart in seven seconds
+     * @param declaredLabel  what the effect comes from, and so what makes it stronger (see
+     *                       {@link EffectLabel}); when a file names none, {@link #label} reads it off
+     *                       {@code scales}
+     * @param doseBuysTime   whether every bud past the first lengthens a strain- or smoke-labelled effect
+     *                       by half the device's duration ({@link Burn#doseTicks}), where an effect without
+     *                       it gains time only from buds past the buff cap. For an effect whose level buys
+     *                       nothing, so that a bigger dose still buys something. {@code false} for nearly
+     *                       everything; a THC or CBD effect keeps its own clock either way
      */
     public record SmokeEffect(Holder<MobEffect> effect, int baseAmplifier, boolean scales,
-                              float durationFactor, boolean onExhale, float chance, int maxAmplifier) {
+                              float durationFactor, boolean onExhale, float chance, int maxAmplifier,
+                              Optional<EffectLabel> declaredLabel, boolean doseBuysTime) {
         /** Vanilla's highest amplifier, and the default: no cap a dose could reach. */
         public static final int NO_CAP = 255;
 
@@ -388,8 +636,21 @@ public record Strain(String translationKey, int color, int modelIndex,
                 Codec.FLOAT.optionalFieldOf("duration_factor", 1.0F).forGetter(SmokeEffect::durationFactor),
                 Codec.BOOL.optionalFieldOf("on_exhale", false).forGetter(SmokeEffect::onExhale),
                 Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(SmokeEffect::chance),
-                Codec.intRange(0, NO_CAP).optionalFieldOf("max_amplifier", NO_CAP).forGetter(SmokeEffect::maxAmplifier)
+                Codec.intRange(0, NO_CAP).optionalFieldOf("max_amplifier", NO_CAP).forGetter(SmokeEffect::maxAmplifier),
+                EffectLabel.CODEC.optionalFieldOf("label").forGetter(SmokeEffect::declaredLabel),
+                Codec.BOOL.optionalFieldOf("dose_buys_time", false).forGetter(SmokeEffect::doseBuysTime)
         ).apply(instance, SmokeEffect::new));
+
+        /** Every effect written before {@code label} existed (2.1's shape): the label its {@code scales} stood for. */
+        public SmokeEffect(Holder<MobEffect> effect, int baseAmplifier, boolean scales,
+                           float durationFactor, boolean onExhale, float chance, int maxAmplifier) {
+            this(effect, baseAmplifier, scales, durationFactor, onExhale, chance, maxAmplifier, Optional.empty(), false);
+        }
+
+        /** What the effect comes from: the label the file names, or the one {@code scales} stood for. */
+        public EffectLabel label() {
+            return declaredLabel.orElseGet(() -> EffectLabel.fromScales(scales));
+        }
 
         /** The whole duration, from the hit — every effect written before the last four fields existed. */
         public SmokeEffect(Holder<MobEffect> effect, int baseAmplifier, boolean scales) {

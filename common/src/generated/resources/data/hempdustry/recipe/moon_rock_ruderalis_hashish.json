@@ -1,0 +1,40 @@
+{
+  "type": "hempdustry:stamped_shapeless",
+  "group": "moon_rock",
+  "ingredients": [
+    "hempdustry:ruderalis_buds",
+    "hempdustry:ruderalis_buds",
+    "hempdustry:ruderalis_buds",
+    "hempdustry:rosin",
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ],
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ],
+    [
+      "hempdustry:hashish",
+      "hempdustry:kief"
+    ]
+  ],
+  "result": {
+    "components": {
+      "hempdustry:smoke_contents": {
+        "entries": [
+          {
+            "count": 3,
+            "strain": "hempdustry:ruderalis"
+          },
+          {
+            "count": 1,
+            "strain": "hempdustry:hashish"
+          }
+        ]
+      }
+    },
+    "count": 3,
+    "id": "hempdustry:moon_rock"
+  }
+}

@@ -27,6 +27,13 @@
     ]
   },
 
+  "stash_jar_insert_fail": {
+    "subtitle": "subtitles.hempdustry.stash_jar_insert_fail",
+    "sounds": [
+      "hempdustry:stash_jar_insert_fail"
+    ]
+  },
+
   "music_disc.moonlight": {
     "sounds": [
       {

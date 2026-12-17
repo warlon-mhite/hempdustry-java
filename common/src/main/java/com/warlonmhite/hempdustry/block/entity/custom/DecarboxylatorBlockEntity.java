@@ -1,11 +1,19 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
+import com.warlonmhite.hempdustry.balance.Genetics;
+import com.warlonmhite.hempdustry.item.custom.StrainPlantItem;
+import com.warlonmhite.hempdustry.strain.internal.Bands;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.block.custom.DecarboxylatorBlock;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.block.entity.NamedMachineBlockEntity;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.recipe.Stamping;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.Potency;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.screen.custom.DecarboxylatorScreenHandler;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
 import java.util.Optional;
@@ -16,6 +24,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -69,8 +78,24 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
     /** The three tray slots are contiguous from here. */
     public static final int FIRST_TRAY_SLOT = 1;
     public static final int TRAY_COUNT = 3;
+    /** Tray 1's output, and the oven's only one until 2.2: an oven saved by 2.1 keeps it here. */
     public static final int OUTPUT_SLOT = 4;
-    public static final int SLOT_COUNT = 5;
+    /**
+     * Since 2.2 every tray has its own output, because the chemotype stamp keeps a CBD tray's hemp
+     * from stacking with a THC tray's: tray 1 pours into {@link #OUTPUT_SLOT}, trays 2 and 3 into the
+     * two slots after it. One shared output would stall the oven the moment two trays disagreed.
+     */
+    public static final int[] OUTPUT_SLOTS = {OUTPUT_SLOT, 5, 6};
+    public static final int SLOT_COUNT = 7;
+
+    /** The output slot {@code tray} pours into. */
+    public static int outputSlot(int tray) {
+        return OUTPUT_SLOTS[tray];
+    }
+
+    public static boolean isOutputSlot(int slot) {
+        return slot == OUTPUT_SLOTS[0] || slot == OUTPUT_SLOTS[1] || slot == OUTPUT_SLOTS[2];
+    }
 
     /**
      * Ticks one item spends in a tray. Sits between ore smelting (200t) and campfire smoking
@@ -86,19 +111,27 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
      * so the progress arrows stay truthful on a server whose settings differ from the player's file.
      */
     public static int cookTime() {
-        double speed = HempdustryConfig.get().world().machineSpeedMultiplier();
+        return cookTime(HempdustryConfig.get().world().machineSpeedMultiplier());
+    }
+
+    /**
+     * The cook time at {@code speed}: the server's own for the oven, the one the server sent
+     * ({@code ShownConfig}) for a recipe viewer's page.
+     */
+    public static int cookTime(double speed) {
         return Math.max(1, (int) Math.round(COOK_TIME / speed));
     }
 
     /**
-     * Decarboxylated hemp yielded per bud. Buds are the good stuff and pay out accordingly.
+     * Decarboxylated hemp yielded per mid bud, every strain's base ({@link Potency#DEFAULT_BASE}). Buds
+     * are the good stuff and pay out accordingly; a bud's potency band moves it (see {@link #resultFor}).
      *
-     * <p><b>These two are the shipped recipes' numbers, not the machine's.</b> Since the conversion
+     * <p><b>These are the shipped recipes' numbers, not the machine's.</b> Since the conversion
      * became {@code hempdustry:decarboxylating} they are read by {@code ModRecipeProvider} and by
      * nothing at runtime — a datapack decides what any given tray-load is worth. Kept as constants
      * so the balance is still written down in one place.
      */
-    public static final int BUDS_OUTPUT = 4;
+    public static final int BUDS_OUTPUT = Potency.DEFAULT_BASE;
     /** Decarboxylated hemp yielded per fan leaf — bulk trim, worth a quarter of a bud. */
     public static final int LEAF_OUTPUT = 1;
     /**
@@ -181,12 +214,60 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
         if (world == null || stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
+        // The oven is one of the two doors into an edible, so it turns away the chemotypes that make
+        // neither THC nor CBD: decarboxylated, they would make butter that does nothing.
+        Chemotype chemotype = Chemotype.ofMatter(stack, world.registryAccess());
+        if (!Chemotypes.infusable(chemotype)) {
+            return ItemStack.EMPTY;
+        }
         SingleRecipeInput input = new SingleRecipeInput(stack);
         // Through the synchronized view, so this answers on a client too — the screen's tray slots
-        // ask the same question. See ModRecipes#allOfType.
+        // ask the same question. See ModRecipes#allOfType. The output keeps what went in: a CBD bud
+        // bakes to CBD decarboxylated hemp.
+        //
+        // A bud's potency band, or a leaf's high mark, moves a mid piece's count by its offset (a high
+        // bud of a 4 bakes into 5, a marked leaf into 2), never below one. A mid bud is worth its
+        // strain's base, as in the bowl, unless its recipe writes a count of its own, which then moves
+        // the oven alone (DecarboxylatingRecipe#midCount). A bud's offset is the world's genetics' (Bands#offset); a
+        // leaf's mark is always one leaf more.
+        PotencyBand band = PotencyBand.of(stack);
+        int offset = stack.getItem() instanceof StrainPlantItem.Buds
+                ? Bands.offset(Genetics.of(world.registryAccess()), band) : band.offset();
         return Services.RECIPES.firstMatch(world, ModRecipes.DECARBOXYLATING_TYPE, input)
-                .map(entry -> entry.value().assemble(input))
+                .map(entry -> {
+                    ItemStack result = Stamping.apply(entry.value().assemble(input), chemotype);
+                    int mid = entry.value().midCount(stack, world.registryAccess());
+                    result.setCount(Math.max(1, mid + offset));
+                    return result;
+                })
                 .orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * The comparator's reading, as a 2.1 oven would give it: vanilla's formula
+     * ({@code AbstractContainerMenu#getRedstoneSignalFromContainer}) over five slots — the fuel, the
+     * three trays, and <b>the three outputs pooled as one</b>, full at one stack. 2.1's oven had one
+     * output; trays 2 and 3 now pour into two more, so reading only slots 0 to 4 would miss what they
+     * make, and averaging over all seven would read lower than 2.1 for the same load. Every load a 2.1
+     * oven could hold reads exactly what it did.
+     */
+    public int comparatorSignal() {
+        float fill = 0.0F;
+        for (int slot = 0; slot < FIRST_TRAY_SLOT + TRAY_COUNT; slot++) {
+            ItemStack stack = getItem(slot);
+            if (!stack.isEmpty()) {
+                fill += stack.getCount() / (float) getMaxStackSize(stack);
+            }
+        }
+        float outputs = 0.0F;
+        for (int slot : OUTPUT_SLOTS) {
+            ItemStack stack = getItem(slot);
+            if (!stack.isEmpty()) {
+                outputs += stack.getCount() / (float) getMaxStackSize(stack);
+            }
+        }
+        fill += Math.min(1.0F, outputs);
+        return Mth.lerpDiscrete(fill / (FIRST_TRAY_SLOT + TRAY_COUNT + 1), 0, 15);
     }
 
     public static boolean isTrayInput(@Nullable Level world, ItemStack stack) {
@@ -297,7 +378,7 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
         if (result.isEmpty()) {
             return false;
         }
-        ItemStack output = getItem(OUTPUT_SLOT);
+        ItemStack output = getItem(outputSlot(tray));
         if (output.isEmpty()) {
             return result.getCount() <= result.getMaxStackSize();
         }
@@ -311,9 +392,9 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
         if (result.isEmpty()) {
             return;
         }
-        ItemStack output = getItem(OUTPUT_SLOT);
+        ItemStack output = getItem(outputSlot(tray));
         if (output.isEmpty()) {
-            setItem(OUTPUT_SLOT, result);
+            setItem(outputSlot(tray), result);
         } else {
             output.grow(result.getCount());
         }
@@ -333,11 +414,10 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return switch (slot) {
-            case FUEL_SLOT -> isFuel(this.level, stack);
-            case OUTPUT_SLOT -> false;
-            default -> isTrayInput(this.level, stack);
-        };
+        if (isOutputSlot(slot)) {
+            return false;
+        }
+        return slot == FUEL_SLOT ? isFuel(this.level, stack) : isTrayInput(this.level, stack);
     }
 
     // Hopper access mirrors a furnace: input from above, fuel from the sides, output out the bottom.
@@ -345,7 +425,8 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
     public int[] getSlotsForFace(Direction side) {
         return switch (side) {
             case UP -> new int[]{FIRST_TRAY_SLOT, FIRST_TRAY_SLOT + 1, FIRST_TRAY_SLOT + 2};
-            case DOWN -> new int[]{OUTPUT_SLOT, FUEL_SLOT};
+            // Output 1, then 2, then 3: a hopper underneath drains them in that order.
+            case DOWN -> new int[]{OUTPUT_SLOTS[0], OUTPUT_SLOTS[1], OUTPUT_SLOTS[2], FUEL_SLOT};
             default -> new int[]{FUEL_SLOT};
         };
     }
@@ -359,7 +440,7 @@ public class DecarboxylatorBlockEntity extends NamedMachineBlockEntity
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
         // The output is always drainable. The fuel slot only gives back leftover containers
         // (an empty bucket), never the fuel a hopper just inserted.
-        if (slot == OUTPUT_SLOT) {
+        if (isOutputSlot(slot)) {
             return true;
         }
         return slot == FUEL_SLOT && !isFuel(this.level, stack);

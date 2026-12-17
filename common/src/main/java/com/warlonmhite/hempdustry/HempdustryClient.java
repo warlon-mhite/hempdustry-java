@@ -1,5 +1,21 @@
 package com.warlonmhite.hempdustry;
 
+import com.warlonmhite.hempdustry.balance.Genetics;
+import com.warlonmhite.hempdustry.config.ShownConfig;
+import com.warlonmhite.hempdustry.client.anim.BodyPoses;
+import com.warlonmhite.hempdustry.client.anim.Gestures;
+import com.warlonmhite.hempdustry.client.anim.Style;
+import com.warlonmhite.hempdustry.client.anim.compat.ModelFeatures;
+import com.warlonmhite.hempdustry.client.anim.compat.NotEnoughAnimations;
+import com.warlonmhite.hempdustry.entity.Footbag;
+import com.warlonmhite.hempdustry.network.PlayerGesture;
+import com.warlonmhite.hempdustry.block.ModCrops;
+import com.warlonmhite.hempdustry.block.custom.stash.StashPieces;
+import com.warlonmhite.hempdustry.item.custom.StashJarItem;
+import com.warlonmhite.hempdustry.client.item.StashPieceTintSource;
+import com.warlonmhite.hempdustry.client.item.StashFillProperty;
+import com.warlonmhite.hempdustry.client.StashJarTooltip;
+import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.client.render.FlipFlopsModel;
@@ -7,15 +23,19 @@ import com.warlonmhite.hempdustry.item.ModItemProperties;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.client.item.StrainModelIndexProperty;
 import com.warlonmhite.hempdustry.client.item.StrainTintSource;
-import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.config.ClientConfig;
 
 import com.warlonmhite.hempdustry.client.UpdateChecker;
 import com.warlonmhite.hempdustry.client.particle.AromaParticle;
-import com.warlonmhite.hempdustry.client.sound.BongDrawSoundInstance;
-import com.warlonmhite.hempdustry.item.custom.SmokingDeviceItem;
+import com.warlonmhite.hempdustry.client.particle.FanPuffParticle;
+import com.warlonmhite.hempdustry.client.particle.TerpeneParticles;
+import com.warlonmhite.hempdustry.client.particle.TerpenePuffParticle;
+import com.warlonmhite.hempdustry.client.sound.DrawSoundInstance;
+import com.warlonmhite.hempdustry.item.custom.Draw;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.client.render.HempBoatEntityRenderer;
 import com.warlonmhite.hempdustry.client.render.HempPressBlockEntityRenderer;
+import com.warlonmhite.hempdustry.client.render.StashJarLidRenderer;
 import com.warlonmhite.hempdustry.client.render.ModEntityModelLayers;
 import com.warlonmhite.hempdustry.entity.ModEntities;
 import com.warlonmhite.hempdustry.particle.ModParticles;
@@ -25,24 +45,33 @@ import com.warlonmhite.hempdustry.screen.ModScreenHandlers;
 import com.warlonmhite.hempdustry.screen.custom.DecarboxylatorScreen;
 import com.warlonmhite.hempdustry.screen.custom.HempPressScreen;
 import com.warlonmhite.hempdustry.screen.custom.InfuserScreen;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.Vec3;
 
 public class HempdustryClient {
+    /** How much further out the drawer's own wisp is set in first person, along the line of sight to the ember. */
+    private static final double FIRST_PERSON_WISP_DEPTH = 4.0;
 
     /** Everything the client registers, in order; each loader's client entry point calls it once. */
     public static void init() {
         ClientRegistration client = ClientServices.CLIENT;
+        // The game's own preferences first: the update check right below reads them.
+        ClientConfig.load();
         UpdateChecker.init();
 
         // Which pass a block is drawn in -- solid, cut-out or translucent -- is read off its textures
@@ -66,17 +95,90 @@ public class HempdustryClient {
         client.menuScreen(ModScreenHandlers.HEMP_PRESS, HempPressScreen::new);
 
         client.particleProvider(ModParticles.AROMA, AromaParticle.Factory::new);
+        client.particleProvider(ModParticles.TERPENE_AROMA, AromaParticle.TerpeneFactory::new);
+        client.particleProvider(ModParticles.TERPENE_SMOKE, TerpeneParticles.Smoke::new);
+        client.particleProvider(ModParticles.TERPENE_VAPOUR, TerpeneParticles.Vapour::new);
+        client.particleProvider(ModParticles.TERPENE_PUFF, TerpenePuffParticle.Provider::new);
+        client.particleProvider(ModParticles.FAN_PUFF, FanPuffParticle.Provider::new);
 
         // The press's platen and capstan move, so a renderer draws them rather than the block model.
         client.blockEntityRenderer(ModBlockEntities.HEMP_PRESS, HempPressBlockEntityRenderer::new);
+        // A Stash Jar's lid lifts when a hand opens the jar, so a renderer draws it rather than the block model.
+        client.blockEntityRenderer(ModBlockEntities.STASH_JAR, StashJarLidRenderer::new);
 
         registerItemModelHooks(client);
         registerBlockColors(client);
+        registerStashJarTints(client);
 
-        // A bong's bubbling is played here, per client, so it can stop when the drawer lets go.
-        SmokingDeviceItem.drawSound = drawer -> Minecraft.getInstance().getSoundManager()
-                .play(new BongDrawSoundInstance(drawer));
+        // A draw's sound is played here, per client, so it can stop when the drawer lets go.
+        Draw.sound = (drawer, sound) -> Minecraft.getInstance().getSoundManager()
+                .play(new DrawSoundInstance(drawer, sound));
+        // The drawer's own wisp: off the ember they see, in first person where the item is drawn in
+        // their view, otherwise where everyone else sees it. Half a block from the eyes a smoke puff
+        // would fill a quarter of the screen, so in first person it is set further out along the same
+        // line of sight: on the ember on screen, a quarter the size.
+        Draw.ownWisp = (drawer, litEnd) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (drawer == minecraft.player && minecraft.level != null) {
+                boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
+                Vec3 at = litEnd.at(drawer, firstPerson);
+                double depth = firstPerson ? FIRST_PERSON_WISP_DEPTH : 1.0;
+                Vec3 eyes = drawer.getEyePosition();
+                at = eyes.add(at.subtract(eyes).scale(depth));
+                minecraft.level.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, 0.0, 0.005 * depth, 0.0);
+            }
+        };
+
+        registerPlayerAnimations(client);
+        // What a server sent of its config holds for that server only.
+        client.onLeaveWorld(ShownConfig::forget);
+        // A rule reached with no world in hand reads the genetics of the world this client is in, as its server
+        // synced them, and only on the client's own thread: the integrated server's are read on that server's.
+        Genetics.clientRegistries = () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (!minecraft.isSameThread()) {
+                return null;
+            }
+            ClientLevel level = minecraft.level;
+            return level == null ? null : level.registryAccess();
+        };
     }
+
+    /**
+     * The player animations: a draw, a cough, a sniff at a jar, a kick at a footbag. The poses
+     * themselves are drawn by the model and first-person mixins ({@code BodyPoses},
+     * {@code FirstPersonDraw}); this hooks in the moments that start them and the two animation mods
+     * whose style they take.
+     */
+    private static void registerPlayerAnimations(ClientRegistration client) {
+        Footbag.kickHere = player -> Gestures.start(player, PlayerGesture.Kind.KICK);
+        client.onJoinWorld(() -> {
+            Gestures.clear();
+            BodyPoses.clear();
+            // At the first join rather than at start-up: on NeoForge this client starts before Not
+            // Enough Animations has made the instance its API registers with.
+            if (!animationModsHooked) {
+                animationModsHooked = true;
+                // Each mod's own build may lack what this one calls: its style is then left off, not the game.
+                if (Style.notEnoughAnimations()) {
+                    try {
+                        NotEnoughAnimations.register();
+                    } catch (LinkageError | RuntimeException e) {
+                        Style.notEnoughAnimationsFailed(e);
+                    }
+                }
+                if (Style.modelFeatures()) {
+                    try {
+                        ModelFeatures.register();
+                    } catch (LinkageError | RuntimeException e) {
+                        Style.modelFeaturesFailed(e);
+                    }
+                }
+            }
+        });
+    }
+
+    private static boolean animationModsHooked;
 
     /** Neutral white: multiplied into a texel it changes nothing, which is what "no tint" means. */
     private static final int NO_TINT = 0xFFFFFFFF;
@@ -116,6 +218,8 @@ public class HempdustryClient {
      * does the blend, so the value that leaves here is a well-formed colour.
      */
     private static void registerBlockColors(ClientRegistration client) {
+        Set<Block> drawnInItsOwnColours = ModCrops.ALL.stream().filter(crop -> crop.tint() == ModCrops.Tint.LIGHT_ONLY)
+                .map(ModCrops.Crop::crop).collect(Collectors.toUnmodifiableSet());
         client.blockTint(List.of(new BlockTintSource() {
             @Override
             public int color(BlockState state) {
@@ -126,8 +230,7 @@ public class HempdustryClient {
             public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
                 return biomeTint(BiomeColors.getAverageGrassColor(view, pos));
             }
-        }), ModBlocks.INDICA_FLOWER, ModBlocks.SATIVA_FLOWER,
-                ModBlocks.POTTED_INDICA_FLOWER, ModBlocks.POTTED_SATIVA_FLOWER);
+        }), biomeTinted());
         // The crops take the same biome tint, then show the light they grew under: a lamp-grown
         // plant a shade deeper. A STRESSED plant is not tinted at all — it has textures of its own,
         // because a tint is a multiply and a multiply cannot bleach Purple Kush's dark flowers; the
@@ -144,8 +247,12 @@ public class HempdustryClient {
             public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
                 // Beldía is drawn in its own colours, so it skips the biome and keeps only the light
                 // cue: a desert's grass colour is a dry olive that would turn a sand-grown plant to
-                // straw (and a potted one would change colour with the room it stands in).
-                int tint = state.is(ModBlocks.BELDIA_CROP) ? NO_TINT : biomeTint(BiomeColors.getAverageGrassColor(view, pos));
+                // straw (and a potted one would change colour with the room it stands in). White
+                // Widow too: a multiply cannot make white out of grey in a green biome, so its colour
+                // is baked in, as vanilla's pale oak leaves' is. Maui Wowie too: it grows under the sea, where
+                // the land's grass colour means nothing, and its pale aqua is drawn in.
+                int tint = drawnInItsOwnColours.contains(state.getBlock())
+                        ? NO_TINT : biomeTint(BiomeColors.getAverageGrassColor(view, pos));
                 GrowLight light = state.getValue(GrowLight.PROPERTY);
                 return light.artificial() && light != GrowLight.STRESSED
                         ? ARGB.srgbLerp(0.25F, tint, LAMP_GROWN_TINT) : tint;
@@ -155,7 +262,8 @@ public class HempdustryClient {
             public Set<Property<?>> relevantProperties() {
                 return Set.of(GrowLight.PROPERTY);
             }
-        }), ModBlocks.INDICA_CROP, ModBlocks.SATIVA_CROP, ModBlocks.BELDIA_CROP);
+        }), ModCrops.ALL.stream().filter(crop -> crop.tint() == ModCrops.Tint.BIOME_AND_LIGHT
+                || crop.tint() == ModCrops.Tint.LIGHT_ONLY).map(ModCrops.Crop::crop).toArray(Block[]::new));
 
         // A packed bong set down shows its load on tint index 1. A block tint can ask the world and
         // not the stack, so it is one dried-bud green whatever the strain; the strain's own colour
@@ -164,7 +272,60 @@ public class HempdustryClient {
                 ModBlocks.DEVICE_BLOCKS.values().toArray(Block[]::new));
     }
 
+    /**
+     * What takes the biome's grass colour and nothing else: the wild plants of the crops tinted by their
+     * biome, standing and potted, and the crops with no light record for the crops' source to read
+     * (Ruderalis), which take the biome like the wild plants they are kin to.
+     */
+    private static Block[] biomeTinted() {
+        List<Block> blocks = new ArrayList<>();
+        ModCrops.ALL.stream().filter(crop -> crop.tint() == ModCrops.Tint.BIOME_AND_LIGHT)
+                .flatMap(crop -> crop.wild().stream()).forEach(wild -> {
+                    blocks.add(wild.flower());
+                    wild.potted().ifPresent(blocks::add);
+                });
+        ModCrops.ALL.stream().filter(crop -> crop.tint() == ModCrops.Tint.BIOME_ONLY).map(ModCrops.Crop::crop)
+                .forEach(blocks::add);
+        return blocks.toArray(Block[]::new);
+    }
+
     private static final int PLACED_LOAD = 0xFF6F8F3A;
+
+    /**
+     * A placed Stash Jar's stash pieces: tint indices 0 to 4 are the five pieces' bodies (bud green, or
+     * schwag's brown), 5 to 9 their pistils, in the colour of the strain each piece is a share of. Read from the jar's block entity when the chunk section is built (the section's
+     * copy of it, so a section compiled off the main thread reads a settled value); the jar rebuilds
+     * its section whenever its contents change, so nothing is drawn per frame. Only the block entity
+     * is asked, and only through {@code instanceof}: a break particle, coloured after the block went,
+     * finds none there and takes the default bud green.
+     */
+    private static void registerStashJarTints(ClientRegistration client) {
+        List<BlockTintSource> pieces = new ArrayList<>();
+        for (int tint = 0; tint < 10; tint++) {
+            int index = tint % 5;
+            boolean pistils = tint >= 5;
+            int fallback = pistils ? StashPieces.PLAIN_PISTILS : StashPieces.BUD_GREEN;
+            pieces.add(new BlockTintSource() {
+                @Override
+                public int color(BlockState state) {
+                    return ARGB.opaque(fallback);
+                }
+
+                @Override
+                public int colorInWorld(BlockState state, BlockAndTintGetter view, BlockPos pos) {
+                    if (view.getBlockEntity(pos) instanceof StashJarBlockEntity jar) {
+                        StashPieces.Colours colours = jar.pieceColours();
+                        if (index < colours.count()) {
+                            return ARGB.opaque(pistils ? colours.pistils()[index] : colours.bodies()[index]);
+                        }
+                    }
+                    return color(state);
+                }
+            });
+        }
+        client.blockTint(pieces, ModBlocks.STASH_JAR, ModBlocks.GILDED_STASH_JAR, ModBlocks.DIAMOND_STASH_JAR,
+                ModBlocks.NETHERITE_STASH_JAR);
+    }
 
     /**
      * {@code grassColor} blended towards white by {@code 1 - client.biomeTintStrength}.
@@ -174,7 +335,7 @@ public class HempdustryClient {
      */
     private static int biomeTint(int grassColor) {
         return ARGB.srgbLerp(
-                (float) HempdustryConfig.get().client().biomeTintStrength(),
+                (float) ClientConfig.get().biomeTintStrength(),
                 NO_TINT,
                 grassColor);
     }
@@ -194,5 +355,8 @@ public class HempdustryClient {
     private static void registerItemModelHooks(ClientRegistration client) {
         client.rangeSelectProperty(ModItemProperties.STRAIN, StrainModelIndexProperty.CODEC);
         client.itemTintSource(ModItemProperties.STRAIN_TINT, StrainTintSource.CODEC);
+        client.rangeSelectProperty(ModItemProperties.STASH_FILL, StashFillProperty.CODEC);
+        client.itemTintSource(ModItemProperties.STASH_PIECE, StashPieceTintSource.CODEC);
+        client.tooltipComponent(StashJarItem.StashTooltip.class, StashJarTooltip::new);
     }
 }

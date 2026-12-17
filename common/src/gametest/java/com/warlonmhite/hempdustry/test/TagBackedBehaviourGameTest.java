@@ -4,8 +4,14 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -31,6 +38,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
@@ -170,6 +178,96 @@ public final class TagBackedBehaviourGameTest {
         }
         context.assertTrue(missing.isEmpty(), "these blocks have no loot table and drop nothing: " + missing);
         context.succeed();
+    }
+
+    /**
+     * Every block-state condition in our blocks' loot tables names a property its block has, with a value
+     * the property takes.
+     *
+     * <p>Such a condition on a property the block lacks never holds, and this Minecraft loads the table
+     * anyway, with nothing in any log: the branch is dead weight that reads as a rule. Ender Haze, which
+     * keeps no mildew record, carried the mildew and sulfur branches of the bud chain that way.
+     */
+    public static void everyStateConditionNamesItsBlocksProperties(GameTestHelper context) {
+        var loot = context.getLevel().getServer().reloadableRegistries();
+        var ops = context.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        Map<String, String> findings = new TreeMap<>();
+        int[] seen = {0};
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(Hempdustry.MOD_ID) || block.getLootTable().isEmpty()) {
+                continue;
+            }
+            LootTable table = loot.getLootTable(block.getLootTable().get());
+            if (table == LootTable.EMPTY) {
+                continue;
+            }
+            JsonElement json = LootTable.DIRECT_CODEC.encodeStart(ops, table).getOrThrow();
+            stateConditions(json, condition -> {
+                seen[0]++;
+                List<Block> named = namedBlocks(condition.get("blocks"));
+                if (!condition.has("state")) {
+                    return;
+                }
+                for (var property : condition.getAsJsonObject("state").entrySet()) {
+                    List<Property<?>> known = named.stream()
+                            .<Property<?>>map(each -> each.getStateDefinition().getProperty(property.getKey()))
+                            .filter(java.util.Objects::nonNull).toList();
+                    if (known.isEmpty()) {
+                        findings.merge(id.getPath(), "no " + property.getKey() + " on " + condition.get("blocks"),
+                                (a, b) -> a.contains(b) ? a : a + "; " + b);
+                        continue;
+                    }
+                    List<String> values = new ArrayList<>();
+                    JsonElement value = property.getValue();
+                    if (value.isJsonPrimitive()) {
+                        values.add(value.getAsString());
+                    } else {
+                        for (String bound : List.of("min", "max")) {
+                            if (value.getAsJsonObject().has(bound)) values.add(value.getAsJsonObject().get(bound).getAsString());
+                        }
+                    }
+                    for (String one : values) {
+                        if (known.stream().allMatch(p -> p.getValue(one).isEmpty())) {
+                            findings.merge(id.getPath(), property.getKey() + " cannot be " + one, (a, b) -> a.contains(b) ? a : a + "; " + b);
+                        }
+                    }
+                }
+            });
+        }
+        Sweep.report(context, "every block-state match in our loot tables names a property its block has", findings, Map.of());
+        Sweep.atLeast(context, "block-state matches", seen[0], 400);
+        context.succeed();
+    }
+
+    /** The blocks a {@code match_block} condition names: one id, a list of ids, or a tag. */
+    private static List<Block> namedBlocks(JsonElement blocks) {
+        List<Block> named = new ArrayList<>();
+        List<JsonElement> entries = new ArrayList<>();
+        if (blocks.isJsonArray()) blocks.getAsJsonArray().forEach(entries::add); else entries.add(blocks);
+        for (JsonElement entry : entries) {
+            String name = entry.getAsString();
+            if (name.startsWith("#")) {
+                BuiltInRegistries.BLOCK.getTagOrEmpty(TagKey.create(Registries.BLOCK, Identifier.parse(name.substring(1))))
+                        .forEach(holder -> named.add(holder.value()));
+            } else {
+                named.add(BuiltInRegistries.BLOCK.getValue(Identifier.parse(name)));
+            }
+        }
+        return named;
+    }
+
+    private static void stateConditions(JsonElement json, Consumer<JsonObject> action) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> stateConditions(element, action));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("type") && object.get("type").isJsonPrimitive()
+                    && object.get("type").getAsString().equals("minecraft:match_block")) {
+                action.accept(object);
+            }
+            object.entrySet().forEach(entry -> stateConditions(entry.getValue(), action));
+        }
     }
 
     /**

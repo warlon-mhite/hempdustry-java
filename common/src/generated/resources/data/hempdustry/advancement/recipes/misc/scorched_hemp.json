@@ -1,41 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_beldia_buds": {
-      "conditions": {
-        "items": [
-          {
-            "items": "hempdustry:beldia_buds"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
     "has_hemp_leaf": {
       "conditions": {
         "items": [
           {
             "items": "hempdustry:hemp_leaf"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_indica_buds": {
-      "conditions": {
-        "items": [
-          {
-            "items": "hempdustry:indica_buds"
-          }
-        ]
-      },
-      "trigger": "minecraft:inventory_changed"
-    },
-    "has_sativa_buds": {
-      "conditions": {
-        "items": [
-          {
-            "items": "hempdustry:sativa_buds"
           }
         ]
       },
@@ -62,10 +32,7 @@
     [
       "has_the_recipe",
       "has_hemp_leaf",
-      "has_schwag",
-      "has_indica_buds",
-      "has_sativa_buds",
-      "has_beldia_buds"
+      "has_schwag"
     ]
   ],
   "rewards": {

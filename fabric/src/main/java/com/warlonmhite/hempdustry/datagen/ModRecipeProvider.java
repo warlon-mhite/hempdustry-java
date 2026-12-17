@@ -1,14 +1,20 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
@@ -17,8 +23,13 @@ import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusedShapedRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusedShapelessRecipe;
+import com.warlonmhite.hempdustry.recipe.StampedShapedRecipe;
+import com.warlonmhite.hempdustry.recipe.StampedShapelessRecipe;
+import com.warlonmhite.hempdustry.recipe.StampedSmeltingRecipe;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
+import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
+import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
@@ -33,6 +44,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.CustomCraftingRecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
@@ -266,18 +278,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModBlocks.HEMP_BALE), has(ModBlocks.HEMP_BALE))
                 .save(output, id("hemp_stem_from_bale"));
 
-        shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.HEMP_LEAVES)
-                .pattern("###")
-                .pattern("###")
-                .pattern("###")
-                .define('#', ModItems.HEMP_LEAF)
-                .unlockedBy(getHasName(ModItems.HEMP_LEAF), has(ModItems.HEMP_LEAF))
-                .save(output, id("hemp_leaves"));
-
-        shapeless(RecipeCategory.MISC, ModItems.HEMP_LEAF, 9)
-                .requires(ModBlocks.HEMP_LEAVES)
-                .unlockedBy(getHasName(ModBlocks.HEMP_LEAVES), has(ModBlocks.HEMP_LEAVES))
-                .save(output, id("hemp_leaf_from_leaves"));
+        // Stamped both ways: nine leaves of one chemotype make a block of it, and the block gives
+        // the nine back as they went in (Stamping).
+        offerStampedPack(RecipeCategory.BUILDING_BLOCKS, ModItems.HEMP_LEAF, ModBlocks.HEMP_LEAVES, '#', "hemp_leaves");
+        offerStampedUnpack(ModBlocks.HEMP_LEAVES, ModItems.HEMP_LEAF, "hemp_leaf_from_leaves");
 
         // Hempcrete -> planks, brick, powder block
         shaped(RecipeCategory.MISC, ModBlocks.HEMP_PLANKS)
@@ -572,15 +576,22 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // do, so strain #3 is decarboxylatable the moment it exists.
         //
         // Plant strains only: a hash entry's "buds" are resin, and the oven takes plant matter,
-        // never resin -- hash is a smoking material and nothing else.
+        // never resin -- hash is a smoking material and nothing else. And only the plants the oven
+        // takes: it turns away a chemotype with neither THC nor CBD (Dud Weed), so a recipe for one
+        // would be a page in a viewer that the machine refuses.
         for (ResourceKey<Strain> key : ModStrains.BUILT_IN) {
             Strain strain = strains.getOrThrow(key).value();
-            if (strain.wildFlower().isEmpty()) {
+            if (strain.wildFlower().isEmpty() || !Chemotypes.infusable(strain.traits().chemotype())) {
                 continue;
             }
-            offerDecarboxylating(Ingredient.of(strain.buds()),
-                    new ItemStackTemplate(ModItems.DECARBOXYLATED_HEMP, DecarboxylatorBlockEntity.BUDS_OUTPUT),
-                    BuiltInRegistries.ITEM.getKey(strain.buds()).getPath());
+            // A mid bud's worth is the strain's potency base (4 for every strain the mod ships,
+            // Ruderalis included), read off the strain at the oven so the bowl and the oven share one
+            // number; the count written here is what a viewer or another mod reading the file sees. A
+            // bud's band moves it at the oven, on top.
+            output.accept(id("decarboxylating/" + BuiltInRegistries.ITEM.getKey(strain.buds()).getPath()),
+                    new DecarboxylatingRecipe(Ingredient.of(strain.buds()),
+                            new ItemStackTemplate(ModItems.DECARBOXYLATED_HEMP, strain.traits().potency().base()), true),
+                    null);
         }
         // Fan leaf: bulk trim, worth a quarter of a bud, and strain-agnostic like everything else
         // downstream of the oven.
@@ -609,24 +620,24 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // vanilla keeps those two for food, and the mod's own toasted seeds follow that rule.
         // Vanilla's numbers for the sea pickle and the chorus fruit: 200 ticks, 0.1 experience.
         //
-        // One recipe over every input rather than one per input, which is the charcoal shape. The
-        // unlock is any of them: a recipe's unlock advancement ORs its criteria.
-        List<ItemLike> scorchable = new java.util.ArrayList<>();
-        scorchable.add(ModItems.HEMP_LEAF);
-        scorchable.add(ModItems.SCHWAG);
+        // The leaf and schwag carry their chemotype per stack, so they get one recipe per chemotype,
+        // each taking only its own and writing it into its result: a machine of another mod that
+        // copies a furnace recipe's written result (Mekanism's smelter, Create's fan, an oven mod's)
+        // makes CBD scorched hemp of a CBD leaf. THC-dominant keeps 2.1's id and writes nothing, so
+        // its scorched hemp stacks with 2.1's. The unlock is either of them: a recipe's unlock
+        // advancement ORs its criteria.
+        for (Chemotype chemotype : Chemotype.values()) {
+            offerScorching(List.of(ModItems.HEMP_LEAF, ModItems.SCHWAG), chemotype);
+        }
+        // A bud is its strain's chemotype, so each bud gets a recipe of its own whose result already
+        // carries it: a machine of another mod that copies a smelting recipe's result instead of
+        // assembling it (Mekanism's smelter on 1.21.x does) still makes CBD scorched hemp of a CBD bud.
         for (ResourceKey<Strain> key : ModStrains.BUILT_IN) {
             Strain strain = strains.getOrThrow(key).value();
             if (strain.wildFlower().isPresent()) {
-                scorchable.add(strain.buds());
+                offerScorching(strain.buds(), strain.traits().chemotype());
             }
         }
-        SimpleCookingRecipeBuilder scorching = SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(scorchable.toArray(ItemLike[]::new)),
-                RecipeCategory.MISC, CookingBookCategory.MISC, ModItems.SCORCHED_HEMP, 0.1F, 200);
-        for (ItemLike input : scorchable) {
-            scorching.unlockedBy(getHasName(input), has(input));
-        }
-        scorching.save(output, id("scorched_hemp"));
 
         // NOTHING IN THE HASH FAMILY DECARBOXYLATES, and that is the rule rather than an omission:
         // the oven takes plant matter, the bowl takes resin. Hash is a smoking material and only a
@@ -649,40 +660,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // THERE IS DELIBERATELY NO SHAPELESS UNPACK. Every vanilla storage block has one; this one
         // unpacks by being cut, because the cut is the mechanic. A crafting-grid unpack would make
         // the block, the blade and the durability cost all optional at once.
-        shaped(RecipeCategory.MISC, ModBlocks.HASHISH_BAR)
-                .pattern("HHH")
-                .pattern("HHH")
-                .pattern("HHH")
-                .define('H', ModItems.HASHISH)
-                .unlockedBy(getHasName(ModItems.HASHISH), has(ModItems.HASHISH))
-                .save(output, id("hashish_bar"));
+        offerStampedPack(RecipeCategory.MISC, ModItems.HASHISH, ModBlocks.HASHISH_BAR, 'H', "hashish_bar");
 
         // Nine charas rolled into a ball. UNLIKE THE TWO BARS THIS UNPACKS IN THE GRID TOO, and the
         // asymmetry is the point: a bar is cut with a blade because pressing is what a bar is, and
         // charas is never pressed -- you roll it between your palms and you pull it apart the same
         // way. It is also the one member rare enough that a blade toll on top would sting.
-        shaped(RecipeCategory.MISC, ModBlocks.CHARAS_BALL)
-                .pattern("CCC")
-                .pattern("CCC")
-                .pattern("CCC")
-                .define('C', ModItems.CHARAS)
-                .unlockedBy(getHasName(ModItems.CHARAS), has(ModItems.CHARAS))
-                .save(output, id("charas_ball"));
-
-        shapeless(RecipeCategory.MISC, ModItems.CHARAS, 9)
-                .requires(ModBlocks.CHARAS_BALL)
-                .unlockedBy(getHasName(ModBlocks.CHARAS_BALL), has(ModBlocks.CHARAS_BALL))
-                .save(output, id("charas_from_charas_ball"));
+        offerStampedPack(RecipeCategory.MISC, ModItems.CHARAS, ModBlocks.CHARAS_BALL, 'C', "charas_ball");
+        offerStampedUnpack(ModBlocks.CHARAS_BALL, ModItems.CHARAS, "charas_from_charas_ball");
 
         // The blonde bar packs the same way. Two 3x3 squares of a single material would collide if
         // they were the same material -- they are not, and that is the whole rule (materials.md).
-        shaped(RecipeCategory.MISC, ModBlocks.FILTERED_HASHISH_BAR)
-                .pattern("HHH")
-                .pattern("HHH")
-                .pattern("HHH")
-                .define('H', ModItems.FILTERED_HASHISH)
-                .unlockedBy(getHasName(ModItems.FILTERED_HASHISH), has(ModItems.FILTERED_HASHISH))
-                .save(output, id("filtered_hashish_bar"));
+        offerStampedPack(RecipeCategory.MISC, ModItems.FILTERED_HASHISH, ModBlocks.FILTERED_HASHISH_BAR, 'H', "filtered_hashish_bar");
 
         // The Sifting Box: vanilla's composter with its two holes filled in. The composter is seven
         // wooden slabs in a U; a sift box is that same slatted box with a screen in it, so filling
@@ -768,6 +757,57 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(Items.REDSTONE_LAMP), has(Items.REDSTONE_LAMP))
                 .save(output, id("grow_lamp"));
 
+        // A box fan: a copper housing round an iron motor, wired with redstone. No Nether part, on purpose:
+        // the fan is the first answer to a grow room's still air, and comes before the Grow Lamp's glowstone.
+        shaped(RecipeCategory.REDSTONE, ModBlocks.GROW_FAN)
+                .pattern("CRC")
+                .pattern("CIC")
+                .pattern(" R ")
+                .define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT)
+                .define('R', Items.REDSTONE)
+                .unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
+                .save(output, id("grow_fan"));
+
+        // A copper coil in an iron cabinet, and a sponge for the desiccant: the ocean monument's, of which one
+        // monument gives dozens, so the dry room is a step a player takes after the sea.
+        shaped(RecipeCategory.REDSTONE, ModBlocks.DEHUMIDIFIER)
+                .pattern("ICI")
+                .pattern("CSC")
+                .pattern("IRI")
+                .define('I', Items.IRON_INGOT)
+                .define('C', Items.COPPER_INGOT)
+                .define('S', Items.SPONGE)
+                .define('R', Items.REDSTONE)
+                .unlockedBy(getHasName(Items.SPONGE), has(Items.SPONGE))
+                .save(output, id("dehumidifier"));
+
+        // A hair hygrometer, with a hemp fibre for the hair: it swells in damp air and moves the needle. A copper
+        // case, a glass face, and redstone for the comparator.
+        shaped(RecipeCategory.REDSTONE, ModBlocks.HYGROMETER)
+                .pattern(" G ")
+                .pattern("CFC")
+                .pattern(" R ")
+                .define('G', Items.GLASS_PANE)
+                .define('C', Items.COPPER_INGOT)
+                .define('F', ModItems.HEMP_FIBER)
+                .define('R', Items.REDSTONE)
+                .unlockedBy(getHasName(ModItems.HEMP_FIBER), has(ModItems.HEMP_FIBER))
+                .save(output, id("hygrometer"));
+
+        // A germicidal tube is fused quartz (glass stops UV-C), in the Grow Lamp's copper housing and grid, with a
+        // redstone dust for its ballast. Nether quartz gates it behind the Nether as the Grow Lamp's glowstone gates
+        // that one; no glowstone, because the lamp gives no light.
+        shaped(RecipeCategory.REDSTONE, ModBlocks.UVC_LAMP)
+                .pattern("CQC")
+                .pattern("QRQ")
+                .pattern("CQC")
+                .define('C', Items.COPPER_INGOT)
+                .define('Q', Items.QUARTZ)
+                .define('R', Items.REDSTONE)
+                .unlockedBy(getHasName(Items.QUARTZ), has(Items.QUARTZ))
+                .save(output, id("uvc_lamp"));
+
         // A Grow Pot plumbed into a copper reservoir with a pump in it. Copper is the mod's
         // electrical metal (the lamp's housing, and vanilla's own copper bulb); the redstone is the
         // pump, which is also what the block needs a signal for once it is placed.
@@ -833,10 +873,30 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 "hemp_fiber");
 
         // ---------------------------------------------------------------------
+        // The Sifting Box's screens
+        // ---------------------------------------------------------------------
+        // One recipe per tag, at the rates the box has always run: buds fill a batch in seven, Beldia's
+        // resinous buds in four, fan leaf in about 47, and kief re-sifts at about three to one. Buds read
+        // their resin step at one level a bud, times the step's sieve factor in the genetics; leaves and
+        // kief carry none. What a batch becomes is the box's, not the recipe's: see SiftingRecipe.
+        offerSifting(ofTag(ModTags.Items.SIFTABLE_FLOWER), SiftingBoxBlock.Content.PLANT,
+                SiftingBoxBlock.FLOWER_CHANCE, Optional.of(SiftingBoxBlock.FLOWER_CHANCE), "flower");
+        offerSifting(ofTag(ModTags.Items.SIFTABLE_RESINOUS), SiftingBoxBlock.Content.PLANT,
+                SiftingBoxBlock.RESINOUS_CHANCE, Optional.of(SiftingBoxBlock.FLOWER_CHANCE), "resinous");
+        offerSifting(ofTag(ModTags.Items.SIFTABLE_TRIM), SiftingBoxBlock.Content.PLANT,
+                SiftingBoxBlock.TRIM_CHANCE, Optional.empty(), "trim");
+        offerSifting(ofTag(ModTags.Items.SIFTABLE_KIEF), SiftingBoxBlock.Content.KIEF,
+                SiftingBoxBlock.KIEF_CHANCE, Optional.empty(), "kief");
+
+        // ---------------------------------------------------------------------
         // Moon rocks
         // ---------------------------------------------------------------------
         // A bud, dipped in rosin, rolled in resin. Three tiers of the mod's own chain in one item,
         // and it needs no invention at all -- it is what a moon rock is.
+        //
+        // ONE ROSIN COATS THREE. Three buds, one rosin and three pinches of coat make three moon
+        // rocks: a little oil goes over several nugs. Each rock carries what one always has (the
+        // plant at MOON_ROCK_DOSE, the coat at 1); only the rosin is shared. Seven items fit the grid.
         //
         // THE COAT IS A CHOICE, AND IT IS THE ONLY ONE. Whatever you roll it in rides along in the
         // load as a second entry, so the coat decides the moon rock's signature while the plant
@@ -850,8 +910,8 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // counterweight: a loose coat saves exactly one press cycle and no material at all, which is
         // why none of them carries a penalty. There is nothing to penalise.
         //
-        // Shapeless, because you are coating a nug rather than laying anything out, and because a
-        // ShapelessRecipe built by hand can carry components on its result where the builder cannot.
+        // Shapeless, because you are coating a nug rather than laying anything out, as vanilla's
+        // waxing with honeycomb is shapeless; the stamped recipe carries the result's components.
         // Every multiset differs by the bud or by the coat, so none of them can collide.
         //
         // Unlocked by the rosin: by the time a player has any, they have had the buds and the resin
@@ -1004,6 +1064,28 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // Pack an empty device with a strain's buds in the crafting grid. Special recipe so the
         // device's durability + enchantments carry over onto the packed result (see PackingRecipe).
         SpecialRecipeBuilder.special(PackingRecipe::new).save(output, id("packing"));
+
+        // The Stash Jar: a glass bottle's shape with a hemp planks slab for a lid. The slab is named by
+        // id, so no other mod's jar (glass under its own slab) can share the grid. Its cost sits beside
+        // a vanilla bundle's: three glass and a slab.
+        shaped(RecipeCategory.DECORATIONS, ModBlocks.STASH_JAR)
+                .pattern(" S ")
+                .pattern("G G")
+                .pattern(" G ")
+                .define('S', ModBlocks.HEMP_PLANKS_SLAB)
+                .define('G', TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "glass_blocks/colorless")))
+                .unlockedBy(getHasName(ModBlocks.HEMP_PLANKS_SLAB), has(ModBlocks.HEMP_PLANKS_SLAB))
+                .save(output, id("stash_jar"));
+        // One size up with its stash kept: a ring of eight gold ingots, then of diamonds around the
+        // Gilded jar. Special, because the result carries the jar's contents (StashJarUpgradeRecipe).
+        SpecialRecipeBuilder.special(StashJarUpgradeRecipe::new).save(output, id("stash_jar_upgrade"));
+        // Then netherite, the way diamond gear goes: vanilla's own smithing recipe, which hands the Diamond
+        // jar's components (its stash, a name) to the result, so the recipe book shows it like any other.
+        SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                        Ingredient.of(ModBlocks.DIAMOND_STASH_JAR), tag(ItemTags.NETHERITE_TOOL_MATERIALS),
+                        RecipeCategory.DECORATIONS, ModBlocks.NETHERITE_STASH_JAR.asItem())
+                .unlocks("has_netherite_ingot", has(ItemTags.NETHERITE_TOOL_MATERIALS))
+                .save(output, id("netherite_stash_jar_smithing"));
 
         // ---------------------------------------------------------------------
         // Hemp fiber armor set
@@ -1212,6 +1294,57 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     }
 
     /**
+     * The furnace recipe of the leaf and schwag of one chemotype: {@code scorched_hemp} for THC-dominant
+     * (2.1's id, which advancements and recipe books may name), {@code scorched_hemp_<chemotype>} for the
+     * others. Its ingredient takes only that chemotype, and its result is written with it.
+     */
+    private void offerScorching(List<ItemLike> inputs, Chemotype chemotype) {
+        ResourceKey<Recipe<?>> recipeId = id(chemotype == Chemotype.THC_DOMINANT
+                ? "scorched_hemp" : "scorched_hemp_" + chemotype.getSerializedName());
+        StampedSmeltingRecipe recipe = new StampedSmeltingRecipe(new Recipe.CommonInfo(true),
+                new AbstractCookingRecipe.CookingBookInfo(CookingBookCategory.MISC, ""),
+                Ingredient.of(inputs.toArray(ItemLike[]::new)),
+                new ItemStackTemplate(ModItems.SCORCHED_HEMP, stamped(chemotype)), 0.1F, 200, Optional.of(chemotype));
+        Advancement.Builder unlock = output.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(recipeId)));
+        for (ItemLike input : inputs) {
+            unlock.addCriterion(getHasName(input), has(input));
+        }
+        output.accept(recipeId, recipe, unlock
+                .rewards(AdvancementRewards.Builder.recipe(recipeId))
+                .requirements(AdvancementRequirements.Strategy.OR)
+                .build(recipeId.identifier().withPrefix("recipes/misc/")));
+    }
+
+    /** A result's components for {@code chemotype}: none for THC-dominant, the absent default. */
+    private static DataComponentPatch stamped(Chemotype chemotype) {
+        DataComponentPatch.Builder stamp = DataComponentPatch.builder();
+        if (chemotype != Chemotype.THC_DOMINANT) {
+            stamp.set(ModComponents.CHEMOTYPE, chemotype);
+        }
+        return stamp.build();
+    }
+
+    /**
+     * One bud's furnace recipe, {@code scorched_hemp_from_<bud>}: one scorched hemp carrying the bud's
+     * strain's chemotype in its result, so the recipe's own result is right even read without its
+     * assemble. Still stamped: a datapack moving a strain's chemotype moves what the furnace makes.
+     * Built by hand, as the moon rocks are: the cooking builder's result carries no components.
+     */
+    private void offerScorching(Item bud, Chemotype chemotype) {
+        ResourceKey<Recipe<?>> recipeId = id("scorched_hemp_from_" + BuiltInRegistries.ITEM.getKey(bud).getPath());
+        StampedSmeltingRecipe recipe = new StampedSmeltingRecipe(new Recipe.CommonInfo(true),
+                new AbstractCookingRecipe.CookingBookInfo(CookingBookCategory.MISC, ""), Ingredient.of(bud),
+                new ItemStackTemplate(ModItems.SCORCHED_HEMP, stamped(chemotype)), 0.1F, 200);
+        output.accept(recipeId, recipe, output.advancement()
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(recipeId)))
+                .addCriterion(getHasName(bud), has(bud))
+                .rewards(AdvancementRewards.Builder.recipe(recipeId))
+                .requirements(AdvancementRequirements.Strategy.OR)
+                .build(recipeId.identifier().withPrefix("recipes/misc/")));
+    }
+
+    /**
      * One tray-load in the Decarboxylator. Named {@code decarboxylating/<input>} so the folder reads
      * as the machine's whole recipe list, and so a datapack overriding one of ours knows where to
      * put the file.
@@ -1221,6 +1354,15 @@ public class ModRecipeProvider extends FabricRecipeProvider {
      */
     private void offerDecarboxylating(Ingredient input, ItemStackTemplate result, String name) {
         output.accept(id("decarboxylating/" + name), new DecarboxylatingRecipe(input, result), null);
+    }
+
+    /**
+     * One input of the Sifting Box. Named {@code sifting/<what it takes>}, so a datapack moving one rate
+     * overrides that file alone. See {@link SiftingRecipe}.
+     */
+    private void offerSifting(Ingredient input, SiftingBoxBlock.Content screen, float levels,
+                              Optional<Float> resinLevels, String name) {
+        output.accept(id("sifting/" + name), new SiftingRecipe(input, screen, levels, resinLevels), null);
     }
 
     /**
@@ -1235,9 +1377,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     }
 
     /**
-     * One strain's moon rock in one coat: its bud, one rosin and one pinch of {@code coat},
-     * shapeless, producing the coated nug with its {@code smoke_contents} already built — the plant
-     * at {@code ModItems.MOON_ROCK_DOSE} with the coat riding along at 1.
+     * One strain's moon rocks in one coat: {@link ModItems#MOON_ROCK_BATCH} of its buds, one rosin and
+     * as many pinches of {@code coat}, shapeless, producing as many coated nugs, each with its
+     * {@code smoke_contents} already built — the plant at {@code ModItems.MOON_ROCK_DOSE} with the coat
+     * riding along at 1. The rosin is the only thing shared.
      *
      * <p>{@code coatIngredient} is separate from {@code coat} because the two are different
      * questions: what may be <em>put in</em> the grid, and which strain entry the result <em>carries</em>.
@@ -1250,13 +1393,20 @@ public class ModRecipeProvider extends FabricRecipeProvider {
      */
     private void offerMoonRock(Holder.Reference<Strain> strain, Holder.Reference<Strain> coat,
                                String coatName, Ingredient coatIngredient) {
-        ItemStackTemplate result = withContents(ModItems.MOON_ROCK, ModItems.moonRockContents(strain, coat));
+        ItemStackTemplate result = withContents(ModItems.MOON_ROCK, ModItems.MOON_ROCK_BATCH,
+                ModItems.moonRockContents(strain, coat));
         ResourceKey<Recipe<?>> recipeId = id("moon_rock_" + ModStrains.id(strain.key())
                 + "_" + coatName);
-        ShapelessRecipe recipe = new ShapelessRecipe(new Recipe.CommonInfo(true), book("moon_rock"), result,
-                List.of(Ingredient.of(strain.value().buds()),
-                        Ingredient.of(ModItems.ROSIN),
-                        coatIngredient));
+        List<Ingredient> ingredients = new ArrayList<>();
+        for (int i = 0; i < ModItems.MOON_ROCK_BATCH; i++) {
+            ingredients.add(Ingredient.of(strain.value().buds()));
+        }
+        ingredients.add(Ingredient.of(ModItems.ROSIN));
+        for (int i = 0; i < ModItems.MOON_ROCK_BATCH; i++) {
+            ingredients.add(coatIngredient);
+        }
+        ShapelessRecipe recipe = new StampedShapelessRecipe(new Recipe.CommonInfo(true), book("moon_rock"), result,
+                List.copyOf(ingredients));
         output.accept(recipeId, recipe, output.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(recipeId)))
                 .addCriterion(getHasName(ModItems.ROSIN), has(ModItems.ROSIN))
@@ -1281,6 +1431,27 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(target), has(target))
                 .group("dyed_armor")
                 .save(output, id(getItemName(target) + "_dyed"));
+    }
+
+    /**
+     * Nine pieces of stamped matter packed into their block, the block keeping their chemotype:
+     * a {@link StampedShapedRecipe}, so nine of two kinds make nothing.
+     */
+    private void offerStampedPack(RecipeCategory category, ItemLike piece, ItemLike block, char symbol, String name) {
+        String row = String.valueOf(symbol).repeat(3);
+        CustomCraftingRecipeBuilder.customCrafting(category, (commonInfo, bookInfo) -> new StampedShapedRecipe(
+                        commonInfo, bookInfo, ShapedRecipePattern.of(Map.of(symbol, Ingredient.of(piece)), row, row, row),
+                        new ItemStackTemplate(block.asItem())))
+                .unlockedBy(getHasName(piece), has(piece))
+                .save(output, id(name));
+    }
+
+    /** A block of stamped matter unpacked into its nine pieces, each carrying the block's chemotype. */
+    private void offerStampedUnpack(ItemLike block, ItemLike piece, String name) {
+        CustomCraftingRecipeBuilder.customCrafting(RecipeCategory.MISC, (commonInfo, bookInfo) -> new StampedShapelessRecipe(
+                        commonInfo, bookInfo, new ItemStackTemplate(piece.asItem(), 9), List.of(Ingredient.of(block))))
+                .unlockedBy(getHasName(block), has(block))
+                .save(output, id(name));
     }
 
     /** A hand-built crafting recipe's book entry: the misc tab, in {@code group}. */
@@ -1312,7 +1483,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 buds, paper);
 
         ResourceKey<Recipe<?>> recipeId = id("spliff_" + ModStrains.id(strain.key()) + "_" + dose);
-        ShapedRecipe recipe = new ShapedRecipe(new Recipe.CommonInfo(true), book("spliff"), raw, result);
+        ShapedRecipe recipe = new StampedShapedRecipe(new Recipe.CommonInfo(true), book("spliff"), raw, result);
         output.accept(recipeId, recipe, output.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(recipeId)))
                 .addCriterion(getHasName(budItem), has(budItem))
@@ -1352,7 +1523,7 @@ public class ModRecipeProvider extends FabricRecipeProvider {
 
         ResourceKey<Recipe<?>> recipeId = id("spliff_" + ModStrains.id(strain.key())
                 + "_with_" + ModStrains.id(hash.key()) + "_" + (buds + 1));
-        ShapedRecipe recipe = new ShapedRecipe(new Recipe.CommonInfo(true), book("spliff"), raw, result);
+        ShapedRecipe recipe = new StampedShapedRecipe(new Recipe.CommonInfo(true), book("spliff"), raw, result);
         output.accept(recipeId, recipe, output.advancement()
                 .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(output.lookup(Registries.RECIPE).getOrThrow(recipeId)))
                 .addCriterion(getHasName(hashItem), has(hashItem))
@@ -1380,7 +1551,12 @@ public class ModRecipeProvider extends FabricRecipeProvider {
      * from its components: a data generator runs before any {@code ItemStack} can be made.
      */
     private static ItemStackTemplate withContents(Item item, SmokeContents contents) {
-        return new ItemStackTemplate(item, DataComponentPatch.builder()
+        return withContents(item, 1, contents);
+    }
+
+    /** {@code count} of {@code item}, each carrying {@code contents}. */
+    private static ItemStackTemplate withContents(Item item, int count, SmokeContents contents) {
+        return new ItemStackTemplate(item.builtInRegistryHolder(), count, DataComponentPatch.builder()
                 .set(ModComponents.SMOKE_CONTENTS, contents)
                 .build());
     }
