@@ -58,6 +58,7 @@ public final class HempdustryGameTests {
             CharasGameTest.class,
             ChemotypeGameTest.class,
             CherryWineGameTest.class,
+            ChristmasGameTest.class,
             CommandGameTest.class,
             ConcentrateGameTest.class,
             ConfigGameTest.class,

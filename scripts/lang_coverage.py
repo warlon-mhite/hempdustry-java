@@ -37,9 +37,11 @@ SOURCES = [LAYOUT.resources, LAYOUT.generated]
 LANG = LAYOUT.resources / "assets/hempdustry/lang/en_us.json"
 
 # Client item definitions with no item behind them: the press renderer draws its platen and screw
-# through them, the Stash Jar's lid renderer its three lids, and nothing ever shows their name.
+# through them, the Stash Jar's lid renderer its three lids and its Christmas ribbon, and nothing
+# ever shows their name.
 UNNAMED = {"hemp_press_platen", "hemp_press_screw",
-           "stash_jar_lid", "diamond_stash_jar_lid", "netherite_stash_jar_lid"}
+           "stash_jar_lid", "diamond_stash_jar_lid", "netherite_stash_jar_lid",
+           "stash_jar_ribbon", "stash_jar_ribbon_lid"}
 
 
 def ids(folder):

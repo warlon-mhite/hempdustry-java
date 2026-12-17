@@ -1,11 +1,14 @@
 package com.warlonmhite.hempdustry.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.stash.StashNose;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.platform.client.ClientServices;
+import com.warlonmhite.hempdustry.util.Christmas;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -34,13 +37,20 @@ import org.joml.Quaternionf;
  * are drawn as vanilla draws a lone block model outside the world's mesh ({@code renderSingleBlock}): the baked
  * model through the block model renderer, on the entity sheet for blocks, so the lid takes the same light as
  * anything else drawn in the world.
+ *
+ * <p>At Christmas by the player's own clock ({@link Christmas}), as vanilla's {@code ChestRenderer} wraps its chests,
+ * every jar wears a ribbon: bands down its sides ({@code block/stash_jar_ribbon}) and over its lid with a bow on top
+ * ({@code block/stash_jar_ribbon_lid}), which lifts with the lid. Only drawn: the jar's block and data are the same
+ * all year.
  */
 public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEntity> {
     private static final ResourceLocation PLAIN = lid("stash_jar_lid");
     private static final ResourceLocation DIAMOND = lid("diamond_stash_jar_lid");
     private static final ResourceLocation NETHERITE = lid("netherite_stash_jar_lid");
+    private static final ResourceLocation RIBBON = lid("stash_jar_ribbon");
+    private static final ResourceLocation RIBBON_LID = lid("stash_jar_ribbon_lid");
     /** The models this draws, for the model loader to bake. */
-    public static final List<ResourceLocation> LIDS = List.of(PLAIN, DIAMOND, NETHERITE);
+    public static final List<ResourceLocation> LIDS = List.of(PLAIN, DIAMOND, NETHERITE, RIBBON, RIBBON_LID);
     /** The lid's centre, in the block: what it turns about. */
     private static final float PIVOT_Y = 11.75F / 16.0F;
 
@@ -75,6 +85,14 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
         float rock = motion.rattles && t >= 0 && t < motion.length()
                 ? Mth.sin(t * 2.8F) * 7.0F * Mth.DEG_TO_RAD * Math.min(1.0F, up * 2.0F) : 0.0F;
 
+        ModelBlockRenderer blocks = Minecraft.getInstance().getBlockRenderer().getModelRenderer();
+        VertexConsumer cutout = buffers.getBuffer(Sheets.cutoutBlockSheet());
+        BakedModel ribbon = Christmas.today() ? ClientServices.CLIENT.extraModel(RIBBON) : null;
+        BakedModel ribbonLid = ribbon != null ? ClientServices.CLIENT.extraModel(RIBBON_LID) : null;
+        if (ribbon != null) {
+            blocks.renderModel(matrices.last(), cutout, null, ribbon, 1.0F, 1.0F, 1.0F, light, overlay);
+        }
+
         matrices.pushPose();
         matrices.translate(0.0F, lift, 0.0F);
         if (tip != 0.0F || rock != 0.0F) {
@@ -84,8 +102,10 @@ public class StashJarLidRenderer implements BlockEntityRenderer<StashJarBlockEnt
             Quaternionf turn = new Quaternionf().rotateAxis(tip, -nz, 0.0F, nx).rotateAxis(rock, nx, 0.0F, nz);
             matrices.rotateAround(turn, 0.5F, PIVOT_Y, 0.5F);
         }
-        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(matrices.last(),
-                buffers.getBuffer(Sheets.cutoutBlockSheet()), null, model, 1.0F, 1.0F, 1.0F, light, overlay);
+        blocks.renderModel(matrices.last(), cutout, null, model, 1.0F, 1.0F, 1.0F, light, overlay);
+        if (ribbonLid != null) {
+            blocks.renderModel(matrices.last(), cutout, null, ribbonLid, 1.0F, 1.0F, 1.0F, light, overlay);
+        }
         matrices.popPose();
     }
 

@@ -174,10 +174,11 @@ public class StashJarBlock extends BaseEntityBlock implements SimpleWaterloggedB
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        // The jar's nose is the whole jar's, read before anything leaves it.
+        // The jar's nose is the whole jar's, read before anything leaves it, and so is its Christmas pinene.
         StashNose nose = StashNose.of(jar.contents());
+        boolean festive = TerpenePuff.festive((ServerLevel) level, jar.contents());
         ItemStack out = jar.removeLast();
-        TerpenePuff.release((ServerLevel) level, pos, nose, out);
+        TerpenePuff.release((ServerLevel) level, pos, nose, festive, out);
         // The smell is out for two minutes, and creepers come for it.
         StashSmell.openPlacedJar((ServerLevel) level, pos, jar, player);
         // The one who opened it leans in to the smell, for everyone who sees them.

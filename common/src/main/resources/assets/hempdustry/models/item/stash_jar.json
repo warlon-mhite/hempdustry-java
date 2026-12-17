@@ -18,6 +18,33 @@
         "hempdustry:stash_fill": 3
       },
       "model": "hempdustry:item/stash_jar_full"
+    },
+    {
+      "predicate": {
+        "hempdustry:christmas": 1
+      },
+      "model": "hempdustry:item/stash_jar_empty_gift"
+    },
+    {
+      "predicate": {
+        "hempdustry:stash_fill": 1,
+        "hempdustry:christmas": 1
+      },
+      "model": "hempdustry:item/stash_jar_low_gift"
+    },
+    {
+      "predicate": {
+        "hempdustry:stash_fill": 2,
+        "hempdustry:christmas": 1
+      },
+      "model": "hempdustry:item/stash_jar_mid_gift"
+    },
+    {
+      "predicate": {
+        "hempdustry:stash_fill": 3,
+        "hempdustry:christmas": 1
+      },
+      "model": "hempdustry:item/stash_jar_full_gift"
     }
   ]
 }
