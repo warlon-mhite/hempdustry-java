@@ -25,6 +25,10 @@ beta be told when the release lands.
   Pale Garden backport on 1.21.1, White Widow grows wild in its Pale Garden.
 - **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
   gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
+- **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, for Fowl Play's
+  eleven birds, for WilderNature's turkeys and cassowaries, Spawn's dodos and Environmental's ducks, and tames and
+  breeds Alex's Mobs' crows. A nest from Bird Nests sometimes holds a hemp seed (1 in 10,
+  `loot.chestSeeds`).
 
 ### Fixed
 

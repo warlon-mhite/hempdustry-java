@@ -263,6 +263,34 @@ public class ModTags {
         public static final TagKey<Item> COOKIE_JAR_COOKIES = item("bibliocraft", "cookie_jar_cookies");
         /** What no drawer of Functional Storage takes; its compacting drawers convert by item alone. */
         public static final TagKey<Item> DRAWER_STORAGE_DENYLIST = item("functionalstorage", "drawer_storage_denylist");
+        /**
+         * What the seed-eating birds of other mods eat, are tempted, tamed or bred with: hemp seed is a bird food of
+         * old. Mods reading {@code #c:seeds} (Alex's Mobs' crows, blue jays and jerboas, Critters and Companions,
+         * Untitled Duck Mod), vanilla's plantable seeds (Hybrid Birds) or chicken food (Jagm's Kiwis) take ours
+         * already; these list seeds by name: Naturalist's, Fowl Play's, Alex's Mobs' crows, WilderNature's turkey and
+         * cassowary, Spawn's dodo and Environmental's duck.
+         */
+        public static final List<TagKey<Item>> BIRD_FOODS = List.of(
+                item("naturalist", "bird_food_items"),
+                item("naturalist", "ostrich_food_items"),
+                item("naturalist", "turkey_food_items"),
+                item("fowlplay", "blue_jay_food"),
+                item("fowlplay", "cardinal_food"),
+                item("fowlplay", "chickadee_food"),
+                item("fowlplay", "crow_food"),
+                item("fowlplay", "duck_food"),
+                item("fowlplay", "goose_food"),
+                item("fowlplay", "gull_food"),
+                item("fowlplay", "pigeon_food"),
+                item("fowlplay", "raven_food"),
+                item("fowlplay", "robin_food"),
+                item("fowlplay", "sparrow_food"),
+                item("alexsmobs", "crow_tameables"),
+                item("alexsmobs", "crow_breedables"),
+                item("wildernature", "turkey_food"),
+                item("wildernature", "cassowary_food"),
+                item("spawn", "dodo_eats"),
+                item("environmental", "duck_food"));
 
         private static TagKey<Item> item(String namespace, String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(namespace, path));

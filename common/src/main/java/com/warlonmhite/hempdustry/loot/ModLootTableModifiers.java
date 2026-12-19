@@ -17,6 +17,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -275,6 +276,17 @@ public class ModLootTableModifiers {
      * Water Breathing: the chain runs ruin chest, treasure map, treasure, buds. A roll of its own.
      */
     private static final float BURIED_TREASURE_BUD_CHANCE = 0.25f;
+
+    /**
+     * Chance a bird's nest from Bird Nests holds a hemp seed, a roll of its own beside the one thing the nest gives:
+     * hemp seed is a bird food of old, and the nest already keeps wheat seeds at one in eight. One seed of a strain
+     * found everywhere, the grass's.
+     */
+    private static final float BIRD_NEST_SEED_CHANCE = 0.10f;
+
+    /** Bird Nests' table: a nest found in leaves and opened. Loaded only with that mod. */
+    private static final ResourceKey<LootTable> BIRD_NEST = ResourceKey.create(Registries.LOOT_TABLE,
+            ResourceLocation.fromNamespaceAndPath("birdnest", "gameplay/birds_nest_loot"));
 
     /** The two chest tables of the ocean ruins, warm and cold alike. */
     private static final Set<ResourceKey<LootTable>> OCEAN_RUIN_SOURCES = Set.of(
@@ -556,6 +568,15 @@ public class ModLootTableModifiers {
                         .ifPresent(seeds -> table.addToEveryPool(LootItem.lootTableItem(seeds)
                                 .setWeight(WARM_RUIN_ARCHAEOLOGY_SEED_WEIGHT)));
             }
+        } else if (key.equals(BIRD_NEST) && loot.chestSeeds()) {
+            LootPool.Builder pool = LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(BIRD_NEST_SEED_CHANCE)));
+            for (Holder.Reference<Strain> strain : Strain.all(registries)) {
+                strain.value().seedItem().filter(from(ModCrops.Home.SHARED))
+                        .ifPresent(seeds -> pool.add(LootItem.lootTableItem(seeds)));
+            }
+            table.addPool("nest_seeds", pool);
         } else if (key.equals(BuiltInLootTables.BURIED_TREASURE) && loot.chestBuds()) {
             // Buds, never seeds: the ruins keep the seed, the treasure the smoke.
             LootPool.Builder pool = LootPool.lootPool()

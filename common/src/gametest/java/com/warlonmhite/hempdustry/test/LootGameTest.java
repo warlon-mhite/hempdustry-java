@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.core.registries.Registries;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
@@ -258,6 +259,9 @@ public final class LootGameTest {
                         "a shipwreck's Industrial Hemp seeds"),
                 new Probe("chestSeeds", BuiltInLootTables.BASTION_HOGLIN_STABLE, s -> s.is(ModItems.CRIMSON_SEEDS),
                         "a hoglin stable's Crimson Weed seeds"),
+                new Probe("chestSeeds", ResourceKey.create(Registries.LOOT_TABLE,
+                        ResourceLocation.fromNamespaceAndPath("birdnest", "gameplay/birds_nest_loot")),
+                        s -> s.is(ModItems.INDICA_SEEDS) || s.is(ModItems.SATIVA_SEEDS), "a Bird Nests nest's hemp seed"),
                 new Probe("chestBuds", BuiltInLootTables.BASTION_TREASURE, buds, "a bastion treasure's buds"),
                 new Probe("chestBuds", BuiltInLootTables.SHIPWRECK_SUPPLY, s -> s.is(ModItems.SCHWAG), "a shipwreck's schwag"),
                 new Probe("archaeologySeeds", BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON,
