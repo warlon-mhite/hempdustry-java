@@ -19,6 +19,10 @@ beta be told when the release lands.
   Engineering's Squeezer. A plant in a Botany Pot or a Garden Cloche is drawn whole, block by block as it stands in
   a field, where it used to be drawn as its lowest block alone: a bare stalk of Lemon Haze or Industrial Hemp,
   the foot of Purple Kush.
+- **Wild hemp in modded worlds.** With BetterEnd, Ender Haze also grows wild in the Chorus Forest (on chorus
+  nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
+  moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods; with a
+  Pale Garden backport on 1.21.1, White Widow grows wild in its Pale Garden.
 
 ### Fixed
 
