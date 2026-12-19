@@ -469,8 +469,15 @@ public final class Smoking {
      * smoke's grey, a quarter into the vapour's white. The tint multiplies vanilla's own sprites, so
      * it is a mix toward the colour from white. A load whose primary strain has no terpene and no smoke
      * colour of its own (hash, scorched hemp) exhales the plain particle.
+     *
+     * <p>The vaporizer names vanilla's {@code CLOUD}, and never puffs it: vanilla's cloud sinks to the
+     * feet of any player within two blocks, so breathed out at the mouth it fell to the floor. Its
+     * exhale is the mod's own vapour, plain or tinted.
      */
     public static ParticleOptions tinted(Level world, ParticleOptions base, SmokeContents contents) {
+        if (base == ParticleTypes.CLOUD) {
+            base = ModParticles.VAPOUR;
+        }
         Holder<Strain> primary = contents.primaryStrain();
         if (primary == null) {
             return base;
@@ -483,7 +490,7 @@ public final class Smoking {
             return ColorParticleOption.create(ModParticles.TERPENE_SMOKE,
                     FastColor.ARGB32.opaque(Terpenes.mix(0xFFFFFF, tint.get(), Terpenes.SMOKE_SHARE)));
         }
-        if (base == ParticleTypes.CLOUD) {
+        if (base == ModParticles.VAPOUR) {
             return ColorParticleOption.create(ModParticles.TERPENE_VAPOUR,
                     FastColor.ARGB32.opaque(Terpenes.mix(0xFFFFFF, tint.get(), Terpenes.VAPOUR_SHARE)));
         }
@@ -492,7 +499,7 @@ public final class Smoking {
 
     /**
      * A small puff at the player's mouth, drifting the way they're facing. What it puffs is the
-     * device's own: smoke for anything that burns, {@code CLOUD} for the vaporizer, which does not.
+     * device's own: smoke for anything that burns, vapour for the vaporizer, which does not.
      *
      * <p>{@code ServerLevel.sendParticles} sends a packet to every player in range rather than to
      * the smoker alone, which is what makes this visible to everyone else on a server.
