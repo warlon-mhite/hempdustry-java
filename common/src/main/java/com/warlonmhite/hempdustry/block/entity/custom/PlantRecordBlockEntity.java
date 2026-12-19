@@ -174,19 +174,33 @@ public class PlantRecordBlockEntity extends BlockEntity {
      * running in: the server hangs. So the mark waits until the chunk is live: at once when it already
      * is (a seed planted, a block placed), else on a later server task, which looks again.
      *
+     * <p>It looks again a few times only. The server serves its own tasks before the chunk system's
+     * ({@code MinecraftServer#pollTask}), so a mark that asked again for as long as its chunk was not live
+     * would starve every chunk load, unload and light update for good the day a record joins a server
+     * level away from any live chunk: one placed into a chunk being built by hand, or moved by another
+     * mod. The server then stops lighting and never finishes stopping. A chunk being promoted is live by
+     * the next task, so a few looks are plenty.
+     *
      * <p>A chunk read from disk is marked to be saved anyway on this version, since lighting it marks it
      * ({@code ChunkAccess#setLightCorrect}); the record does not lean on that.
      */
     private void markRolled() {
+        markRolled(MARK_LOOKS);
+    }
+
+    /** How many times the deferred mark looks for its chunk before it lets go ({@link #markRolled()}). */
+    private static final int MARK_LOOKS = 8;
+
+    private void markRolled(int looksLeft) {
         if (isRemoved() || !(level instanceof ServerLevel server)) {
             return;
         }
         ChunkPos chunk = new ChunkPos(worldPosition);
         if (server.getChunkSource().getChunkNow(chunk.x, chunk.z) != null) {
             setChanged();
-        } else {
+        } else if (looksLeft > 0) {
             MinecraftServer owner = server.getServer();
-            owner.tell(new TickTask(owner.getTickCount(), this::markRolled));
+            owner.tell(new TickTask(owner.getTickCount(), () -> markRolled(looksLeft - 1)));
         }
     }
 

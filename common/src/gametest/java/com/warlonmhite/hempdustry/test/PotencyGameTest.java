@@ -497,4 +497,34 @@ public final class PotencyGameTest {
         }
         return out;
     }
+
+    /**
+     * A record that joins the server's level away from any live chunk (built into a chunk by hand, or moved by
+     * another mod) looks for its chunk a few times, then lets go. Looking for as long as the chunk was not live
+     * starved the chunk system for good, since the server serves its own tasks first: no chunk left memory, no
+     * light moved, and the server never finished stopping. So a chunk loaded after it must still leave memory.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 600)
+    public static void aRecordAwayFromAnyLiveChunkLetsTheChunksGo(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        ChunkMapAccess chunks = (ChunkMapAccess) world.getChunkSource().chunkMap;
+        ChunkPos nowhere = new ChunkPos(-4400, -4400);
+        ChunkPos next = new ChunkPos(-4200, -4200);
+        context.assertTrue(world.getChunkSource().getChunkNow(nowhere.x, nowhere.z) == null
+                && world.getChunkSource().getChunkNow(next.x, next.z) == null, "a far chunk of this test is loaded");
+        CropBlock ruderalis = (CropBlock) ModBlocks.RUDERALIS_CROP;
+        PlantRecordBlockEntity record = new PlantRecordBlockEntity(
+                nowhere.getMiddleBlockPosition(world.getMinBuildHeight() + 8), ruderalis.getStateForAge(ruderalis.getMaxAge()));
+        record.setLevel(world);
+        context.assertTrue(record.rolledBand().isPresent(), "a record joining a level rolled no band");
+        // Loaded under a ticket that lapses next tick: the chunk system has to unload it again.
+        world.getChunk(next.x, next.z);
+        context.startSequence()
+                .thenWaitUntil(() -> context.assertTrue(
+                        world.getChunkSource().getChunkNow(next.x, next.z) == null
+                                && !chunks.hempdustryTest$updating().containsKey(next.toLong())
+                                && !chunks.hempdustryTest$pendingUnloads().containsKey(next.toLong()),
+                        "no chunk leaves memory any more once a record has looked for a chunk that is not live"))
+                .thenSucceed();
+    }
 }
