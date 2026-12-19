@@ -109,6 +109,10 @@ dependencies {
 	// Backpack's own back slot.
 	compileOnly "maven.modrinth:curios:${curios_version}"
 	compileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}"
+	// The Garden Cloche's render API, for neoforge/compat/ClocheStanding (compile-only), and the codec library it
+	// is written in, which Immersive Engineering carries inside its jar.
+	compileOnly("blusunrize.immersiveengineering:ImmersiveEngineering:${immersive_engineering_version}:api") { transitive = false }
+	compileOnly("malte0811:DualCodecs:${dual_codecs_version}") { transitive = false }
 	// ...and the worn-bag game test equips through them
 	gametestCompileOnly "maven.modrinth:curios:${curios_version}"
 	gametestCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_neoforge_version}"

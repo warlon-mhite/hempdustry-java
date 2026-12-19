@@ -9,6 +9,17 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+### Added
+
+- **More strains grow in other mods' growers.** Botany Pots, Immersive Engineering's Garden Cloche and Mekanism:
+  More Machine's Planting Station now take Industrial Hemp (stems and seeds, no buds), Cherry Wine, Dud Weed, Warped
+  Kush (on warped nylium) and Ender Haze (on end stone), at the same trade as the first three: no leaves, and less
+  than a field gives. White Widow, Crimson Weed, Echo OG, Maui Wowie and Ruderalis stay field-only: what makes each
+  of them is something only a plant in the world can do. Every hemp seed now gives plant oil in Immersive
+  Engineering's Squeezer. A plant in a Botany Pot or a Garden Cloche is drawn whole, block by block as it stands in
+  a field, where it used to be drawn as its lowest block alone: a bare stalk of Lemon Haze or Industrial Hemp,
+  the foot of Purple Kush.
+
 ### Fixed
 
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or

@@ -9,6 +9,7 @@ import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
+import com.warlonmhite.hempdustry.neoforge.compat.ClocheStanding;
 import com.warlonmhite.hempdustry.neoforge.data.NeoForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
@@ -19,7 +20,9 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -71,6 +74,12 @@ public final class HempdustryNeoForge {
         });
         modBus.addListener(RegisterCapabilitiesEvent.class, HempdustryNeoForge::exposeContainers);
         modBus.addListener(GatherDataEvent.class, NeoForgeData::gather);
+        // The Garden Cloche draws a plant three blocks or taller by a render of ours, which its recipes name.
+        modBus.addListener(FMLCommonSetupEvent.class, event -> {
+            if (ModList.get().isLoaded("immersiveengineering")) {
+                event.enqueueWork(ClocheStanding::register);
+            }
+        });
     }
 
     /**

@@ -18,7 +18,7 @@
     }
   ],
   "render": {
-    "type": "immersiveengineering:crop",
+    "type": "hempdustry:standing",
     "block": "hempdustry:sativa_crop"
   },
   "results": [

@@ -38,6 +38,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -151,6 +153,15 @@ public class EnderHazeCropBlock extends CropBlock implements RecordOnTheRoot {
 
     private BlockState stateFor(int age, int segment) {
         return this.defaultBlockState().setValue(this.getAgeProperty(), age).setValue(SEGMENT, segment);
+    }
+
+    /** The segments a plant of {@code age} stands as with room to grow, root first ({@link TallHemp#standing}). */
+    List<BlockState> standing(int age) {
+        List<BlockState> segments = new ArrayList<>();
+        for (int segment = 0; segment < heightFor(age); segment++) {
+            segments.add(this.stateFor(age, segment));
+        }
+        return segments;
     }
 
     /** A segment above the root, carrying a copy of the plant's light record: whatever draws a block reads only that block. */

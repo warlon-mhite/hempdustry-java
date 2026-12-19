@@ -14,6 +14,7 @@ import com.warlonmhite.hempdustry.block.custom.TriplePlantSegment;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.RegistryOps;
@@ -183,6 +185,103 @@ public final class OtherModsGameTest {
         Sweep.atLeast(context, "blocks of growing and ripe plants", seen, 30);
         Sweep.report(context, "every block of a plant answers bone meal as its root", findings, Map.of());
         context.succeed();
+    }
+
+    /** A random that misses every roll, so a random tick ages no plant and only puts its shape right. */
+    private static final RandomSource MISS = new SingleThreadedRandomSource(0L) {
+        @Override
+        public float nextFloat() {
+            return 0.99F;
+        }
+    };
+
+    /**
+     * A Botany Pot and the Garden Cloche draw a plant of ours as {@link TallHemp#standing} says it stands, block by
+     * block, and their recipes are written from it; with no plant of ours in them, nothing else tells them. So it is
+     * held to the plant in the world: at every age, a root set down alone is given one random tick that ages nothing
+     * and builds the blocks above it, as the plant's own growth writes them, and the column is read from the root
+     * along the way it grows. Before, the pots drew the root alone: a bare stalk of Industrial Hemp, the foot of
+     * Warped Kush.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aPotDrawsAPlantAsItStands(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Map<String, String> findings = new TreeMap<>();
+        int crops = 0;
+        int tall = 0;
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (!(block instanceof CropBlock crop) || !Sweep.ours(BuiltInRegistries.BLOCK.getKey(block))) {
+                continue;
+            }
+            crops++;
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            Direction growth = TallHemp.growth(block);
+            // A standing plant grows up from y 2; a hanging one down from y 6, under its ceiling.
+            BlockPos root = growth == Direction.UP ? new BlockPos(1, 2, 1) : new BlockPos(1, 6, 1);
+            BlockPos anchor = root.relative(growth.getOpposite());
+            boolean sea = !block.defaultBlockState().getFluidState().isEmpty();
+            BlockState plain = block.defaultBlockState();
+            boolean placed = false;
+            for (Block soil : List.of(ModBlocks.GROW_POT, Blocks.FARMLAND, Blocks.SAND, Blocks.DIRT, Blocks.END_STONE,
+                    Blocks.WARPED_NYLIUM, Blocks.SCULK, Blocks.NETHER_WART_BLOCK)) {
+                context.setBlock(anchor, soil);
+                if (plain.canSurvive(world, context.absolutePos(root))) {
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) {
+                findings.put(id, "no ground in this test's list holds it");
+                continue;
+            }
+            context.setBlock(root.east(), Blocks.GLOWSTONE);
+            int maxAge = crop.getMaxAge();
+            tall += TallHemp.standing(block, maxAge).size() > 1 ? 1 : 0;
+            for (int age = 0; age <= maxAge; age++) {
+                for (int along = 0; along <= EnderHazeCropBlock.HEIGHT; along++) {
+                    context.setBlock(root.relative(growth, along), sea ? Blocks.WATER : Blocks.AIR);
+                }
+                context.setBlock(root, crop.getStateForAge(age));
+                context.getBlockState(root).randomTick(world, context.absolutePos(root), MISS);
+                BlockState rootNow = context.getBlockState(root);
+                if (!rootNow.is(block)) {
+                    findings.put(id + " at age " + age, "the root did not stay: " + rootNow);
+                    continue;
+                }
+                List<BlockState> expected = TallHemp.standing(block, crop.getAge(rootNow));
+                for (int along = 0; along <= expected.size(); along++) {
+                    BlockState found = context.getBlockState(root.relative(growth, along));
+                    if (along == expected.size()) {
+                        if (found.is(block)) {
+                            findings.put(id + " at age " + crop.getAge(rootNow), "the plant stands taller than "
+                                    + expected.size() + ": " + found);
+                        }
+                    } else if (!shape(found).equals(shape(expected.get(along)))) {
+                        findings.put(id + " at age " + crop.getAge(rootNow) + ", block " + along,
+                                "stands as " + shape(found) + ", drawn as " + shape(expected.get(along)));
+                    }
+                }
+                seen++;
+            }
+        }
+        Sweep.atLeast(context, "crops", crops, 13);
+        Sweep.atLeast(context, "crops taller than a block", tall, 10);
+        Sweep.atLeast(context, "plants grown at an age", seen, 100);
+        Sweep.report(context, "a pot draws a plant as it stands", findings, Map.of());
+        context.succeed();
+    }
+
+    /** What a block of a plant looks like: its block, its age and where it stands in the plant, not its records. */
+    private static String shape(BlockState state) {
+        StringBuilder shape = new StringBuilder(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+        for (Property<?> property : List.<Property<?>>of(BlockStateProperties.AGE_7, SativaCropBlock.SEGMENT,
+                BlockStateProperties.DOUBLE_BLOCK_HALF, EnderHazeCropBlock.SEGMENT)) {
+            if (state.hasProperty(property)) {
+                shape.append(' ').append(property.getName()).append('=').append(state.getValue(property));
+            }
+        }
+        return shape.toString();
     }
 
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
@@ -934,7 +1033,7 @@ public final class OtherModsGameTest {
                 }
             }
         }
-        Sweep.atLeast(context, "buds made by recipes for other mods' machines", seen, 9);
+        Sweep.atLeast(context, "buds made by recipes for other mods' machines", seen, 21);
         Sweep.report(context, "every bud a recipe for another mod makes is a harvest with no record", findings, Map.of());
         context.succeed();
     }
