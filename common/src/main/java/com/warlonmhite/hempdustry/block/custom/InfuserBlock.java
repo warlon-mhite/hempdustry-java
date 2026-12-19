@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.client.sound.InfuserSoundInstance;
+import com.warlonmhite.hempdustry.particle.ModParticles;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -257,7 +258,8 @@ public class InfuserBlock extends BaseEntityBlock {
                     x + (random.nextDouble() - 0.5D) * 0.5D, y,
                     z + (random.nextDouble() - 0.5D) * 0.5D, 0.0D, 0.0D, 0.0D);
         }
-        world.addParticle(ParticleTypes.CLOUD,
+        // The mod's vapour, not vanilla's cloud: that one sinks to the feet of anyone within two blocks.
+        world.addParticle(ModParticles.VAPOUR,
                 x + (random.nextDouble() - 0.5D) * 0.3D, y + 0.15D,
                 z + (random.nextDouble() - 0.5D) * 0.3D, 0.0D, 0.03D, 0.0D);
     }

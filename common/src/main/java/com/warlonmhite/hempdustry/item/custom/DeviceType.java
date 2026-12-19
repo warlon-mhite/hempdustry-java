@@ -161,8 +161,10 @@ public enum DeviceType {
 
     /**
      * The particle for this device's delayed exhale. Everything that burns puffs
-     * {@code CAMPFIRE_COSY_SMOKE}; the vaporizer puffs {@code CLOUD}, because <b>vapour is not
-     * smoke</b> and this is the cheapest honest signal that the device does not combust.
+     * {@code CAMPFIRE_COSY_SMOKE}; the vaporizer names {@code CLOUD}, because <b>vapour is not
+     * smoke</b> and this is the cheapest honest signal that the device does not combust. What it
+     * puffs is the mod's own vapour, which looks the same and stays in the air
+     * ({@code Smoking.tinted}); vanilla's cloud sinks to a nearby player's feet.
      */
     public ParticleOptions exhaleParticle() {
         return exhaleParticle;
