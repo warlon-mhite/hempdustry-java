@@ -260,6 +260,12 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(ModTags.Items.STASH_JAR_STORABLE)
                 .addTag(ModTags.Items.BUDS)
                 .add(ModItems.SCHWAG);
+        // Hemp seed (chènevis) has been bird food for as long as canaries and finches were kept: the seed-eating
+        // birds of other mods eat it, come to it, and Alex's Mobs' crows take it to be tamed and bred, as they
+        // take pumpkin seeds.
+        for (TagKey<Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
+            valueLookupBuilder(birdFood).addOptionalTag(ModTags.Items.HEMP_SEEDS);
+        }
         // The carried bags that let the smell of buds out (StashSmell); everything else that holds items holds it in.
         // Vanilla's bundles, and the backpack mods of Minecraft 26.3 that keep their contents on the stack or behind
         // the loader's item API, each optional: Sophisticated Backpacks by id, Traveler's Backpack and Nemo's

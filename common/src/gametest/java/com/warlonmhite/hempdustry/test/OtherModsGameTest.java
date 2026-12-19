@@ -263,11 +263,20 @@ public final class OtherModsGameTest {
     }
 
     /**
-     * Each small hook into another mod holds what it is for, read from the files we ship: the other mods' burners and
-     * hot blocks in the tags that ask what is hot, each of them optional.
+     * Each small hook into another mod holds what it is for, read from the tags as the game loaded them and from the
+     * files we ship: every hemp seed in the foods of other mods' birds; the other mods' burners and hot blocks in the
+     * tags that ask what is hot, each of them optional.
      */
     public static void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
         Map<String, String> findings = new TreeMap<>();
+        for (TagKey<net.minecraft.world.item.Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
+            for (ModCrops.Crop crop : ModCrops.ALL) {
+                if (!crop.seeds().builtInRegistryHolder().is(birdFood)) {
+                    findings.put(birdFood.location().toString(), "has no " + crop.seeds());
+                }
+            }
+        }
+
         Map<String, Path> files = Sweep.modFiles();
         // The other mods' burners, heaters and hot blocks: each optional, so a pack without the mod still loads the tag
         // whole, and lava and fire stay in.

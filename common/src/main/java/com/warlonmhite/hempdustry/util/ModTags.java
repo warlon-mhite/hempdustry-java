@@ -274,6 +274,30 @@ public class ModTags {
         }
     }
 
+    /**
+     * Other mods' own tags that hemp joins, each read only by that mod: a file of ours under their
+     * namespace adds to theirs ({@code replace} false) and sits unread in a pack without them.
+     */
+    public static class OtherMods {
+
+        /**
+         * What the seed-eating birds of other mods eat, are tempted, tamed or bred with: hemp seed is a bird food of
+         * old. Mods reading {@code #c:seeds} (Alex's Mobs' blue jays and jerboas, Untitled Duck Mod) take ours already;
+         * these list seeds by name: Alex's Mobs' crows, to be tamed
+         * and bred.
+         */
+        public static final List<TagKey<Item>> BIRD_FOODS = List.of(
+                item("alexsmobs", "crow_tameables"),
+                item("alexsmobs", "crow_breedables"));
+
+        private static TagKey<Item> item(String namespace, String path) {
+            return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, path));
+        }
+
+        private OtherMods() {
+        }
+    }
+
     public static class BannerPatterns {
 
         /**
