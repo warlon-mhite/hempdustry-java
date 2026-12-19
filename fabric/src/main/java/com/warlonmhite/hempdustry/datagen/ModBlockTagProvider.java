@@ -86,9 +86,16 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
 
         // Ender Haze's ground: end stone by name, so the plant grows on any loader, and #c:end_stones
         // optionally, which is how a modded End's own end stones join. Never farmland.
+        // BetterEnd keeps its ground out of #c:end_stones, so in its biomes where Ender Haze grows wild the ground
+        // is named: the Chorus Forest's chorus nylium, the end stone dust of the Dust Wastelands, the Megalake
+        // and the Neon Oasis, and the end moss that covers the Glowing Grasslands, the Megalake and the Neon Oasis --
+        // the End's own ground under a coat, as a grass block is dirt.
         valueLookupBuilder(ModTags.Blocks.ENDER_HAZE_SOIL)
                 .add(Blocks.END_STONE)
-                .addOptionalTag(ConventionalBlockTags.END_STONES);
+                .addOptionalTag(ConventionalBlockTags.END_STONES)
+                .addOptional(Identifier.fromNamespaceAndPath("betterend", "chorus_nylium"))
+                .addOptional(Identifier.fromNamespaceAndPath("betterend", "endstone_dust"))
+                .addOptional(Identifier.fromNamespaceAndPath("betterend", "end_moss"));
 
         // Echo OG's ground: sculk by name, and nothing else -- not the sensors, shriekers, catalysts or veins
         // that grow on it, which are no floor. Deliberately NOT #minecraft:crops: bone meal is refused and no
