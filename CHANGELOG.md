@@ -23,6 +23,8 @@ beta be told when the release lands.
   nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
   moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods; with a
   Pale Garden backport on 1.21.1, White Widow grows wild in its Pale Garden.
+- **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
+  gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
 
 ### Fixed
 
