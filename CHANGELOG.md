@@ -38,6 +38,8 @@ beta be told when the release lands.
 - **Wild hemp in modded worlds.** With BetterEnd, Ender Haze also grows wild in the Chorus Forest (on chorus
   nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
   moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods.
+- **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
+  breeds Alex's Mobs' crows.
 
 ### Changed
 
