@@ -4,6 +4,10 @@
     {
       "id": "minecraft:pale_garden",
       "required": false
+    },
+    {
+      "id": "palegardenbackport:pale_garden",
+      "required": false
     }
   ]
 }
