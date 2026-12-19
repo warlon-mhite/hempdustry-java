@@ -125,10 +125,10 @@ public record EdibleBundle(Qualities qualities, List<Float> tierShare, List<Effe
                 BuiltInRegistries.MOB_EFFECT.byNameCodec().fieldOf("effect").forGetter(Effect::effect),
                 AMPLIFIERS.fieldOf("amplifier_by_tier").forGetter(Effect::amplifierByTier),
                 ExtraCodecs.NON_NEGATIVE_INT.fieldOf("arrives_ticks").forGetter(Effect::arrivesTicks),
-                TICKS.optionalFieldOf("duration_by_tier").forGetter(Effect::durationByTier),
-                Codec.unboundedMap(Quality.CODEC, AMPLIFIERS).optionalFieldOf("amplifier_by_quality", Map.of())
+                Codecs.optionalField(TICKS, "duration_by_tier").forGetter(Effect::durationByTier),
+                Codecs.optionalField(Codec.unboundedMap(Quality.CODEC, AMPLIFIERS), "amplifier_by_quality", Map.of())
                         .forGetter(Effect::amplifierByQuality),
-                EffectLabel.CODEC.listOf().optionalFieldOf("labels", List.of(EffectLabel.THC)).forGetter(Effect::labels)
+                Codecs.optionalField(EffectLabel.CODEC.listOf(), "labels", List.of(EffectLabel.THC)).forGetter(Effect::labels)
         ).apply(instance, Effect::new));
 
         /** The amplifier at {@code tierIndex} (tier I is 0) for an edible of {@code quality}. */

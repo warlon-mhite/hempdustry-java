@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.strain;
 
+import com.warlonmhite.hempdustry.util.Codecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.RandomSource;
@@ -22,11 +23,11 @@ public record GrowQuality(int baseLuck, int poor, int average, int good, int eli
     public static final GrowQuality DEFAULT = new GrowQuality(0, 20, 50, 25, 5);
 
     public static final Codec<GrowQuality> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.intRange(-64, 64).optionalFieldOf("base_luck", DEFAULT.baseLuck).forGetter(GrowQuality::baseLuck),
-            Codec.intRange(0, 1000).optionalFieldOf("poor", DEFAULT.poor).forGetter(GrowQuality::poor),
-            Codec.intRange(0, 1000).optionalFieldOf("average", DEFAULT.average).forGetter(GrowQuality::average),
-            Codec.intRange(0, 1000).optionalFieldOf("good", DEFAULT.good).forGetter(GrowQuality::good),
-            Codec.intRange(0, 1000).optionalFieldOf("elite", DEFAULT.elite).forGetter(GrowQuality::elite)
+            Codecs.optionalField(Codec.intRange(-64, 64), "base_luck", DEFAULT.baseLuck).forGetter(GrowQuality::baseLuck),
+            Codecs.optionalField(Codec.intRange(0, 1000), "poor", DEFAULT.poor).forGetter(GrowQuality::poor),
+            Codecs.optionalField(Codec.intRange(0, 1000), "average", DEFAULT.average).forGetter(GrowQuality::average),
+            Codecs.optionalField(Codec.intRange(0, 1000), "good", DEFAULT.good).forGetter(GrowQuality::good),
+            Codecs.optionalField(Codec.intRange(0, 1000), "elite", DEFAULT.elite).forGetter(GrowQuality::elite)
     ).apply(instance, GrowQuality::new));
 
     /** The weight of {@code gene} among the four. */

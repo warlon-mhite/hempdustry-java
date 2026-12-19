@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.strain;
 
+import com.warlonmhite.hempdustry.util.Codecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.RandomSource;
@@ -19,12 +20,12 @@ public record ResinSheet(int veryLow, int low, int average, int rich, int veryRi
     public static final ResinSheet DEFAULT = new ResinSheet(0, 0, 100, 0, 0, ResinTexture.EVEN);
 
     public static final Codec<ResinSheet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.intRange(0, 1000).optionalFieldOf("very_low", 0).forGetter(ResinSheet::veryLow),
-            Codec.intRange(0, 1000).optionalFieldOf("low", 0).forGetter(ResinSheet::low),
-            Codec.intRange(0, 1000).optionalFieldOf("average", 0).forGetter(ResinSheet::average),
-            Codec.intRange(0, 1000).optionalFieldOf("rich", 0).forGetter(ResinSheet::rich),
-            Codec.intRange(0, 1000).optionalFieldOf("very_rich", 0).forGetter(ResinSheet::veryRich),
-            ResinTexture.CODEC.optionalFieldOf("texture", ResinTexture.EVEN).forGetter(ResinSheet::texture)
+            Codecs.optionalField(Codec.intRange(0, 1000), "very_low", 0).forGetter(ResinSheet::veryLow),
+            Codecs.optionalField(Codec.intRange(0, 1000), "low", 0).forGetter(ResinSheet::low),
+            Codecs.optionalField(Codec.intRange(0, 1000), "average", 0).forGetter(ResinSheet::average),
+            Codecs.optionalField(Codec.intRange(0, 1000), "rich", 0).forGetter(ResinSheet::rich),
+            Codecs.optionalField(Codec.intRange(0, 1000), "very_rich", 0).forGetter(ResinSheet::veryRich),
+            Codecs.optionalField(ResinTexture.CODEC, "texture", ResinTexture.EVEN).forGetter(ResinSheet::texture)
     ).apply(instance, ResinSheet::new));
 
     /** The weight of {@code step} among the five. */

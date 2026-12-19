@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.strain;
 
+import com.warlonmhite.hempdustry.util.Codecs;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -35,11 +36,11 @@ public record ResistanceOdds(int veryWeak, int weak, int neutral, int resistant,
     private static final int[] SPREAD = {60, 25, 15};
 
     private static final Codec<ResistanceOdds> WEIGHTS_CODEC = ExtraCodecs.validate(RecordCodecBuilder.<ResistanceOdds>create(instance -> instance.group(
-            Codec.intRange(0, 1000).optionalFieldOf("very_weak", 0).forGetter(ResistanceOdds::veryWeak),
-            Codec.intRange(0, 1000).optionalFieldOf("weak", 0).forGetter(ResistanceOdds::weak),
-            Codec.intRange(0, 1000).optionalFieldOf("neutral", 0).forGetter(ResistanceOdds::neutral),
-            Codec.intRange(0, 1000).optionalFieldOf("resistant", 0).forGetter(ResistanceOdds::resistant),
-            Codec.intRange(0, 1000).optionalFieldOf("very_resistant", 0).forGetter(ResistanceOdds::veryResistant)
+            Codecs.optionalField(Codec.intRange(0, 1000), "very_weak", 0).forGetter(ResistanceOdds::veryWeak),
+            Codecs.optionalField(Codec.intRange(0, 1000), "weak", 0).forGetter(ResistanceOdds::weak),
+            Codecs.optionalField(Codec.intRange(0, 1000), "neutral", 0).forGetter(ResistanceOdds::neutral),
+            Codecs.optionalField(Codec.intRange(0, 1000), "resistant", 0).forGetter(ResistanceOdds::resistant),
+            Codecs.optionalField(Codec.intRange(0, 1000), "very_resistant", 0).forGetter(ResistanceOdds::veryResistant)
     ).apply(instance, ResistanceOdds::new)), odds -> odds.total() > 0 ? DataResult.success(odds)
             : DataResult.error(() -> "resistance weights that add up to 0 roll nothing: give a step some weight, or leave the phenomenon out for the shared spread"));
 

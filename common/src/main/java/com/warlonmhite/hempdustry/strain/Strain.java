@@ -207,13 +207,13 @@ public record Strain(String translationKey, int color, int modelIndex,
         public static final Plant DEFAULT = new Plant(GrowQuality.DEFAULT, Resistances.DEFAULT, ResinSheet.DEFAULT);
 
         public static final Codec<Plant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                GrowQuality.CODEC.optionalFieldOf("quality", GrowQuality.DEFAULT).forGetter(Plant::quality),
+                Codecs.optionalField(GrowQuality.CODEC, "quality", GrowQuality.DEFAULT).forGetter(Plant::quality),
                 // Read with a default, but always written: the spread round neutral is also what four "neutral"s
                 // read as, and a default-valued field is left out on encode, so a strain neutral on all four
                 // would lose its sheet from its file.
                 Codecs.optionalField(Resistances.CODEC, "resistances")
                         .xmap(named -> named.orElse(Resistances.DEFAULT), Optional::of).forGetter(Plant::resistances),
-                ResinSheet.CODEC.optionalFieldOf("resin", ResinSheet.DEFAULT).forGetter(Plant::resin)
+                Codecs.optionalField(ResinSheet.CODEC, "resin", ResinSheet.DEFAULT).forGetter(Plant::resin)
         ).apply(instance, Plant::new));
 
         /** The {@code plant} object as a strain file carries it. */
@@ -379,24 +379,24 @@ public record Strain(String translationKey, int color, int modelIndex,
     public static final Codec<Strain> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("translation_key").forGetter(Strain::translationKey),
             Codec.INT.fieldOf("color").forGetter(Strain::color),
-            Codec.INT.optionalFieldOf("model_index", 0).forGetter(Strain::modelIndex),
+            Codecs.optionalField(Codec.INT, "model_index", 0).forGetter(Strain::modelIndex),
             // seeds and flower are optional because a hash entry has neither -- see the class
             // javadoc. Widening a required field to optional is the one schema change compat.md
             // permits: every strain JSON already written keeps parsing unchanged.
-            BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("seeds").forGetter(Strain::seedItem),
+            Codecs.optionalField(BuiltInRegistries.ITEM.byNameCodec(), "seeds").forGetter(Strain::seedItem),
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("buds").forGetter(Strain::buds),
-            BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("flower").forGetter(Strain::wildFlower),
-            Codec.FLOAT.optionalFieldOf("green_out_factor", 1.0F).forGetter(Strain::greenOutFactor),
-            Codec.INT.optionalFieldOf("dose_per_item", 1).forGetter(Strain::dosePerItem),
-            SmokeEffect.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Strain::smokeEffects),
-            Codec.FLOAT.optionalFieldOf("cough_factor", 1.0F).forGetter(Strain::coughFactor),
-            Chemotype.CODEC.optionalFieldOf("chemotype", Chemotype.THC_DOMINANT).forGetter(Strain::chemotype),
+            Codecs.optionalField(BuiltInRegistries.BLOCK.byNameCodec(), "flower").forGetter(Strain::wildFlower),
+            Codecs.optionalField(Codec.FLOAT, "green_out_factor", 1.0F).forGetter(Strain::greenOutFactor),
+            Codecs.optionalField(Codec.INT, "dose_per_item", 1).forGetter(Strain::dosePerItem),
+            Codecs.optionalField(SmokeEffect.CODEC.listOf(), "effects", List.of()).forGetter(Strain::smokeEffects),
+            Codecs.optionalField(Codec.FLOAT, "cough_factor", 1.0F).forGetter(Strain::coughFactor),
+            Codecs.optionalField(Chemotype.CODEC, "chemotype", Chemotype.THC_DOMINANT).forGetter(Strain::chemotype),
             // By key, looked up when used: a strain naming a terpene the world does not define still
             // loads, and smokes plain.
-            ResourceKey.codec(Terpene.REGISTRY_KEY).optionalFieldOf("terpene").forGetter(Strain::terpene),
-            Codec.INT.optionalFieldOf("smoke_color").forGetter(Strain::smokeColor),
-            Potency.CODEC.optionalFieldOf("potency", Potency.DEFAULT).forGetter(Strain::potency),
-            Codec.INT.optionalFieldOf("jar_colour").forGetter(Strain::jarColour),
+            Codecs.optionalField(ResourceKey.codec(Terpene.REGISTRY_KEY), "terpene").forGetter(Strain::terpene),
+            Codecs.optionalField(Codec.INT, "smoke_color").forGetter(Strain::smokeColor),
+            Codecs.optionalField(Potency.CODEC, "potency", Potency.DEFAULT).forGetter(Strain::potency),
+            Codecs.optionalField(Codec.INT, "jar_colour").forGetter(Strain::jarColour),
             // The sixteenth field, the most one RecordCodecBuilder group takes. What a plant rolls at planting
             // lives in the file's own "plant" object, and a field added later goes inside one of the objects.
             Plant.FIELD.forGetter(Strain::plant)
@@ -644,14 +644,14 @@ public record Strain(String translationKey, int color, int modelIndex,
 
         public static final Codec<SmokeEffect> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 BuiltInRegistries.MOB_EFFECT.byNameCodec().fieldOf("effect").forGetter(SmokeEffect::effect),
-                Codec.INT.optionalFieldOf("base_amplifier", 0).forGetter(SmokeEffect::baseAmplifier),
-                Codec.BOOL.optionalFieldOf("scales", true).forGetter(SmokeEffect::scales),
-                Codec.FLOAT.optionalFieldOf("duration_factor", 1.0F).forGetter(SmokeEffect::durationFactor),
-                Codec.BOOL.optionalFieldOf("on_exhale", false).forGetter(SmokeEffect::onExhale),
-                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(SmokeEffect::chance),
-                Codec.intRange(0, NO_CAP).optionalFieldOf("max_amplifier", NO_CAP).forGetter(SmokeEffect::maxAmplifier),
-                EffectLabel.CODEC.optionalFieldOf("label").forGetter(SmokeEffect::declaredLabel),
-                Codec.BOOL.optionalFieldOf("dose_buys_time", false).forGetter(SmokeEffect::doseBuysTime)
+                Codecs.optionalField(Codec.INT, "base_amplifier", 0).forGetter(SmokeEffect::baseAmplifier),
+                Codecs.optionalField(Codec.BOOL, "scales", true).forGetter(SmokeEffect::scales),
+                Codecs.optionalField(Codec.FLOAT, "duration_factor", 1.0F).forGetter(SmokeEffect::durationFactor),
+                Codecs.optionalField(Codec.BOOL, "on_exhale", false).forGetter(SmokeEffect::onExhale),
+                Codecs.optionalField(Codec.floatRange(0.0F, 1.0F), "chance", 1.0F).forGetter(SmokeEffect::chance),
+                Codecs.optionalField(Codec.intRange(0, NO_CAP), "max_amplifier", NO_CAP).forGetter(SmokeEffect::maxAmplifier),
+                Codecs.optionalField(EffectLabel.CODEC, "label").forGetter(SmokeEffect::declaredLabel),
+                Codecs.optionalField(Codec.BOOL, "dose_buys_time", false).forGetter(SmokeEffect::doseBuysTime)
         ).apply(instance, SmokeEffect::new));
 
         /** Every effect written before {@code dose_buys_time} existed: a dose past the cap buys its time. */

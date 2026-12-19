@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.balance;
 
+import com.warlonmhite.hempdustry.util.Codecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -50,7 +51,7 @@ public record DeviceStats(int durationTicks, int cooldownTicks, int coughOneIn, 
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("cough_one_in").forGetter(DeviceStats::coughOneIn),
             ExtraCodecs.NON_NEGATIVE_INT.fieldOf("nausea_one_in").forGetter(DeviceStats::nauseaOneIn),
             Codec.FLOAT.fieldOf("green_out_factor").forGetter(DeviceStats::greenOutFactor),
-            Bowl.CODEC.optionalFieldOf("bowl").forGetter(DeviceStats::bowl)
+            Codecs.optionalField(Bowl.CODEC, "bowl").forGetter(DeviceStats::bowl)
     ).apply(instance, DeviceStats::new));
 
     public static final ResourceKey<DeviceStats> SPLIFF = key("spliff");

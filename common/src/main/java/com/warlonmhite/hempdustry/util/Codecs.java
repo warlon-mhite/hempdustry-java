@@ -75,11 +75,11 @@ public final class Codecs {
      */
     public static final Codec<MobEffectInstance> MOB_EFFECT_INSTANCE = RecordCodecBuilder.create(instance -> instance.group(
             BuiltInRegistries.MOB_EFFECT.byNameCodec().fieldOf("id").forGetter(MobEffectInstance::getEffect),
-            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("amplifier", 0).forGetter(MobEffectInstance::getAmplifier),
-            Codec.INT.optionalFieldOf("duration", 0).forGetter(MobEffectInstance::getDuration),
-            Codec.BOOL.optionalFieldOf("ambient", false).forGetter(MobEffectInstance::isAmbient),
-            Codec.BOOL.optionalFieldOf("show_particles", true).forGetter(MobEffectInstance::isVisible),
-            Codec.BOOL.optionalFieldOf("show_icon").forGetter(effect -> Optional.of(effect.showIcon()))
+            optionalField(ExtraCodecs.NON_NEGATIVE_INT, "amplifier", 0).forGetter(MobEffectInstance::getAmplifier),
+            optionalField(Codec.INT, "duration", 0).forGetter(MobEffectInstance::getDuration),
+            optionalField(Codec.BOOL, "ambient", false).forGetter(MobEffectInstance::isAmbient),
+            optionalField(Codec.BOOL, "show_particles", true).forGetter(MobEffectInstance::isVisible),
+            optionalField(Codec.BOOL, "show_icon").forGetter(effect -> Optional.of(effect.showIcon()))
     ).apply(instance, (effect, amplifier, duration, ambient, particles, icon) ->
             new MobEffectInstance(effect, duration, amplifier, ambient, particles, icon.orElse(particles))));
 }
