@@ -34,6 +34,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * The Lemon Haze crop: a <em>three</em>-tall plant, built on the same pattern as the two-tall
@@ -111,6 +113,18 @@ public class SativaCropBlock extends CropBlock implements ItemUse, Mildew.Host, 
 
     private BlockState stateFor(int age, TriplePlantSegment segment) {
         return this.defaultBlockState().setValue(this.getAgeProperty(), age).setValue(SEGMENT, segment);
+    }
+
+    /** The segments a plant of {@code age} stands as with room to grow, LOWER first ({@link TallHemp#standing}). */
+    List<BlockState> standing(int age) {
+        if (age < TWO_TALL_AGE) {
+            return List.of(this.stateFor(age, TriplePlantSegment.LOWER));
+        }
+        if (age < THREE_TALL_AGE) {
+            return List.of(this.stateFor(age, TriplePlantSegment.LOWER), this.stateFor(age, TriplePlantSegment.UPPER));
+        }
+        return List.of(this.stateFor(age, TriplePlantSegment.LOWER), this.stateFor(age, TriplePlantSegment.MIDDLE),
+                this.stateFor(age, TriplePlantSegment.UPPER));
     }
 
     /**

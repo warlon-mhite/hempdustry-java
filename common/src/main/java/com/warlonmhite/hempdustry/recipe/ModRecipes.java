@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.recipe;
 
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.compat.botanypots.PottedCrop;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -156,6 +157,10 @@ public class ModRecipes {
 
     public static void registerRecipes() {
         Hempdustry.LOGGER.info("Registering Recipe Serializers for " + Hempdustry.MOD_ID);
+        // A strain in a Botany Pot is a crop of that mod's, so its serializer exists only beside it.
+        if (Services.PLATFORM.isModLoaded("botanypots")) {
+            PottedCrop.register();
+        }
         Services.EVENTS.onServerStarted(DecarboxylatingRecipe::reportOverrides);
     }
 }

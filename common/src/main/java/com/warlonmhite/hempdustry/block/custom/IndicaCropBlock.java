@@ -35,6 +35,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * A two-tall crop. Redesigned around the vanilla
@@ -140,6 +142,12 @@ public class IndicaCropBlock extends CropBlock implements ItemUse, Mildew.Host, 
 
     private BlockState stateFor(int age, DoubleBlockHalf half) {
         return this.defaultBlockState().setValue(this.getAgeProperty(), age).setValue(HALF, half);
+    }
+
+    /** The halves a plant of {@code age} stands as with room to grow, its root first ({@link TallHemp#standing}). */
+    List<BlockState> standing(int age) {
+        return age < DOUBLE_BLOCK_AGE ? List.of(this.stateFor(age, this.rootHalf()))
+                : List.of(this.stateFor(age, this.rootHalf()), this.stateFor(age, this.tipHalf()));
     }
 
     /**

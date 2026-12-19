@@ -1,0 +1,455 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "botanypots"
+      ]
+    }
+  ],
+  "type": "hempdustry:potted_crop",
+  "categories": [
+    "dirt"
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "botanypots"
+    }
+  ],
+  "display": [
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "2"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "3"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "4"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "5"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "4",
+            "segment": "upper"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "5",
+            "segment": "upper"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6",
+            "segment": "middle"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -0.49999997,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7",
+            "segment": "middle"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6",
+            "segment": "upper"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:sativa_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -0.99999994,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7",
+            "segment": "upper"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.6666667,
+            "z": 1.0
+          }
+        }
+      ]
+    }
+  ],
+  "drops": [
+    {
+      "chance": 0.667,
+      "output": {
+        "item": "hempdustry:sativa_buds",
+        "nbt": "{\"hempdustry:bud_tier\":\"mids\"}"
+      }
+    },
+    {
+      "chance": 1.0,
+      "output": {
+        "count": 2,
+        "item": "hempdustry:hemp_stem"
+      }
+    },
+    {
+      "chance": 0.25,
+      "output": {
+        "item": "hempdustry:sativa_seeds"
+      }
+    }
+  ],
+  "growthTicks": 2400,
+  "seed": {
+    "item": "hempdustry:sativa_seeds"
+  }
+}

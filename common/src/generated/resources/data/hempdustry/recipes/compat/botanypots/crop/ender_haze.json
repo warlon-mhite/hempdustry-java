@@ -1,0 +1,729 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "botanypots"
+      ]
+    }
+  ],
+  "type": "hempdustry:potted_crop",
+  "categories": [
+    "end"
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "botanypots"
+    }
+  ],
+  "display": [
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "2"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "3"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "4"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "5"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "3",
+            "segment": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "4",
+            "segment": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "5",
+            "segment": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6",
+            "segment": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -1.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7",
+            "segment": "1"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "4",
+            "segment": "2"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "5",
+            "segment": "2"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6",
+            "segment": "2"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -3.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7",
+            "segment": "2"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "5",
+            "segment": "3"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6",
+            "segment": "3"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -4.5,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7",
+            "segment": "3"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {},
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "6",
+            "segment": "4"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:ender_haze_crop",
+          "offset": {
+            "x": 0.0,
+            "y": -6.0,
+            "z": 0.0
+          },
+          "properties": {
+            "age": "7",
+            "segment": "4"
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 0.4,
+            "z": 1.0
+          }
+        }
+      ]
+    }
+  ],
+  "drops": [
+    {
+      "chance": 0.667,
+      "output": {
+        "item": "hempdustry:ender_haze_buds",
+        "nbt": "{\"hempdustry:bud_tier\":\"mids\"}"
+      }
+    },
+    {
+      "chance": 1.0,
+      "output": {
+        "count": 2,
+        "item": "hempdustry:hemp_stem"
+      }
+    },
+    {
+      "chance": 0.25,
+      "output": {
+        "item": "hempdustry:ender_haze_seeds"
+      }
+    }
+  ],
+  "growthTicks": 2400,
+  "seed": {
+    "item": "hempdustry:ender_haze_seeds"
+  }
+}

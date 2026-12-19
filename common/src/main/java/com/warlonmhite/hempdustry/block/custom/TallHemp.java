@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /** What every tall hemp plant shares, whichever crop it is. */
@@ -45,8 +46,27 @@ public final class TallHemp {
     }
 
     /** The way {@code crop} grows from its root: up from a floor, or down from a ceiling for a plant that hangs. */
-    static Direction growth(Block crop) {
+    public static Direction growth(Block crop) {
         return crop instanceof IndicaCropBlock indica ? indica.growth() : Direction.UP;
+    }
+
+    /**
+     * The blocks a plant of {@code crop} at {@code age} stands as when it has room to grow, from its root along its
+     * {@link #growth}: what a pot or a cloche draws, block by block, for the plant growing in it. Each tall crop builds
+     * them from the states its own growth writes, so the drawing cannot drift from the plant in the field; any other
+     * crop is its one block at that age.
+     */
+    public static List<BlockState> standing(Block crop, int age) {
+        if (crop instanceof SativaCropBlock sativa) {
+            return sativa.standing(age);
+        }
+        if (crop instanceof IndicaCropBlock indica) {
+            return indica.standing(age);
+        }
+        if (crop instanceof EnderHazeCropBlock enderHaze) {
+            return enderHaze.standing(age);
+        }
+        return List.of(crop instanceof CropBlock plain ? plain.getStateForAge(age) : crop.defaultBlockState());
     }
 
     /**

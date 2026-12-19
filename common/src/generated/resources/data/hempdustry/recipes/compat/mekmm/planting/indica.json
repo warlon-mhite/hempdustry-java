@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "mekmm"
+      ]
+    }
+  ],
+  "type": "mekmm:planting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekmm"
+    }
+  ],
+  "gasInput": {
+    "amount": 1,
+    "gas": "mekmm:nutrient_solution"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "hempdustry:indica_seeds"
+    }
+  },
+  "mainOutput": {
+    "count": 2,
+    "item": "hempdustry:hemp_stem"
+  },
+  "secondaryChance": 0.667,
+  "secondaryOutput": {
+    "item": "hempdustry:indica_buds",
+    "nbt": "{\"hempdustry:bud_tier\":\"mids\"}"
+  }
+}

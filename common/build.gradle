@@ -61,6 +61,10 @@ dependencies {
 	// way: each finds its plugin on its own, and a player with neither never loads a line of it.
 	modCompileOnly "maven.modrinth:jade:${jade_forge_version}"
 	modCompileOnly "maven.modrinth:wthit:${wthit_forge_version}"
+	// Botany Pots and Bookshelf, the library it is written on, for compat/botanypots (compile-only): a pot's crop is a
+	// class of its own, which ours extends.
+	modCompileOnly("maven.modrinth:botany-pots:${botany_pots_forge_version}") { transitive = false }
+	modCompileOnly("maven.modrinth:bookshelf-lib:${bookshelf_forge_version}") { transitive = false }
 }
 
 // What the loaders' projects take from here: the sources, and the resources -- hand-written and

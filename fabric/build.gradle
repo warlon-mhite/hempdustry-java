@@ -95,6 +95,11 @@ dependencies {
 	modCompileOnly "dev.onyxstudios.cardinal-components-api:cardinal-components-entity:5.2.0"
 	modCompileOnly "maven.modrinth:travelersbackpack:${travelers_backpack_fabric_version}"
 
+	// Botany Pots and Bookshelf, the library it is written on, for compat/botanypots (compile-only): a pot's crop is a
+	// class of its own, which ours extends; the Fabric builds, remapped as above.
+	modCompileOnly("maven.modrinth:botany-pots:${botany_pots_fabric_version}") { transitive = false }
+	modCompileOnly("maven.modrinth:bookshelf-lib:${bookshelf_fabric_version}") { transitive = false }
+
 	//   ./gradlew :fabric:runClient -Pbackpacks      # ...and Trinkets with Traveler's Backpack
 	//   ./gradlew :fabric:runGametest -Pbackpacks    # the game tests with them, so the worn-bag test reads them
 	if (project.hasProperty("backpacks")) {

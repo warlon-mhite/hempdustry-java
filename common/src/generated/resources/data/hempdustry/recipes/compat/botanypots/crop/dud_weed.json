@@ -1,0 +1,164 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "botanypots"
+      ]
+    }
+  ],
+  "type": "hempdustry:potted_crop",
+  "categories": [
+    "dirt"
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "botanypots"
+    }
+  ],
+  "display": [
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {}
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "1"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "2"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "3"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "4"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "5"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "6"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "7"
+          }
+        }
+      ]
+    },
+    {
+      "type": "botanypots:transitional",
+      "phases": [
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "properties": {}
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "properties": {}
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "properties": {}
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "minecraft:air",
+          "properties": {}
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "4",
+            "half": "upper"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "5",
+            "half": "upper"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "6",
+            "half": "upper"
+          }
+        },
+        {
+          "type": "botanypots:simple",
+          "block": "hempdustry:dud_weed_crop",
+          "properties": {
+            "age": "7",
+            "half": "upper"
+          }
+        }
+      ]
+    }
+  ],
+  "drops": [
+    {
+      "chance": 0.667,
+      "output": {
+        "item": "hempdustry:dud_weed_buds",
+        "nbt": "{\"hempdustry:bud_tier\":\"mids\"}"
+      }
+    },
+    {
+      "chance": 1.0,
+      "output": {
+        "count": 2,
+        "item": "hempdustry:hemp_stem"
+      }
+    },
+    {
+      "chance": 0.25,
+      "output": {
+        "item": "hempdustry:dud_weed_seeds"
+      }
+    }
+  ],
+  "growthTicks": 2400,
+  "seed": {
+    "item": "hempdustry:dud_weed_seeds"
+  }
+}

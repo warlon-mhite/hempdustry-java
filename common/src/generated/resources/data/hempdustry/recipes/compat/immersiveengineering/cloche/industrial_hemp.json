@@ -1,0 +1,34 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "immersiveengineering"
+      ]
+    }
+  ],
+  "type": "immersiveengineering:cloche",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "input": {
+    "item": "hempdustry:industrial_hemp_seeds"
+  },
+  "render": {
+    "type": "hempdustry:standing",
+    "block": "hempdustry:industrial_hemp_crop"
+  },
+  "results": [
+    {
+      "count": 3,
+      "item": "hempdustry:hemp_stem"
+    }
+  ],
+  "soil": {
+    "item": "minecraft:dirt"
+  },
+  "time": 1600
+}

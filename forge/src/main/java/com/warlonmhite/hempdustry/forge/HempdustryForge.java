@@ -10,6 +10,7 @@ import net.minecraftforge.registries.RegistryManager;
 import net.minecraftforge.registries.ForgeRegistry;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
+import com.warlonmhite.hempdustry.forge.compat.ClocheStanding;
 import com.warlonmhite.hempdustry.forge.data.ForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
@@ -95,6 +96,10 @@ public final class HempdustryForge {
             Hempdustry.setup();
             // The furnace recipes of each chemotype take their input by this ingredient (ChemotypeIngredient).
             CraftingHelper.register(ChemotypeIngredient.ID, ForgeChemotypeIngredient.SERIALIZER);
+            // The Garden Cloche draws our plants by a render of ours, which its recipes name.
+            if (ModList.get().isLoaded("immersiveengineering")) {
+                ClocheStanding.register();
+            }
         }));
         if (FMLEnvironment.dist == Dist.CLIENT) {
             HempdustryForgeClient.init(modBus);

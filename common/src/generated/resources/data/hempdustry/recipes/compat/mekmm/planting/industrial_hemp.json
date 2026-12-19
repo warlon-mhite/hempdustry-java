@@ -1,0 +1,30 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "mekmm"
+      ]
+    }
+  ],
+  "type": "mekmm:planting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekmm"
+    }
+  ],
+  "gasInput": {
+    "amount": 1,
+    "gas": "mekmm:nutrient_solution"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "hempdustry:industrial_hemp_seeds"
+    }
+  },
+  "mainOutput": {
+    "count": 3,
+    "item": "hempdustry:hemp_stem"
+  }
+}

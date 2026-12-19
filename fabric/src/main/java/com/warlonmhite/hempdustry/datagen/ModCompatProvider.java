@@ -4,12 +4,16 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.TallHemp;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.recipe.RecipeJson;
+import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +24,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -30,7 +38,8 @@ import java.util.concurrent.CompletableFuture;
  * Recipes for other mods' machines, each loaded only when that mod is: Create's saw, mixer, fan, wheels and
  * millstone; stalks on Farmer's Delight's cutting board, and its rope made from hemp fibre on the crafting table; bio
  * fuel from Mekanism's crusher; Supplementaries' rope and sack; seed oil in Hearth and Harvest; fibre from Ender IO's
- * SAG Mill. And Create's list of recipe serializers its machines leave alone.
+ * SAG Mill; plants in Botany Pots, Immersive Engineering's cloche and MoreMachine's planter. And Create's list of recipe
+ * serializers its machines leave alone.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
  * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
@@ -40,8 +49,11 @@ import java.util.concurrent.CompletableFuture;
  * runs Fabric's API beside Forge reads Fabric's key there too, so a twin for one loader asks in that key which
  * loader it is on.
  *
- * <p>The numbers follow two rules. A machine route is a trade, never better on every count than our own chain: Create's
- * mixer doubles the hand rate, exactly as its own andesite alloy does, and nothing here beats the Hemp Press. And nothing here activates anything: heat does that, in the Decarboxylator.
+ * <p>The numbers follow three rules. A machine route is a trade, never better on every count than our own chain: Create's
+ * mixer doubles the hand rate, exactly as its own andesite alloy does, and nothing here beats the Hemp Press.
+ * A pot, a cloche or a planter gives what a field cannot be spared for -- stems, buds, now and then a seed -- and never
+ * the leaves, so the trim, the kief and everything after them still need real plants; its buds are those of a harvest
+ * with no plant record, Mids, since it grows no plant of ours to roll one on. And nothing here activates anything: heat does that, in the Decarboxylator.
  */
 public class ModCompatProvider implements DataProvider {
     private static final String CREATE = "create";
@@ -50,6 +62,29 @@ public class ModCompatProvider implements DataProvider {
     private static final String SUPPLEMENTARIES = "supplementaries";
     private static final String HEARTH_AND_HARVEST = "hearthandharvest";
     private static final String ENDER_IO = "enderio";
+    private static final String BOTANY_POTS = "botanypots";
+    private static final String IMMERSIVE_ENGINEERING = "immersiveengineering";
+    private static final String MORE_MACHINE = "mekmm";
+
+    /** A pot's harvest: a bud at two in three, two stems, a seed at one in four. */
+    private static final float POT_BUD_CHANCE = 0.667F;
+    private static final float POT_SEED_CHANCE = 0.25F;
+    /** Twice Botany Pots' default for a crop (1200 ticks): the plant stands three blocks tall. */
+    private static final int POT_GROW_TICKS = 2400;
+    /** How many blocks high a Botany Pot's own tallest plants stand (a sunflower, a pitcher plant). */
+    private static final float POT_PLANT_HEIGHT = 2.0F;
+    /**
+     * The Garden Cloche gives every result of a recipe every time on this version, with no chance on any. So a harvest is
+     * one bud and three stems in half as long again as the 1600 ticks (twice Immersive Engineering's own hemp) that would
+     * give two buds in three and two stems: the same buds and stems an hour. The seed it was sown with stays in it, and
+     * it gives no other.
+     */
+    private static final int CLOCHE_TICKS = 2400;
+    private static final int CLOCHE_STEMS = 3;
+    /** Industrial Hemp's three stems, with no bud to wait for. */
+    private static final int CLOCHE_FIBER_TICKS = 1600;
+    /** The cloche render a plant of ours is drawn by (forge's compat/ClocheStanding). */
+    private static final String CLOCHE_STANDING = Hempdustry.MOD_ID + ":standing";
 
     /**
      * Cooking oil from hemp seeds in Hearth and Harvest's stomping basin, a bucket for {@link #SEED_COOKING_OIL_SEEDS}.
@@ -85,6 +120,11 @@ public class ModCompatProvider implements DataProvider {
         supplementaries();
         hearthAndHarvest();
         enderIo();
+        for (Potted strain : potted()) {
+            pot(strain);
+            cloche(strain);
+            planting(strain);
+        }
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -328,6 +368,187 @@ public class ModCompatProvider implements DataProvider {
         output.add("item", result(ModItems.HEMP_FIBER, fiber));
         output.addProperty("optional", false);
         return output;
+    }
+
+    // ----- Botany Pots, the Garden Cloche, MoreMachine's Planting Station -----
+
+    /**
+     * A strain an off-world grower takes: a Botany Pot, the Garden Cloche, MoreMachine's Planting Station. Each
+     * of them grows the seed with none of our block code -- no light record, stress, mildew, trims, or roll of a
+     * gene, band or resin step -- so a pot pays less than a field. A strain whose identity is a rule only a block
+     * in the world can read gets no recipe at all: White Widow (the light leak and its timer), Crimson Weed (it
+     * hangs under nether wart), Echo OG (it feeds on experience in the dark), Maui Wowie (it lives under water)
+     * and Ruderalis (the one plant nothing accelerates, where a pot is the fastest grower there is). A strain
+     * bound to its ground is potted on that ground only.
+     *
+     * @param buds   its buds; {@code null} for Industrial Hemp, which flowers to schwag
+     * @param stems  stems a harvest gives: two, a little under half a field's, as for the buds; three for the
+     *               fibre strain, whose field gives over six
+     * @param potSoil the soil category the pot asks for
+     * @param clocheSoil the block the cloche holds
+     */
+    private record Potted(String name, ItemLike seeds, Block crop, ItemLike buds, int stems, String potSoil,
+                          String clocheSoil) {
+    }
+
+    private static List<Potted> potted() {
+        return List.of(
+                new Potted("indica", ModItems.INDICA_SEEDS, ModBlocks.INDICA_CROP, ModItems.INDICA_BUDS, 2, "dirt",
+                        "minecraft:dirt"),
+                new Potted("sativa", ModItems.SATIVA_SEEDS, ModBlocks.SATIVA_CROP, ModItems.SATIVA_BUDS, 2, "dirt",
+                        "minecraft:dirt"),
+                // Beldía is the desert's: sand, as in the field.
+                new Potted("beldia", ModItems.BELDIA_SEEDS, ModBlocks.BELDIA_CROP, ModItems.BELDIA_BUDS, 2, "sand",
+                        "minecraft:sand"),
+                // Fibre stems are what a pot is for; the schwag and the Dud Weed sport stay in the field.
+                new Potted("industrial_hemp", ModItems.INDUSTRIAL_HEMP_SEEDS, ModBlocks.INDUSTRIAL_HEMP_CROP, null, 3,
+                        "dirt", "minecraft:dirt"),
+                new Potted("cherry_wine", ModItems.CHERRY_WINE_SEEDS, ModBlocks.CHERRY_WINE_CROP,
+                        ModItems.CHERRY_WINE_BUDS, 2, "dirt", "minecraft:dirt"),
+                new Potted("dud_weed", ModItems.DUD_WEED_SEEDS, ModBlocks.DUD_WEED_CROP, ModItems.DUD_WEED_BUDS, 2,
+                        "dirt", "minecraft:dirt"),
+                // Warped Kush stands on warped nylium alone, in a pot as in the Nether.
+                new Potted("warped_kush", ModItems.WARPED_KUSH_SEEDS, ModBlocks.WARPED_KUSH_CROP,
+                        ModItems.WARPED_KUSH_BUDS, 2, "warped_nylium", "minecraft:warped_nylium"),
+                // Ender Haze on the End's ground, which Botany Pots keeps in one category.
+                new Potted("ender_haze", ModItems.ENDER_HAZE_SEEDS, ModBlocks.ENDER_HAZE_CROP,
+                        ModItems.ENDER_HAZE_BUDS, 2, "end", "minecraft:end_stone"));
+    }
+
+    /** Botany Pots' own crop fields, under a type of ours it takes for one of its crops (compat/botanypots/PottedCrop). */
+    private void pot(Potted strain) {
+        JsonObject recipe = conditioned(BOTANY_POTS, Hempdustry.MOD_ID + ":potted_crop");
+        recipe.add("seed", item(strain.seeds()));
+        JsonArray categories = new JsonArray();
+        categories.add(strain.potSoil());
+        recipe.add("categories", categories);
+        recipe.addProperty("growthTicks", POT_GROW_TICKS);
+        recipe.add("display", standingInAPot(strain.crop()));
+        JsonArray drops = new JsonArray();
+        if (strain.buds() != null) {
+            drops.add(potDrop(bud(strain.buds()), POT_BUD_CHANCE));
+        }
+        drops.add(potDrop(result(ModItems.HEMP_STEM, strain.stems()), 1.0F));
+        drops.add(potDrop(result(strain.seeds(), 1), POT_SEED_CHANCE));
+        recipe.add("drops", drops);
+        write(BOTANY_POTS, "crop/" + strain.name(), recipe);
+    }
+
+    private static JsonObject potDrop(JsonObject output, float chance) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("chance", chance);
+        entry.add("output", output);
+        return entry;
+    }
+
+    /**
+     * The plant in a pot, block by block as it stands in the field ({@link TallHemp#standing}). Botany Pots draws a
+     * crop's displays one above the other, so there is one for each block of the grown plant; each shows, at each
+     * age, the block that stands at that height then, or nothing while the plant is shorter (a phase is
+     * {@code floor(growth x phases)}, so eight phases follow ages 0 to 7). {@code botanypots:aging} would draw the
+     * root alone -- a bare stalk, or the foot of a plant two blocks tall. The pot's own plants stand two blocks at most; a
+     * taller one of ours is pressed down to that height, never wider or narrower. The pot sets each display a whole block
+     * above the last whatever its scale, so a pressed block is let down onto the one below it.
+     */
+    private static JsonArray standingInAPot(Block crop) {
+        int maxAge = ((CropBlock) crop).getMaxAge();
+        int tallest = TallHemp.standing(crop, maxAge).size();
+        float height = Math.min(1.0F, POT_PLANT_HEIGHT / tallest);
+        JsonArray displays = new JsonArray();
+        for (int block = 0; block < tallest; block++) {
+            JsonArray phases = new JsonArray();
+            for (int age = 0; age <= maxAge; age++) {
+                List<BlockState> standing = TallHemp.standing(crop, age);
+                JsonObject phase = blockState(block < standing.size() ? standing.get(block)
+                        : Blocks.AIR.defaultBlockState());
+                phase.addProperty("type", "botanypots:simple");
+                if (height < 1.0F) {
+                    phase.add("scale", vector(1.0F, height));
+                    // Read after the scale, so in pressed blocks: down by what the blocks below it lost.
+                    phase.add("offset", vector(0.0F, block == 0 ? 0.0F : -block * (1.0F - height) / height));
+                }
+                phases.add(phase);
+            }
+            JsonObject display = new JsonObject();
+            display.addProperty("type", "botanypots:transitional");
+            display.add("phases", phases);
+            displays.add(display);
+        }
+        return displays;
+    }
+
+    private static JsonObject vector(float side, float y) {
+        JsonObject vector = new JsonObject();
+        vector.addProperty("x", side);
+        vector.addProperty("y", y);
+        vector.addProperty("z", side);
+        return vector;
+    }
+
+    /** A block state as Botany Pots reads one: the block, and each property that differs from its default. */
+    private static JsonObject blockState(BlockState state) {
+        JsonObject json = new JsonObject();
+        json.addProperty("block", id(state.getBlock()));
+        JsonObject properties = new JsonObject();
+        BlockState plain = state.getBlock().defaultBlockState();
+        for (Property<?> property : state.getProperties()) {
+            if (!state.getValue(property).equals(plain.getValue(property))) {
+                properties.addProperty(property.getName(), valueName(state, property));
+            }
+        }
+        json.add("properties", properties);
+        return json;
+    }
+
+    private static <T extends Comparable<T>> String valueName(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
+    }
+
+    private void cloche(Potted strain) {
+        JsonObject recipe = conditioned(IMMERSIVE_ENGINEERING, "immersiveengineering:cloche");
+        recipe.add("input", item(strain.seeds()));
+        JsonObject render = new JsonObject();
+        render.addProperty("type", CLOCHE_STANDING);
+        render.addProperty("block", id(strain.crop()));
+        recipe.add("render", render);
+        recipe.add("results", strain.buds() == null ? entries(result(ModItems.HEMP_STEM, strain.stems()))
+                : entries(result(ModItems.HEMP_STEM, CLOCHE_STEMS), bud(strain.buds())));
+        recipe.add("soil", item(strain.clocheSoil()));
+        recipe.addProperty("time", strain.buds() == null ? CLOCHE_FIBER_TICKS : CLOCHE_TICKS);
+        write(IMMERSIVE_ENGINEERING, "cloche/" + strain.name(), recipe);
+    }
+
+    /**
+     * The Planting Station gives one output and one chance at a second, and on this version it keeps its seed. So
+     * a run is a pot's harvest without the seed: its stems, and a bud at two in three. (Newer versions spend the seed
+     * every run; there it gives a bud, and the seed back four times in five.) Never a leaf. The station has no
+     * soil slot; the strains bound to their ground are planted as Beldía is, the station standing for the ground.
+     */
+    private void planting(Potted strain) {
+        JsonObject recipe = conditioned(MORE_MACHINE, "mekmm:planting");
+        JsonObject input = new JsonObject();
+        input.add("ingredient", item(strain.seeds()));
+        recipe.add("itemInput", input);
+        JsonObject solution = new JsonObject();
+        solution.addProperty("amount", 1);
+        solution.addProperty("gas", "mekmm:nutrient_solution");
+        recipe.add("gasInput", solution);
+        recipe.add("mainOutput", result(ModItems.HEMP_STEM, strain.stems()));
+        if (strain.buds() != null) {
+            recipe.add("secondaryOutput", bud(strain.buds()));
+            recipe.addProperty("secondaryChance", POT_BUD_CHANCE);
+        }
+        write(MORE_MACHINE, "planting/" + strain.name(), recipe);
+    }
+
+    /**
+     * A bud as a harvest with no plant record gives it ({@code hempdustry:set_tier} with no record): Mids, written,
+     * since a bud with no tier on it reads Dank. The band and the resin step stay unwritten, as such a harvest leaves
+     * them, so these buds stack with its buds. Botany Pots, the Garden Cloche and the Planting Station all read a
+     * result's {@code nbt}.
+     */
+    private static JsonObject bud(ItemLike buds) {
+        return RecipeJson.toJson(Tiers.stamp(new ItemStack(buds), BudTier.MIDS));
     }
 
     // ----- the JSON -----
