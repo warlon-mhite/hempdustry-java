@@ -372,6 +372,13 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ModTags.Conventional.NUTS)
                 .addOptionalTag(ModTags.Conventional.HEMP_SEED_NUTS);
 
+        // Hemp seed (chènevis) has been bird food for as long as canaries and finches were kept: the seed-eating
+        // birds of other mods eat it, come to it, and Alex's Mobs' crows take it to be tamed and bred, as they
+        // take pumpkin seeds.
+        for (TagKey<Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
+            getOrCreateTagBuilder(birdFood).addOptionalTag(ModTags.Items.HEMP_SEEDS);
+        }
+
         getOrCreateTagBuilder(ItemTags.PLANKS).add(ModBlocks.HEMP_PLANKS.asItem());
         getOrCreateTagBuilder(ItemTags.WOODEN_SLABS).add(ModBlocks.HEMP_PLANKS_SLAB.asItem());
         // The rest of the plank set's wooden tags, as the block side has them. Vanilla makes every one

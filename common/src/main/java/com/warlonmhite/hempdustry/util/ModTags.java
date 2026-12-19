@@ -274,6 +274,46 @@ public class ModTags {
         }
     }
 
+    /**
+     * Other mods' own tags that hemp joins, each read only by that mod: a file of ours under their
+     * namespace adds to theirs ({@code replace} false) and sits unread in a pack without them.
+     */
+    public static class OtherMods {
+
+        /**
+         * What the seed-eating birds of other mods eat, are tempted, tamed or bred with: hemp seed is a bird food of
+         * old. Mods reading {@code #forge:seeds} or {@code #c:seeds}, vanilla's plantable seeds or chicken food take
+         * ours already; these list seeds by name: Naturalist's, Fowl Play's, Alex's Mobs' crows, Spawn's dodo and
+         * Environmental's duck.
+         */
+        public static final List<TagKey<Item>> BIRD_FOODS = List.of(
+                item("naturalist", "bird_food_items"),
+                item("naturalist", "ostrich_food_items"),
+                item("naturalist", "turkey_food_items"),
+                item("fowlplay", "blue_jay_food"),
+                item("fowlplay", "cardinal_food"),
+                item("fowlplay", "chickadee_food"),
+                item("fowlplay", "crow_food"),
+                item("fowlplay", "duck_food"),
+                item("fowlplay", "goose_food"),
+                item("fowlplay", "gull_food"),
+                item("fowlplay", "pigeon_food"),
+                item("fowlplay", "raven_food"),
+                item("fowlplay", "robin_food"),
+                item("fowlplay", "sparrow_food"),
+                item("alexsmobs", "crow_tameables"),
+                item("alexsmobs", "crow_breedables"),
+                item("spawn", "dodo_eats"),
+                item("environmental", "duck_food"));
+
+        private static TagKey<Item> item(String namespace, String path) {
+            return TagKey.create(Registries.ITEM, new ResourceLocation(namespace, path));
+        }
+
+        private OtherMods() {
+        }
+    }
+
     public static class BannerPatterns {
 
         /**
