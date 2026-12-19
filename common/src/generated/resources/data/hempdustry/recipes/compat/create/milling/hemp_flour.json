@@ -1,0 +1,32 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:milling",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "ingredients": [
+    {
+      "tag": "hempdustry:hemp_seeds"
+    }
+  ],
+  "processingTime": 100,
+  "results": [
+    {
+      "item": "hempdustry:hemp_flour"
+    },
+    {
+      "chance": 0.25,
+      "item": "hempdustry:hemp_flour"
+    }
+  ]
+}

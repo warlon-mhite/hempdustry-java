@@ -1,0 +1,46 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "forge"
+        ]
+      }
+    }
+  ],
+  "type": "create:mixing",
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "hempdustry:hemp_stem"
+    },
+    {
+      "item": "hempdustry:hemp_stem"
+    },
+    {
+      "item": "create:limestone"
+    },
+    {
+      "amount": 20250,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "item": "hempdustry:hempcrete"
+    }
+  ]
+}

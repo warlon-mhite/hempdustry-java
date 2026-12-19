@@ -380,6 +380,10 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // The stalk is hemp straw, and shiv bound with clay or lime is a real daub: Supplementaries' daub
         // takes it beside wheat and flax.
         getOrCreateTagBuilder(ModTags.OtherMods.SUPPLEMENTARIES_STRAW).add(ModItems.HEMP_STEM);
+        // Retted stalks into Create's pulp, as hurds go into paperboard. The retted one, not the raw: Create's
+        // mixer prefers the recipe with more ingredients, so raw stems there would turn a basin loaded for
+        // hempcrete (two stems, limestone, water) into pulp the moment it held four.
+        getOrCreateTagBuilder(ModTags.OtherMods.CREATE_PULPIFIABLE).add(ModItems.RETTED_HEMP_STEM);
         // Hemp seed (chènevis) has been bird food for as long as canaries and finches were kept: the seed-eating
         // birds of other mods eat it, come to it, and Alex's Mobs' crows take it to be tamed and bred, as they
         // take pumpkin seeds.

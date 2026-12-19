@@ -1,5 +1,10 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.mojang.serialization.JsonOps;
+import com.warlonmhite.hempdustry.item.custom.StampedItem;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.recipe.RecipeJson;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.block.ModCrops;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -891,7 +896,8 @@ public final class OtherModsGameTest {
         for (String field : List.of("type", "ingredients", "ingredient", "result", "results")) {
             key.append(field).append('=').append(recipe.get(field)).append(';');
         }
-        return key.toString();
+        // A quarter bucket is 250 millibuckets on Forge and 20,250 droplets on Fabric.
+        return key.toString().replace("\"amount\":20250,", "\"amount\":250,");
     }
 
     private static boolean waitsOnForge(JsonElement conditions, String mod) {
@@ -1065,6 +1071,10 @@ public final class OtherModsGameTest {
         }
         if (!ModItems.TOASTED_HEMP_SEEDS.builtInRegistryHolder().is(ModTags.OtherMods.STARCATCHER_BAITS)) {
             findings.put("starcatcher:baits", "has no toasted hemp seeds");
+        }
+        if (!ModItems.RETTED_HEMP_STEM.builtInRegistryHolder().is(ModTags.OtherMods.CREATE_PULPIFIABLE)
+                || ModItems.HEMP_STEM.builtInRegistryHolder().is(ModTags.OtherMods.CREATE_PULPIFIABLE)) {
+            findings.put("create:pulpifiable", "wants the retted hemp stem, and not the raw one the mixer makes hempcrete of");
         }
         if (!ModItems.HEMP_STEM.builtInRegistryHolder().is(ModTags.OtherMods.SUPPLEMENTARIES_STRAW)) {
             findings.put("supplementaries:straw", "has no hemp stem");
@@ -1315,5 +1325,127 @@ public final class OtherModsGameTest {
         Sweep.atLeast(context, "plants of ours", seen, 15);
         Sweep.report(context, "every plant of ours dies without air", findings, Map.of());
         context.succeed();
+    }
+
+    /**
+     * Every recipe of ours for another mod's machine that makes stamped matter (decarboxylated, washed or
+     * scorched hemp, schwag, charas, a leaf) takes its stamped input of one chemotype only and writes that one
+     * on what it makes. Another mod's machine gives the result as the file writes it, never assembled, so a
+     * recipe taking every chemotype could only give one: Create's fan washed a CBD batch into THC.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everyRecipeForAnotherModKeepsTheChemotype(GameTestHelper context) {
+        String chemotypeType = ChemotypeIngredient.ID.toString();
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
+            String path = file.getKey();
+            if (!path.startsWith("data/") || !path.contains("/recipes/") || !path.endsWith(".json")) {
+                continue;
+            }
+            JsonObject recipe = Sweep.json(file.getValue()).getAsJsonObject();
+            String type = recipe.has("type") ? recipe.get("type").getAsString() : "";
+            String mod = type.contains(":") ? type.substring(0, type.indexOf(':')) : "minecraft";
+            if (mod.equals("minecraft") || mod.equals(Hempdustry.MOD_ID)) {
+                continue;
+            }
+            List<JsonObject> stamped = new ArrayList<>();
+            for (JsonObject written : stacksOf(recipe)) {
+                ResourceLocation id = ResourceLocation.tryParse(written.get("item").getAsString());
+                if (id != null && StampedItem.isStamped(BuiltInRegistries.ITEM.get(id))) {
+                    stamped.add(written);
+                }
+            }
+            if (stamped.isEmpty()) {
+                continue;
+            }
+            seen++;
+            Set<Chemotype> taken = new TreeSet<>();
+            boolean takesAny = false;
+            for (JsonObject ingredient : ingredientsIn(recipe)) {
+                boolean names = false;
+                if (ingredient.has("item")) {
+                    names = StampedItem.isStamped(BuiltInRegistries.ITEM.get(
+                            new ResourceLocation(ingredient.get("item").getAsString())));
+                } else if (ingredient.has("items")) {
+                    for (JsonElement item : ingredient.getAsJsonArray("items")) {
+                        names |= StampedItem.isStamped(BuiltInRegistries.ITEM.get(new ResourceLocation(item.getAsString())));
+                    }
+                }
+                if (!names) {
+                    continue;
+                }
+                String kind = ingredient.has("type") ? ingredient.get("type").getAsString() : "";
+                if (kind.equals(chemotypeType) && ingredient.has("chemotype")) {
+                    taken.add(Chemotype.CODEC.parse(JsonOps.INSTANCE, ingredient.get("chemotype")).result().orElseThrow());
+                } else {
+                    takesAny = true;
+                }
+            }
+            if (takesAny || taken.size() != 1) {
+                findings.put(path, takesAny ? "takes stamped matter of every chemotype, so it can give only one"
+                        : "takes no stamped matter of one chemotype, yet makes some: " + taken);
+                continue;
+            }
+            Chemotype only = taken.iterator().next();
+            for (JsonObject written : stamped) {
+                ItemStack made = RecipeJson.stack(written);
+                if (Chemotype.of(made) != only) {
+                    findings.put(path, "takes " + only.getSerializedName() + " and makes "
+                            + Chemotype.of(made).getSerializedName() + " " + written.get("item").getAsString());
+                }
+            }
+        }
+        Sweep.atLeast(context, "recipes for other mods' machines making stamped matter", seen, 5);
+        Sweep.report(context, "every recipe for another mod keeps the chemotype", findings, Map.of());
+        context.succeed();
+    }
+
+    /** The results a recipe writes: every item stack in it but its ingredients. */
+    private static List<JsonObject> stacksOf(JsonObject recipe) {
+        List<JsonObject> stacks = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> entry : recipe.entrySet()) {
+            if (!entry.getKey().contains("ingredient") && !entry.getKey().contains("input")) {
+                stacksIn(entry.getValue(), stacks);
+            }
+        }
+        return stacks;
+    }
+
+    /** Every ingredient object a recipe takes, under any key naming an ingredient or an input. */
+    private static List<JsonObject> ingredientsIn(JsonObject recipe) {
+        List<JsonObject> found = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> entry : recipe.entrySet()) {
+            if (entry.getKey().contains("ingredient") || entry.getKey().contains("input")) {
+                ingredientObjects(entry.getValue(), found);
+            }
+        }
+        return found;
+    }
+
+    private static void ingredientObjects(JsonElement json, List<JsonObject> into) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> ingredientObjects(element, into));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("item") || object.has("items")) {
+                into.add(object);
+            } else if (object.has("ingredient")) {
+                ingredientObjects(object.get("ingredient"), into);
+            }
+        }
+    }
+
+    /** Every object in {@code json} that names an item by {@code item}: how a recipe writes an item stack. */
+    private static void stacksIn(JsonElement json, List<JsonObject> into) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> stacksIn(element, into));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("item") && object.get("item").isJsonPrimitive()) {
+                into.add(object);
+            }
+            object.entrySet().forEach(entry -> stacksIn(entry.getValue(), into));
+        }
     }
 }

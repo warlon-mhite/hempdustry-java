@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:splashing",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "ingredients": [
+    {
+      "fabric:type": "hempdustry:chemotype",
+      "type": "hempdustry:chemotype",
+      "chemotype": "cbd_dominant",
+      "items": [
+        "hempdustry:decarboxylated_hemp"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "item": "hempdustry:washed_decarboxylated_hemp",
+      "nbt": "{\"hempdustry:chemotype\":\"cbd_dominant\"}"
+    }
+  ]
+}

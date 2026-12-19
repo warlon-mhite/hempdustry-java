@@ -281,6 +281,8 @@ public class ModTags {
      */
     public static class OtherMods {
 
+        /** What Create's mixer beats into pulp for cardboard: bamboo, sugar cane, saplings. */
+        public static final TagKey<Item> CREATE_PULPIFIABLE = item("create", "pulpifiable");
         /** What Supplementaries' daub is made of, with clay: wheat, flax and Farmer's Delight's straw. */
         public static final TagKey<Item> SUPPLEMENTARIES_STRAW = item("supplementaries", "straw");
         /**
