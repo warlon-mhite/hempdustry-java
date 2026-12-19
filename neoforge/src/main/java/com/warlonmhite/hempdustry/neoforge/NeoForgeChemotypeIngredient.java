@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 
-/** {@link ChemotypeIngredient} as NeoForge's custom ingredient ({@code "neoforge:ingredient_type": "hempdustry:chemotype"}). */
+/** {@link ChemotypeIngredient} as NeoForge's custom ingredient ({@code "type": "hempdustry:chemotype"}). */
 public record NeoForgeChemotypeIngredient(ChemotypeIngredient rule) implements ICustomIngredient {
 
     public static final IngredientType<NeoForgeChemotypeIngredient> TYPE = new IngredientType<>(

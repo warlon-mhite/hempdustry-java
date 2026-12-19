@@ -13,6 +13,8 @@ beta be told when the release lands.
 
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
+- **With Create, washing Decarboxylated Hemp in a fan keeps what it is**: a CBD, balanced, CBG or cannabinoid-free
+  batch comes out Washed the same, as it does in a cauldron. It used to come out THC-dominant.
 
 ## [2.2.0+1.21.1] — 2026-12-17
 

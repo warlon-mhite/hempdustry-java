@@ -7,8 +7,11 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -120,10 +123,16 @@ public class ModCompatProvider implements DataProvider {
         // Water retting, by the fan: what a cauldron does, one stalk for one.
         write(CREATE, "splashing/retted_hemp_stem", recipe(CREATE, "create:splashing",
                 ingredients(item(ModItems.HEMP_STEM)), results(result(ModItems.RETTED_HEMP_STEM, 1))));
-        // The wash between the Decarboxylator and the Infuser, by the fan, as the cauldron does it.
-        write(CREATE, "splashing/washed_decarboxylated_hemp", recipe(CREATE, "create:splashing",
-                ingredients(item(ModItems.DECARBOXYLATED_HEMP)),
-                results(result(ModItems.WASHED_DECARBOXYLATED_HEMP, 1))));
+        // The wash between the Decarboxylator and the Infuser, by the fan, as the cauldron does it. The fan
+        // gives the result as the file writes it, so one recipe could only give one chemotype: a CBD batch
+        // came out THC. One recipe per chemotype instead, each taking only its own and writing its own, as
+        // the furnace recipes do. THC-dominant keeps the old id, so a datapack that replaced it still does.
+        for (Chemotype chemotype : Chemotype.values()) {
+            String name = chemotype == Chemotype.THC_DOMINANT ? "" : "_" + chemotype.getSerializedName();
+            write(CREATE, "splashing/washed_decarboxylated_hemp" + name, recipe(CREATE, "create:splashing",
+                    ingredients(ofChemotype(ModItems.DECARBOXYLATED_HEMP, chemotype)),
+                    results(stamped(result(ModItems.WASHED_DECARBOXYLATED_HEMP, 1), chemotype))));
+        }
 
         // Breaking and scutching a retted stalk: six fibre as by hand, and a half chance of a seventh; the
         // Hemp Press's eight stay the best there is.
@@ -617,6 +626,34 @@ public class ModCompatProvider implements DataProvider {
                 BudTier.MIDS.getSerializedName());
         entry.add("components", components);
         return entry;
+    }
+
+    /**
+     * {@code item}, taken only of {@code chemotype} ({@link ChemotypeIngredient}),
+     * written with both loaders' keys: NeoForge dispatches a custom ingredient on {@code type}, Fabric API on
+     * {@code fabric:type}, and each passes over the other's.
+     */
+    private static JsonObject ofChemotype(ItemLike item, Chemotype chemotype) {
+        JsonObject entry = new JsonObject();
+        String type = ChemotypeIngredient.ID.toString();
+        entry.addProperty("type", type);
+        entry.addProperty("fabric:type", type);
+        JsonArray items = new JsonArray();
+        items.add(id(item));
+        entry.add("items", items);
+        entry.addProperty("chemotype", chemotype.getSerializedName());
+        return entry;
+    }
+
+    /** {@code result} stamped with {@code chemotype}; THC-dominant writes nothing, as {@link Chemotypes#stamp} does. */
+    private static JsonObject stamped(JsonObject result, Chemotype chemotype) {
+        if (chemotype != Chemotype.THC_DOMINANT) {
+            JsonObject components = result.has("components") ? result.getAsJsonObject("components") : new JsonObject();
+            components.addProperty(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(ModComponents.CHEMOTYPE).toString(),
+                    chemotype.getSerializedName());
+            result.add("components", components);
+        }
+        return result;
     }
 
     private static JsonObject chance(JsonObject result, float chance) {

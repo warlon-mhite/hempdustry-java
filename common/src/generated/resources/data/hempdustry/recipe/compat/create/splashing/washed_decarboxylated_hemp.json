@@ -10,7 +10,12 @@
   "type": "create:splashing",
   "ingredients": [
     {
-      "item": "hempdustry:decarboxylated_hemp"
+      "fabric:type": "hempdustry:chemotype",
+      "type": "hempdustry:chemotype",
+      "chemotype": "thc_dominant",
+      "items": [
+        "hempdustry:decarboxylated_hemp"
+      ]
     }
   ],
   "neoforge:conditions": [

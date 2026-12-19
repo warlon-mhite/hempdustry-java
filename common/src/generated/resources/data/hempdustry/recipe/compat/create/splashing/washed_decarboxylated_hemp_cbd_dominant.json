@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "type": "create:splashing",
+  "ingredients": [
+    {
+      "fabric:type": "hempdustry:chemotype",
+      "type": "hempdustry:chemotype",
+      "chemotype": "cbd_dominant",
+      "items": [
+        "hempdustry:decarboxylated_hemp"
+      ]
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "results": [
+    {
+      "components": {
+        "hempdustry:chemotype": "cbd_dominant"
+      },
+      "id": "hempdustry:washed_decarboxylated_hemp"
+    }
+  ]
+}
