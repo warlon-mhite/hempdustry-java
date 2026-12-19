@@ -17,9 +17,16 @@ public class ModParticles {
     });
 
     /**
+     * Vapour: the vaporizer's exhale when no terpene colours it, and the Infuser's steam. Vanilla's cloud puff to the
+     * eye, but one that stays in the air: vanilla's own sinks to the feet of any player within two blocks.
+     */
+    public static final SimpleParticleType VAPOUR = registerParticle("vapour", new SimpleParticleType(false) {
+    });
+
+    /**
      * The three particles a terpene tints, each carrying its colour already mixed: the exhale of a
      * spliff, pipe or bong (vanilla's cosy campfire smoke, a third of the colour in its grey), the
-     * vaporizer's (vanilla's cloud, a quarter in its white), and the ripe plant's aroma wisp (the
+     * vaporizer's ({@link #VAPOUR}, a quarter in its white), and the ripe plant's aroma wisp (the
      * smoke's share). A load or a plant with no terpene keeps the plain particle.
      */
     public static final ParticleType<ColorParticleOption> TERPENE_SMOKE = registerColored("terpene_smoke");

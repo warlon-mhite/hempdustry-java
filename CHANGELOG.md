@@ -9,7 +9,10 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.2.0+26.3.
+### Fixed
+
+- **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
+  not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
 
 ## [2.2.0+26.3] — 2026-12-17
 
