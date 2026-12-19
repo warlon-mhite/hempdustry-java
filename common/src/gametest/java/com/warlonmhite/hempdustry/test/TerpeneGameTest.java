@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.RipeAroma;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.item.custom.DeviceType;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.item.custom.Smoking;
 import com.warlonmhite.hempdustry.particle.ModParticles;
@@ -147,8 +148,23 @@ public final class TerpeneGameTest {
         Strain stray = Strain.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(false, error -> { });
         Line.equal(context, stray.traits().terpene().map(key -> key.location()),
                 Optional.of(new ResourceLocation("hempdustry-gametest", "missing")), "the stray strain's terpene key");
-        context.assertTrue(Smoking.tinted(world, ParticleTypes.CLOUD, SmokeContents.of(Holder.direct(stray), 2)) == ParticleTypes.CLOUD,
+        context.assertTrue(Smoking.tinted(world, ParticleTypes.CLOUD, SmokeContents.of(Holder.direct(stray), 2)) == ModParticles.VAPOUR,
                 "a strain naming a missing terpene does not vape plain");
+
+        // No device ever exhales vanilla's cloud, whatever is in the bowl: that particle sinks to the feet of any
+        // player within two blocks, so a puff breathed out at the mouth fell to the floor.
+        Map<String, SmokeContents> loads = new LinkedHashMap<>();
+        loads.put("Purple Kush", SmokeContents.of(kush, 2));
+        loads.put("a strain with a missing terpene", SmokeContents.of(Holder.direct(stray), 2));
+        loads.put("hash", SmokeContents.of(strain(world, ModStrains.HASHISH), 2));
+        loads.put("scorched hemp", SmokeContents.of(strain(world, ModStrains.SCORCHED_HEMP), 1));
+        for (DeviceType device : DeviceType.values()) {
+            for (Map.Entry<String, SmokeContents> load : loads.entrySet()) {
+                ParticleOptions exhale = Smoking.tinted(world, device.exhaleParticle(), load.getValue());
+                context.assertFalse(exhale.getType() == ParticleTypes.CLOUD,
+                        device + " exhales vanilla's sinking cloud for " + load.getKey());
+            }
+        }
 
         // Every plant strain's crop gives off its own wisp; the fibre crop, which no strain names, humulene's.
         for (Holder.Reference<Strain> strain : Strain.all(world.registryAccess())) {

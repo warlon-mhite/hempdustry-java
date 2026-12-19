@@ -25,6 +25,11 @@ beta be told when the release lands.
   three buds differ, every rock takes their band and tier averaged, rounded down, and its coat the
   three coats' tier averaged the same way, never above the rosin's.
 
+### Fixed
+
+- **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
+  not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
+
 ## [2.1.2+1.20.1] — 2026-11-22
 
 A patch for machines that act as a player, such as Create's deployer: one that smokes no longer hands the

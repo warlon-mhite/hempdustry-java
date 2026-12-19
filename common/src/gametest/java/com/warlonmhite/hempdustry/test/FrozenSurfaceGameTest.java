@@ -169,6 +169,8 @@ public final class FrozenSurfaceGameTest {
         exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shaped",
                 "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones");
         exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shapeless", "the same, shapeless");
+        exempt.put("entry minecraft:particle_type hempdustry:vapour",
+                "the vapour that stays in the air, which the 1.21.1 line has from the release after 2.2.0; a world keeps a particle only on an area effect cloud a command made, and such a cloud keeps its default particle when it reads one it does not know");
         return Map.copyOf(exempt);
     }
 
