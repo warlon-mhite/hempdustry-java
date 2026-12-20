@@ -74,10 +74,15 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         // sand, which Beldía must never take; #c:sands optionally, so another mod's sand joins
         // wherever that tag exists and nothing breaks where it does not. This line's Fabric API has
         // neither the tag nor a constant for it, so it is named here.
+        // Nature's Spirit keeps its pink sand and its sandy soil out of #c:sands, and they are the ground of its
+        // deserts (pink sand in the Drylands, sandy soil in the Stratified Desert and patches of the Scorched Dunes),
+        // so they are named.
         getOrCreateTagBuilder(ModTags.Blocks.BELDIA_SOIL)
                 .add(Blocks.SAND)
                 .add(Blocks.RED_SAND)
-                .addOptionalTag(TagKey.create(Registries.BLOCK, new ResourceLocation("c", "sands")));
+                .addOptionalTag(TagKey.create(Registries.BLOCK, new ResourceLocation("c", "sands")))
+                .addOptional(new ResourceLocation("natures_spirit", "pink_sand"))
+                .addOptional(new ResourceLocation("natures_spirit", "sandy_soil"));
 
         // Ender Haze's ground: end stone by name, so the plant grows on any loader, and #c:end_stones
         // optionally, which is how a modded End's own end stones join. Never farmland. (Fabric API
