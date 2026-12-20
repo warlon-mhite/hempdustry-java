@@ -4,6 +4,7 @@
     "minecraft:cherry_grove",
     { "id": "terralith:sakura_grove", "required": false },
     { "id": "terralith:sakura_valley", "required": false },
-    { "id": "biomeswevegone:sakura_grove", "required": false }
+    { "id": "biomeswevegone:sakura_grove", "required": false },
+    { "id": "natures_spirit:blooming_sugi_forest", "required": false }
   ]
 }

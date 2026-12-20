@@ -66,6 +66,10 @@ beta be told when the release lands.
   and the Red Rock Peaks, and Ruderalis in the Maple Taiga and, snowed in, the Frosted Taiga.
 - **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, so
   in its worlds most riverbanks had no Ditchweed; they all grow it now.
+- **Wild hemp in Nature's Spirit's biomes.** Purple Kush grows in its Tropical Woods, sparse or not; Lemon Haze in
+  its Oak Savanna, Chaparral and shrublands, sparsely in the Xeric Plains, the Cedar Thicket and the Wooded
+  Drylands, and here and there in its highlands, Red Peaks and Dusty Slopes; Cherry Wine in the Blooming Sugi
+  Forest; Ruderalis in the Fir Forest and, snowed in, the Boreal Taiga and the Snowy Fir Forest.
 - **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
   gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, for Fowl Play's

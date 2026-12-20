@@ -6,6 +6,7 @@
     { "id": "terralith:forested_highlands", "required": false },
     { "id": "terralith:shield", "required": false },
     { "id": "terralith:shield_clearing", "required": false },
-    { "id": "biomeswevegone:maple_taiga", "required": false }
+    { "id": "biomeswevegone:maple_taiga", "required": false },
+    { "id": "natures_spirit:fir_forest", "required": false }
   ]
 }

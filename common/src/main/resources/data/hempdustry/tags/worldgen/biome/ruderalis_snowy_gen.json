@@ -9,6 +9,8 @@
     { "id": "terralith:snowy_shield", "required": false },
     { "id": "terralith:wintry_forest", "required": false },
     { "id": "terralith:wintry_lowlands", "required": false },
-    { "id": "biomeswevegone:frosted_taiga", "required": false }
+    { "id": "biomeswevegone:frosted_taiga", "required": false },
+    { "id": "natures_spirit:boreal_taiga", "required": false },
+    { "id": "natures_spirit:snowy_fir_forest", "required": false }
   ]
 }

@@ -29,6 +29,8 @@
     { "id": "terralith:amethyst_rainforest", "required": false },
     { "id": "terralith:orchid_swamp", "required": false },
     { "id": "terralith:highlands", "required": false },
-    { "id": "regions_unexplored:bamboo_forest", "required": false }
+    { "id": "regions_unexplored:bamboo_forest", "required": false },
+    { "id": "natures_spirit:tropical_woods", "required": false },
+    { "id": "natures_spirit:sparse_tropical_woods", "required": false }
   ]
 }
