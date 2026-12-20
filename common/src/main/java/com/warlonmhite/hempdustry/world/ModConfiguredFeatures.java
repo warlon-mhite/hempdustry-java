@@ -57,6 +57,7 @@ public class ModConfiguredFeatures {
             BlockPredicate.matchesBlocks(new Vec3i(0, 1, 0), Blocks.AIR),
             BlockPredicate.matchesTag(new Vec3i(0, -1, 0), ModTags.Blocks.ECHO_OG_SOIL));
     public static final ResourceKey<ConfiguredFeature<?, ?>> DITCHWEED_KEY = registerKey("ditchweed");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> DITCHWEED_FIELD_KEY = registerKey("ditchweed_field");
     public static final ResourceKey<ConfiguredFeature<?, ?>> WARPED_KUSH_KEY = registerKey("warped_kush");
     public static final ResourceKey<ConfiguredFeature<?, ?>> RUDERALIS_KEY = registerKey("ruderalis");
     public static final ResourceKey<ConfiguredFeature<?, ?>> CRIMSON_KEY = registerKey("crimson");
@@ -77,6 +78,13 @@ public class ModConfiguredFeatures {
 
     /** Vanilla sugar cane's patch shape: 20 tries within 4 blocks, all on the centre's level. */
     private static final int DITCHWEED_TRIES = 20;
+
+    /**
+     * A clump of Ditchweed on open ground: a few tries within three blocks, on the centre's level or one off,
+     * as feral hemp stands in small knots along a field's edge. Most tries land on the plains' own grass.
+     */
+    static final int DITCHWEED_FIELD_TRIES = 10;
+    private static final int DITCHWEED_FIELD_SPREAD = 3;
 
     /**
      * A wild patch is usually small and one in ten is a big one — vanilla's own 64-try flower
@@ -166,6 +174,15 @@ public class ModConfiguredFeatures {
                 PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
                         new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.DITCHWEED)),
                         nearWaterPredicate(ModBlocks.DITCHWEED))));
+        // ...and on open ground too, with no water near: the field margins, roadsides and fallow ground
+        // where feral hemp of old fibre fields stands. The plant only has to stand there, both halves in air.
+        register(context, DITCHWEED_FIELD_KEY, Feature.RANDOM_PATCH, new RandomPatchConfiguration(DITCHWEED_FIELD_TRIES,
+                DITCHWEED_FIELD_SPREAD, 1,
+                PlacementUtils.inlinePlaced(Feature.SIMPLE_BLOCK,
+                        new SimpleBlockConfiguration(BlockStateProvider.simple(ModBlocks.DITCHWEED)),
+                        BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
+                                BlockPredicate.ONLY_IN_AIR_PREDICATE,
+                                BlockPredicate.wouldSurvive(ModBlocks.DITCHWEED.defaultBlockState(), BlockPos.ZERO))))));
 
         // Warped Kush grows wild as its own crop, RIPE: the Nether's wild plants are always ready.
         // SimpleBlockFeature only places both halves of a vanilla DoublePlantBlock, so a two-layer

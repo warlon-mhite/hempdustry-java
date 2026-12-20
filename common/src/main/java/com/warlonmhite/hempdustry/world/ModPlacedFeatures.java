@@ -46,6 +46,10 @@ public class ModPlacedFeatures {
     /** One attempt per this many desert chunks. Most land nowhere near water, which is the real rarity. */
     private static final int BELDIA_RARITY = 8;
     public static final ResourceKey<PlacedFeature> DITCHWEED_PLACED_KEY = registerKey("ditchweed_placed");
+    public static final ResourceKey<PlacedFeature> DITCHWEED_FIELD_PLACED_KEY = registerKey("ditchweed_field_placed");
+
+    /** One open-ground Ditchweed clump per this many chunks of its biomes: the commonest wild strain. */
+    static final int DITCHWEED_FIELD_RARITY = 4;
     public static final ResourceKey<PlacedFeature> WARPED_KUSH_PLACED_KEY = registerKey("warped_kush_placed");
 
     /** One chunk in this many tries for a wild Warped Kush patch, on every floor of the Nether there. */
@@ -200,11 +204,15 @@ public class ModPlacedFeatures {
         // water, so in practice a riverbank find. The seeds' real home is the desert temple.
         register(context, BELDIA_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.BELDIA_KEY), surfacePatch(BELDIA_RARITY));
-        // Ditchweed: one attempt per 12 chunks, and the attempt only grows where there is water
-        // beside dirt — so in practice a riverbank find, not a meadow one. Vanilla sugar cane tries
-        // every 6 chunks with the same filter; the wild plant is a seed source and stays rarer.
+        // Ditchweed, twice. Along water: one attempt per 12 chunks, growing only where there is water
+        // beside dirt, as vanilla's sugar cane does (it tries every 6 chunks with the same filter). And on
+        // open ground: a small clump every few chunks with no water needed, which makes Ditchweed the
+        // commonest wild strain, as the weed it is. It is a fibre plant with no buds, so being common
+        // costs nothing; a smoking strain stays a find.
         register(context, DITCHWEED_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY), surfacePatch(12));
+        register(context, DITCHWEED_FIELD_PLACED_KEY,
+                configured.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY), surfacePatch(DITCHWEED_FIELD_RARITY));
 
         // Warped Kush: a heightmap in the Nether only finds the bedrock roof, so this is placed the
         // way vanilla's own Nether vegetation is -- CountOnEveryLayer, one attempt on each floor of the
