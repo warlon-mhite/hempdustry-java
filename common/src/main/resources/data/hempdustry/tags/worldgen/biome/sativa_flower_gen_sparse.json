@@ -9,6 +9,8 @@
     { "id": "biomesoplenty:shrubland", "required": false },
     { "id": "biomesoplenty:rocky_shrubland", "required": false },
     { "id": "wilderwild:arid_forest", "required": false },
-    { "id": "wilderwild:parched_forest", "required": false }
+    { "id": "wilderwild:parched_forest", "required": false },
+    { "id": "biomeswevegone:sierra_badlands", "required": false },
+    { "id": "biomeswevegone:red_rock_valley", "required": false }
   ]
 }

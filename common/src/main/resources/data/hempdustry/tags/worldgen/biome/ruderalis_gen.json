@@ -12,6 +12,7 @@
     { "id": "biomesoplenty:tundra", "required": false },
     { "id": "wilderwild:birch_taiga", "required": false },
     { "id": "wilderwild:old_growth_birch_taiga", "required": false },
-    { "id": "wilderwild:dark_taiga", "required": false }
+    { "id": "wilderwild:dark_taiga", "required": false },
+    { "id": "biomeswevegone:maple_taiga", "required": false }
   ]
 }

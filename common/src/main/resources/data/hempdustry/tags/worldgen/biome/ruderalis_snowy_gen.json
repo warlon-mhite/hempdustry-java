@@ -11,6 +11,7 @@
     { "id": "terralith:wintry_lowlands", "required": false },
     { "id": "biomesoplenty:snowy_coniferous_forest", "required": false },
     { "id": "biomesoplenty:snowy_fir_clearing", "required": false },
-    { "id": "wilderwild:snowy_old_growth_pine_taiga", "required": false }
+    { "id": "wilderwild:snowy_old_growth_pine_taiga", "required": false },
+    { "id": "biomeswevegone:frosted_taiga", "required": false }
   ]
 }
