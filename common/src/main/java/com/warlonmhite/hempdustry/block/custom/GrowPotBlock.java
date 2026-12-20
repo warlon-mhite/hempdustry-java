@@ -4,6 +4,7 @@ import net.minecraft.world.InteractionResult;
 import com.warlonmhite.hempdustry.block.ItemInteractionResult;
 import com.warlonmhite.hempdustry.block.ItemUse;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -60,7 +63,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>The fertility is kept when the pot is picked up (the loot table copies it, as a beehive keeps its
  * honey); the water is not, and a freshly crafted pot starts dry and empty.
  */
-public class GrowPotBlock extends Block implements GrowMedium, ItemUse {
+public class GrowPotBlock extends Block implements GrowMedium, ItemUse, EntityBlock {
 
     public static final int MAX_FERTILITY = 3;
     public static final IntegerProperty FERTILITY = IntegerProperty.create("fertility", 0, MAX_FERTILITY);
@@ -226,6 +229,12 @@ public class GrowPotBlock extends Block implements GrowMedium, ItemUse {
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SHAPE;
+    }
+
+    /** What a pipe has paid toward the next measure, and what a pipe looks for ({@link GrowMediumBlockEntity}). */
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new GrowMediumBlockEntity(pos, state);
     }
 
     @Override

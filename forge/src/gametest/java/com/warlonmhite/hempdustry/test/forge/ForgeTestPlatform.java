@@ -17,6 +17,9 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.common.util.LazyOptional;
+import java.util.concurrent.atomic.AtomicReference;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -264,5 +267,62 @@ public final class ForgeTestPlatform implements TestPlatform {
     private static IFluidHandler fluidsAt(ServerLevel level, BlockPos pos, Direction side) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity == null ? null : blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null);
+    }
+
+    @Override
+    public int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort) {
+        // The milk is Forge's own, switched on by the test mod (ForgeGameTests).
+        int measure = bucket ? 1000 : 250;
+        long poured = 0;
+        for (int i = 0; i < lookups; i++) {
+            IFluidHandler handler = fluidsAt(level, pos, side);
+            if (handler == null) {
+                return -1;
+            }
+            poured += handler.fill(new FluidStack(milk ? ForgeMod.MILK.get() : Fluids.WATER, measure),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
+        }
+        return (int) (poured / measure);
+    }
+
+    @Override
+    public java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side) {
+        // What a pipe does on this version: it keeps what it found until that says it is gone, then looks again.
+        AtomicReference<LazyOptional<IFluidHandler>> kept = new AtomicReference<>(LazyOptional.empty());
+        return () -> {
+            if (!kept.get().isPresent()) {
+                BlockEntity blockEntity = level.getBlockEntity(pos);
+                kept.set(blockEntity == null ? LazyOptional.empty()
+                        : blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side));
+            }
+            return kept.get().isPresent();
+        };
+    }
+
+    @Override
+    public double offerWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        int offered = (int) Math.floor(buckets * 1000 + 1e-9);
+        long poured = 0;
+        for (int i = 0; i < lookups; i++) {
+            IFluidHandler handler = fluidsAt(level, pos, side);
+            if (handler == null) {
+                return -1;
+            }
+            poured += handler.fill(new FluidStack(Fluids.WATER, offered),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
+        }
+        return poured / 1000.0;
+    }
+
+    @Override
+    public double pipeWater(ServerLevel level, BlockPos from, Direction fromSide, BlockPos to, Direction toSide, double buckets) {
+        IFluidHandler source = fluidsAt(level, from, fromSide);
+        IFluidHandler target = fluidsAt(level, to, toSide);
+        if (source == null || target == null) {
+            return -1;
+        }
+        // Drains and fills simulated first, then moves what both sides agreed on, as most pipes do.
+        return net.minecraftforge.fluids.FluidUtil.tryFluidTransfer(target, source,
+                (int) Math.floor(buckets * 1000 + 1e-9), true).getAmount() / 1000.0;
     }
 }

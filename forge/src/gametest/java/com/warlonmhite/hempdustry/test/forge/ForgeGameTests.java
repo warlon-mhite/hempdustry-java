@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.test.HempdustryGameTests;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -27,6 +28,8 @@ public final class ForgeGameTests {
     private static List<ResourceLocation> closedEarly;
 
     public ForgeGameTests() {
+        // Forge's own milk fluid, which a mod switches on when it pipes milk (the pipe tests pour it).
+        ForgeMod.enableMilkFluid();
         List<ResourceLocation> expected = closed();
         FMLJavaModLoadingContext.get().getModEventBus().addListener((RegisterEvent event) -> {
             // This mod loads after the one it tests, so its turn in the block registry's event is what any mod

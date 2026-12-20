@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
 import com.warlonmhite.hempdustry.network.ServerSettings;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -35,5 +37,12 @@ public class HempdustryFabric implements ModInitializer {
         // A Dehumidifier's tank gives its water to a pipe, as a water cauldron does.
         FluidStorage.SIDED.registerForBlockEntity((tank, side) -> tank.transferHandler(FabricDehumidifierStorage::new),
                 ModBlockEntities.DEHUMIDIFIER);
+        // A pipe waters the trays and pots and pours milk into the Infuser, the way a bucket or a bottle does.
+        FluidStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, side) ->
+                FabricPipeFillStorage.at(level, pos, PipeFill.HYDRO_TRAY), ModBlocks.HYDRO_TRAY);
+        FluidStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, side) ->
+                FabricPipeFillStorage.at(level, pos, PipeFill.GROW_POT), ModBlocks.GROW_POT);
+        FluidStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, side) ->
+                FabricPipeFillStorage.at(level, pos, PipeFill.INFUSER), ModBlocks.INFUSER);
     }
 }

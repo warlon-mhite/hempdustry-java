@@ -5,6 +5,8 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.mojang.serialization.Codec;
 import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
+import com.warlonmhite.hempdustry.block.custom.WaterUnits;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.block.entity.NamedMachineBlockEntity;
@@ -108,7 +110,7 @@ import java.util.Map;
  * the player micromanaging which slot held what.
  */
 public class InfuserBlockEntity extends NamedMachineBlockEntity
-        implements MenuProvider, ImplementedInventory {
+        implements MenuProvider, ImplementedInventory, PipeFill.Held {
 
     /**
      * <b>Retired in 2.0.1.</b> Milk used to go in through a slot here and its empty come back out
@@ -290,6 +292,8 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * the batch is collected. Set by {@link #fill}, cleared by {@link #onPreviewTaken}.
      */
     private boolean haveMilk;
+    // The milk pipes have paid toward the next bucket.
+    private final PipedPart milkPart = new PipedPart();
     /**
      * Hemp already drawn into the running batch, by type and, within each, by chemotype (indexed by
      * {@link Chemotype#ordinal()}). Together capped at {@link #BATCH_CAP}. The THC and CBD sums, and
@@ -534,7 +538,32 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * says what it is. The sound and the game event are vanilla's cauldron fill.
      */
     public boolean fill(ItemStack milk, @Nullable Entity actor) {
-        if (haveMilk || this.level == null || this.level.isClientSide() || !isMilk(this.level, milk)) {
+        return isMilk(this.level, milk) && pourMilk(actor);
+    }
+
+    /**
+     * Whether the tub would take a milk now: empty, in a world that still runs a conversion. A pipe asks this before
+     * it pours, since what it carries is milk by the fluid's tag, not a bucket the recipe could test.
+     */
+    public boolean takesMilk() {
+        return !haveMilk && this.level != null && !this.level.isClientSide() && recipe(this.level) != null;
+    }
+
+    @Override
+    public long held(WaterUnits units) {
+        return milkPart.in(units);
+    }
+
+    @Override
+    public void hold(long amount, WaterUnits units) {
+        if (milkPart.set(amount, units)) {
+            setChanged();
+        }
+    }
+
+    /** Pours one milk into the tub if it {@link #takesMilk takes one}, from a bucket or a pipe alike. */
+    public boolean pourMilk(@Nullable Entity actor) {
+        if (!takesMilk()) {
             return false;
         }
         haveMilk = true;
@@ -1179,6 +1208,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ContainerHelper.saveAllItems(nbt, inventory);
         nbt.putInt("Progress", progress);
         nbt.putBoolean("HaveMilk", haveMilk);
+        milkPart.save(nbt);
         saveBatch(nbt, "BatchUnwashed", batchUnwashed);
         saveBatch(nbt, "BatchWashed", batchWashed);
         saveBatch(nbt, "BatchScorched", batchScorched);
@@ -1193,6 +1223,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ContainerHelper.loadAllItems(nbt, inventory);
         progress = nbt.getInt("Progress");
         haveMilk = nbt.getBoolean("HaveMilk");
+        milkPart.load(nbt);
         loadBatch(nbt, "BatchUnwashed", batchUnwashed);
         loadBatch(nbt, "BatchWashed", batchWashed);
         // Absent in every world written before scorched hemp existed, and none is what those held.

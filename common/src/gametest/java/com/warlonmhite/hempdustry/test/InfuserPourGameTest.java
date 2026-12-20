@@ -7,6 +7,7 @@ import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.screen.custom.InfuserScreenHandler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -222,6 +223,37 @@ public final class InfuserPourGameTest {
             context.assertFalse(filled(context), "the parked milk was poured in rather than handed back");
             context.succeed();
         });
+    }
+
+    /**
+     * A pipe pours milk into an empty tub, on either loader, all at once or a little at a time: the tub fills once a
+     * whole bucket is in and refuses more, so one milk still buys one cannabutter. Water is no milk.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aPipePoursMilkIntoAnEmptyTub(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(TUB);
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, true, 1, false) == 0 && !filled(context),
+                "a pipe of water filled the tub");
+        int milk = pipe.insertFluid(world, at, Direction.WEST, true, true, 2, false);
+        context.assertTrue(milk == 1 && filled(context), "two lookups offering a bucket of milk each took " + milk
+                + " and left the tub filled: " + filled(context));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, true, 1, false) == 0,
+                "a full tub took a second milk");
+        context.setBlock(TUB, Blocks.AIR);
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        // A bottle is a third of a bucket on Fabric and a quarter on Forge.
+        int bottles = pipe.loaderName().equals("fabric") ? 3 : 4;
+        for (int bottle = 1; bottle <= bottles; bottle++) {
+            int took = pipe.insertFluid(world, at, Direction.UP, true, false, 1, false);
+            context.assertTrue(took == 1 && filled(context) == (bottle == bottles), "bottle " + bottle + " of " + bottles
+                    + " of milk by a slow pipe: took " + took + ", the tub filled: " + filled(context));
+        }
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, false, 1, false) == 0,
+                "a tub a slow pipe filled took more milk");
+        context.succeed();
     }
 
     private static int count(GameTestHelper context, Item item) {

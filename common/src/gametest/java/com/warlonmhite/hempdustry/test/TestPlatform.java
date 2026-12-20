@@ -225,4 +225,35 @@ public interface TestPlatform {
      * and commits, answering what came out, or -1 when nothing was found there.
      */
     java.util.function.DoubleUnaryOperator heldWaterSource(ServerLevel level, BlockPos pos, Direction side);
+
+    /**
+     * Pours water, or milk if {@code milk}, into the fluid storage the block at {@code pos} exposes on {@code side}, through
+     * the loader's own fluid API: {@code lookups} lookups in one root transaction, each offering one bucket's worth if
+     * {@code bucket}, else one bottle's (250 mB on Forge, Fabric's bottle on Fabric), then commits, or rolls back if
+     * {@code abort}. Answers how many of those measures went in, or -1 when nothing there exposes a fluid storage.
+     */
+    int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort);
+
+    /**
+     * Watches the fluid storage at {@code pos} on {@code side} the way a pipe does, through the loader's own cached
+     * lookup made now (Fabric's {@code BlockApiCache}; Forge 47 has none, so a pipe there keeps the block entity's
+     * {@code LazyOptional} until it is invalidated): each call of the
+     * answer says whether that cache finds a fluid storage there at that moment.
+     */
+    java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side);
+
+    /**
+     * Offers water to the fluid storage at {@code pos} on {@code side} as a pipe does, {@code buckets} of a bucket at a
+     * time in the loader's own units (rounded down: a third is 333 mB on Forge, 27,000 droplets on Fabric):
+     * {@code lookups} lookups in one root transaction, then commits, or rolls back if {@code abort}. Answers what went
+     * in, in buckets, or -1 when nothing there exposes a fluid storage.
+     */
+    double offerWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort);
+
+    /**
+     * Moves up to {@code buckets} of a bucket of water from the fluid storage at {@code from} to the one at {@code to},
+     * as a pipe between them does, with the loader's own mover (Forge's {@code FluidUtil.tryFluidTransfer}, Fabric's
+     * {@code StorageUtil.move}). Answers what moved, in buckets, or -1 when either end exposes no fluid storage.
+     */
+    double pipeWater(ServerLevel level, BlockPos from, Direction fromSide, BlockPos to, Direction toSide, double buckets);
 }

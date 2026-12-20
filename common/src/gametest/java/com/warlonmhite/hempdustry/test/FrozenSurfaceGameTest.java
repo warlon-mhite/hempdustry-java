@@ -169,6 +169,8 @@ public final class FrozenSurfaceGameTest {
         exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shaped",
                 "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones");
         exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shapeless", "the same, shapeless");
+        exempt.put("entry minecraft:block_entity_type hempdustry:grow_medium",
+                "what a pipe has paid toward a tray's next level or a pot's bottle, which the 1.21.1 line keeps from the release after 2.2.1; until then a tray or a pot opened there keeps its water, feed and fertility, which are its block state, and drops only that part");
         return Map.copyOf(exempt);
     }
 

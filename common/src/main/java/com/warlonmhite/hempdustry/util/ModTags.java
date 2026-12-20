@@ -11,6 +11,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 import java.util.List;
@@ -234,6 +235,15 @@ public class ModTags {
         public static final TagKey<Item> NUTS = itemTag("nuts");
         /** Toasted hemp seeds' entry in {@link #NUTS}, beside sunflower seeds. */
         public static final TagKey<Item> HEMP_SEED_NUTS = itemTag("nuts/hempseeds");
+
+        /**
+         * Milk as a fluid, every mod's: what a pipe may pour into the Infuser. Forge fills {@code forge:milk} with its own
+         * milk ({@code minecraft:milk}, there once a mod switches it on); on Fabric each mod that makes milk a fluid adds
+         * its own to {@code c:milk}. Both are read on both loaders, as a pack may run one loader's mods on the other.
+         */
+        public static final List<TagKey<Fluid>> MILK_FLUIDS = List.of(
+                TagKey.create(Registries.FLUID, new ResourceLocation("c", "milk")),
+                TagKey.create(Registries.FLUID, new ResourceLocation("forge", "milk")));
 
         private static TagKey<Item> itemTag(String path) {
             return TagKey.create(Registries.ITEM, new ResourceLocation("c", path));

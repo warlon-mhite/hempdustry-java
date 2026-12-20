@@ -983,6 +983,33 @@ public final class GrowClimateGameTest {
         context.succeed();
     }
 
+    /**
+     * A slow pipe carries a Dehumidifier into a Hydro Tray, on either loader, with the loader's own mover: twenty moves
+     * of a twentieth of a bucket fill an empty tray to the top and leave the tank empty. A tray's three levels and a
+     * tank's are the same thirds of a bucket, so not a drop is left behind or made.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aSlowPipeCarriesADehumidifierIntoATray(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos drier = new BlockPos(2, 2, 3);
+        BlockPos tray = new BlockPos(4, 1, 3);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        context.setBlock(tray.below(), Blocks.STONE);
+        context.setBlock(tray, ModBlocks.HYDRO_TRAY);
+        double moved = 0;
+        for (int tick = 1; tick <= 20; tick++) {
+            moved += pipe.pipeWater(world, context.absolutePos(drier), Direction.EAST, context.absolutePos(tray), Direction.WEST, 0.05);
+        }
+        double left = pipe.drawWater(world, context.absolutePos(drier), Direction.UP, 1.0, 1, false);
+        context.assertTrue(near(moved, 1.0) && left == 0 && tank(context, drier) == 0
+                        && context.getBlockState(tray).getValue(HydroTrayBlock.LEVEL) == HydroTrayBlock.MAX_LEVEL,
+                "twenty moves of a twentieth of a bucket from a full Dehumidifier carried " + moved + ", left " + left
+                        + " in the tank at level " + tank(context, drier) + ", and the tray at "
+                        + context.getBlockState(tray).getValue(HydroTrayBlock.LEVEL));
+        context.succeed();
+    }
+
     /** A Dehumidifier at {@code at} read from {@code saved}, as a chunk loads it, holding {@code level}. */
     private static void reload(GameTestHelper context, BlockPos at, int level, net.minecraft.nbt.CompoundTag saved) {
         context.setBlock(at, Blocks.AIR);

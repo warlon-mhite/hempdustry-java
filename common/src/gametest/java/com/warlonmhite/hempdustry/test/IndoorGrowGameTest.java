@@ -616,6 +616,151 @@ public final class IndoorGrowGameTest {
                 : state.getValue(GrowPotBlock.FERTILITY);
     }
 
+    /**
+     * A pipe fills a Hydro Tray a level at a time, on either loader, a third of a bucket to a level, as a water bucket
+     * fills its three: it takes any amount, the little a pipe hands over each tick (an un-upgraded Pipez pipe gives 50
+     * mB, a twentieth of a bucket) waits toward the next level, and the level rises once a third is in. No milk,
+     * nothing into a full one, nothing back out. A rolled-back pour leaves it as it was, two lookups in one transaction
+     * both count, and what was paid toward a level goes with a tray taken away.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aPipeFillsAHydroTray(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        context.setBlock(SOIL, ModBlocks.HYDRO_TRAY);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, true, 1, false) == 0 && trayLevel(context) == 0,
+                "a pipe of milk filled a tray to " + trayLevel(context));
+        double aborted = pipe.offerWater(world, at, Direction.UP, 1.0, 1, true);
+        context.assertTrue(Math.abs(aborted - 1.0) < 0.01 && trayLevel(context) == 0,
+                "a rolled-back bucket took " + aborted + " and left the tray at " + trayLevel(context));
+        context.assertTrue(pipe.offerWater(world, at, Direction.UP, 0.05, 1, true) > 0 && trayLevel(context) == 0,
+                "a rolled-back twentieth was refused or raised the tray to " + trayLevel(context));
+        for (int tick = 1; tick <= 20; tick++) {
+            double took = pipe.offerWater(world, at, Direction.NORTH, 0.05, 1, false);
+            int expected = Math.min(HydroTrayBlock.MAX_LEVEL, 3 * tick / 20);
+            context.assertTrue(took > 0 && trayLevel(context) == expected, "a twentieth of a bucket at a time, after "
+                    + tick + ": took " + took + ", the tray at " + trayLevel(context) + ", expected " + expected);
+        }
+        context.assertTrue(pipe.offerWater(world, at, Direction.UP, 0.05, 1, false) == 0,
+                "a full tray took more water");
+        context.assertTrue(pipe.extractWater(world, at, Direction.UP, 3, 1, false) == 0,
+                "a pipe took water back out of a tray");
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 0));
+        double twice = pipe.offerWater(world, at, Direction.EAST, 1.0 / 3, 2, false);
+        context.assertTrue(Math.abs(twice - 2.0 / 3) < 0.01 && trayLevel(context) == 2,
+                "two lookups offering a third each took " + twice + " and left the tray at " + trayLevel(context));
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 1));
+        double topped = pipe.offerWater(world, at, Direction.DOWN, 1.0, 1, false);
+        context.assertTrue(Math.abs(topped - 2.0 / 3) < 0.01 && trayLevel(context) == HydroTrayBlock.MAX_LEVEL,
+                "a bucket into a tray at one level took " + topped + " and left it at " + trayLevel(context));
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 0));
+        pipe.offerWater(world, at, Direction.UP, 0.05, 1, false);
+        context.setBlock(SOIL, Blocks.AIR);
+        context.setBlock(SOIL, ModBlocks.HYDRO_TRAY);
+        pipe.offerWater(world, at, Direction.UP, 0.3, 1, false);
+        context.assertTrue(trayLevel(context) == 0,
+                "a new tray counted what a pipe paid toward the one taken away: it rose to " + trayLevel(context));
+        context.succeed();
+    }
+
+    /**
+     * A pipe waters a Grow Pot once a bottle is in, on either loader, all at once or a little at a time, and refuses a
+     * pot already watered, so a drip line left running never overwaters. No milk. A rolled-back pour leaves it dry, and
+     * two lookups in one transaction pour once.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aPipeWatersAGrowPot(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        context.setBlock(SOIL, ModBlocks.GROW_POT);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, false, 1, false) == 0 && !potWatered(context),
+                "a pipe of milk watered a pot");
+        int aborted = pipe.insertFluid(world, at, Direction.UP, false, false, 1, true);
+        context.assertTrue(aborted == 1 && !potWatered(context),
+                "a rolled-back bottle took " + aborted + " and left the pot watered: " + potWatered(context));
+        int twice = pipe.insertFluid(world, at, Direction.EAST, false, false, 2, false);
+        context.assertTrue(twice == 1 && potWatered(context),
+                "two lookups offering a bottle each took " + twice + " and left the pot watered: " + potWatered(context));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, false, 1, false) == 0,
+                "a pipe poured a bottle into a watered pot: a drip line would overwater it");
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(GrowPotBlock.WATERED, false));
+        double bottle = TestPlatform.INSTANCE.loaderName().equals("fabric") ? 1.0 / 3 : 0.25;
+        double paid = 0;
+        while (!potWatered(context) && paid < 1) {
+            double took = pipe.offerWater(world, at, Direction.UP, 0.02, 1, false);
+            context.assertTrue(took > 0, "a dry pot refused a slow pipe's fiftieth of a bucket after " + paid);
+            paid += took;
+        }
+        context.assertTrue(Math.abs(paid - bottle) < 0.001, "a slow pipe watered a pot with " + paid
+                + " of a bucket, and a bottle is " + bottle);
+        context.assertTrue(pipe.offerWater(world, at, Direction.UP, 0.02, 1, false) == 0,
+                "a slow pipe went on into a watered pot");
+        context.succeed();
+    }
+
+    /**
+     * What a slow pipe has paid toward a tray's next level or a pot's bottle is kept in the block's own entity, saved
+     * with the world. A tray from before it had one gets it the moment a pipe asks: Create's pumps look for a block
+     * entity before they ask a block for its fluid, and pass by one that has none.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aBedKeepsWhatAPipePaid(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        for (Block bed : new Block[] {ModBlocks.HYDRO_TRAY, ModBlocks.GROW_POT}) {
+            context.setBlock(SOIL, Blocks.AIR);
+            context.setBlock(SOIL, bed);
+            world.removeBlockEntity(at);
+            context.assertTrue(world.getBlockEntity(at) != null, bed + " saved without a block entity gets none when asked");
+            double first = pipe.offerWater(world, at, Direction.UP, 0.2, 1, false);
+            net.minecraft.nbt.CompoundTag saved = world.getBlockEntity(at).saveWithFullMetadata();
+            context.setBlock(SOIL, Blocks.AIR);
+            context.setBlock(SOIL, bed);
+            world.getBlockEntity(at).load(saved);
+            double rest = pipe.offerWater(world, at, Direction.UP, 1.0, 1, false);
+            double whole = bed == ModBlocks.GROW_POT && !pipe.loaderName().equals("fabric") ? 0.25
+                    : bed == ModBlocks.GROW_POT ? 1.0 / 3 : 1.0;
+            context.assertTrue(first > 0 && Math.abs(first + rest - whole) < 0.001, bed + " took " + first
+                    + " of a bucket, was saved and loaded, and then took " + rest + " more, " + whole + " in all expected");
+        }
+        context.succeed();
+    }
+
+    /**
+     * A pipe laid before the tray or the pot finds it the moment it is set down, and loses it the moment it goes: a
+     * pipe keeps what it found beside it, through the loader's cached lookup, and the block must say when it comes and
+     * goes (NeoForge clears its caches by itself only for a block entity or a chunk). A change of state within the
+     * block, a fill, keeps it found.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aPipeLaidFirstFindsATrayAndAPot(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        context.setBlock(SOIL, Blocks.AIR);
+        for (Block block : new Block[] {ModBlocks.HYDRO_TRAY, ModBlocks.GROW_POT}) {
+            java.util.function.BooleanSupplier pipe = TestPlatform.INSTANCE.watchFluidStorage(world, at, Direction.UP);
+            context.assertFalse(pipe.getAsBoolean(), "a pipe found water storage in the air before " + block);
+            context.setBlock(SOIL, block);
+            context.assertTrue(pipe.getAsBoolean(), "a pipe laid first never found the " + block + " set down beside it");
+            TestPlatform.INSTANCE.insertFluid(world, at, Direction.UP, false, true, 1, false);
+            context.assertTrue(pipe.getAsBoolean(), "a pipe lost the " + block + " once water went in");
+            context.setBlock(SOIL, Blocks.AIR);
+            context.assertFalse(pipe.getAsBoolean(), "a pipe still found the " + block + " after it was taken away");
+        }
+        context.succeed();
+    }
+
+    private static int trayLevel(GameTestHelper context) {
+        return context.getBlockState(SOIL).getValue(HydroTrayBlock.LEVEL);
+    }
+
+    private static boolean potWatered(GameTestHelper context) {
+        return context.getBlockState(SOIL).getValue(GrowPotBlock.WATERED);
+    }
+
     private static int fertility(GameTestHelper context) {
         return context.getBlockState(SOIL).getValue(GrowPotBlock.FERTILITY);
     }

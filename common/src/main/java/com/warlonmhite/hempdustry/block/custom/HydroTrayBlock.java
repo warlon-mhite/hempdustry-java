@@ -4,6 +4,7 @@ import net.minecraft.world.InteractionResult;
 import com.warlonmhite.hempdustry.block.ItemInteractionResult;
 import com.warlonmhite.hempdustry.block.ItemUse;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -70,7 +73,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code WATER_EVAPORATES_GAMEPLAY}, the attribute {@code BucketItem} checks, so a datapack's own
  * scorching dimension gets it for free — and the Grow Pot is left owning hemp in the Nether.
  */
-public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
+public class HydroTrayBlock extends Block implements GrowMedium, ItemUse, EntityBlock {
 
     public static final int MAX_LEVEL = 3;
     /** Water in the reservoir; one level is drunk per plant that ripens. */
@@ -154,13 +157,19 @@ public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
 
     // ----- filling and feeding -----
 
-    /** Fills the reservoir, if this one can hold water and is not already full. */
+    /** Fills the reservoir to the top, as a water bucket does, if this one can hold water and is not already full. */
     public static boolean fill(Level world, BlockPos pos, BlockState state) {
-        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(LEVEL) >= MAX_LEVEL
+        return fill(world, pos, state, MAX_LEVEL);
+    }
+
+    /** Raises the reservoir by {@code levels}, up to the top, if this one can hold water and is not already full. */
+    public static boolean fill(Level world, BlockPos pos, BlockState state, int levels) {
+        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(LEVEL) >= MAX_LEVEL || levels <= 0
                 || boilsAway(world, pos)) {
             return false;
         }
-        world.setBlock(pos, state.setValue(LEVEL, MAX_LEVEL), Block.UPDATE_CLIENTS);
+        world.setBlock(pos, state.setValue(LEVEL, Math.min(MAX_LEVEL, state.getValue(LEVEL) + levels)),
+                Block.UPDATE_CLIENTS);
         world.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
         return true;
@@ -222,6 +231,12 @@ public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
     public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
         GrowMedium.harvestAbove(world, pos, player);
         super.playerWillDestroy(world, pos, state, player);
+    }
+
+    /** What a pipe has paid toward the next measure, and what a pipe looks for ({@link GrowMediumBlockEntity}). */
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new GrowMediumBlockEntity(pos, state);
     }
 
     // ----- the pump -----

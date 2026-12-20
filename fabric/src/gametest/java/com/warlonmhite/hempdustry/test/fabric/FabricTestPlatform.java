@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -261,5 +262,65 @@ public final class FabricTestPlatform implements TestPlatform {
                 return taken / (double) FluidConstants.BUCKET;
             }
         };
+    }
+
+    @Override
+    public int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort) {
+        long measure = bucket ? FluidConstants.BUCKET : FluidConstants.BOTTLE;
+        long poured = 0;
+        try (Transaction outer = Transaction.openOuter()) {
+            for (int i = 0; i < lookups; i++) {
+                Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+                if (storage == null) {
+                    return -1;
+                }
+                poured += storage.insert(FluidVariant.of(milk ? FabricGameTests.MILK : Fluids.WATER), measure, outer);
+            }
+            if (abort) {
+                outer.abort();
+            } else {
+                outer.commit();
+            }
+        }
+        return (int) (poured / measure);
+    }
+
+    @Override
+    public java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side) {
+        BlockApiCache<Storage<FluidVariant>, Direction> cache = BlockApiCache.create(FluidStorage.SIDED, level, pos.immutable());
+        return () -> cache.find(side) != null;
+    }
+
+    @Override
+    public double offerWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        long offered = (long) Math.floor(buckets * FluidConstants.BUCKET + 1e-6);
+        long poured = 0;
+        try (Transaction outer = Transaction.openOuter()) {
+            for (int i = 0; i < lookups; i++) {
+                Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+                if (storage == null) {
+                    return -1;
+                }
+                poured += storage.insert(FluidVariant.of(Fluids.WATER), offered, outer);
+            }
+            if (abort) {
+                outer.abort();
+            } else {
+                outer.commit();
+            }
+        }
+        return poured / (double) FluidConstants.BUCKET;
+    }
+
+    @Override
+    public double pipeWater(ServerLevel level, BlockPos from, Direction fromSide, BlockPos to, Direction toSide, double buckets) {
+        Storage<FluidVariant> source = FluidStorage.SIDED.find(level, from, fromSide);
+        Storage<FluidVariant> target = FluidStorage.SIDED.find(level, to, toSide);
+        if (source == null || target == null) {
+            return -1;
+        }
+        long moved = net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil.move(source, target, variant -> true,
+                (long) Math.floor(buckets * FluidConstants.BUCKET + 1e-6), null);
+        return moved / (double) FluidConstants.BUCKET;
     }
 }

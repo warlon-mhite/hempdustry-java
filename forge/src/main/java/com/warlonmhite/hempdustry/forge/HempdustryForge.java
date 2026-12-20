@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.forge;
 
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
 import com.warlonmhite.hempdustry.block.entity.custom.DehumidifierBlockEntity;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -117,15 +118,12 @@ public final class HempdustryForge {
         }
         if (blockEntity instanceof DehumidifierBlockEntity tank) {
             // A Dehumidifier's tank gives its water to a pipe, as a water cauldron does.
-            LazyOptional<IFluidHandler> handler = LazyOptional.of(() -> tank.transferHandler(ForgeDehumidifierHandler::new));
-            event.addCapability(FLUID_HANDLER, new ICapabilityProvider() {
-                @Override
-                public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
-                    return capability == ForgeCapabilities.FLUID_HANDLER ? handler.cast() : LazyOptional.empty();
-                }
-            });
-            event.addListener(handler::invalidate);
+            exposeFluids(event, () -> tank.transferHandler(ForgeDehumidifierHandler::new));
             return;
+        }
+        if (blockEntity instanceof PipeFill.Held) {
+            // A pipe waters the trays and pots and pours milk into the Infuser, the way a bucket or a bottle does.
+            exposeFluids(event, () -> new ForgePipeFillHandler(blockEntity));
         }
         ItemHandlers handlers;
         if (blockEntity instanceof StashJarBlockEntity jar) {
@@ -138,6 +136,18 @@ public final class HempdustryForge {
         }
         event.addCapability(ITEM_HANDLER, handlers);
         event.addListener(handlers::invalidate);
+    }
+
+    /** Answers a pipe on any side of the block entity with the one fluid handler {@code make} gives. */
+    private static void exposeFluids(AttachCapabilitiesEvent<BlockEntity> event, NonNullSupplier<IFluidHandler> make) {
+        LazyOptional<IFluidHandler> handler = LazyOptional.of(make);
+        event.addCapability(FLUID_HANDLER, new ICapabilityProvider() {
+            @Override
+            public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
+                return capability == ForgeCapabilities.FLUID_HANDLER ? handler.cast() : LazyOptional.empty();
+            }
+        });
+        event.addListener(handler::invalidate);
     }
 
     /** The item handlers of one block entity: one per side when it is sided, one for all otherwise. */
