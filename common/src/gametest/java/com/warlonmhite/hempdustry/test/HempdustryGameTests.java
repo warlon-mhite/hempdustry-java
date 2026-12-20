@@ -283,6 +283,7 @@ public final class HempdustryGameTests {
         register("a_datapacks_chest_is_left_alone", LootGameTest::aDatapacksChestIsLeftAlone);
         register("a_ready_box_gives_its_batch", LootGameTest::aReadyBoxGivesItsBatch);
         register("a_named_machine_keeps_its_name", LootGameTest::aNamedMachineKeepsItsName);
+        register("other_mods_chests_keep_their_places_seeds", LootGameTest::otherModsChestsKeepTheirPlacesSeeds);
         register("only_the_beanie_keeps_out_the_cold", HempOutfitGameTest::onlyTheBeanieKeepsOutTheCold);
         register("the_garments_take_dye_and_wash_out", HempOutfitGameTest::theGarmentsTakeDyeAndWashOut);
         register("a_full_outfit_eases_the_harsh_smoke", HempOutfitGameTest::aFullOutfitEasesTheHarshSmoke);

@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.core.registries.Registries;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
@@ -241,6 +242,8 @@ public final class LootGameTest {
                 new Probe("grassSeeds", Blocks.TALL_GRASS.getLootTable().orElseThrow(),
                         s -> s.is(ModItems.INDICA_SEEDS) || s.is(ModItems.SATIVA_SEEDS), "tall grass's hemp seeds"),
                 new Probe("chestSeeds", BuiltInLootTables.SIMPLE_DUNGEON, PLAIN_SEEDS, "a dungeon chest's seed stash"),
+                new Probe("chestSeeds", other("ctov:chests/village/village_farm"), PLAIN_SEEDS,
+                        "a Choices of Towns and Villages farm's seed stash"),
                 new Probe("chestSeeds", BuiltInLootTables.SHIPWRECK_SUPPLY, s -> s.is(ModItems.INDUSTRIAL_HEMP_SEEDS),
                         "a shipwreck's Industrial Hemp seeds"),
                 new Probe("chestSeeds", BuiltInLootTables.BASTION_HOGLIN_STABLE, s -> s.is(ModItems.CRIMSON_SEEDS),
@@ -382,5 +385,58 @@ public final class LootGameTest {
         int pieces = drops.stream().filter(s -> s.is(batch)).mapToInt(ItemStack::getCount).sum();
         context.assertTrue(box && pieces == SiftingBoxBlock.YIELD && drops.size() == 2,
                 description + " broken dropped " + drops + ", expected the box and " + SiftingBoxBlock.YIELD + " " + batch);
+    }
+
+    /** What one of another mod's chest tables may hold of ours, and whether it holds anything at all. */
+    private record OtherChest(String table, Predicate<ItemStack> allowed, String what) {
+    }
+
+    private static ResourceKey<LootTable> other(String id) {
+        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(id));
+    }
+
+    /**
+     * Other mods' villages and mansion keep what their place calls for, and only that: a house of no region the
+     * strains found everywhere, a region's house its own strain, a Nether house the Nether's. A mushroom, ocean or
+     * beach house and a library hold nothing of ours. Run through the injection itself, as the tables load with their
+     * mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
+     */
+    public static void otherModsChestsKeepTheirPlacesSeeds(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Predicate<ItemStack> kush = s -> s.is(ModItems.INDICA_SEEDS);
+        Predicate<ItemStack> haze = s -> s.is(ModItems.SATIVA_SEEDS);
+        Predicate<ItemStack> nether = s -> s.is(ModItems.WARPED_KUSH_SEEDS) || s.is(ModItems.CRIMSON_SEEDS);
+        List<OtherChest> chests = List.of(
+                new OtherChest("ctov:chests/village/village_farm", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("repurposed_structures:chests/villages/oak_house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("takesapillage:chests/bastille/farm", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("ctov:chests/village/village_jungle_house", kush, "Purple Kush"),
+                new OtherChest("kaisyn:village/village_swamp_house", kush, "Purple Kush"),
+                new OtherChest("repurposed_structures:chests/villages/badlands_house", haze, "Lemon Haze"),
+                new OtherChest("repurposed_structures:chests/villages/cherry_house", s -> s.is(ModItems.CHERRY_WINE_SEEDS), "Cherry Wine"),
+                new OtherChest("ctov:chests/village/village_mountain_house", s -> s.is(ModItems.RUDERALIS_SEEDS), "Ruderalis"),
+                new OtherChest("repurposed_structures:chests/villages/warped_house", nether, "the Nether's seeds"),
+                new OtherChest("minecraft:chests/illager_mansion/generic",
+                        PLAIN_SEEDS.or(s -> s.is(ModItems.WHITE_WIDOW_SEEDS)), "the mansion's stash"),
+                new OtherChest("ctov:chests/village/village_mushroom_house", s -> false, "nothing"),
+                new OtherChest("repurposed_structures:chests/villages/ocean_house", s -> false, "nothing"),
+                new OtherChest("ctov:chests/village/village_beach_house", s -> false, "nothing"),
+                new OtherChest("ctov:chests/village/village_library", s -> false, "nothing"));
+        LootParams chest = new LootParams.Builder(world)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(context.absolutePos(AT)))
+                .create(LootContextParamSets.CHEST);
+        Predicate<ItemStack> ours = s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("hempdustry");
+        ConfigGameTest.withConfig("{ \"loot\": { \"chanceMultiplier\": 10.0 } }", () -> {
+            for (OtherChest probe : chests) {
+                LootTable added = injected(world, other(probe.table()));
+                int found = count(added, chest, ours, 200);
+                int stray = count(added, chest, ours.and(probe.allowed().negate()), 200);
+                boolean empty = probe.what().equals("nothing");
+                context.assertTrue(stray == 0 && (empty ? found == 0 : found > 0), probe.table() + " held something of ours "
+                        + found + " times in 200, " + stray + " of them not " + probe.what() + ", expected "
+                        + (empty ? "nothing" : probe.what() + " alone"));
+            }
+        });
+        context.succeed();
     }
 }

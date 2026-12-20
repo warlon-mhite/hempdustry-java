@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.loot;
 
+import net.minecraft.resources.Identifier;
 import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
@@ -289,6 +290,73 @@ public class ModLootTableModifiers {
      */
     private static final float BURIED_TREASURE_BUD_CHANCE = 0.25f;
 
+    // ----- other mods' villages and chests -----
+    //
+    // Village mods that build their houses from tables of their own (Choices of Towns and Villages, Repurposed
+    // Structures, It Takes a Pillage, Towns and Towers) left a player in their villages with no hemp to find. Their
+    // houses and farms keep the village roll: VILLAGE_HOUSE_SEED_CHANCE, of the strains found everywhere in a house
+    // of no region, and in a house of a region of its own of that region's strain, as a desert house keeps the
+    // desert's. Nothing in a mushroom, ocean or beach house, a library or a workshop. Each key names a table that
+    // exists only with its mod, so nothing here needs to ask which mods are loaded.
+
+    /** Other mods' village houses and farms of no region: the strains found everywhere. */
+    private static final Set<ResourceKey<LootTable>> OTHER_VILLAGE_HOUSES = tables(
+            "ctov:chests/village/village_farm",
+            "ctov:chests/village/village_dark_forest_house",
+            "repurposed_structures:chests/villages/oak_house",
+            "repurposed_structures:chests/villages/birch_house",
+            "repurposed_structures:chests/villages/dark_forest_house",
+            "repurposed_structures:chests/villages/giant_taiga_house",
+            "takesapillage:chests/bastille/farm");
+
+    /**
+     * Other mods' village houses of a region, each with the seeds of the strain that grows wild there: Purple Kush in
+     * the jungle and the swamp, Lemon Haze in the badlands, Cherry Wine in the cherry grove, Ruderalis in the
+     * mountains.
+     */
+    private static final Map<ResourceKey<LootTable>, Item> REGION_HOUSES = Map.ofEntries(
+            Map.entry(table("ctov:chests/village/village_jungle_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("ctov:chests/village/village_swamp_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("ctov:chests/village/village_badlands_house"), ModItems.SATIVA_SEEDS),
+            Map.entry(table("ctov:chests/village/village_mountain_house"), ModItems.RUDERALIS_SEEDS),
+            Map.entry(table("repurposed_structures:chests/villages/jungle_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("repurposed_structures:chests/villages/swamp_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("repurposed_structures:chests/villages/bamboo_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("repurposed_structures:chests/villages/badlands_house"), ModItems.SATIVA_SEEDS),
+            Map.entry(table("repurposed_structures:chests/villages/cherry_house"), ModItems.CHERRY_WINE_SEEDS),
+            Map.entry(table("repurposed_structures:chests/villages/mountains_house"), ModItems.RUDERALIS_SEEDS),
+            Map.entry(table("kaisyn:village/village_jungle_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("kaisyn:village/village_swamp_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("kaisyn:village/village_badlands_house"), ModItems.SATIVA_SEEDS));
+
+    /**
+     * Repurposed Structures' crimson and warped village houses, in the Nether: its seeds, at the village chance. A
+     * strain of the Overworld would be out of place there.
+     */
+    private static final Set<ResourceKey<LootTable>> NETHER_VILLAGE_HOUSES = tables(
+            "repurposed_structures:chests/villages/crimson_house",
+            "repurposed_structures:chests/villages/warped_house");
+
+    /**
+     * Dungeons and Taverns' woodland mansion keeps its rooms' chests in tables of its own, never vanilla's mansion
+     * chest, where the mansion's stash is; its generic room chest takes that stash back. It fills about 160 chests
+     * where vanilla's mansion has a few, so at a third of the mansion's chance.
+     */
+    private static final ResourceKey<LootTable> TAVERNS_MANSION = table("minecraft:chests/illager_mansion/generic");
+    private static final float TAVERNS_MANSION_SEED_CHANCE = CHEST_SEED_CHANCE / 3;
+
+    private static ResourceKey<LootTable> table(String id) {
+        return ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(id));
+    }
+
+    private static Set<ResourceKey<LootTable>> tables(String... ids) {
+        Set<ResourceKey<LootTable>> keys = new LinkedHashSet<>();
+        for (String id : ids) {
+            keys.add(table(id));
+        }
+        return Set.copyOf(keys);
+    }
+
     /** The two chest tables of the ocean ruins, warm and cold alike. */
     private static final Set<ResourceKey<LootTable>> OCEAN_RUIN_SOURCES = Set.of(
             BuiltInLootTables.UNDERWATER_RUIN_SMALL,
@@ -508,8 +576,16 @@ public class ModLootTableModifiers {
             table.addPool("grove_seeds", seedStash(registries, GROVE_CAMP_SEED_CHANCE, from(ModCrops.Home.GROVE))
                     .when(LocationCheck.checkLocation(LocationPredicate.Builder.inBiome(
                             registries.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.CHERRY_GROVE)))));
-        } else if (VILLAGE_HOUSE_SOURCES.contains(key) && loot.chestSeeds()) {
+        } else if (key.equals(TAVERNS_MANSION) && loot.chestSeeds()) {
+            table.addPool("seeds", seedStash(registries, TAVERNS_MANSION_SEED_CHANCE, seeds -> !isRegionBound(seeds)));
+            table.addPool("pale_seeds", seedStash(registries, TAVERNS_MANSION_SEED_CHANCE, from(ModCrops.Home.PALE)));
+        } else if ((VILLAGE_HOUSE_SOURCES.contains(key) || OTHER_VILLAGE_HOUSES.contains(key)) && loot.chestSeeds()) {
             table.addPool("seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, seeds -> !isRegionBound(seeds)));
+        } else if (REGION_HOUSES.containsKey(key) && loot.chestSeeds()) {
+            Item region = REGION_HOUSES.get(key);
+            table.addPool("region_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, seeds -> seeds == region));
+        } else if (NETHER_VILLAGE_HOUSES.contains(key) && loot.chestSeeds()) {
+            table.addPool("nether_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, from(ModCrops.Home.NETHER)));
         } else if (key.equals(BuiltInLootTables.DESERT_PYRAMID) && loot.chestSeeds()) {
             table.addPool("desert_seeds", seedStash(registries, DESERT_TEMPLE_SEED_CHANCE, from(ModCrops.Home.DESERT)));
         } else if (key.equals(BuiltInLootTables.VILLAGE_DESERT_HOUSE) && loot.chestSeeds()) {

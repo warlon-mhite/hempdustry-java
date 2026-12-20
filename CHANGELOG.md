@@ -40,6 +40,12 @@ beta be told when the release lands.
   moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
+- **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages,
+  Repurposed Structures, It Takes a Pillage and Towns and Towers keep a village house's seeds (1 in 10): the strains
+  found everywhere in a house of no region, and the strain that grows wild nearby in a house of its region — Purple
+  Kush in the jungle and the swamp, Lemon Haze in the badlands, Cherry Wine in a cherry grove, Ruderalis in the
+  mountains, the Nether's strains in a crimson or warped house. Dungeons and Taverns' woodland mansion keeps the
+  mansion's seeds at a third of the chance (it has far more chests). All under the existing `loot` switches.
 
 ### Changed
 
