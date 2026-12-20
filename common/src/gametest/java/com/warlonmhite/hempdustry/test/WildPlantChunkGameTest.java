@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -125,8 +126,8 @@ public final class WildPlantChunkGameTest {
     private static final int CANOPY = 70;
 
     /**
-     * A wild flower of the jungle, the swamp or the cherry grove starts its patch on the ground under the trees, never
-     * on their leaves. A patch scatters its plants a few blocks up or down from where it starts, so one started on a
+     * A wild flower of the jungle, the swamp, the cherry grove or the savanna starts its patch on the ground under the
+     * trees, never on their leaves. A patch scatters its plants a few blocks up or down from where it starts, so one started on a
      * canopy's top reaches only leaves and air, and the whole patch places nothing: the {@code MOTION_BLOCKING}
      * heightmap counts leaves, {@code MOTION_BLOCKING_NO_LEAVES} does not.
      *
@@ -141,7 +142,8 @@ public final class WildPlantChunkGameTest {
         var generator = level.getChunkSource().getGenerator();
         var placedFeatures = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
         List<ResourceKey<PlacedFeature>> underTrees = List.of(ModPlacedFeatures.INDICA_PLACED_KEY,
-                ModPlacedFeatures.CHERRY_WINE_PLACED_KEY, ModPlacedFeatures.WHITE_WIDOW_PLACED_KEY);
+                ModPlacedFeatures.CHERRY_WINE_PLACED_KEY, ModPlacedFeatures.WHITE_WIDOW_PLACED_KEY,
+                ModPlacedFeatures.SATIVA_PLACED_KEY);
         int chunk = 0;
         for (ResourceKey<PlacedFeature> key : underTrees) {
             PlacedFeature placed = placedFeatures.getOrThrow(key).value();
@@ -186,7 +188,8 @@ public final class WildPlantChunkGameTest {
                     for (int y = GROUND - 4; y <= CANOPY + 6; y++) {
                         BlockPos pos = new BlockPos(proto.getPos().getBlockX(x), y, proto.getPos().getBlockZ(z));
                         if (proto.getBlockState(pos).is(flower)) {
-                            if (y == GROUND + 1) {
+                            if (y == GROUND + 1 || y == GROUND + 2 && proto.getBlockState(pos.below()).is(flower)
+                                    && proto.getBlockState(pos).hasProperty(DoublePlantBlock.HALF)) {
                                 onTheGround++;
                             } else {
                                 elsewhere.add(pos);
