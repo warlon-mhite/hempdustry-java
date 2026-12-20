@@ -16,6 +16,16 @@ beta be told when the release lands.
   line left running cannot overwater it) and pour milk into an empty Infuser (a bucket, refused while the tub is
   full, so one milk still makes one cannabutter). Pipes only put in; nothing comes back out but the Dehumidifier's
   water, which can now be piped straight back into the trays.
+- **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages,
+  Repurposed Structures, Oh The Biomes We've Gone, It Takes a Pillage, Towns and Towers, Luki's Grand Capitals,
+  Nature's Spirit and Medieval Buildings keep a village house's seeds (1 in 10): the strains found everywhere in a
+  house of no region, Beldía in a desert house, and the strain that grows wild nearby in a house of its region —
+  Purple Kush in the jungle and the swamp, Lemon Haze on the savanna and in the badlands, Cherry Wine in a cherry
+  grove, Ruderalis in the mountains and the snow, the Nether's strains in a crimson or warped house. Dungeons and
+  Taverns' woodland mansion keeps the mansion's seeds at a third of the chance (it has far more chests); Medieval
+  Buildings' Nether house keeps the Nether's seeds and its End castle Ender Haze's, as a fortress and an end city
+  do; its ships keep a shipwreck's fibre and canvas, and Pillager Caravans' plains and swamp harvests now and then
+  carry fibre or a hemp bale. All under the existing `loot` switches.
 - **More strains grow in other mods' growers.** Botany Pots, Immersive Engineering's Garden Cloche and Mekanism:
   More Machine's Planting Station now take Industrial Hemp (stems and seeds, no buds), Cherry Wine, Dud Weed, Warped
   Kush (on warped nylium) and Ender Haze (on end stone), at the same trade as the first three: no leaves, and less

@@ -275,6 +275,10 @@ public final class LootGameTest {
                 new Probe("fisherBait", BuiltInLootTables.VILLAGE_FISHER, s -> s.is(ModItems.TOASTED_HEMP_SEEDS),
                         "a fisher's toasted hemp seeds"),
                 new Probe("fishingJunk", BuiltInLootTables.FISHING_JUNK, s -> s.is(ModItems.HEMP_FIBER), "fishing junk's fibre"),
+                new Probe("chestSeeds", other("ctov:chests/village/village_farm"), PLAIN_SEEDS,
+                        "a Choices of Towns and Villages farm's seed stash"),
+                new Probe("shipwreckFiber", other("medieval_buildings:chests/ship_chests"),
+                        s -> s.is(ModItems.HEMP_FIBER) || s.is(ModItems.HEMP_CANVAS), "a Medieval Buildings ship's fibre and canvas"),
                 new Probe("discs", BuiltInLootTables.SIMPLE_DUNGEON, s -> ModItems.MUSIC_DISCS.contains(s.getItem()),
                         "a dungeon chest's music discs"));
         // Tall grass checks that it is the half broken with the other half standing, as vanilla's own pools do.
@@ -322,6 +326,74 @@ public final class LootGameTest {
                 }
             });
         }
+        context.succeed();
+    }
+
+    /** What one of another mod's chest tables may hold of ours, and whether it holds anything at all. */
+    private record OtherChest(String table, Predicate<ItemStack> allowed, String what) {
+    }
+
+    private static ResourceKey<LootTable> other(String id) {
+        return ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(id));
+    }
+
+    /**
+     * Other mods' villages, ships, caravans, castles and mansion keep what their place calls for, and only that: a
+     * house of no region the strains found everywhere, a desert house the desert's, a region's house its own strain, a
+     * Nether house the Nether's, the End's castle Ender Haze; a ship or a caravan its cordage. A mushroom, ocean or
+     * beach house and a library hold nothing of ours. Run through the injection itself, as the tables load with their
+     * mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void otherModsChestsKeepTheirPlacesSeeds(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Predicate<ItemStack> kush = s -> s.is(ModItems.INDICA_SEEDS);
+        Predicate<ItemStack> haze = s -> s.is(ModItems.SATIVA_SEEDS);
+        Predicate<ItemStack> nether = s -> s.is(ModItems.WARPED_KUSH_SEEDS) || s.is(ModItems.CRIMSON_SEEDS);
+        Predicate<ItemStack> cordage = s -> s.is(ModItems.HEMP_FIBER) || s.is(ModItems.HEMP_CANVAS);
+        List<OtherChest> chests = List.of(
+                new OtherChest("ctov:chests/village/village_farm", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("repurposed_structures:chests/villages/oak_house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("biomeswevegone:chests/village/salem/house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("takesapillage:chests/bastille/farm", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("revampedvillages:plains_common", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("medieval_buildings:chests/town_outside_chests", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("revampedvillages:desert_common", s -> s.is(ModItems.BELDIA_SEEDS), "Beldía"),
+                new OtherChest("natures_spirit:chests/village/village_adobe_house", s -> s.is(ModItems.BELDIA_SEEDS), "Beldía"),
+                new OtherChest("ctov:chests/village/village_jungle_house", kush, "Purple Kush"),
+                new OtherChest("kaisyn:village/village_swamp_house", kush, "Purple Kush"),
+                new OtherChest("repurposed_structures:chests/villages/badlands_house", haze, "Lemon Haze"),
+                new OtherChest("revampedvillages:savanna_common", haze, "Lemon Haze"),
+                new OtherChest("repurposed_structures:chests/villages/cherry_house", s -> s.is(ModItems.CHERRY_WINE_SEEDS), "Cherry Wine"),
+                new OtherChest("ctov:chests/village/village_mountain_house", s -> s.is(ModItems.RUDERALIS_SEEDS), "Ruderalis"),
+                new OtherChest("revampedvillages:snowy_common", s -> s.is(ModItems.RUDERALIS_SEEDS), "Ruderalis"),
+                new OtherChest("repurposed_structures:chests/villages/warped_house", nether, "the Nether's seeds"),
+                new OtherChest("medieval_nether:barrier_house", nether, "the Nether's seeds"),
+                new OtherChest("medievalend:end_castle", s -> s.is(ModItems.ENDER_HAZE_SEEDS), "Ender Haze"),
+                new OtherChest("minecraft:chests/illager_mansion/generic",
+                        PLAIN_SEEDS.or(s -> s.is(ModItems.WHITE_WIDOW_SEEDS)), "the mansion's stash"),
+                new OtherChest("medieval_buildings:chests/ship_barrel", cordage, "fibre and canvas"),
+                new OtherChest("classic_caravans:cargo/swamp_harvest",
+                        s -> s.is(ModItems.HEMP_FIBER) || s.is(ModBlocks.HEMP_BALE.asItem()), "fibre and bales"),
+                new OtherChest("ctov:chests/village/village_mushroom_house", s -> false, "nothing"),
+                new OtherChest("repurposed_structures:chests/villages/ocean_house", s -> false, "nothing"),
+                new OtherChest("ctov:chests/village/village_beach_house", s -> false, "nothing"),
+                new OtherChest("ctov:chests/village/village_library", s -> false, "nothing"));
+        LootParams chest = new LootParams.Builder(world)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(context.absolutePos(AT)))
+                .create(LootContextParamSets.CHEST);
+        Predicate<ItemStack> ours = s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("hempdustry");
+        ConfigGameTest.withConfig("{ \"loot\": { \"chanceMultiplier\": 10.0 } }", () -> {
+            for (OtherChest probe : chests) {
+                LootTable added = injected(world, other(probe.table()));
+                int found = count(added, chest, ours, 200);
+                int stray = count(added, chest, ours.and(probe.allowed().negate()), 200);
+                boolean empty = probe.what().equals("nothing");
+                context.assertTrue(stray == 0 && (empty ? found == 0 : found > 0), probe.table() + " held something of ours "
+                        + found + " times in 200, " + stray + " of them not " + probe.what() + ", expected "
+                        + (empty ? "nothing" : probe.what() + " alone"));
+            }
+        });
         context.succeed();
     }
 
