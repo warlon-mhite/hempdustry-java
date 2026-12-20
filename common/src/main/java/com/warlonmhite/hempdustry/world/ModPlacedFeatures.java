@@ -162,8 +162,11 @@ public class ModPlacedFeatures {
         //   home range     1 patch /  64 chunks, 1-4 plants, 1 patch in 10 is big
         //   arid scrub     1 patch / 128 chunks, 1-3 plants
         //   badlands       1 patch / 256 chunks, a plant or none
+        //
+        // The home range starts on the ground under the savanna's acacias, never on their crowns, as Purple Kush
+        // does under its trees; the scrub and badlands tiers have no canopy to speak of.
         register(context, SATIVA_PLACED_KEY,
-                configured.getOrThrow(ModConfiguredFeatures.SATIVA_KEY), surfacePatch(64));
+                configured.getOrThrow(ModConfiguredFeatures.SATIVA_KEY), surfacePatchUnderCanopy(64));
         register(context, SATIVA_SPARSE_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.SATIVA_SPARSE_KEY), surfacePatch(128));
         register(context, SATIVA_RARE_PLACED_KEY,
@@ -287,11 +290,11 @@ public class ModPlacedFeatures {
     /**
      * {@link #surfacePatch} on the ground under a canopy: the patch starts on the terrain below the leaves, as
      * vanilla's eyeblossoms do in the pale gardens ({@code pale_garden_flowers}: {@code
-     * MOTION_BLOCKING_NO_LEAVES}). {@link #surfacePatch}'s heightmap counts leaves, so under a closed canopy
-     * (a jungle, a swamp's oaks, a cherry grove, a pale garden) its patch starts on the leaves' top and reaches
-     * only leaves and air. How far up or down its plants scatter is the configured patch's: 2 for Purple Kush and
-     * Cherry Wine (measured in jungles, swamps and cherry groves, a spread of 3 lands a fifth fewer plants under the
-     * trees as on open ground), 3 for White Widow.
+     * MOTION_BLOCKING_NO_LEAVES}). {@link #surfacePatch}'s heightmap counts leaves, so under a canopy (a jungle, a
+     * swamp's oaks, a cherry grove, a pale garden, a savanna's acacias) its patch starts on the leaves' top and
+     * reaches only leaves and air. How far up or down its plants scatter is the configured patch's: 2 for Purple
+     * Kush, Cherry Wine and Lemon Haze (measured in jungles, swamps and cherry groves, a spread of 3 lands a fifth
+     * fewer plants under the trees as on open ground), 3 for White Widow.
      */
     private static PlacementModifier[] surfacePatchUnderCanopy(int rarity) {
         return new PlacementModifier[]{
