@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.custom.TallHemp;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
@@ -22,6 +23,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,6 +63,8 @@ public class ModCompatProvider implements DataProvider {
     private static final String MORE_MACHINE = "mekmm";
     private static final String SILENT_GEAR = "silentgear";
     private static final String SUPPLEMENTARIES = "supplementaries";
+    private static final String FTB_STUFF = "ftbstuff";
+    private static final String FTB_UNEARTHED = "ftbunearthed";
 
     /** A pot's and a cloche's harvest: a bud at two in three, two stems, a seed at one in four. */
     private static final float POT_BUD_CHANCE = 0.667F;
@@ -75,6 +79,15 @@ public class ModCompatProvider implements DataProvider {
     private static final float POT_PLANT_HEIGHT = 2 * POT_BLOCK;
     /** The cloche render a plant three blocks or taller is drawn by (neoforge's compat/ClocheStanding). */
     private static final String CLOCHE_STANDING = Hempdustry.MOD_ID + ":standing";
+    /**
+     * A seed of each strain the tall grass hides, per short grass broken with FTB Stuff's crook: a little more than
+     * the grass's own 1 in 100 for all of them, since the crook is a tool to make, and still a find.
+     */
+    public static final float CROOK_SEED_CHANCE = 0.025F;
+    /** The same seeds from brushing rooted dirt: lower, since a villager in an Unearther brushes all day. */
+    public static final float BRUSH_SEED_CHANCE = 0.01F;
+    /** How long a brush works a block of rooted dirt, in ticks: the pack's own dirt takes 400. */
+    private static final int BRUSH_TICKS = 400;
     /** Plant oil from a hemp seed, as Immersive Engineering pays its own (wheat seeds give 80). */
     private static final int SEED_OIL_MB = 120;
 
@@ -98,6 +111,7 @@ public class ModCompatProvider implements DataProvider {
         moreMachine();
         silentGear();
         supplementaries();
+        firstSeed();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -636,6 +650,50 @@ public class ModCompatProvider implements DataProvider {
         recipe.add("fluid", fluid);
         recipe.add("input", item(seeds));
         write(IMMERSIVE_ENGINEERING, "squeezer/" + BuiltInRegistries.ITEM.getKey(seeds.asItem()).getPath(), recipe);
+    }
+
+    // ----- a first seed with no surface: FTB Stuff's crook and FTB Unearthed's brush -----
+
+    /**
+     * Where a world has no surface (a stone-block pack), none of our plants grows wild and the tall grass is far to
+     * seek. The pack's first tools give its saplings and seeds, so they give ours too: breaking short grass with a
+     * crook, on top of the grass's own drops, and brushing rooted dirt, by hand or by a farmer in an Unearther. The
+     * seeds are the tall grass's own, the strains found everywhere; the others keep the places their story puts them.
+     */
+    private void firstSeed() {
+        JsonObject crook = conditioned(FTB_STUFF, "ftbstuff:crook");
+        crook.add("input", item(Items.SHORT_GRASS));
+        crook.addProperty("max", 1);
+        crook.addProperty("replace_drops", false);
+        crook.add("results", grassSeeds(CROOK_SEED_CHANCE));
+        write(FTB_STUFF, "crook/short_grass", crook);
+
+        JsonObject brush = conditioned(FTB_UNEARTHED, "ftbunearthed:unearther");
+        brush.addProperty("input_block", id(Blocks.ROOTED_DIRT));
+        brush.add("output_items", grassSeeds(BRUSH_SEED_CHANCE));
+        brush.addProperty("processing_time", BRUSH_TICKS);
+        brush.add("tool_item", tag("c:tools/brush"));
+        JsonObject worker = new JsonObject();
+        worker.addProperty("profession", "minecraft:farmer");
+        brush.add("worker", worker);
+        write(FTB_UNEARTHED, "unearther/rooted_dirt", brush);
+    }
+
+    /** One seed of each strain the tall grass hides, each at {@code chance}: the shape both FTB mods read. */
+    private static JsonArray grassSeeds(float chance) {
+        JsonArray results = new JsonArray();
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            if (crop.home() == ModCrops.Home.SHARED) {
+                JsonObject result = new JsonObject();
+                result.addProperty("chance", chance);
+                JsonObject seeds = new JsonObject();
+                seeds.addProperty("count", 1);
+                seeds.addProperty("id", id(crop.seeds()));
+                result.add("item", seeds);
+                results.add(result);
+            }
+        }
+        return results;
     }
 
     // ----- the JSON -----

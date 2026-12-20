@@ -26,6 +26,10 @@ beta be told when the release lands.
   Buildings' Nether house keeps the Nether's seeds and its End castle Ender Haze's, as a fortress and an end city
   do; its ships keep a shipwreck's fibre and canvas, and Pillager Caravans' plains and swamp harvests now and then
   carry fibre or a hemp bale. All under the existing `loot` switches.
+- **A first seed where there is no surface.** With FTB Stuff & Things, breaking short grass with a crook may give a
+  seed of Purple Kush, Lemon Haze or Industrial Hemp (1 in 40 each), on top of the grass's own drops; with FTB
+  Unearthed, brushing rooted dirt may give the same seeds (1 in 100 each), by hand or by a farmer in an Unearther.
+  In a world made of stone, as in FTB StoneBlock, that is the way to start a farm.
 - **More strains grow in other mods' growers.** Botany Pots, Immersive Engineering's Garden Cloche and Mekanism:
   More Machine's Planting Station now take Industrial Hemp (stems and seeds, no buds), Cherry Wine, Dud Weed, Warped
   Kush (on warped nylium) and Ender Haze (on end stone), at the same trade as the first three: no leaves, and less

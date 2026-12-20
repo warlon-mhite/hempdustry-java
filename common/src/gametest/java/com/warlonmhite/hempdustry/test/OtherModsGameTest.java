@@ -380,6 +380,57 @@ public final class OtherModsGameTest {
         context.succeed();
     }
 
+    /**
+     * In a world with no surface the first seed comes from the pack's first tools: FTB Stuff's crook on short grass,
+     * on top of the grass's own drops, and FTB Unearthed's brush on rooted dirt, a farmer's work in an Unearther. Both
+     * give the seeds the tall grass hides, and only those; the crook a little more often than the grass (2 to 3 in
+     * 100 a strain), the brush, which a villager can run all day, less often than the crook.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aFirstSeedComesFromTheCrookAndTheBrush(GameTestHelper context) {
+        Set<String> grass = new TreeSet<>();
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            if (crop.home() == ModCrops.Home.SHARED) {
+                grass.add(BuiltInRegistries.ITEM.getKey(crop.seeds()).toString());
+            }
+        }
+        Map<String, Path> files = Sweep.modFiles();
+        Path crookFile = files.get("data/hempdustry/recipe/compat/ftbstuff/crook/short_grass.json");
+        Path brushFile = files.get("data/hempdustry/recipe/compat/ftbunearthed/unearther/rooted_dirt.json");
+        context.assertTrue(crookFile != null && brushFile != null, "no first seed: the crook's recipe is "
+                + crookFile + " and the brush's " + brushFile);
+        JsonObject crook = Sweep.json(crookFile).getAsJsonObject();
+        JsonObject brush = Sweep.json(brushFile).getAsJsonObject();
+        context.assertTrue(crook.get("type").getAsString().equals("ftbstuff:crook")
+                        && crook.getAsJsonObject("input").get("item").getAsString().equals("minecraft:short_grass")
+                        && !crook.get("replace_drops").getAsBoolean() && crook.get("max").getAsInt() == 1,
+                "the crook's recipe is not one seed at most from short grass, on top of its own drops: " + crook);
+        context.assertTrue(brush.get("type").getAsString().equals("ftbunearthed:unearther")
+                        && brush.get("input_block").getAsString().equals("minecraft:rooted_dirt")
+                        && brush.getAsJsonObject("worker").get("profession").getAsString().equals("minecraft:farmer"),
+                "the brush's recipe is not a farmer brushing rooted dirt: " + brush);
+        Map<String, Float> byCrook = new java.util.TreeMap<>();
+        for (var result : crook.getAsJsonArray("results")) {
+            byCrook.put(result.getAsJsonObject().getAsJsonObject("item").get("id").getAsString(),
+                    result.getAsJsonObject().get("chance").getAsFloat());
+        }
+        Map<String, Float> byBrush = new java.util.TreeMap<>();
+        for (var result : brush.getAsJsonArray("output_items")) {
+            byBrush.put(result.getAsJsonObject().getAsJsonObject("item").get("id").getAsString(),
+                    result.getAsJsonObject().get("chance").getAsFloat());
+        }
+        context.assertTrue(byCrook.keySet().equals(grass) && byBrush.keySet().equals(grass), "the crook gives "
+                + byCrook.keySet() + " and the brush " + byBrush.keySet() + ", where the tall grass hides " + grass);
+        for (String seeds : grass) {
+            float hand = byCrook.get(seeds);
+            float brushed = byBrush.get(seeds);
+            context.assertTrue(hand >= 0.02F && hand <= 0.03F && brushed > 0.0F && brushed < hand,
+                    seeds + " comes from the crook at " + hand + " and the brush at " + brushed
+                            + ": the crook should give 2 to 3 in 100, the brush less");
+        }
+        context.succeed();
+    }
+
     /** What one loader's conditions do with a file: wait for the mod, turn it off, or something else. */
     private enum Gate { WAITS, OFF, OTHER }
 

@@ -1,0 +1,48 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "ftbunearthed"
+      ]
+    }
+  ],
+  "type": "ftbunearthed:unearther",
+  "input_block": "minecraft:rooted_dirt",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ftbunearthed"
+    }
+  ],
+  "output_items": [
+    {
+      "chance": 0.01,
+      "item": {
+        "count": 1,
+        "id": "hempdustry:indica_seeds"
+      }
+    },
+    {
+      "chance": 0.01,
+      "item": {
+        "count": 1,
+        "id": "hempdustry:sativa_seeds"
+      }
+    },
+    {
+      "chance": 0.01,
+      "item": {
+        "count": 1,
+        "id": "hempdustry:industrial_hemp_seeds"
+      }
+    }
+  ],
+  "processing_time": 400,
+  "tool_item": {
+    "tag": "c:tools/brush"
+  },
+  "worker": {
+    "profession": "minecraft:farmer"
+  }
+}

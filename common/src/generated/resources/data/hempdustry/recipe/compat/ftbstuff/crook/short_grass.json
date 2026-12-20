@@ -1,0 +1,45 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "ftbstuff"
+      ]
+    }
+  ],
+  "type": "ftbstuff:crook",
+  "input": {
+    "item": "minecraft:short_grass"
+  },
+  "max": 1,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ftbstuff"
+    }
+  ],
+  "replace_drops": false,
+  "results": [
+    {
+      "chance": 0.025,
+      "item": {
+        "count": 1,
+        "id": "hempdustry:indica_seeds"
+      }
+    },
+    {
+      "chance": 0.025,
+      "item": {
+        "count": 1,
+        "id": "hempdustry:sativa_seeds"
+      }
+    },
+    {
+      "chance": 0.025,
+      "item": {
+        "count": 1,
+        "id": "hempdustry:industrial_hemp_seeds"
+      }
+    }
+  ]
+}
