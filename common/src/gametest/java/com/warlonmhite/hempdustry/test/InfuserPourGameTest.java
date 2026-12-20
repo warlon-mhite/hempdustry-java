@@ -8,6 +8,7 @@ import com.warlonmhite.hempdustry.screen.custom.InfuserScreenHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -167,5 +168,26 @@ public final class InfuserPourGameTest {
             }
         }
         return total;
+    }
+
+    /**
+     * A pipe pours milk into an empty tub a bucket at a time, on either loader, and refuses a full one, so one milk
+     * still buys one cannabutter. Water is no milk, and nothing short of a bucket goes in.
+     */
+    public static void aPipePoursMilkIntoAnEmptyTub(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(TUB);
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, true, 1, false) == 0 && !filled(context),
+                "a pipe of water filled the tub");
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, false, 1, false) == 0 && !filled(context),
+                "a pipe offering a bottle of milk filled the tub");
+        int milk = pipe.insertFluid(world, at, Direction.WEST, true, true, 2, false);
+        context.assertTrue(milk == 1 && filled(context), "two lookups offering a bucket of milk each took " + milk
+                + " and left the tub filled: " + filled(context));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, true, 1, false) == 0,
+                "a full tub took a second milk");
+        context.succeed();
     }
 }

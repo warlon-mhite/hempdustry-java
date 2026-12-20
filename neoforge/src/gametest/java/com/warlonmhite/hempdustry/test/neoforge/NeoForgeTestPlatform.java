@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
 import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
@@ -222,5 +223,26 @@ public final class NeoForgeTestPlatform implements TestPlatform {
         }
         // 333 mB is a bottle as much as 1000 is three: rounded, not cut.
         return (int) Math.round(taken * 3 / 1000.0);
+    }
+
+    @Override
+    public int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort) {
+        // The milk is NeoForge's own, switched on by the test mod (NeoForgeGameTests).
+        FluidResource fluid = FluidResource.of(milk ? NeoForgeMod.MILK.get() : Fluids.WATER);
+        int measure = bucket ? 1000 : 250;
+        long poured = 0;
+        try (Transaction root = Transaction.openRoot()) {
+            for (int i = 0; i < lookups; i++) {
+                ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, side);
+                if (handler == null) {
+                    return -1;
+                }
+                poured += handler.insert(fluid, measure, root);
+            }
+            if (!abort) {
+                root.commit();
+            }
+        }
+        return (int) (poured / measure);
     }
 }

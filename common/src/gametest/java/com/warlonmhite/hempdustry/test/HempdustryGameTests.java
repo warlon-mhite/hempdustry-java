@@ -89,6 +89,7 @@ public final class HempdustryGameTests {
         register("dispenser_pours_milk_and_keeps_the_bucket",
                 InfuserPourGameTest::dispenserPoursMilkAndKeepsTheBucket);
         register("retired_slots_hand_back_their_items", InfuserPourGameTest::retiredSlotsHandBackTheirItems);
+        register("a_pipe_pours_milk_into_an_empty_tub", InfuserPourGameTest::aPipePoursMilkIntoAnEmptyTub);
         register("every_coloured_bong_is_a_bong", GlassBongGameTest::everyColouredBongIsABong);
         register("every_packing_row_is_a_real_craft", ViewerGameTest::everyPackingRowIsARealCraft);
         register("a_removed_special_recipe_takes_its_rows", ViewerGameTest::aRemovedSpecialRecipeTakesItsRows);
@@ -134,6 +135,8 @@ public final class HempdustryGameTests {
         register("wild_ender_haze_grows_ripe", EnderHazeGameTest::wildEnderHazeGrowsRipe);
         register("a_wild_plant_loads_without_a_warning", WildPlantChunkGameTest::aWildPlantLoadsWithoutAWarning);
         register("light_and_pot_change_the_harvest", IndoorGrowGameTest::lightAndPotChangeTheHarvest);
+        register("a_pipe_fills_a_hydro_tray", IndoorGrowGameTest::aPipeFillsAHydroTray);
+        register("a_pipe_waters_a_grow_pot", IndoorGrowGameTest::aPipeWatersAGrowPot);
         register("stress_has_more_causes_than_light", PlantStressGameTest::stressHasMoreCausesThanLight);
         register("the_stress_and_bone_meal_odds_are_data", PlantStressGameTest::theStressAndBoneMealOddsAreData);
         register("plant_stress_can_be_switched_off", PlantStressGameTest::plantStressCanBeSwitchedOff);
