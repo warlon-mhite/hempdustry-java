@@ -15,8 +15,11 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
 import com.warlonmhite.hempdustry.balance.EdibleBundle;
+import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.balance.GreenOut;
+import com.warlonmhite.hempdustry.balance.GrowClimate;
 import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.strain.Terpene;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Map;
@@ -31,9 +34,10 @@ import net.minecraft.resources.RegistryOps;
  * DataFixerUpper reads an optional field that is there but wrong as if it were left out, so each optional field of
  * these files is read through {@code Codecs.optionalField} instead.
  *
- * <p>Swept, not named: every file the mod ships in the four registries a data pack writes (strains, devices,
- * edibles, green-out) has each of its values, at every depth, replaced in turn by a value of another kind, and
- * must then fail to parse. A field added later is held to it the day a shipped file carries it. The Sifting Box's
+ * <p>Swept, not named: every file the mod ships in the registries a data pack writes has each of its values, at
+ * every depth, replaced in turn by a value of another kind, and must then fail to parse. A field added later is held
+ * to it the day a shipped file carries it, and a registry added later the day the mod ships a file in it: a folder
+ * under {@code data/hempdustry/hempdustry/} this test has no reader for fails it. The Sifting Box's
  * recipes are held to the same: their reader is the mod's own here, where vanilla reads a recipe by codec on the
  * newer versions.
  */
@@ -42,9 +46,14 @@ public class StrictDataGameTest {
     /** The data-pack registries the mod reads, by their folder under {@code data/<namespace>/hempdustry/}. */
     private static final Map<String, Codec<?>> FOLDERS = Map.of(
             "strain", Strain.CODEC,
+            "terpene", Terpene.CODEC,
             "device", DeviceStats.CODEC,
             "edible", EdibleBundle.CODEC,
-            "green_out", GreenOut.CODEC);
+            "green_out", GreenOut.CODEC,
+            "grow_climate", GrowClimate.CODEC,
+            "genetics", Genetics.CODEC);
+
+    private static final String REGISTRIES = "data/hempdustry/hempdustry/";
 
     /**
      * The Sifting Box's recipes as the recipe manager reads one: its {@code type} names the serializer (a file
@@ -74,6 +83,10 @@ public class StrictDataGameTest {
         for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
             Codec<?> codec = codecOf(file.getKey());
             if (codec == null) {
+                if (file.getKey().startsWith(REGISTRIES)) {
+                    String folder = file.getKey().substring(REGISTRIES.length()).split("/")[0];
+                    findings.put(REGISTRIES + folder + "/", "a data-pack registry this test has no reader for");
+                }
                 continue;
             }
             JsonElement root = Sweep.json(file.getValue());
@@ -84,7 +97,7 @@ public class StrictDataGameTest {
             files++;
             values += spoil(root, root, "", codec, ops, file.getKey(), findings);
         }
-        Sweep.atLeast(context, "data-pack files", files, 24);
+        Sweep.atLeast(context, "data-pack files", files, 40);
         Sweep.atLeast(context, "values in them", values, 500);
         Sweep.report(context, "every value of a shipped data file, written wrong, makes the file fail", findings, Map.of());
         context.succeed();
@@ -96,7 +109,7 @@ public class StrictDataGameTest {
             return SIFTING;
         }
         for (Map.Entry<String, Codec<?>> folder : FOLDERS.entrySet()) {
-            if (path.startsWith("data/hempdustry/hempdustry/" + folder.getKey() + "/") && path.endsWith(".json")) {
+            if (path.startsWith(REGISTRIES + folder.getKey() + "/") && path.endsWith(".json")) {
                 return folder.getValue();
             }
         }
