@@ -33,6 +33,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Industrial Hemp: a fibre crop that must stay one. Every guard here fails in the generous
@@ -299,6 +301,69 @@ public final class IndustrialHempGameTest {
             }
         }
         context.assertTrue(placed > 0, "twenty Ditchweed patches beside a river placed nothing");
+        context.succeed();
+    }
+
+    /**
+     * Ditchweed is the commonest wild strain, so it grows on the open plains too, far from any water: of the
+     * features the plains carry, those that place Ditchweed together put whole plants on dry grass. Each is the
+     * real feature, placed into a fresh proto-chunk the way chunk generation places it (no shape update there to
+     * hide a plant that could not stand), twenty times from the middle of a flat field.
+     */
+    public static void ditchweedGrowsOnDryOpenGround(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        var generator = level.getChunkSource().getGenerator();
+        var plains = level.registryAccess().lookupOrThrow(Registries.BIOME)
+                .getOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS).value();
+        List<net.minecraft.world.level.levelgen.placement.PlacedFeature> ditchweed = new ArrayList<>();
+        for (var step : plains.getGenerationSettings().features()) {
+            for (var feature : step) {
+                if (WildPlantChunkGameTest.flowerOf(level, feature.value()) == ModBlocks.DITCHWEED) {
+                    ditchweed.add(feature.value());
+                }
+            }
+        }
+        context.assertTrue(!ditchweed.isEmpty(), "the plains carry no wild Ditchweed at all");
+
+        int ground = 64;
+        net.minecraft.world.level.chunk.ProtoChunk proto = WildPlantChunkGameTest.protoChunk(level,
+                new net.minecraft.world.level.ChunkPos(-20000, -20000));
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = ground - 4; y < ground; y++) {
+                    proto.setBlockState(new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+                }
+                proto.setBlockState(new BlockPos(x, ground, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            }
+        }
+        WildPlantChunkGameTest.primeHeightmaps(proto);
+        var region = WildPlantChunkGameTest.regionOf(level, proto);
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(42L);
+        BlockPos middle = proto.getPos().getMiddleBlockPosition(ground + 1);
+        for (var feature : ditchweed) {
+            var patch = WildPlantChunkGameTest.fromItsStart(feature);
+            for (int i = 0; i < 20; i++) {
+                patch.place(region, generator, random, middle);
+            }
+        }
+        int placed = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = ground - 2; y <= ground + 4; y++) {
+                    BlockPos pos = new BlockPos(proto.getPos().getBlockX(x), y, proto.getPos().getBlockZ(z));
+                    BlockState state = proto.getBlockState(pos);
+                    if (state.is(ModBlocks.DITCHWEED) && state.getValue(net.minecraft.world.level.block.DoublePlantBlock.HALF)
+                            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) {
+                        placed++;
+                        context.assertTrue(y == ground + 1, "Ditchweed grew at y " + y + ", off the grass at y " + (ground + 1));
+                        context.assertTrue(proto.getBlockState(pos.above()).is(ModBlocks.DITCHWEED),
+                                "Ditchweed was placed without its top half");
+                    }
+                }
+            }
+        }
+        context.assertTrue(placed > 0, "twenty of each of the plains' " + ditchweed.size()
+                + " wild Ditchweed feature(s) on dry open grass placed nothing");
         context.succeed();
     }
 

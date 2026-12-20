@@ -42,6 +42,7 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<Feature> BELDIA_KEY = registerKey("beldia");
 
     public static final ResourceKey<Feature> DITCHWEED_KEY = registerKey("ditchweed");
+    public static final ResourceKey<Feature> DITCHWEED_FIELD_KEY = registerKey("ditchweed_field");
     public static final ResourceKey<Feature> WARPED_KUSH_KEY = registerKey("warped_kush");
     public static final ResourceKey<Feature> RUDERALIS_KEY = registerKey("ruderalis");
     public static final ResourceKey<Feature> CRIMSON_KEY = registerKey("crimson");
@@ -102,6 +103,9 @@ public class ModConfiguredFeatures {
         // Ditchweed, feral Industrial Hemp: one plant. It grows where escaped fibre crops do, along
         // water, which is the placed feature's filter to say, as it is for vanilla's sugar cane.
         register(context, DITCHWEED_KEY, flower(ModBlocks.DITCHWEED));
+        // ...and on open ground too, with no water near: the field margins, roadsides and fallow ground
+        // where feral hemp of old fibre fields stands.
+        register(context, DITCHWEED_FIELD_KEY, flower(ModBlocks.DITCHWEED));
 
         // Warped Kush grows wild as its own crop, RIPE: the Nether's wild plants are always ready.
         // A simple block only places both halves of a vanilla DoublePlantBlock, so a two-layer block

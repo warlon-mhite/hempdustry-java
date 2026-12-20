@@ -46,6 +46,7 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> SATIVA_RARE_PLACED_KEY = registerKey("sativa_rare_placed");
     public static final ResourceKey<PlacedFeature> BELDIA_PLACED_KEY = registerKey("beldia_placed");
     public static final ResourceKey<PlacedFeature> DITCHWEED_PLACED_KEY = registerKey("ditchweed_placed");
+    public static final ResourceKey<PlacedFeature> DITCHWEED_FIELD_PLACED_KEY = registerKey("ditchweed_field_placed");
     public static final ResourceKey<PlacedFeature> WARPED_KUSH_PLACED_KEY = registerKey("warped_kush_placed");
     public static final ResourceKey<PlacedFeature> RUDERALIS_PLACED_KEY = registerKey("ruderalis_placed");
     public static final ResourceKey<PlacedFeature> RUDERALIS_SNOWY_PLACED_KEY = registerKey("ruderalis_snowy_placed");
@@ -93,6 +94,14 @@ public class ModPlacedFeatures {
     private static final int DITCHWEED_RARITY = 12;
     /** Vanilla sugar cane's patch shape: 20 tries within 4 blocks, all on the centre's level. */
     private static final int DITCHWEED_TRIES = 20;
+    /** One open-ground Ditchweed clump per this many chunks of its biomes: the commonest wild strain. */
+    static final int DITCHWEED_FIELD_RARITY = 4;
+    /**
+     * A clump of Ditchweed on open ground: a few tries within three blocks, on the centre's level or one off,
+     * as feral hemp stands in small knots along a field's edge. Most tries land on the plains' own grass.
+     */
+    static final int DITCHWEED_FIELD_TRIES = 10;
+    private static final int DITCHWEED_FIELD_SPREAD = 3;
     /** One chunk in this many tries for a wild Warped Kush patch, on every floor of the Nether there. */
     private static final int WARPED_KUSH_RARITY = 8;
     /** A Warped Kush patch: 8 tries within 3 blocks and 1 up or down. */
@@ -260,10 +269,12 @@ public class ModPlacedFeatures {
                                 BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER, Fluids.FLOWING_WATER))))),
                 ModPlacementModifiers.InBeldiaBiomePlacementModifier.INSTANCE);
 
-        // Ditchweed: one attempt per 12 chunks, and the attempt only grows where there is water
-        // beside dirt — so in practice a riverbank find, not a meadow one. Placed exactly as vanilla
-        // places sugar cane (patch_sugar_cane): each plant must survive on its ground, with water
-        // beside that ground, which is why most tries of a patch land nothing.
+        // Ditchweed, twice. Along water: one attempt per 12 chunks, growing only where there is water
+        // beside dirt, placed exactly as vanilla places sugar cane (patch_sugar_cane, every 6 chunks): each
+        // plant must survive on its ground, with water beside that ground, which is why most tries of a patch
+        // land nothing. And on open ground: a small clump every few chunks with no water needed, which makes
+        // Ditchweed the commonest wild strain, as the weed it is. It is a fibre plant with no buds, so being
+        // common costs nothing; a smoking strain stays a find.
         register(context, DITCHWEED_PLACED_KEY,
                 features.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY),
                 RarityFilter.onAverageOnceEvery(DITCHWEED_RARITY),
@@ -280,6 +291,18 @@ public class ModPlacedFeatures {
                                 BlockPredicate.matchesFluids(new Vec3i(-1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
                                 BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
                                 BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER, Fluids.FLOWING_WATER))))));
+
+        register(context, DITCHWEED_FIELD_PLACED_KEY,
+                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY),
+                RarityFilter.onAverageOnceEvery(DITCHWEED_FIELD_RARITY),
+                InSquarePlacement.spread(),
+                PlacementUtils.HEIGHTMAP,
+                BiomeFilter.biome(),
+                CountPlacement.of(DITCHWEED_FIELD_TRIES),
+                OffsetPlacement.ofTriangle(DITCHWEED_FIELD_SPREAD, 1),
+                BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
+                        BlockPredicate.ONLY_IN_AIR_PREDICATE,
+                        BlockPredicate.wouldSurvive(ModBlocks.DITCHWEED))));
 
         // Warped Kush: a heightmap in the Nether only finds the bedrock roof, so this is placed the
         // way vanilla's own Nether vegetation is -- CountOnEveryLayer, one attempt on each floor of the

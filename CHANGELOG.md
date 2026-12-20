@@ -28,6 +28,8 @@ beta be told when the release lands.
 
 - **On Fabric, the mod asks for less.** Fabric Loader 0.19.5 and Fabric API 0.161.0 or newer will do, where it wanted
   Loader 0.20.1 and Fabric API 0.165.0. It now goes into packs such as Vanilla Perfected without updating either.
+- **Ditchweed is now the commonest wild strain.** Besides its riverbanks, it grows in small clumps on the open
+  plains, far from any water, as feral hemp does along field edges. New chunks only.
 
 ### Fixed
 
