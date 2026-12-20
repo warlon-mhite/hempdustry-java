@@ -55,6 +55,8 @@ beta be told when the release lands.
 - **Advanced Loot Info shows what a ripe plant gives.** Its page for a bud crop now lists the buds and the Schwag
   that some of them spoil into, each with its chance at every level of Fortune, where it used to say the entry was
   not implemented.
+- **More small hooks into other mods.** Hemp flour is in `c:flours` too, the name the newer mods read. Toasted hemp
+  seed is a bait for Starcatcher, as quick to bite as a worm. A Thief village guards its hemp bales as it does its hay.
 
 ### Changed
 

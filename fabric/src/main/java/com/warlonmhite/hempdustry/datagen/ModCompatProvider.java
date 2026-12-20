@@ -3,15 +3,21 @@ package com.warlonmhite.hempdustry.datagen;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 
@@ -22,9 +28,10 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: Farmer's Delight's cutting board and
- * its rope from hemp fibre; and Create's list of recipe serializers its machines leave alone.
+ * its rope from hemp fibre; a bait for Starcatcher; and Create's list of recipe serializers its machines leave
+ * alone.
  *
- * <p>On Minecraft 26.3 that is the partner there is, as Refabricated, on Fabric. Create's mixer and saw on
+ * <p>On Minecraft 26.3 Farmer's Delight is there as Refabricated, on Fabric, and Starcatcher on NeoForge. Create's mixer and saw on
  * NeoForge, Mekanism's crusher, MoreMachine, Botany Pots, Immersive Engineering and Silent Gear have no build
  * for this Minecraft, so their recipes stay on the 1.21.1 line, where
  * those mods are. Every file is written in this Minecraft's recipe format (ingredients as plain ids and tags),
@@ -39,6 +46,9 @@ import java.util.concurrent.CompletableFuture;
  */
 public class ModCompatProvider implements DataProvider {
     private static final String FARMERS_DELIGHT = "farmersdelight";
+    private static final String STARCATCHER = "starcatcher";
+    /** The built-in pack, under {@code resourcepacks/}, that NeoForge adds only when Starcatcher is loaded. */
+    private static final String STARCATCHER_PACK = "starcatcher_bait";
 
     private final PackOutput output;
     private final List<CompletableFuture<?>> writes = new ArrayList<>();
@@ -54,6 +64,7 @@ public class ModCompatProvider implements DataProvider {
         this.writes.clear();
         farmersDelight();
         create();
+        starcatcher();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -84,6 +95,39 @@ public class ModCompatProvider implements DataProvider {
         tag.add("values", values);
         writes.add(DataProvider.saveStable(cache, tag, output.getOutputFolder(PackOutput.Target.DATA_PACK)
                 .resolve("create").resolve("tags").resolve("recipe_serializer").resolve("automation_ignore.json")));
+    }
+
+    // ----- Starcatcher -----
+
+    /**
+     * Toasted hemp seed on Starcatcher's hook (its item tag {@code starcatcher:baits}) bites as its worms do: the same
+     * shorter wait, nothing more. The bait's effect is an entry in Starcatcher's own data map, which a file of ours
+     * adds to; it is read only by Starcatcher, and only on NeoForge, where data maps are, so it sits in a pack of
+     * its own that NeoForge adds beside Starcatcher alone.
+     */
+    private void starcatcher() {
+        JsonObject lure = new JsonObject();
+        lure.addProperty("type", "starcatcher:adjust_lure_time");
+        lure.addProperty("chance_every_tick_multiplier", 1.3F);
+        lure.addProperty("max_ticks_multiplier", 0.8F);
+        lure.addProperty("min_ticks_multiplier", 0.7F);
+        JsonArray modifiers = new JsonArray();
+        modifiers.add(lure);
+        JsonObject values = new JsonObject();
+        values.add(id(ModItems.TOASTED_HEMP_SEEDS), modifiers);
+        JsonObject map = new JsonObject();
+        map.add("values", values);
+        // Its own pack, which NeoForge adds only beside Starcatcher: a data map file whose type is not registered is
+        // warned of on every start, whatever conditions it carries.
+        Path pack = output.getOutputFolder().resolve("resourcepacks").resolve(STARCATCHER_PACK);
+        writes.add(DataProvider.saveStable(cache, map,
+                pack.resolve("data").resolve(STARCATCHER).resolve("data_maps").resolve("item").resolve("modifiers.json")));
+        PackMetadataSection about = new PackMetadataSection(
+                Component.literal("Hempdustry's toasted hemp seed as a Starcatcher bait"),
+                new InclusiveRange<>(SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA)));
+        JsonObject mcmeta = new JsonObject();
+        mcmeta.add("pack", PackMetadataSection.SERVER_TYPE.codec().encodeStart(JsonOps.INSTANCE, about).getOrThrow());
+        writes.add(DataProvider.saveStable(cache, mcmeta, pack.resolve("pack.mcmeta")));
     }
 
     // ----- Farmer's Delight -----

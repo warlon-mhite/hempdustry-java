@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.item.ModItems;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
@@ -267,11 +268,21 @@ public final class OtherModsGameTest {
 
     /**
      * Each small hook into another mod holds what it is for, read from the tags as the game loaded them and from the
-     * files we ship: every hemp seed in the foods of other mods' birds; the other mods' burners and hot blocks in the
-     * tags that ask what is hot, each of them optional.
+     * files we ship: hemp flour under the plural flour tag the newer mods read; every hemp seed in the foods of other
+     * mods' birds; toasted seed as Starcatcher's bait, with a worm's bite; the hemp bale guarded in a Thief village;
+     * the other mods' burners and hot blocks in the tags that ask what is hot, each of them optional.
      */
     public static void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
         Map<String, String> findings = new TreeMap<>();
+        if (!ModItems.HEMP_FLOUR.builtInRegistryHolder().is(ModTags.Conventional.FLOURS_PLURAL)) {
+            findings.put("c:flours", "has no hemp flour");
+        }
+        if (!ModItems.TOASTED_HEMP_SEEDS.builtInRegistryHolder().is(ModTags.OtherMods.STARCATCHER_BAITS)) {
+            findings.put("starcatcher:baits", "has no toasted hemp seeds");
+        }
+        if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
+            findings.put("thief:break_protected/light", "has no hemp bale");
+        }
         for (TagKey<net.minecraft.world.item.Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
             for (ModCrops.Crop crop : ModCrops.ALL) {
                 if (!crop.seeds().builtInRegistryHolder().is(birdFood)) {
@@ -305,6 +316,22 @@ public final class OtherModsGameTest {
             int named = tag.equals("heat_sources") ? 21 : 5;
             if (others < named) {
                 findings.put(tag, "holds " + others + " other mods' blocks, fewer than the " + named + " named");
+            }
+        }
+
+        JsonObject bait = Sweep.json(files.get(
+                "resourcepacks/starcatcher_bait/data/starcatcher/data_maps/item/modifiers.json")).getAsJsonObject()
+                .getAsJsonObject("values");
+        if (!bait.has("hempdustry:toasted_hemp_seeds") || !bait.getAsJsonArray("hempdustry:toasted_hemp_seeds").get(0)
+                .getAsJsonObject().get("type").getAsString().equals("starcatcher:adjust_lure_time")) {
+            findings.put("starcatcher data map", "toasted hemp seed has no lure time: " + bait);
+        }
+        // Another mod's data map is read by type, and NeoForge warns of a file whose type nobody registered before
+        // reading any condition in it: such a file goes in a pack added only beside its mod, never in the mod's data.
+        for (String path : files.keySet()) {
+            if (path.startsWith("data/") && path.contains("/data_maps/") && !path.startsWith("data/hempdustry/")
+                    && !path.startsWith("data/neoforge/") && !path.startsWith("data/minecraft/")) {
+                findings.put(path, "a data map of another mod in our own data: warned of wherever that mod is missing");
             }
         }
         context.assertTrue(findings.isEmpty(), "a hook into another mod does not hold: " + findings);

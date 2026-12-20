@@ -276,6 +276,8 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         for (TagKey<Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
             valueLookupBuilder(birdFood).addOptionalTag(ModTags.Items.HEMP_SEEDS);
         }
+        // Toasted hemp seed is the coarse angler's bait the fisher's chest already holds: on Starcatcher's hook too.
+        valueLookupBuilder(ModTags.OtherMods.STARCATCHER_BAITS).add(ModItems.TOASTED_HEMP_SEEDS);
         // The carried bags that let the smell of buds out (StashSmell); everything else that holds items holds it in.
         // Vanilla's bundles, and the backpack mods of Minecraft 26.3 that keep their contents on the stack or behind
         // the loader's item API, each optional: Sophisticated Backpacks by id, Traveler's Backpack and Nemo's
@@ -374,6 +376,9 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         valueLookupBuilder(ModTags.Conventional.HEMP_FLOUR).add(ModItems.HEMP_FLOUR);
         valueLookupBuilder(ModTags.Conventional.FLOURS)
                 .addOptionalTag(ModTags.Conventional.HEMP_FLOUR);
+        valueLookupBuilder(ModTags.Conventional.HEMP_FLOURS).add(ModItems.HEMP_FLOUR);
+        valueLookupBuilder(ModTags.Conventional.FLOURS_PLURAL)
+                .addOptionalTag(ModTags.Conventional.HEMP_FLOURS);
         valueLookupBuilder(ModTags.Conventional.HEMP_MILK).add(ModItems.HEMP_MILK_BUCKET);
         valueLookupBuilder(ModTags.Conventional.MILKS)
                 .addOptionalTag(ModTags.Conventional.HEMP_MILK);
