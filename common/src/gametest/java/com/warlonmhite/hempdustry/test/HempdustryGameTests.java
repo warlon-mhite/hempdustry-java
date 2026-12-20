@@ -134,6 +134,7 @@ public final class HempdustryGameTests {
         register("ender_haze_stays_in_the_end", EnderHazeGameTest::enderHazeStaysInTheEnd);
         register("wild_ender_haze_grows_ripe", EnderHazeGameTest::wildEnderHazeGrowsRipe);
         register("a_wild_plant_loads_without_a_warning", WildPlantChunkGameTest::aWildPlantLoadsWithoutAWarning);
+        register("a_wild_patch_starts_under_the_canopy", WildPlantChunkGameTest::aWildPatchStartsUnderTheCanopy);
         register("light_and_pot_change_the_harvest", IndoorGrowGameTest::lightAndPotChangeTheHarvest);
         register("a_pipe_fills_a_hydro_tray", IndoorGrowGameTest::aPipeFillsAHydroTray);
         register("a_pipe_waters_a_grow_pot", IndoorGrowGameTest::aPipeWatersAGrowPot);

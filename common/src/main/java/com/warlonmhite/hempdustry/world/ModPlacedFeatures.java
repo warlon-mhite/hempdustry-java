@@ -121,8 +121,10 @@ public class ModPlacedFeatures {
 
         // Surface: 1 patch per 48 chunks in valid biomes. The wild plant is the main seed source,
         // so this is what decides how soon a player can start a farm: one find, not one per hill.
+        // On the ground under the trees, never on their canopy: a jungle's or a swamp's leaves close
+        // over most of it, and a patch started on top of them reaches no ground at all.
         register(context, INDICA_PLACED_KEY,
-                configured.getOrThrow(ModConfiguredFeatures.INDICA_KEY), surfacePatch(48));
+                configured.getOrThrow(ModConfiguredFeatures.INDICA_KEY), surfacePatchUnderCanopy(48));
 
         // Caves: scatter single flowers on cave floors. Mirrors vanilla lush-caves
         // vegetation placement (scan down to a solid floor through air, then sit one
@@ -165,9 +167,10 @@ public class ModPlacedFeatures {
                 configured.getOrThrow(ModConfiguredFeatures.SATIVA_RARE_KEY), surfacePatch(256));
 
         // Wild Cherry Wine: Purple Kush's surface patch, in cherry groves -- one per 48 chunks,
-        // small, one in ten big. The flower keeps to its own ground, as every wild flower does.
+        // small, one in ten big. The flower keeps to its own ground, as every wild flower does, and
+        // starts on it under the cherry trees, never on their blossom.
         register(context, CHERRY_WINE_PLACED_KEY,
-                configured.getOrThrow(ModConfiguredFeatures.CHERRY_WINE_KEY), surfacePatch(48));
+                configured.getOrThrow(ModConfiguredFeatures.CHERRY_WINE_KEY), surfacePatchUnderCanopy(48));
 
         // Wild White Widow: Purple Kush's patch, in pale gardens -- but one per 16 chunks, not 48, since a
         // pale garden is small and rare and a 48 would leave most of them bare -- and on the ground under
@@ -280,9 +283,12 @@ public class ModPlacedFeatures {
 
     /**
      * {@link #surfacePatch} on the ground under a canopy: the patch starts on the terrain below the leaves, as
-     * vanilla's eyeblossoms do in the same pale gardens ({@code pale_garden_flowers}: {@code
-     * MOTION_BLOCKING_NO_LEAVES}). From the top of the leaves a pale garden's patch would land on its canopy,
-     * where no flower stands. Its plants are scattered 3 up or down, in the configured patch.
+     * vanilla's eyeblossoms do in the pale gardens ({@code pale_garden_flowers}: {@code
+     * MOTION_BLOCKING_NO_LEAVES}). {@link #surfacePatch}'s heightmap counts leaves, so under a closed canopy
+     * (a jungle, a swamp's oaks, a cherry grove, a pale garden) its patch starts on the leaves' top and reaches
+     * only leaves and air. How far up or down its plants scatter is the configured patch's: 2 for Purple Kush and
+     * Cherry Wine (measured in jungles, swamps and cherry groves, a spread of 3 lands a fifth fewer plants under the
+     * trees as on open ground), 3 for White Widow.
      */
     private static PlacementModifier[] surfacePatchUnderCanopy(int rarity) {
         return new PlacementModifier[]{
