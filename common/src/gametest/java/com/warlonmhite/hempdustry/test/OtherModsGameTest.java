@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
 import net.minecraft.world.item.ItemStack;
@@ -757,6 +758,49 @@ public final class OtherModsGameTest {
         Sweep.atLeast(context, "hemp crops", seen, 13);
         Sweep.atLeast(context, "entries in Serene Seasons' tags", entries, 40);
         Sweep.report(context, "every hemp crop and seed keeps the seasons of its kind", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * Mods that scatter "every flower in the game" find one as a {@code FlowerBlock} or in
+     * {@code #minecraft:small_flowers}: Random Bone Meal Flowers swaps each flower bone meal grows on grass for one of
+     * them, set down with no survival check. Of ours only Wild Purple Kush and Wild Cherry Wine may be found that way, a
+     * lucky meadow find; White Widow keeps to the pale garden and Maui Wowie to the sea floor. The two kept out are
+     * still shaped, offset and stewed as a vanilla flower, so nothing else about them changed.
+     */
+    public static void onlyPurpleKushAndCherryWineAreFlowersToOtherMods(GameTestHelper context) {
+        Set<Block> scattered = Set.of(ModBlocks.INDICA_FLOWER, ModBlocks.CHERRY_WINE_FLOWER);
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(Hempdustry.MOD_ID)) {
+                continue;
+            }
+            seen++;
+            boolean flower = block instanceof net.minecraft.world.level.block.FlowerBlock
+                    || block.defaultBlockState().is(net.minecraft.tags.BlockTags.SMALL_FLOWERS);
+            if (flower != scattered.contains(block)) {
+                findings.put(id.toString(), flower ? "another mod would take it for a common flower"
+                        : "another mod would no longer take it for a flower");
+            }
+        }
+        Sweep.atLeast(context, "blocks of ours", seen, 80);
+        BlockPos at = context.absolutePos(new BlockPos(2, 2, 2));
+        VoxelShape allium = Blocks.ALLIUM.defaultBlockState().getShape(context.getLevel(), at);
+        for (Block block : List.of(ModBlocks.WHITE_WIDOW_FLOWER, ModBlocks.MAUI_WOWIE_FLOWER)) {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            if (!block.defaultBlockState().getShape(context.getLevel(), at).bounds().equals(allium.bounds())) {
+                findings.put(id, "is not shaped and offset as a vanilla flower");
+            }
+            net.minecraft.world.level.block.SuspiciousEffectHolder stew =
+                    net.minecraft.world.level.block.SuspiciousEffectHolder.tryGet(block.asItem());
+            if (stew == null || stew.getSuspiciousEffects().effects().isEmpty()) {
+                findings.put(id, "lost the stew effect a vanilla flower carries");
+            }
+        }
+        Sweep.report(context, "only Wild Purple Kush and Wild Cherry Wine are flowers to other mods, and the rest of"
+                + " our small wild flowers are still shaped and stewed as one", findings, Map.of());
         context.succeed();
     }
 }
