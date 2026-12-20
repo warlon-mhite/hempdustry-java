@@ -6,6 +6,8 @@
     { "id": "terralith:white_mesa", "required": false },
     { "id": "terralith:painted_mountains", "required": false },
     { "id": "terralith:warped_mesa", "required": false },
-    { "id": "regions_unexplored:arid_mountains", "required": false }
+    { "id": "regions_unexplored:arid_mountains", "required": false },
+    { "id": "biomeswevegone:rugged_badlands", "required": false },
+    { "id": "biomeswevegone:red_rock_peaks", "required": false }
   ]
 }
