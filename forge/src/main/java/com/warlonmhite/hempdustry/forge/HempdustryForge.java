@@ -13,6 +13,10 @@ import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 import com.warlonmhite.hempdustry.forge.data.ForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +29,10 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.common.util.NonNullSupplier;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.resource.PathPackResources;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.api.distmarker.Dist;
@@ -41,6 +48,7 @@ import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -49,6 +57,10 @@ import java.util.Map;
 public final class HempdustryForge {
     private static final ResourceLocation ITEM_HANDLER = new ResourceLocation(Hempdustry.MOD_ID, "items");
     private static final ResourceLocation FLUID_HANDLER = new ResourceLocation(Hempdustry.MOD_ID, "fluids");
+
+    private static final String STARCATCHER = "starcatcher";
+    /** The pack under {@code resources/resourcepacks/} that holds Starcatcher's bait entry for toasted hemp seeds. */
+    private static final String STARCATCHER_PACK = "starcatcher_bait";
 
     public HempdustryForge() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -70,12 +82,25 @@ public final class HempdustryForge {
             }
         });
         modBus.addListener(ForgeData::gather);
+        // Data for another mod's data map lives in a pack of its own, added only beside that mod: the loader Starcatcher
+        // brings warns of a data map file whose type nobody registered, before it reads any condition in it.
+        modBus.addListener((AddPackFindersEvent event) -> {
+            if (event.getPackType() == PackType.SERVER_DATA && ModList.get().isLoaded(STARCATCHER)) {
+                event.addRepositorySource(packs -> packs.accept(starcatcherPack()));
+            }
+        });
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(Hempdustry::setup));
         if (FMLEnvironment.dist == Dist.CLIENT) {
             HempdustryForgeClient.init(modBus);
         }
         MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, HempdustryForge::exposeContainers);
         MinecraftForge.EVENT_BUS.addListener((FurnaceFuelBurnTimeEvent event) -> registration.burnTime(event));
+    }
+
+    private static Pack starcatcherPack() {
+        Path files = ModList.get().getModFileById(Hempdustry.MOD_ID).getFile().findResource("resourcepacks", STARCATCHER_PACK);
+        return Pack.readMetaAndCreate(Hempdustry.MOD_ID + "/" + STARCATCHER_PACK, Component.literal("Hempdustry for Starcatcher"),
+                true, id -> new PathPackResources(id, true, files), PackType.SERVER_DATA, Pack.Position.TOP, PackSource.BUILT_IN);
     }
 
     /**

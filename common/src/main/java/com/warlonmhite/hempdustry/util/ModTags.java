@@ -306,6 +306,12 @@ public class ModTags {
                 item("spawn", "dodo_eats"),
                 item("environmental", "duck_food"));
 
+        /** Starcatcher's baits: what its rod takes on the hook. */
+        public static final TagKey<Item> STARCATCHER_BAITS = item("starcatcher", "baits");
+        /** What a Thief villager guards in its village as it does hay and crops: break one and the village knows. */
+        public static final TagKey<Block> THIEF_PROTECTED = TagKey.create(Registries.BLOCK,
+                new ResourceLocation("thief", "break_protected/light"));
+
         private static TagKey<Item> item(String namespace, String path) {
             return TagKey.create(Registries.ITEM, new ResourceLocation(namespace, path));
         }

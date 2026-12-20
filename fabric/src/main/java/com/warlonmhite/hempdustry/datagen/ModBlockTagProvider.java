@@ -282,6 +282,8 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         // c:crops and c:bricks are item-only, since both describe a harvest or a crafting material
         // rather than something placed.
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_STORAGE_BLOCKS_BLOCK).add(ModBlocks.HEMP_BALE);
+        // A Thief village guards its hay and its crops; a hemp bale is the same store of the harvest.
+        getOrCreateTagBuilder(ModTags.OtherMods.THIEF_PROTECTED).add(ModBlocks.HEMP_BALE);
         getOrCreateTagBuilder(ConventionalBlockTags.STORAGE_BLOCKS)
                 .addOptionalTag(ModTags.Conventional.HEMP_STORAGE_BLOCKS_BLOCK);
         getOrCreateTagBuilder(ConventionalBlockTags.CONCRETES).add(ModBlocks.HEMPCRETE_BLOCK);

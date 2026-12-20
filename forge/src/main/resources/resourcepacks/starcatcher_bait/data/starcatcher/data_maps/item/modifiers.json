@@ -1,0 +1,12 @@
+{
+  "values": {
+    "hempdustry:toasted_hemp_seeds": [
+      {
+        "type": "starcatcher:adjust_lure_time",
+        "chance_every_tick_multiplier": 1.3,
+        "max_ticks_multiplier": 0.8,
+        "min_ticks_multiplier": 0.7
+      }
+    ]
+  }
+}

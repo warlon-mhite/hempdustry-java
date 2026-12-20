@@ -951,7 +951,9 @@ public final class OtherModsGameTest {
 
     /**
      * The other mods' burners, heaters and hot blocks in our tags: each optional, so a pack without the mod still
-     * loads the tag whole, and lava stays in.
+     * loads the tag whole, and lava stays in. And ours in theirs, read from the tags as the game loaded them and from the
+     * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds, toasted seed as
+     * Starcatcher's bait with a worm's bite, the hemp bale guarded in a Thief village.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
@@ -980,7 +982,44 @@ public final class OtherModsGameTest {
                 findings.put(tag, "holds " + others + " other mods' blocks, fewer than the 30 read off the packs");
             }
         }
-        Sweep.report(context, "our tags hold what other mods' blocks they name, each optional", findings, Map.of());
+
+        for (String flour : List.of("flour", "flours", "flours/hemp")) {
+            if (!ModItems.HEMP_FLOUR.builtInRegistryHolder().is(TagKey.create(Registries.ITEM, new ResourceLocation("forge", flour)))) {
+                findings.put("forge:" + flour, "has no hemp flour");
+            }
+        }
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            for (TagKey<Item> food : ModTags.OtherMods.BIRD_FOODS) {
+                if (!crop.seeds().builtInRegistryHolder().is(food)) {
+                    findings.put(food.location().toString(), "has no " + BuiltInRegistries.ITEM.getKey(crop.seeds()));
+                }
+            }
+        }
+        if (!ModItems.TOASTED_HEMP_SEEDS.builtInRegistryHolder().is(ModTags.OtherMods.STARCATCHER_BAITS)) {
+            findings.put("starcatcher:baits", "has no toasted hemp seeds");
+        }
+        if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
+            findings.put("thief:break_protected/light", "has no hemp bale");
+        }
+
+        // Starcatcher is a Forge mod on this version, and only the Forge jar holds its pack.
+        if (TestPlatform.INSTANCE.loaderName().equals("forge")) {
+            JsonObject bait = Sweep.json(files.get(
+                    "resourcepacks/starcatcher_bait/data/starcatcher/data_maps/item/modifiers.json")).getAsJsonObject()
+                    .getAsJsonObject("values");
+            if (!bait.has("hempdustry:toasted_hemp_seeds") || !bait.getAsJsonArray("hempdustry:toasted_hemp_seeds").get(0)
+                    .getAsJsonObject().get("type").getAsString().equals("starcatcher:adjust_lure_time")) {
+                findings.put("starcatcher data map", "toasted hemp seed has no lure time: " + bait);
+            }
+        }
+        // Another mod's data map is read by type, and its loader warns of a file whose type nobody registered before
+        // reading any condition in it: such a file goes in a pack added only beside its mod, never in the mod's data.
+        for (String path : files.keySet()) {
+            if (path.startsWith("data/") && path.contains("/data_maps/")) {
+                findings.put(path, "a data map of another mod in our own data: warned of wherever that mod is missing");
+            }
+        }
+        Sweep.report(context, "every hook into another mod holds what it is for", findings, Map.of());
         context.succeed();
     }
 

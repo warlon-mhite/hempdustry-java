@@ -50,6 +50,11 @@ final class ConventionalItemTags {
     static final TagKey<Item> FORGE_FERTILIZERS = forge("fertilizers");
     static final TagKey<Item> FORGE_SEEDS = forge("seeds");
     static final TagKey<Item> FORGE_FIBER_HEMP = forge("fiber_hemp");
+    /** Flour, a flat list: Croptopia's doughs and pastas and Delightful's pie crust read it. */
+    static final TagKey<Item> FORGE_FLOUR = forge("flour");
+    /** Flour again, by the plural name Hearth and Harvest's batter, tortillas and biscuits read, by crop below it. */
+    static final TagKey<Item> FORGE_FLOURS = forge("flours");
+    static final TagKey<Item> FORGE_HEMP_FLOURS = forge("flours/hemp");
     static final TagKey<Item> FORGE_COLORLESS_GLASS = forge("glass/colorless");
     static final TagKey<Item> FORGE_GOLD_INGOTS = forge("ingots/gold");
     static final TagKey<Item> FORGE_DIAMOND_GEMS = forge("gems/diamond");

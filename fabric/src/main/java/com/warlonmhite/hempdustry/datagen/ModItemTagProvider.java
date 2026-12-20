@@ -365,6 +365,11 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_FLOUR).add(ModItems.HEMP_FLOUR);
         getOrCreateTagBuilder(ModTags.Conventional.FLOURS)
                 .addOptionalTag(ModTags.Conventional.HEMP_FLOUR);
+        // Forge has no flour tag of its own, and its mods fill two of theirs.
+        getOrCreateTagBuilder(ConventionalItemTags.FORGE_FLOUR).add(ModItems.HEMP_FLOUR);
+        getOrCreateTagBuilder(ConventionalItemTags.FORGE_HEMP_FLOURS).add(ModItems.HEMP_FLOUR);
+        getOrCreateTagBuilder(ConventionalItemTags.FORGE_FLOURS)
+                .addOptionalTag(ConventionalItemTags.FORGE_HEMP_FLOURS);
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_MILK).add(ModItems.HEMP_MILK_BUCKET);
         getOrCreateTagBuilder(ModTags.Conventional.MILKS)
                 .addOptionalTag(ModTags.Conventional.HEMP_MILK);
@@ -378,6 +383,8 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         for (TagKey<Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
             getOrCreateTagBuilder(birdFood).addOptionalTag(ModTags.Items.HEMP_SEEDS);
         }
+        // Toasted hemp seed is the coarse angler's bait the fisher's chest already holds: on Starcatcher's hook too.
+        getOrCreateTagBuilder(ModTags.OtherMods.STARCATCHER_BAITS).add(ModItems.TOASTED_HEMP_SEEDS);
 
         getOrCreateTagBuilder(ItemTags.PLANKS).add(ModBlocks.HEMP_PLANKS.asItem());
         getOrCreateTagBuilder(ItemTags.WOODEN_SLABS).add(ModBlocks.HEMP_PLANKS_SLAB.asItem());
