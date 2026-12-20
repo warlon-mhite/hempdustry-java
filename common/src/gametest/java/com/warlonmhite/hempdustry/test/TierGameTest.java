@@ -180,7 +180,9 @@ public final class TierGameTest {
         }
         for (GrowQuality quality : SHEETS.values()) {
             int total = quality.weight(QualityGene.POOR) + quality.weight(QualityGene.AVERAGE) + quality.weight(QualityGene.GOOD) + quality.weight(QualityGene.ELITE);
-            RandomSource random = RandomSource.create(new Random(20261112L + quality.hashCode()).nextLong());
+            // Seeded by the sheet's text: a sheet's own hash sums its genes' identity hashes, which move with any
+            // change to what ran before, so the seed, and whether 8000 rolls land within 0.02, moved with them.
+            RandomSource random = RandomSource.create(new Random(20261112L + quality.toString().hashCode()).nextLong());
             int rolls = 8000;
             Map<QualityGene, Integer> seen = new EnumMap<>(QualityGene.class);
             for (int roll = 0; roll < rolls; roll++) {
