@@ -364,6 +364,9 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         valueLookupBuilder(ModTags.Conventional.HEMP_FLOUR).add(ModItems.HEMP_FLOUR);
         valueLookupBuilder(ModTags.Conventional.FLOURS)
                 .addOptionalTag(ModTags.Conventional.HEMP_FLOUR);
+        valueLookupBuilder(ModTags.Conventional.HEMP_FLOURS).add(ModItems.HEMP_FLOUR);
+        valueLookupBuilder(ModTags.Conventional.FLOURS_PLURAL)
+                .addOptionalTag(ModTags.Conventional.HEMP_FLOURS);
         valueLookupBuilder(ModTags.Conventional.HEMP_MILK).add(ModItems.HEMP_MILK_BUCKET);
         valueLookupBuilder(ModTags.Conventional.MILKS)
                 .addOptionalTag(ModTags.Conventional.HEMP_MILK);

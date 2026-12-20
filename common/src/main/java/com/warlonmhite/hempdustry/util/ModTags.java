@@ -250,6 +250,13 @@ public class ModTags {
         public static final TagKey<Item> FLOURS = itemTag("flour");
         /** Hemp's entry in {@link #FLOURS}. */
         public static final TagKey<Item> HEMP_FLOUR = itemTag("flour/hempflour");
+        /**
+         * Flour under the plural name the 1.21 conventions gave it, the one the newer mods read; the older
+         * {@link #FLOURS} keeps hemp too, for the mods that still read it.
+         */
+        public static final TagKey<Item> FLOURS_PLURAL = itemTag("flours");
+        /** Hemp's entry in {@link #FLOURS_PLURAL}. */
+        public static final TagKey<Item> HEMP_FLOURS = itemTag("flours/hemp");
         /** Milk by kind, as Pam's HarvestCraft files it: a bucket of milk, fresh milk, soy milk. */
         public static final TagKey<Item> MILKS = itemTag("milk");
         /** Hemp milk's entry in {@link #MILKS}, beside soy milk. */
@@ -289,6 +296,10 @@ public class ModTags {
         public static final List<TagKey<Item>> BIRD_FOODS = List.of(
                 item("alexsmobs", "crow_tameables"),
                 item("alexsmobs", "crow_breedables"));
+
+        /** What a Thief villager guards in its village as it does hay and crops: break one and the village knows. */
+        public static final TagKey<Block> THIEF_PROTECTED = TagKey.create(Registries.BLOCK,
+                Identifier.fromNamespaceAndPath("thief", "break_protected/light"));
 
         private static TagKey<Item> item(String namespace, String path) {
             return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, path));

@@ -217,6 +217,8 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
             builder(ModTags.Blocks.HEAT_SOURCES).addOptional(
                     ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("cookingforblockheads", color.getSerializedName() + "_oven")));
         }
+        // A Thief village guards its hay and its crops; a hemp bale is the same store of the harvest.
+        valueLookupBuilder(ModTags.OtherMods.THIEF_PROTECTED).add(ModBlocks.HEMP_BALE);
 
         // The block half of the convention tags granted in ModItemTagProvider. Only the two that
         // exist block-side in convention tags v2 -- there is no c:concrete_powders block tag, and
