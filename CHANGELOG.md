@@ -44,6 +44,9 @@ beta be told when the release lands.
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
 - **With Create, washing Decarboxylated Hemp in a fan keeps what it is**: a CBD, balanced, CBG or cannabinoid-free
   batch comes out Washed the same, as it does in a cauldron. It used to come out THC-dominant.
+- **Wild Purple Kush and Cherry Wine grow under the trees again.** Their patches started on top of the canopy, so
+  in a jungle, a swamp or a cherry grove most of them grew nothing at all. They now start on the ground beneath it,
+  as White Widow's always did. New chunks only.
 
 ## [2.2.0+1.21.1] — 2026-12-17
 

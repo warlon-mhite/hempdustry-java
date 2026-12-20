@@ -98,7 +98,7 @@ public class ModConfiguredFeatures {
     }
 
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> context) {
-        // Surface: a small patch on the terrain heightmap, now and then a big one.
+        // Surface: a small patch on the ground, now and then a big one.
         register(context, INDICA_KEY, wildPatch(ModBlocks.INDICA_FLOWER));
 
         // Caves: a single flower; the cave placed feature scatters these across cave

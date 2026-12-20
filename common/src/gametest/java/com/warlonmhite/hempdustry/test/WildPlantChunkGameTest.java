@@ -27,14 +27,26 @@ import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.BlockColumnFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import com.warlonmhite.hempdustry.world.ModPlacedFeatures;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A wild plant of several blocks, generated with its chunk, loads without a word in the log, and its root
@@ -105,6 +117,88 @@ public final class WildPlantChunkGameTest {
                         + checked);
         context.assertTrue(warnings.isEmpty(), "a wild plant generated with its chunk warns when the chunk loads ("
                 + warnings.size() + " lines), first: " + (warnings.isEmpty() ? "" : warnings.get(0)));
+        context.succeed();
+    }
+
+    /** The ground under the roof in {@link #aWildPatchStartsUnderTheCanopy}, and the leaves' lowest layer. */
+    private static final int GROUND = 64;
+    private static final int CANOPY = 70;
+
+    /**
+     * A wild flower of the jungle, the swamp or the cherry grove starts its patch on the ground under the trees, never
+     * on their leaves. A patch scatters its plants a few blocks up or down from where it starts, so one started on a
+     * canopy's top reaches only leaves and air, and the whole patch places nothing: the {@code MOTION_BLOCKING}
+     * heightmap counts leaves, {@code MOTION_BLOCKING_NO_LEAVES} does not.
+     *
+     * <p>Generated as chunk generation does it: a fresh proto-chunk of grass under a closed roof of leaves, its
+     * heightmaps primed as the features step primes them, and each strain's real placed feature asked for its start
+     * through its own heightmap, then placed there. Its chunk spread and rarity roll are left out (they decide only
+     * which column and how often), and so is its biome filter, since the proto-chunk is plains.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aWildPatchStartsUnderTheCanopy(GameTestHelper context) {
+        ServerLevel level = context.getLevel();
+        var generator = level.getChunkSource().getGenerator();
+        var placedFeatures = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+        List<ResourceKey<PlacedFeature>> underTrees = List.of(ModPlacedFeatures.INDICA_PLACED_KEY,
+                ModPlacedFeatures.CHERRY_WINE_PLACED_KEY, ModPlacedFeatures.WHITE_WIDOW_PLACED_KEY);
+        int chunk = 0;
+        for (ResourceKey<PlacedFeature> key : underTrees) {
+            PlacedFeature placed = placedFeatures.getOrThrow(key).value();
+            List<HeightmapPlacement> heightmaps = placed.placement().stream()
+                    .filter(HeightmapPlacement.class::isInstance).map(HeightmapPlacement.class::cast).toList();
+            context.assertTrue(heightmaps.size() == 1, key.location() + " starts on " + heightmaps.size()
+                    + " heightmaps, so this test does not know where it starts");
+            Block flower = placed.feature().value().config() instanceof RandomFeatureConfiguration selector
+                    && selector.defaultFeature.value().feature().value().config() instanceof RandomPatchConfiguration patch
+                    && patch.feature().value().feature().value().config() instanceof SimpleBlockConfiguration simple
+                    ? simple.toPlace().getState(RandomSource.create(0L), BlockPos.ZERO).getBlock() : null;
+            context.assertTrue(flower != null, key.location() + " is not a small-or-big patch of one flower any more");
+
+            ProtoChunk proto = protoChunk(level, new ChunkPos(-20000 - 2 * chunk++, 20000));
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int y = GROUND - 4; y < GROUND; y++) {
+                        proto.setBlockState(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState(), false);
+                    }
+                    proto.setBlockState(new BlockPos(x, GROUND, z), Blocks.GRASS_BLOCK.defaultBlockState(), false);
+                    for (int y = CANOPY; y < CANOPY + 2; y++) {
+                        proto.setBlockState(new BlockPos(x, y, z), Blocks.JUNGLE_LEAVES.defaultBlockState(), false);
+                    }
+                }
+            }
+            Heightmap.primeHeightmaps(proto, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
+            WorldGenRegion region = regionOf(level, proto);
+            PlacementContext placing = new PlacementContext(region, generator, Optional.of(placed));
+            RandomSource random = RandomSource.create(7L);
+            // The chunk's middle: a patch spreads six blocks round its start, so it stays inside the one chunk.
+            BlockPos middle = proto.getPos().getMiddleBlockPosition(0);
+            for (int i = 0; i < 20; i++) {
+                heightmaps.get(0).getPositions(placing, random, middle)
+                        .forEach(start -> placed.feature().value().place(region, generator, random, start));
+            }
+
+            int onTheGround = 0;
+            List<BlockPos> elsewhere = new ArrayList<>();
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int y = GROUND - 4; y <= CANOPY + 6; y++) {
+                        BlockPos pos = new BlockPos(proto.getPos().getBlockX(x), y, proto.getPos().getBlockZ(z));
+                        if (proto.getBlockState(pos).is(flower)) {
+                            if (y == GROUND + 1) {
+                                onTheGround++;
+                            } else {
+                                elsewhere.add(pos);
+                            }
+                        }
+                    }
+                }
+            }
+            context.assertTrue(elsewhere.isEmpty(), "wild " + key.location() + " grew off the ground at " + elsewhere);
+            context.assertTrue(onTheGround > 0, "twenty wild " + key.location()
+                    + " patches under a closed roof of leaves placed nothing on the grass below it");
+        }
         context.succeed();
     }
 
