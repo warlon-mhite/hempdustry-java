@@ -202,4 +202,12 @@ public interface TestPlatform {
      * Answers the water taken in all, in bottles, or -1 when nothing there exposes a fluid storage.
      */
     int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort);
+
+    /**
+     * Pours water, or milk if {@code milk}, into the fluid storage the block at {@code pos} exposes on {@code side}, through
+     * the loader's own fluid API: {@code lookups} lookups in one root transaction, each offering one bucket's worth if
+     * {@code bucket}, else one bottle's (250 mB on NeoForge, Fabric's bottle on Fabric), then commits, or rolls back if
+     * {@code abort}. Answers how many of those measures went in, or -1 when nothing there exposes a fluid storage.
+     */
+    int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort);
 }

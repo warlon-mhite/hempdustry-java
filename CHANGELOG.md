@@ -11,6 +11,11 @@ beta be told when the release lands.
 
 ### Added
 
+- **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water (a bucket at a time, as by
+  hand, never into a full one), water a Grow Pot (a bottle at a time, and never a pot that is still wet, so a drip
+  line left running cannot overwater it) and pour milk into an empty Infuser (a bucket, refused while the tub is
+  full, so one milk still makes one cannabutter). Pipes only put in; nothing comes back out but the Dehumidifier's
+  water, which can now be piped straight back into the trays.
 - **More strains grow in other mods' growers.** Botany Pots, Immersive Engineering's Garden Cloche and Mekanism:
   More Machine's Planting Station now take Industrial Hemp (stems and seeds, no buds), Cherry Wine, Dud Weed, Warped
   Kush (on warped nylium) and Ender Haze (on end stone), at the same trade as the first three: no leaves, and less
