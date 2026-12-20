@@ -47,7 +47,7 @@ public final class ModCrops {
         DESERT,
         /** The Nether's chests, its treasure and its bartering. */
         NETHER,
-        /** Only ever dug up, by a brush or a sniffer. */
+        /** Dug up, by a brush or a sniffer, and kept in the mountain and snowy houses of other mods' villages. */
         BURIED,
         /** The hoglin stables. */
         STABLE,
