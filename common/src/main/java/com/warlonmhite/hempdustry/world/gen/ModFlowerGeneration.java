@@ -51,11 +51,17 @@ public class ModFlowerGeneration {
                 ModPlacedFeatures.BELDIA_PLACED_KEY
         );
 
-        // Ditchweed, the feral fibre crop: temperate lowland water — plains and their rivers.
+        // Ditchweed, the feral fibre crop: temperate lowland — plains and their rivers, along the
+        // water and on the open ground.
         Services.REGISTRATION.addFeature(
                 ModTags.Biomes.DITCHWEED_GEN,
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.DITCHWEED_PLACED_KEY
+        );
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.DITCHWEED_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.DITCHWEED_FIELD_PLACED_KEY
         );
 
         // Ruderalis, ripe and wild, in the two taigas: a few stands survive where the plant came

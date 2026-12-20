@@ -38,6 +38,11 @@ beta be told when the release lands.
   breeds Alex's Mobs' crows. A nest from Bird Nests sometimes holds a hemp seed (1 in 10,
   `loot.chestSeeds`).
 
+### Changed
+
+- **Ditchweed is now the commonest wild strain.** Besides its riverbanks, it grows in small clumps on the open
+  plains, far from any water, as feral hemp does along field edges. New chunks only.
+
 ### Fixed
 
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
