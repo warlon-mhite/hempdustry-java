@@ -95,6 +95,10 @@ beta be told when the release lands.
   as White Widow's always did. New chunks only.
 - **Wild Lemon Haze starts on the ground under the savanna's acacias** too, instead of on their crowns, where a
   patch could only grow nothing. New chunks only.
+- **Bone meal no longer spreads White Widow and Maui Wowie over the grass** with Random Bone Meal Flowers, which
+  swaps each flower bone meal grows for one from every flower in the game. White Widow keeps to the pale garden and
+  Maui Wowie to the sea floor; Purple Kush and Cherry Wine can still come up, a lucky meadow find. Nothing else about
+  the two changes: same shape, same suspicious stew, same pots.
 
 ## [2.2.0+1.21.1] — 2026-12-17
 
