@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
  * <p>The look and the sound only: it drops the same at any hour (its loot table), so no one has to
  * wait up for it.
  */
-public class WhiteWidowFlowerBlock extends IndicaFlower {
+public class WhiteWidowFlowerBlock extends UncommonFlower {
     /** Open at night. Set explicitly in the default state: a boolean left out of it reads {@code true}. */
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 

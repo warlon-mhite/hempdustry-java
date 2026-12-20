@@ -55,6 +55,10 @@ beta be told when the release lands.
   the plant keeps of itself, as some mods' farming machines do, gathered every bud as if the plant had no genetics:
   no potency band, no resin, and always Mids. Its buds now carry the plant's band, resin and tier, as a harvest by
   hand does. The chemotype was never lost.
+- **Bone meal no longer spreads White Widow and Maui Wowie over the grass** with Random Bone Meal Flowers, which
+  swaps each flower bone meal grows for one from every flower in the game. White Widow keeps to the pale garden and
+  Maui Wowie to the sea floor; Purple Kush and Cherry Wine can still come up, a lucky meadow find. Nothing else about
+  the two changes: same shape, same suspicious stew, same pots.
 
 ## [2.2.0+26.3] — 2026-12-17
 
