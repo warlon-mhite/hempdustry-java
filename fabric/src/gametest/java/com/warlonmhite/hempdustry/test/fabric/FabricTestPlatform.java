@@ -166,4 +166,25 @@ public final class FabricTestPlatform implements TestPlatform {
         }
         return (int) (taken / FluidConstants.BOTTLE);
     }
+
+    @Override
+    public int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort) {
+        long measure = bucket ? FluidConstants.BUCKET : FluidConstants.BOTTLE;
+        long poured = 0;
+        try (Transaction outer = Transaction.openOuter()) {
+            for (int i = 0; i < lookups; i++) {
+                Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+                if (storage == null) {
+                    return -1;
+                }
+                poured += storage.insert(FluidVariant.of(milk ? FabricGameTests.MILK : Fluids.WATER), measure, outer);
+            }
+            if (abort) {
+                outer.abort();
+            } else {
+                outer.commit();
+            }
+        }
+        return (int) (poured / measure);
+    }
 }

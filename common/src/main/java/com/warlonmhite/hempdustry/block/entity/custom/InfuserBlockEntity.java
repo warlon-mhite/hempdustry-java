@@ -535,7 +535,20 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * says what it is. The sound and the game event are vanilla's cauldron fill.
      */
     public boolean fill(ItemStack milk, @Nullable Entity actor) {
-        if (haveMilk || this.level == null || this.level.isClientSide() || !isMilk(this.level, milk)) {
+        return isMilk(this.level, milk) && pourMilk(actor);
+    }
+
+    /**
+     * Whether the tub would take a milk now: empty, in a world that still runs a conversion. A pipe asks this before
+     * it pours, since what it carries is milk by the fluid's tag, not a bucket the recipe could test.
+     */
+    public boolean takesMilk() {
+        return !haveMilk && this.level != null && !this.level.isClientSide() && recipe(this.level) != null;
+    }
+
+    /** Pours one milk into the tub if it {@link #takesMilk takes one}, from a bucket or a pipe alike. */
+    public boolean pourMilk(@Nullable Entity actor) {
+        if (!takesMilk()) {
             return false;
         }
         haveMilk = true;

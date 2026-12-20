@@ -642,4 +642,64 @@ public final class IndoorGrowGameTest {
         }
         return leaves;
     }
+
+    /**
+     * A pipe fills a Hydro Tray as a water bucket does, on either loader: a whole bucket that tops it up from any level,
+     * nothing short of a bucket, no milk, nothing into a full one. A rolled-back pour leaves it as it was, and two
+     * lookups in one transaction pour once.
+     */
+    public static void aPipeFillsAHydroTray(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        context.setBlock(SOIL, ModBlocks.HYDRO_TRAY);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, false, 1, false) == 0 && trayLevel(context) == 0,
+                "a pipe offering a bottle filled an empty tray to " + trayLevel(context));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, true, 1, false) == 0 && trayLevel(context) == 0,
+                "a pipe of milk filled a tray to " + trayLevel(context));
+        int aborted = pipe.insertFluid(world, at, Direction.UP, false, true, 1, true);
+        context.assertTrue(aborted == 1 && trayLevel(context) == 0,
+                "a rolled-back bucket took " + aborted + " and left the tray at " + trayLevel(context));
+        int twice = pipe.insertFluid(world, at, Direction.NORTH, false, true, 2, false);
+        context.assertTrue(twice == 1 && trayLevel(context) == HydroTrayBlock.MAX_LEVEL,
+                "two lookups offering a bucket each took " + twice + " and left the tray at " + trayLevel(context));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, true, 1, false) == 0,
+                "a full tray took another bucket");
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 1));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.DOWN, false, true, 1, false) == 1
+                        && trayLevel(context) == HydroTrayBlock.MAX_LEVEL,
+                "a bucket into a tray at one level left it at " + trayLevel(context));
+        context.succeed();
+    }
+
+    /**
+     * A pipe waters a Grow Pot a bottle at a time, on either loader, and refuses a pot already watered, so a drip line
+     * left running never overwaters. No milk. A rolled-back pour leaves it dry, and two lookups in one transaction
+     * pour once.
+     */
+    public static void aPipeWatersAGrowPot(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        context.setBlock(SOIL, ModBlocks.GROW_POT);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, false, 1, false) == 0 && !potWatered(context),
+                "a pipe of milk watered a pot");
+        int aborted = pipe.insertFluid(world, at, Direction.UP, false, false, 1, true);
+        context.assertTrue(aborted == 1 && !potWatered(context),
+                "a rolled-back bottle took " + aborted + " and left the pot watered: " + potWatered(context));
+        int twice = pipe.insertFluid(world, at, Direction.EAST, false, false, 2, false);
+        context.assertTrue(twice == 1 && potWatered(context),
+                "two lookups offering a bottle each took " + twice + " and left the pot watered: " + potWatered(context));
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, false, 1, false) == 0,
+                "a pipe poured a bottle into a watered pot: a drip line would overwater it");
+        context.succeed();
+    }
+
+    private static int trayLevel(GameTestHelper context) {
+        return context.getBlockState(SOIL).getValue(HydroTrayBlock.LEVEL);
+    }
+
+    private static boolean potWatered(GameTestHelper context) {
+        return context.getBlockState(SOIL).getValue(GrowPotBlock.WATERED);
+    }
 }

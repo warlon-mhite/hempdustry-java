@@ -9,6 +9,14 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+### Added
+
+- **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water (a bucket at a time, as by
+  hand, never into a full one), water a Grow Pot (a bottle at a time, and never a pot that is still wet, so a drip
+  line left running cannot overwater it) and pour milk into an empty Infuser (a bucket, refused while the tub is
+  full, so one milk still makes one cannabutter). Pipes only put in; nothing comes back out but the Dehumidifier's
+  water, which can now be piped straight back into the trays.
+
 ### Changed
 
 - **On Fabric, the mod asks for less.** Fabric Loader 0.19.5 and Fabric API 0.161.0 or newer will do, where it wanted

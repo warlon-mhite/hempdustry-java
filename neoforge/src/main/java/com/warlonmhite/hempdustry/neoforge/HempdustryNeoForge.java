@@ -7,6 +7,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.neoforge.data.NeoForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
@@ -89,6 +91,16 @@ public final class HempdustryNeoForge {
         // A Dehumidifier's tank gives its water to a pipe, as a water cauldron does.
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntities.DEHUMIDIFIER,
                 (tank, side) -> tank.transferHandler(NeoForgeDehumidifierHandler::new));
+        // A pipe waters the trays and pots and pours milk into the Infuser, the way a bucket or a bottle does.
+        event.registerBlock(Capabilities.Fluid.BLOCK,
+                (level, pos, state, blockEntity, side) -> NeoForgePipeFillHandler.at(level, pos, PipeFill.HYDRO_TRAY),
+                ModBlocks.HYDRO_TRAY);
+        event.registerBlock(Capabilities.Fluid.BLOCK,
+                (level, pos, state, blockEntity, side) -> NeoForgePipeFillHandler.at(level, pos, PipeFill.GROW_POT),
+                ModBlocks.GROW_POT);
+        event.registerBlock(Capabilities.Fluid.BLOCK,
+                (level, pos, state, blockEntity, side) -> NeoForgePipeFillHandler.at(level, pos, PipeFill.INFUSER),
+                ModBlocks.INFUSER);
     }
 
     private static <T extends BlockEntity> void expose(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
