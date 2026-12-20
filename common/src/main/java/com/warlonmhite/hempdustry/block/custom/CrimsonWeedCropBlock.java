@@ -17,7 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <ul>
  *   <li><b>{@code #hempdustry:crimson_canopy}, and nothing else</b> — the nether wart block, the
- *       crimson forest's canopy, and never the warped wart block, which is Warped Kush's forest. A
+ *       crimson forest's canopy, and other mods' crimson caps by id (Dynamic Trees'
+ *       {@code crimson_wart}), and never a warped wart block, which is Warped Kush's forest. A
  *       pack may widen the tag. Since it needs a ceiling, it never stands in a Grow Pot or a Hydro
  *       Tray: a bed sits on the floor.</li>
  *   <li><b>No light, no water, no bone meal</b>, as Warped Kush: it reads no moisture, takes no
