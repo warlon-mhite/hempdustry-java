@@ -61,6 +61,9 @@ beta be told when the release lands.
   biome was weighed the same way: Purple Kush now also grows in the Bamboo Forest, Lemon Haze here and there in
   the Arid Mountains, Ditchweed along the Cold, Muddy and Tropical Rivers, and Maui Wowie on the Rocky Reef. Its
   taigas stay without Ruderalis, whose roots take none of their peat or silt.
+- **Wild hemp in Oh The Biomes We've Gone's twins of vanilla's homes.** Cherry Wine grows in its Sakura Grove,
+  Lemon Haze sparsely in the Sierra Badlands and the Red Rock Valley and here and there in the Rugged Badlands
+  and the Red Rock Peaks, and Ruderalis in the Maple Taiga and, snowed in, the Frosted Taiga.
 - **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
   gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, for Fowl Play's
