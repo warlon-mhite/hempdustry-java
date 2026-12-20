@@ -64,6 +64,8 @@ beta be told when the release lands.
 - **Wild hemp in Oh The Biomes We've Gone's twins of vanilla's homes.** Cherry Wine grows in its Sakura Grove,
   Lemon Haze sparsely in the Sierra Badlands and the Red Rock Valley and here and there in the Rugged Badlands
   and the Red Rock Peaks, and Ruderalis in the Maple Taiga and, snowed in, the Frosted Taiga.
+- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, so
+  in its worlds most riverbanks had no Ditchweed; they all grow it now.
 - **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
   gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, for Fowl Play's
