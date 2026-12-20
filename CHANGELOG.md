@@ -62,6 +62,8 @@ beta be told when the release lands.
 - **Wild Purple Kush and Cherry Wine grow under the trees again.** Their patches started on top of the canopy, so
   in a jungle, a swamp or a cherry grove most of them grew nothing at all. They now start on the ground beneath it,
   as White Widow's always did. New chunks only.
+- **Wild Lemon Haze starts on the ground under the savanna's acacias** too, instead of on their crowns, where a
+  patch could only grow nothing. New chunks only.
 
 ## [2.2.0+26.3] — 2026-12-17
 
