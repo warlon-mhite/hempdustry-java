@@ -9,6 +9,58 @@
       "required": false
     },
     {
+      "id": "createaddition:liquid_blaze_burner",
+      "required": false
+    },
+    {
+      "id": "powergrid:basin_heater",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:blazier_block",
+      "required": false
+    },
+    {
+      "id": "betternether:bricks_fire_bowl",
+      "required": false
+    },
+    {
+      "id": "betternether:bricks_fire_bowl_soul",
+      "required": false
+    },
+    {
+      "id": "betternether:cincinnasite_fire_bowl",
+      "required": false
+    },
+    {
+      "id": "betternether:cincinnasite_fire_bowl_soul",
+      "required": false
+    },
+    {
+      "id": "betternether:netherite_fire_bowl",
+      "required": false
+    },
+    {
+      "id": "betternether:netherite_fire_bowl_soul",
+      "required": false
+    },
+    {
+      "id": "techreborn:hot_tungstensteel_storage_block",
+      "required": false
+    },
+    {
+      "id": "techreborn:hot_tungstensteel_storage_block_stairs",
+      "required": false
+    },
+    {
+      "id": "techreborn:hot_tungstensteel_storage_block_slab",
+      "required": false
+    },
+    {
+      "id": "techreborn:hot_tungstensteel_storage_block_wall",
+      "required": false
+    },
+    {
       "id": "twilightforest:cinder_furnace",
       "required": false
     },
@@ -22,6 +74,42 @@
     },
     {
       "id": "securitycraft:reinforced_lava_cauldron",
+      "required": false
+    },
+    {
+      "id": "betterend:azure_jadestone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:end_stone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:flavolite_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:sandy_jadestone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:sulphuric_rock_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:umbralith_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:violecite_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:virid_jadestone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:end_stone_smelter",
       "required": false
     }
   ]

@@ -17,7 +17,251 @@
       "required": false
     },
     {
+      "id": "createaddition:liquid_blaze_burner",
+      "required": false
+    },
+    {
+      "id": "createdieselgenerators:burner",
+      "required": false
+    },
+    {
+      "id": "powergrid:basin_heater",
+      "required": false
+    },
+    {
+      "id": "alloyed:forge",
+      "required": false
+    },
+    {
       "id": "farmersdelight:stove",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:nether_stove",
+      "required": false
+    },
+    {
+      "id": "mynethersdelight:blazier_block",
+      "required": false
+    },
+    {
+      "id": "culturaldelights:oven",
+      "required": false
+    },
+    {
+      "id": "graveyard:fire_brazier",
+      "required": false
+    },
+    {
+      "id": "graveyard:soul_fire_brazier",
+      "required": false
+    },
+    {
+      "id": "betternether:netherrack_furnace",
+      "required": false
+    },
+    {
+      "id": "betternether:basalt_furnace",
+      "required": false
+    },
+    {
+      "id": "betternether:blackstone_furnace",
+      "required": false
+    },
+    {
+      "id": "betternether:cincinnasite_forge",
+      "required": false
+    },
+    {
+      "id": "betternether:bricks_fire_bowl",
+      "required": false
+    },
+    {
+      "id": "betternether:bricks_fire_bowl_soul",
+      "required": false
+    },
+    {
+      "id": "betternether:cincinnasite_fire_bowl",
+      "required": false
+    },
+    {
+      "id": "betternether:cincinnasite_fire_bowl_soul",
+      "required": false
+    },
+    {
+      "id": "betternether:netherite_fire_bowl",
+      "required": false
+    },
+    {
+      "id": "betternether:netherite_fire_bowl_soul",
+      "required": false
+    },
+    {
+      "id": "brickfurnace:brick_furnace",
+      "required": false
+    },
+    {
+      "id": "brickfurnace:brick_blast_furnace",
+      "required": false
+    },
+    {
+      "id": "brickfurnace:brick_smoker",
+      "required": false
+    },
+    {
+      "id": "heater:heater",
+      "required": false
+    },
+    {
+      "id": "heater:exposed_heater",
+      "required": false
+    },
+    {
+      "id": "heater:weathered_heater",
+      "required": false
+    },
+    {
+      "id": "heater:oxidized_heater",
+      "required": false
+    },
+    {
+      "id": "heater:waxed_heater",
+      "required": false
+    },
+    {
+      "id": "heater:waxed_exposed_heater",
+      "required": false
+    },
+    {
+      "id": "heater:waxed_weathered_heater",
+      "required": false
+    },
+    {
+      "id": "heater:waxed_oxidized_heater",
+      "required": false
+    },
+    {
+      "id": "techreborn:iron_furnace",
+      "required": false
+    },
+    {
+      "id": "techreborn:iron_alloy_furnace",
+      "required": false
+    },
+    {
+      "id": "techreborn:electric_furnace",
+      "required": false
+    },
+    {
+      "id": "techreborn:alloy_smelter",
+      "required": false
+    },
+    {
+      "id": "techreborn:industrial_blast_furnace",
+      "required": false
+    },
+    {
+      "id": "techreborn:solid_fuel_generator",
+      "required": false
+    },
+    {
+      "id": "techreborn:semi_fluid_generator",
+      "required": false
+    },
+    {
+      "id": "techreborn:diesel_generator",
+      "required": false
+    },
+    {
+      "id": "techreborn:thermal_generator",
+      "required": false
+    },
+    {
+      "id": "energizedpower:alloy_furnace",
+      "required": false
+    },
+    {
+      "id": "energizedpower:powered_furnace",
+      "required": false
+    },
+    {
+      "id": "energizedpower:advanced_powered_furnace",
+      "required": false
+    },
+    {
+      "id": "energizedpower:elite_powered_furnace",
+      "required": false
+    },
+    {
+      "id": "energizedpower:induction_smelter",
+      "required": false
+    },
+    {
+      "id": "energizedpower:thermal_generator",
+      "required": false
+    },
+    {
+      "id": "rftoolspower:coalgenerator",
+      "required": false
+    },
+    {
+      "id": "rftoolspower:blazing_generator",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_starter",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_basic",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_hardened",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_blazing",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_niotic",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_spirited",
+      "required": false
+    },
+    {
+      "id": "powah:magmator_nitro",
+      "required": false
+    },
+    {
+      "id": "agritechevolved:biomass_burner",
+      "required": false
+    },
+    {
+      "id": "silentgear:alloy_forge",
+      "required": false
+    },
+    {
+      "id": "securitycraft:keypad_furnace",
+      "required": false
+    },
+    {
+      "id": "securitycraft:keypad_blast_furnace",
+      "required": false
+    },
+    {
+      "id": "securitycraft:keypad_smoker",
+      "required": false
+    },
+    {
+      "id": "securitycraft:reinforced_magma_block",
+      "required": false
+    },
+    {
+      "id": "securitycraft:reinforced_lava_cauldron",
       "required": false
     },
     {
@@ -26,6 +270,82 @@
     },
     {
       "id": "twilightforest:fiery_block",
+      "required": false
+    },
+    {
+      "id": "betterend:azure_jadestone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:end_stone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:flavolite_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:sandy_jadestone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:sulphuric_rock_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:umbralith_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:violecite_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:virid_jadestone_furnace",
+      "required": false
+    },
+    {
+      "id": "betterend:end_stone_smelter",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:ace_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:agender_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:aro_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:bi_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:gay_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:genderqueer_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:lesbian_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:nonbinary_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:pan_furnace",
+      "required": false
+    },
+    {
+      "id": "pridefurnaces:trans_furnace",
       "required": false
     },
     {

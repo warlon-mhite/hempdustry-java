@@ -21,8 +21,13 @@ beta be told when the release lands.
   water, which can now be piped straight back into the trays. A pipe laid before the tray or the pot finds it the
   moment it is set down, without waiting for the chunk to reload.
 - **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
-  and so, while they burn, do Create's blaze burners (with a blaze in them), Farmer's Delight's stove, Cooking for
-  Blockheads' ovens, and Twilight Forest's cinder furnace and fiery blocks.
+  and so do these while they burn: Create's blaze burners (with a blaze in them), Crafts & Additions' liquid blaze
+  burner, Diesel Generators' burner, Power Grid's basin heater and Alloyed's forge; Farmer's Delight's stove, My
+  Nether's Delight's nether stove and blazier, Cultural Delights' oven and Cooking for Blockheads' ovens; BetterEnd's
+  furnaces and smelter, BetterNether's furnaces, forge and fire bowls; The Graveyard's braziers; Brick Furnace's, Pride
+  Furnaces' and Heater's; Tech Reborn's, Energized Power's and RFTools Power's furnaces, smelters and fuel generators,
+  Powah's magmators and AgriTech's biomass burner; Silent Gear's alloy forge, SecurityCraft's keypad furnaces, magma and
+  lava cauldron, and Twilight Forest's cinder furnace and fiery blocks.
 - **Wild hemp in Terralith's biomes.** Every Terralith biome was weighed for each wild strain, by its climate and by
   whether its ground lets the plant stand: Purple Kush now also grows in the Highlands, Lemon Haze in the Hot
   Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
@@ -89,10 +94,12 @@ beta be told when the release lands.
   Dehumidifier fills an empty Hydro Tray to the top, to the drop: on NeoForge a tray's three levels now take the
   whole 1000 mB, as the Dehumidifier's do, not 999.
 - **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
-  counted as a light in a grow room, as lava and fire never did, so a pool of molten iron or a blaze burner did. Now
-  no fluid hotter than boiling water counts (every mod's molten metal, and a block standing in lava), nor do Create's
-  blaze burner, Twilight Forest's cinder furnace and fire jets, and SecurityCraft's reinforced lava cauldron. Other
-  mods' lamps and lanterns still light a plant.
+  counted as a light in a grow room, as lava and fire never did, so a pool of molten iron, a blaze burner or a
+  BetterEnd furnace did. Now no fluid hotter than boiling water counts (every mod's molten metal, and a block standing
+  in lava), nor do BetterEnd's furnaces and smelter, BetterNether's fire bowls, My Nether's Delight's blazier, the
+  burners of Create, Crafts & Additions and Power Grid, Tech Reborn's hot tungstensteel, Twilight Forest's cinder
+  furnace and fire jets, and SecurityCraft's reinforced lava cauldron. Other mods' lamps, lava lamps, torches and
+  lanterns still light a plant.
 - **A growth soil that ticks its plant several times at once grows hemp instead of cutting it back.** Another mod's
   soil may tick the plant on it three times in one go; once the first tick had grown the plant, the next ones took it
   back a stage, so it hardly grew. Every tall strain now ripens on such a soil, faster than on farmland.

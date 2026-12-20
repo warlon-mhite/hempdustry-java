@@ -313,7 +313,7 @@ public final class OtherModsGameTest {
             if (!lava) {
                 findings.put(tag, "has lost minecraft:lava");
             }
-            int named = tag.equals("heat_sources") ? 21 : 5;
+            int named = tag.equals("heat_sources") ? 101 : 27;
             if (others < named) {
                 findings.put(tag, "holds " + others + " other mods' blocks, fewer than the " + named + " named");
             }
