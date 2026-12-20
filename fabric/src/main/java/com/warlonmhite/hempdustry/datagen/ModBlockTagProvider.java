@@ -202,6 +202,15 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 // fire heats the Infuser sitting on it. Same LIT caveat as a furnace — it only
                 // radiates while it is actually cooking something.
                 .add(ModBlocks.DECARBOXYLATOR);
+        // Iron Furnaces' furnaces are furnaces with vanilla's lit state: hot while they burn, as a furnace is.
+        // The heater, a block with no state that only feeds them, stays out.
+        for (String furnace : new String[] {"copper", "iron", "silver", "gold", "diamond", "emerald", "obsidian",
+                "crystal", "netherite", "million", "allthemodium", "vibranium", "unobtainium"}) {
+            getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES)
+                    .addOptional(ResourceLocation.fromNamespaceAndPath("ironfurnaces", furnace + "_furnace"));
+        }
+        // A Thief village guards its hay and its crops; a hemp bale is the same store of the harvest.
+        getOrCreateTagBuilder(ModTags.OtherMods.THIEF_PROTECTED).add(ModBlocks.HEMP_BALE);
 
         // The block half of the convention tags granted in ModItemTagProvider. Only the two that
         // exist block-side in convention tags v2 -- there is no c:concrete_powders block tag, and

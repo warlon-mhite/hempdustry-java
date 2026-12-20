@@ -30,6 +30,13 @@ beta be told when the release lands.
   seed of Purple Kush, Lemon Haze or Industrial Hemp (1 in 40 each), on top of the grass's own drops; with FTB
   Unearthed, brushing rooted dirt may give the same seeds (1 in 100 each), by hand or by a farmer in an Unearther.
   In a world made of stone, as in FTB StoneBlock, that is the way to start a farm.
+- **More small hooks into other mods.** Hemp flour is in `c:flours` too, the name the newer mods read. With
+  Hearth and Harvest, four hemp seeds stomp into 250 mB of cooking oil (hemp seed is an oil seed; any eight seeds
+  still give 125). Deep Aether's quail eats hemp seed; toasted hemp seed is a bait for Starcatcher, as quick to bite
+  as a worm. Industrial Foregoing's simulated Hydroponic Bed refuses White Widow and Maui Wowie, as every pot does.
+  A Thief village guards its hemp bales as it does its hay. Iron Furnaces' furnaces heat the Infuser and the Hemp
+  Press while they burn. A retted stem grinds into fibre in Ender IO's SAG Mill and Actually Additions' Crusher, as
+  much as Immersive Engineering's crusher gives.
 - **More strains grow in other mods' growers.** Botany Pots, Immersive Engineering's Garden Cloche and Mekanism:
   More Machine's Planting Station now take Industrial Hemp (stems and seeds, no buds), Cherry Wine, Dud Weed, Warped
   Kush (on warped nylium) and Ender Haze (on end stone), at the same trade as the first three: no leaves, and less

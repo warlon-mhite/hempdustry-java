@@ -21,6 +21,12 @@ import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -38,6 +44,10 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 /** NeoForge's entry point: the mod, as the rest of the code registers it, at the moments NeoForge sets. */
 @Mod(Hempdustry.MOD_ID)
 public final class HempdustryNeoForge {
+    private static final String STARCATCHER = "starcatcher";
+    /** The pack under {@code resources/resourcepacks/} that holds Starcatcher's bait entry for toasted hemp seeds. */
+    public static final String STARCATCHER_PACK = "starcatcher_bait";
+
     public HempdustryNeoForge(IEventBus modBus) {
         NeoForgeRegistration registration = (NeoForgeRegistration) Services.REGISTRATION;
         // NeoForge asks for the datapack registries before any registry event.
@@ -76,6 +86,15 @@ public final class HempdustryNeoForge {
         });
         modBus.addListener(RegisterCapabilitiesEvent.class, HempdustryNeoForge::exposeContainers);
         modBus.addListener(GatherDataEvent.class, NeoForgeData::gather);
+        // Data for another mod's data map lives in a pack of its own, added only beside that mod: NeoForge warns of a
+        // data map file whose type nobody registered, before it reads any condition in it.
+        modBus.addListener(AddPackFindersEvent.class, event -> {
+            if (ModList.get().isLoaded(STARCATCHER)) {
+                event.addPackFinders(ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "resourcepacks/" + STARCATCHER_PACK),
+                        PackType.SERVER_DATA, Component.literal("Hempdustry for Starcatcher"), PackSource.BUILT_IN, true,
+                        Pack.Position.TOP);
+            }
+        });
         // The Garden Cloche draws a plant three blocks or taller by a render of ours, which its recipes name.
         modBus.addListener(FMLCommonSetupEvent.class, event -> {
             if (ModList.get().isLoaded("immersiveengineering")) {

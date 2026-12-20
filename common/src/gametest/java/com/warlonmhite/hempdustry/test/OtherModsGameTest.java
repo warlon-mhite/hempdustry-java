@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
+import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
@@ -428,6 +429,112 @@ public final class OtherModsGameTest {
                     seeds + " comes from the crook at " + hand + " and the brush at " + brushed
                             + ": the crook should give 2 to 3 in 100, the brush less");
         }
+        context.succeed();
+    }
+
+    /**
+     * Each small hook into another mod holds what it is for, read from the tags as the game loaded them and from the
+     * files we ship: hemp flour under the plural flour tag the newer mods read; every hemp seed for Deep Aether's quail;
+     * toasted seed as Starcatcher's bait, with a worm's bite; only the field-only strains kept out of Industrial
+     * Foregoing's simulated bed; the hemp bale guarded in a Thief village; the thirteen Iron Furnaces furnaces as
+     * heat, none required; four hemp seeds pressed for oil at better than any seed and worse than a peanut; and a
+     * retted stalk ground in the SAG Mill and the Crusher to the fibre Immersive Engineering's crusher gives.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        if (!ModItems.HEMP_FLOUR.builtInRegistryHolder().is(ModTags.Conventional.FLOURS_PLURAL)) {
+            findings.put("c:flours", "has no hemp flour");
+        }
+        var quail = ModTags.OtherMods.BIRD_FOODS.stream()
+                .filter(tag -> tag.location().getNamespace().equals("deep_aether")).findFirst().orElseThrow();
+        Set<net.minecraft.world.item.Item> fieldOnly = Set.of(ModItems.WHITE_WIDOW_SEEDS, ModItems.MAUI_WOWIE_SEEDS);
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            var seeds = crop.seeds().builtInRegistryHolder();
+            if (!seeds.is(quail)) {
+                findings.put("deep_aether:quail_food", "has no " + seeds.getRegisteredName());
+            }
+            if (seeds.is(ModTags.OtherMods.HYDROPONIC_SIMULATION_BLACKLIST) != fieldOnly.contains(crop.seeds())) {
+                findings.put("industrialforegoing:hydroponic_simulation_blacklist " + seeds.getRegisteredName(),
+                        fieldOnly.contains(crop.seeds()) ? "a field-only strain is missing" : "a strain pots grow is in");
+            }
+        }
+        if (!ModItems.TOASTED_HEMP_SEEDS.builtInRegistryHolder().is(ModTags.OtherMods.STARCATCHER_BAITS)) {
+            findings.put("starcatcher:baits", "has no toasted hemp seeds");
+        }
+        if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
+            findings.put("thief:break_protected/light", "has no hemp bale");
+        }
+
+        Map<String, Path> files = Sweep.modFiles();
+        Set<String> furnaces = new TreeSet<>();
+        for (JsonElement entry : Sweep.json(files.get("data/hempdustry/tags/block/heat_sources.json")).getAsJsonObject()
+                .getAsJsonArray("values")) {
+            if (entry.isJsonObject() && entry.getAsJsonObject().get("id").getAsString().startsWith("ironfurnaces:")) {
+                if (entry.getAsJsonObject().get("required").getAsBoolean()) {
+                    findings.put("heat_sources " + entry, "an Iron Furnaces block is required");
+                }
+                furnaces.add(entry.getAsJsonObject().get("id").getAsString());
+            }
+        }
+        if (furnaces.size() != 13) {
+            findings.put("heat_sources", "holds " + furnaces.size() + " Iron Furnaces furnaces, not 13: " + furnaces);
+        }
+
+        JsonObject oil = Sweep.json(files.get(
+                "data/hempdustry/recipe/compat/hearthandharvest/stomping/cooking_oil_from_hemp_seeds.json")).getAsJsonObject();
+        float perSeed = oil.getAsJsonObject("result_fluid").get("amount").getAsFloat()
+                / oil.getAsJsonArray("ingredients").size();
+        // Hearth and Harvest's own: any eight seeds give 125 mB, four peanuts 500.
+        if (perSeed <= 125.0F / 8 || perSeed >= 500.0F / 4) {
+            findings.put("hearthandharvest stomping", perSeed + " mB a seed, where any seed gives 15.6 and a peanut 125");
+        }
+
+        JsonObject ie = Sweep.json(files.get("data/hempdustry/recipe/compat/immersiveengineering/crusher/hemp_fiber.json"))
+                .getAsJsonObject();
+        float crushed = ie.getAsJsonObject("result").get("count").getAsFloat();
+        for (JsonElement secondary : ie.getAsJsonArray("secondaries")) {
+            crushed += secondary.getAsJsonObject().get("chance").getAsFloat();
+        }
+        Map<String, String[]> grinders = Map.of(
+                "data/hempdustry/recipe/compat/enderio/sag_milling/hemp_fiber.json", new String[] {"input", "outputs", "item"},
+                "data/hempdustry/recipe/compat/actuallyadditions/crushing/hemp_fiber.json",
+                new String[] {"ingredient", "result", "result"});
+        for (Map.Entry<String, String[]> grinder : grinders.entrySet()) {
+            JsonObject recipe = Sweep.json(files.get(grinder.getKey())).getAsJsonObject();
+            String[] keys = grinder.getValue();
+            float fibre = 0;
+            for (JsonElement output : recipe.getAsJsonArray(keys[1])) {
+                JsonObject stack = output.getAsJsonObject().getAsJsonObject(keys[2]);
+                float chance = output.getAsJsonObject().has("chance")
+                        ? output.getAsJsonObject().get("chance").getAsFloat() : 1.0F;
+                if (stack.get("id").getAsString().equals("hempdustry:hemp_fiber")) {
+                    fibre += chance * stack.get("count").getAsFloat();
+                }
+            }
+            if (!recipe.getAsJsonObject(keys[0]).get("item").getAsString().equals("hempdustry:retted_hemp_stem")
+                    || fibre != crushed) {
+                findings.put(grinder.getKey(), "grinds " + recipe.getAsJsonObject(keys[0]) + " to " + fibre
+                        + " fibre, where Immersive Engineering's crusher gives " + crushed + " from a retted stem");
+            }
+        }
+
+        JsonObject bait = Sweep.json(files.get(
+                "resourcepacks/starcatcher_bait/data/starcatcher/data_maps/item/modifiers.json")).getAsJsonObject()
+                .getAsJsonObject("values");
+        if (!bait.has("hempdustry:toasted_hemp_seeds") || !bait.getAsJsonArray("hempdustry:toasted_hemp_seeds").get(0)
+                .getAsJsonObject().get("type").getAsString().equals("starcatcher:adjust_lure_time")) {
+            findings.put("starcatcher data map", "toasted hemp seed has no lure time: " + bait);
+        }
+        // Another mod's data map is read by type, and NeoForge warns of a file whose type nobody registered before
+        // reading any condition in it: such a file goes in a pack added only beside its mod, never in the mod's data.
+        for (String path : files.keySet()) {
+            if (path.startsWith("data/") && path.contains("/data_maps/") && !path.startsWith("data/hempdustry/")
+                    && !path.startsWith("data/neoforge/") && !path.startsWith("data/minecraft/")) {
+                findings.put(path, "a data map of another mod in our own data: warned of wherever that mod is missing");
+            }
+        }
+        context.assertTrue(findings.isEmpty(), "a hook into another mod does not hold: " + findings);
         context.succeed();
     }
 

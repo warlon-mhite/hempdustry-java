@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "hearthandharvest"
+      ]
+    }
+  ],
+  "type": "hearthandharvest:stomping",
+  "ingredients": [
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "hearthandharvest"
+    }
+  ],
+  "result_fluid": {
+    "amount": 250,
+    "id": "hearthandharvest:cooking_oil"
+  }
+}

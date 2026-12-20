@@ -230,6 +230,13 @@ public class ModTags {
         public static final TagKey<Item> FLOURS = itemTag("flour");
         /** Hemp's entry in {@link #FLOURS}. */
         public static final TagKey<Item> HEMP_FLOUR = itemTag("flour/hempflour");
+        /**
+         * Flour under the plural name the 1.21 conventions gave it, the one the newer mods read (Hearth and Harvest's
+         * batter, tortillas, biscuits); the older {@link #FLOURS} keeps hemp too, for the mods that still read it.
+         */
+        public static final TagKey<Item> FLOURS_PLURAL = itemTag("flours");
+        /** Hemp's entry in {@link #FLOURS_PLURAL}. */
+        public static final TagKey<Item> HEMP_FLOURS = itemTag("flours/hemp");
         /** Milk by kind, as Pam's HarvestCraft files it: a bucket of milk, fresh milk, soy milk. */
         public static final TagKey<Item> MILKS = itemTag("milk");
         /** Hemp milk's entry in {@link #MILKS}, beside soy milk. */
@@ -275,7 +282,7 @@ public class ModTags {
          * old. Mods reading {@code #c:seeds} (Alex's Mobs' crows, blue jays and jerboas, Critters and Companions,
          * Untitled Duck Mod), vanilla's plantable seeds (Hybrid Birds) or chicken food (Jagm's Kiwis) take ours
          * already; these list seeds by name: Naturalist's, Fowl Play's, Alex's Mobs' crows, WilderNature's turkey and
-         * cassowary, Spawn's dodo and Environmental's duck.
+         * cassowary, Spawn's dodo and Environmental's duck, and Deep Aether's quail.
          */
         public static final List<TagKey<Item>> BIRD_FOODS = List.of(
                 item("naturalist", "bird_food_items"),
@@ -297,7 +304,20 @@ public class ModTags {
                 item("wildernature", "turkey_food"),
                 item("wildernature", "cassowary_food"),
                 item("spawn", "dodo_eats"),
-                item("environmental", "duck_food"));
+                item("environmental", "duck_food"),
+                item("deep_aether", "quail_food"));
+
+        /** Starcatcher's baits: what its rod takes on the hook. */
+        public static final TagKey<Item> STARCATCHER_BAITS = item("starcatcher", "baits");
+        /**
+         * Seeds Industrial Foregoing's simulated Hydroponic Bed refuses: it records one harvest of a seed and repeats
+         * it with no plant, which is a pot by another name.
+         */
+        public static final TagKey<Item> HYDROPONIC_SIMULATION_BLACKLIST =
+                item("industrialforegoing", "hydroponic_simulation_blacklist");
+        /** What a Thief villager guards in its village as it does hay and crops: break one and the village knows. */
+        public static final TagKey<Block> THIEF_PROTECTED = TagKey.create(Registries.BLOCK,
+                ResourceLocation.fromNamespaceAndPath("thief", "break_protected/light"));
 
         private static TagKey<Item> item(String namespace, String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(namespace, path));

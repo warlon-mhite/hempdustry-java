@@ -23,6 +23,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -37,8 +39,9 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: Create, Mekanism and MoreMachine,
  * Farmer's Delight, Botany Pots and Immersive Engineering; hemp as a Silent Gear material; other mods'
- * rope and sacks made from hemp fibre on the crafting table; and Create's list of recipe serializers its
- * machines leave alone.
+ * rope and sacks made from hemp fibre on the crafting table; a first seed from FTB Stuff's crook and FTB
+ * Unearthed's brush; seed oil in Hearth and Harvest, fibre in Ender IO's and Actually Additions' grinders, a bait
+ * for Starcatcher; and Create's list of recipe serializers its machines leave alone.
  *
  * <p>Every file carries both loaders' conditions, {@code neoforge:conditions} and {@code fabric:load_conditions};
  * each loader reads its own key and passes over the other's, so one file serves both jars, and without the
@@ -65,6 +68,12 @@ public class ModCompatProvider implements DataProvider {
     private static final String SUPPLEMENTARIES = "supplementaries";
     private static final String FTB_STUFF = "ftbstuff";
     private static final String FTB_UNEARTHED = "ftbunearthed";
+    private static final String HEARTH_AND_HARVEST = "hearthandharvest";
+    private static final String ENDER_IO = "enderio";
+    private static final String ACTUALLY_ADDITIONS = "actuallyadditions";
+    private static final String STARCATCHER = "starcatcher";
+    /** The built-in pack, under {@code resourcepacks/}, that NeoForge adds only when Starcatcher is loaded. */
+    private static final String STARCATCHER_PACK = "starcatcher_bait";
 
     /** A pot's and a cloche's harvest: a bud at two in three, two stems, a seed at one in four. */
     private static final float POT_BUD_CHANCE = 0.667F;
@@ -88,6 +97,12 @@ public class ModCompatProvider implements DataProvider {
     public static final float BRUSH_SEED_CHANCE = 0.01F;
     /** How long a brush works a block of rooted dirt, in ticks: the pack's own dirt takes 400. */
     private static final int BRUSH_TICKS = 400;
+    /**
+     * Cooking oil from four hemp seeds in Hearth and Harvest's stomping basin. Its generic seed recipe pays 125 mB for
+     * eight seeds of anything, which hemp already gets through {@code c:seeds}; hemp seed is about a third oil by
+     * weight, a real oil seed, so it pays four times that, still half of what its peanuts give (500 mB for four).
+     */
+    public static final int SEED_COOKING_OIL_MB = 250;
     /** Plant oil from a hemp seed, as Immersive Engineering pays its own (wheat seeds give 80). */
     private static final int SEED_OIL_MB = 120;
 
@@ -112,6 +127,9 @@ public class ModCompatProvider implements DataProvider {
         silentGear();
         supplementaries();
         firstSeed();
+        hearthAndHarvest();
+        grinders();
+        starcatcher();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -694,6 +712,93 @@ public class ModCompatProvider implements DataProvider {
             }
         }
         return results;
+    }
+
+    // ----- Hearth and Harvest, Ender IO, Actually Additions, Starcatcher -----
+
+    /** Hemp seed pressed for Hearth and Harvest's cooking oil, at an oil seed's rate. */
+    private void hearthAndHarvest() {
+        JsonObject recipe = conditioned(HEARTH_AND_HARVEST, "hearthandharvest:stomping");
+        JsonArray seeds = new JsonArray();
+        for (int i = 0; i < 4; i++) {
+            seeds.add(tag("hempdustry:hemp_seeds"));
+        }
+        recipe.add("ingredients", seeds);
+        JsonObject oil = new JsonObject();
+        oil.addProperty("amount", SEED_COOKING_OIL_MB);
+        oil.addProperty("id", "hearthandharvest:cooking_oil");
+        recipe.add("result_fluid", oil);
+        write(HEARTH_AND_HARVEST, "stomping/cooking_oil_from_hemp_seeds", recipe);
+    }
+
+    /**
+     * A retted stalk broken and scutched into fibre in Ender IO's SAG Mill and Actually Additions' Crusher, the early
+     * grinders of a tech pack, at the yield Immersive Engineering's crusher and Create's wheels give: six fibre and a
+     * half. A grinding ball's bonus touches only the half, as the SAG Mill does for wool, so the mill is never better
+     * than the wheels.
+     */
+    private void grinders() {
+        JsonObject sag = conditioned(ENDER_IO, "enderio:sag_milling");
+        sag.addProperty("bonus", "chance_only");
+        sag.addProperty("energy", 2400);
+        sag.add("input", item(ModItems.RETTED_HEMP_STEM));
+        JsonArray outputs = new JsonArray();
+        outputs.add(chancedStack("item", ModItems.HEMP_FIBER, 6, 1.0F));
+        outputs.add(chancedStack("item", ModItems.HEMP_FIBER, 1, 0.5F));
+        sag.add("outputs", outputs);
+        write(ENDER_IO, "sag_milling/hemp_fiber", sag);
+
+        JsonObject crusher = conditioned(ACTUALLY_ADDITIONS, "actuallyadditions:crushing");
+        crusher.add("ingredient", item(ModItems.RETTED_HEMP_STEM));
+        JsonArray results = new JsonArray();
+        results.add(chancedStack("result", ModItems.HEMP_FIBER, 6, 1.0F));
+        results.add(chancedStack("result", ModItems.HEMP_FIBER, 1, 0.5F));
+        crusher.add("result", results);
+        write(ACTUALLY_ADDITIONS, "crushing/hemp_fiber", crusher);
+    }
+
+    /** {@code {"chance": c, key: {"count": n, "id": item}}}, the chance left out when it is certain. */
+    private static JsonObject chancedStack(String key, Object item, int count, float chance) {
+        JsonObject entry = new JsonObject();
+        if (chance < 1.0F) {
+            entry.addProperty("chance", chance);
+        }
+        JsonObject stack = new JsonObject();
+        stack.addProperty("count", count);
+        stack.addProperty("id", id(item));
+        entry.add(key, stack);
+        return entry;
+    }
+
+    /**
+     * Toasted hemp seed on Starcatcher's hook (its item tag {@code starcatcher:baits}) bites as its worms do: the same
+     * shorter wait, nothing more. The bait's effect is an entry in Starcatcher's own data map, which a file of ours
+     * adds to; it is read only by Starcatcher, and only on NeoForge, where data maps are, so it sits in a pack of
+     * its own that NeoForge adds beside Starcatcher alone.
+     */
+    private void starcatcher() {
+        JsonObject lure = new JsonObject();
+        lure.addProperty("type", "starcatcher:adjust_lure_time");
+        lure.addProperty("chance_every_tick_multiplier", 1.3F);
+        lure.addProperty("max_ticks_multiplier", 0.8F);
+        lure.addProperty("min_ticks_multiplier", 0.7F);
+        JsonArray modifiers = new JsonArray();
+        modifiers.add(lure);
+        JsonObject values = new JsonObject();
+        values.add(id(ModItems.TOASTED_HEMP_SEEDS), modifiers);
+        JsonObject map = new JsonObject();
+        map.add("values", values);
+        // Its own pack, which NeoForge adds only beside Starcatcher: a data map file whose type is not registered is
+        // warned of on every start, whatever conditions it carries.
+        Path pack = output.getOutputFolder().resolve("resourcepacks").resolve(STARCATCHER_PACK);
+        writes.add(DataProvider.saveStable(cache, map,
+                pack.resolve("data").resolve(STARCATCHER).resolve("data_maps").resolve("item").resolve("modifiers.json")));
+        JsonObject meta = new JsonObject();
+        meta.addProperty("description", "Hempdustry's toasted hemp seed as a Starcatcher bait");
+        meta.addProperty("pack_format", SharedConstants.getCurrentVersion().getPackVersion(PackType.SERVER_DATA));
+        JsonObject mcmeta = new JsonObject();
+        mcmeta.add("pack", meta);
+        writes.add(DataProvider.saveStable(cache, mcmeta, pack.resolve("pack.mcmeta")));
     }
 
     // ----- the JSON -----

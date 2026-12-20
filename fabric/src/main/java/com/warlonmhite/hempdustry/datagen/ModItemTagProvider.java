@@ -349,6 +349,9 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_FLOUR).add(ModItems.HEMP_FLOUR);
         getOrCreateTagBuilder(ModTags.Conventional.FLOURS)
                 .addOptionalTag(ModTags.Conventional.HEMP_FLOUR);
+        getOrCreateTagBuilder(ModTags.Conventional.HEMP_FLOURS).add(ModItems.HEMP_FLOUR);
+        getOrCreateTagBuilder(ModTags.Conventional.FLOURS_PLURAL)
+                .addOptionalTag(ModTags.Conventional.HEMP_FLOURS);
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_MILK).add(ModItems.HEMP_MILK_BUCKET);
         getOrCreateTagBuilder(ModTags.Conventional.MILKS)
                 .addOptionalTag(ModTags.Conventional.HEMP_MILK);
@@ -401,6 +404,12 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         for (TagKey<Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
             getOrCreateTagBuilder(birdFood).addOptionalTag(ModTags.Items.HEMP_SEEDS);
         }
+        // Toasted hemp seed is the coarse angler's bait the fisher's chest already holds: on Starcatcher's hook too.
+        getOrCreateTagBuilder(ModTags.OtherMods.STARCATCHER_BAITS).add(ModItems.TOASTED_HEMP_SEEDS);
+        // The strains that grow only where the world puts them stay out of Industrial Foregoing's simulated bed, as
+        // they stay out of every pot: it harvests a seed over and over with no plant at all.
+        getOrCreateTagBuilder(ModTags.OtherMods.HYDROPONIC_SIMULATION_BLACKLIST)
+                .addOptionalTag(ModTags.Items.FIELD_ONLY_SEEDS);
 
         getOrCreateTagBuilder(ItemTags.PLANKS).add(ModBlocks.HEMP_PLANKS.asItem());
         getOrCreateTagBuilder(ItemTags.WOODEN_SLABS).add(ModBlocks.HEMP_PLANKS_SLAB.asItem());

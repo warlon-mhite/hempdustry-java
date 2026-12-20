@@ -1,0 +1,35 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "actuallyadditions"
+      ]
+    }
+  ],
+  "type": "actuallyadditions:crushing",
+  "ingredient": {
+    "item": "hempdustry:retted_hemp_stem"
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "actuallyadditions"
+    }
+  ],
+  "result": [
+    {
+      "result": {
+        "count": 6,
+        "id": "hempdustry:hemp_fiber"
+      }
+    },
+    {
+      "chance": 0.5,
+      "result": {
+        "count": 1,
+        "id": "hempdustry:hemp_fiber"
+      }
+    }
+  ]
+}
