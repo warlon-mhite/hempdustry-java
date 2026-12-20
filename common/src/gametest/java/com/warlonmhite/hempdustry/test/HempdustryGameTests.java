@@ -114,6 +114,7 @@ public final class HempdustryGameTests {
         register("industrial_hemp_gives_schwag_and_is_never_stressed",
                 IndustrialHempGameTest::industrialHempGivesSchwagAndIsNeverStressed);
         register("ditchweed_grows_beside_water", IndustrialHempGameTest::ditchweedGrowsBesideWater);
+        register("ditchweed_grows_on_dry_open_ground", IndustrialHempGameTest::ditchweedGrowsOnDryOpenGround);
         register("warped_kush_grows_by_nether_rules", WarpedKushGameTest::warpedKushGrowsByNetherRules);
         register("warped_kush_harvest_and_its_mobs", WarpedKushGameTest::warpedKushHarvestAndItsMobs);
         register("warped_kush_stays_in_the_nether", WarpedKushGameTest::warpedKushStaysInTheNether);
