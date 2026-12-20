@@ -18,6 +18,7 @@
     { "id": "terralith:arid_highlands", "required": false },
     { "id": "terralith:brushland", "required": false },
     { "id": "terralith:shrubland", "required": false },
-    { "id": "terralith:savanna_slopes", "required": false }
+    { "id": "terralith:savanna_slopes", "required": false },
+    { "id": "terralith:hot_shrubland", "required": false }
   ]
 }

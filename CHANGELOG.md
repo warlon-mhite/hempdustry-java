@@ -23,6 +23,11 @@ beta be told when the release lands.
 - **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
   and so, while they burn, do Create's blaze burners (with a blaze in them), Farmer's Delight's stove, Cooking for
   Blockheads' ovens, and Twilight Forest's cinder furnace and fiery blocks.
+- **Wild hemp in Terralith's biomes.** Every Terralith biome was weighed for each wild strain, by its climate and by
+  whether its ground lets the plant stand: Purple Kush now also grows in the Highlands, Lemon Haze in the Hot
+  Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
+  Mesa, and Ruderalis in the Shield Clearing. Purple Kush's caves now name Terralith's Underground Jungle by its
+  right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
 
 ### Changed
 
