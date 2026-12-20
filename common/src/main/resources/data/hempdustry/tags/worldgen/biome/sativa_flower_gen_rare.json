@@ -5,6 +5,7 @@
     "minecraft:eroded_badlands",
     { "id": "terralith:white_mesa", "required": false },
     { "id": "terralith:painted_mountains", "required": false },
-    { "id": "terralith:warped_mesa", "required": false }
+    { "id": "terralith:warped_mesa", "required": false },
+    { "id": "regions_unexplored:arid_mountains", "required": false }
   ]
 }

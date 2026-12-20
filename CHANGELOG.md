@@ -57,6 +57,10 @@ beta be told when the release lands.
   Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
   Mesa, and Ruderalis in the Shield Clearing. Purple Kush's caves now name Terralith's Underground Jungle by its
   right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
+- **Wild hemp in Regions Unexplored's biomes, as All the Mods 10 makes its worlds.** Every Regions Unexplored
+  biome was weighed the same way: Purple Kush now also grows in the Bamboo Forest, Lemon Haze here and there in
+  the Arid Mountains, Ditchweed along the Cold, Muddy and Tropical Rivers, and Maui Wowie on the Rocky Reef. Its
+  taigas stay without Ruderalis, whose roots take none of their peat or silt.
 - **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
   gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, for Fowl Play's
