@@ -361,8 +361,9 @@ public class ModTags {
         /**
          * The ceiling Crimson Weed hangs from, and generates under: the nether wart block, the crimson
          * forest's canopy. Deliberately not {@code #minecraft:wart_blocks}, which holds the warped wart
-         * block too and would hang it in Warped Kush's forest. A tag of our own, so a pack or a Nether
-         * mod can add its own canopy.
+         * block too and would hang it in Warped Kush's forest. Other mods' crimson caps join by id,
+         * optionally ({@code dynamictrees:crimson_wart}, the cap of Dynamic Trees' crimson fungi), and
+         * never their warped ones. A tag of our own, so a pack or a Nether mod can add its own canopy.
          */
         public static final TagKey<Block> CRIMSON_CANOPY = createTag("crimson_canopy");
         /**

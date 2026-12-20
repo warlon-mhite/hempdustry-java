@@ -61,9 +61,13 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.WARPED_KUSH_CROP);
 
         // What Crimson Weed hangs from: the crimson forest's canopy. The nether wart block by name,
-        // never #minecraft:wart_blocks, which holds the warped wart block too.
+        // never #minecraft:wart_blocks, which holds the warped wart block too. Other mods' crimson
+        // caps join by id, optionally: Dynamic Trees grows the crimson forest's fungi with caps of
+        // its own, dynamictrees:crimson_wart, so without it no wild plant finds a ceiling there.
+        // Never its warped_wart, and never #dynamictrees:wart_blocks, which holds both.
         getOrCreateTagBuilder(ModTags.Blocks.CRIMSON_CANOPY)
-                .add(Blocks.NETHER_WART_BLOCK);
+                .add(Blocks.NETHER_WART_BLOCK)
+                .addOptional(ResourceLocation.fromNamespaceAndPath("dynamictrees", "crimson_wart"));
 
         // Beldía's ground, read by the crop and by its worldgen feature alike. Sand and red sand by
         // name, because #c:sands is not on every Fabric API and #minecraft:sand carries suspicious

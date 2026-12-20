@@ -1,5 +1,9 @@
 {
   "values": [
-    "minecraft:nether_wart_block"
+    "minecraft:nether_wart_block",
+    {
+      "id": "dynamictrees:crimson_wart",
+      "required": false
+    }
   ]
 }

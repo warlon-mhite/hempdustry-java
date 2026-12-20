@@ -23,6 +23,9 @@ beta be told when the release lands.
   nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
   moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods; with a
   Pale Garden backport on 1.21.1, White Widow grows wild in its Pale Garden.
+- **Crimson Weed grows under Dynamic Trees' crimson fungi.** Dynamic Trees grows the crimson forest's fungi with
+  caps of its own, so wild Crimson Weed had almost nowhere to hang in its worlds, and its seed could not be planted
+  under them. Their caps now count as crimson canopy; the warped ones never do.
 - **Wild hemp in Terralith's biomes.** Every Terralith biome was weighed for each wild strain, by its climate and by
   whether its ground lets the plant stand: Purple Kush now also grows in the Highlands, Lemon Haze in the Hot
   Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
