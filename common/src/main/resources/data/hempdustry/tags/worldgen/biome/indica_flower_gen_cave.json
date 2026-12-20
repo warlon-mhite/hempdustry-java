@@ -3,6 +3,6 @@
   "values": [
     "minecraft:lush_caves",
     { "id": "#c:is_lush", "required": false },
-    { "id": "terralith:underground_jungle", "required": false }
+    { "id": "terralith:cave/underground_jungle", "required": false }
   ]
 }

@@ -23,6 +23,11 @@ beta be told when the release lands.
   nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
   moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods; with a
   Pale Garden backport on 1.21.1, White Widow grows wild in its Pale Garden.
+- **Wild hemp in Terralith's biomes.** Every Terralith biome was weighed for each wild strain, by its climate and by
+  whether its ground lets the plant stand: Purple Kush now also grows in the Highlands, Lemon Haze in the Hot
+  Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
+  Mesa, and Ruderalis in the Shield Clearing. Purple Kush's caves now name Terralith's Underground Jungle by its
+  right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
 - **Other mods' creepers smell hemp too.** Creepers listed in `#c:creepers` (Creeper Overhaul's) and Alex's Caves'
   gumbeeper walk to a hemp field and to an opened Stash Jar, as vanilla's creeper does. The nucleeper does not.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, for Fowl Play's
