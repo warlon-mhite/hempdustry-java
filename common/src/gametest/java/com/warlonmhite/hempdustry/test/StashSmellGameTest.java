@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.nbt.ListTag;
@@ -252,6 +253,28 @@ public final class StashSmellGameTest {
         backpack.getOrCreateTag().put("Inventory", own);
         give(player, backpack);
         expect(context, player, "a bag keeping 64 buds under a key of its own", StashSmell.A_STACK);
+
+        // Traveler's Backpack, when it is there to ask (-Pbackpacks): its storage kept as the mod keeps it on this
+        // version, an item handler's saved slots under Inventory, beside its tool slots under ToolsInventory.
+        ResourceLocation travelers = new ResourceLocation("travelersbackpack", "standard");
+        if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(travelers)) {
+            ItemStack worn = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(travelers));
+            context.assertTrue(worn.is(ModTags.Items.LEAKS_THE_SMELL), "Traveler's Backpack is not listed as a bag");
+            give(player, worn.copy());
+            expect(context, player, "an empty Traveler's Backpack", 1.0);
+            CompoundTag storage = new CompoundTag();
+            ListTag saved = new ListTag();
+            CompoundTag slot = new ItemStack(ModItems.SATIVA_BUDS, 64).save(new CompoundTag());
+            slot.putInt("Slot", 3);
+            saved.add(slot);
+            storage.put("Items", saved);
+            storage.putInt("Size", 27);
+            worn.getOrCreateTag().put("Inventory", storage);
+            give(player, worn);
+            expect(context, player, "a Traveler's Backpack of 64 buds", StashSmell.A_STACK);
+            context.getLevel().getServer().sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "a_bag_is_read_wherever_it_keeps_its_buds asked: Traveler's Backpack"));
+        }
         context.succeed();
     }
 
