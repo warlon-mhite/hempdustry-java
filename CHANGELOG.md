@@ -59,6 +59,9 @@ beta be told when the release lands.
   swaps each flower bone meal grows for one from every flower in the game. White Widow keeps to the pale garden and
   Maui Wowie to the sea floor; Purple Kush and Cherry Wine can still come up, a lucky meadow find. Nothing else about
   the two changes: same shape, same suspicious stew, same pots.
+- **Wild Purple Kush and Cherry Wine grow under the trees again.** Their patches started on top of the canopy, so
+  in a jungle, a swamp or a cherry grove most of them grew nothing at all. They now start on the ground beneath it,
+  as White Widow's always did. New chunks only.
 
 ## [2.2.0+26.3] — 2026-12-17
 

@@ -159,8 +159,10 @@ public class ModPlacedFeatures {
 
         // Surface: 1 patch per 48 chunks in valid biomes. The wild plant is the main seed source,
         // so this is what decides how soon a player can start a farm: one find, not one per hill.
+        // On the ground under the trees, never on their canopy: a jungle's or a swamp's leaves close
+        // over most of it, and a patch started on top of them reaches no ground at all.
         register(context, INDICA_PLACED_KEY,
-                features.getOrThrow(ModConfiguredFeatures.INDICA_KEY), wildPatch(48, WILD_TRIES));
+                features.getOrThrow(ModConfiguredFeatures.INDICA_KEY), wildPatchUnderCanopy(48, WILD_TRIES, 2));
 
         // Caves: scatter single flowers on cave floors. Mirrors vanilla lush-caves
         // vegetation placement (scan down to a solid floor through air, then sit one
@@ -203,15 +205,16 @@ public class ModPlacedFeatures {
                 features.getOrThrow(ModConfiguredFeatures.SATIVA_RARE_KEY), wildPatch(256, ConstantInt.of(3)));
 
         // Wild Cherry Wine: Purple Kush's surface patch, in cherry groves -- one per 48 chunks,
-        // small, one in ten big. The flower keeps to its own ground, as every wild flower does.
+        // small, one in ten big. The flower keeps to its own ground, as every wild flower does, and
+        // starts on it under the cherry trees, never on their blossom.
         register(context, CHERRY_WINE_PLACED_KEY,
-                features.getOrThrow(ModConfiguredFeatures.CHERRY_WINE_KEY), wildPatch(48, WILD_TRIES));
+                features.getOrThrow(ModConfiguredFeatures.CHERRY_WINE_KEY), wildPatchUnderCanopy(48, WILD_TRIES, 2));
 
         // Wild White Widow: Purple Kush's patch, in pale gardens -- but one per 16 chunks, not 48, since a
         // pale garden is small and rare and a 48 would leave most of them bare -- and on the ground under
         // the pale oaks, where vanilla's eyeblossoms grow, never on their canopy.
         register(context, WHITE_WIDOW_PLACED_KEY,
-                features.getOrThrow(ModConfiguredFeatures.WHITE_WIDOW_KEY), wildPatchUnderCanopy(16, WILD_TRIES));
+                features.getOrThrow(ModConfiguredFeatures.WHITE_WIDOW_KEY), wildPatchUnderCanopy(16, WILD_TRIES, 3));
 
         // Wild Maui Wowie: Purple Kush's patch, on the sea floor of warm and lukewarm oceans, each plant only
         // where the water over it is 3 to 6 blocks deep -- shelves by the coast and the tops of underwater
@@ -417,19 +420,22 @@ public class ModPlacedFeatures {
     }
 
     /**
-     * {@link #wildPatch} on the ground under a canopy: the patch starts on the terrain below the leaves, and
-     * its plants are scattered 3 up or down, as vanilla's eyeblossoms are in the same pale gardens
-     * ({@code pale_garden_flowers}: {@code MOTION_BLOCKING_NO_LEAVES}, ±3). From the top of the leaves, as
-     * {@link #wildPatch} starts, a pale garden's patch would land on its canopy, where no flower stands.
+     * {@link #wildPatch} on the ground under a canopy: the patch starts on the terrain below the leaves, as
+     * vanilla's eyeblossoms do in the pale gardens ({@code pale_garden_flowers}: {@code
+     * MOTION_BLOCKING_NO_LEAVES}). {@link #wildPatch}'s heightmap counts leaves, so under a closed canopy
+     * (a jungle, a swamp's oaks, a cherry grove, a pale garden) its patch starts on the leaves' top and reaches
+     * only leaves and air. Its plants are scattered {@code ySpread} up or down: 2 for Purple Kush and Cherry Wine
+     * (measured on 1.21.1 in jungles, swamps and cherry groves, a spread of 3 lands a fifth fewer plants under the
+     * trees as on open ground), 3 for White Widow, the eyeblossoms' own.
      */
-    private static PlacementModifier[] wildPatchUnderCanopy(int rarity, IntProvider tries) {
+    private static PlacementModifier[] wildPatchUnderCanopy(int rarity, IntProvider tries, int ySpread) {
         return new PlacementModifier[]{
                 RarityFilter.onAverageOnceEvery(rarity),
                 InSquarePlacement.spread(),
                 HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES),
                 BiomeFilter.biome(),
                 CountPlacement.of(tries),
-                OffsetPlacement.ofTriangle(6, 3),
+                OffsetPlacement.ofTriangle(6, ySpread),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)};
     }
 
