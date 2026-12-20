@@ -3,8 +3,8 @@
   "values": [
     "minecraft:wooded_badlands",
     { "id": "biomesoplenty:dryland", "required": false },
-    { "id": "terralith:savanna_badlands", "required": false },
     { "id": "terralith:red_oasis", "required": false },
+    { "id": "terralith:bryce_canyon", "required": false },
     { "id": "regions_unexplored:spires", "required": false }
   ]
 }
