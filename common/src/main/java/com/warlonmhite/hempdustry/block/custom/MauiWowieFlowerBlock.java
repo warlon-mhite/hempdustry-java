@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
  * drops, as it takes seagrass. Shears give the flower, breaking it gives seeds (its loot table). No flower pot
  * holds it, as none holds seagrass.
  */
-public class MauiWowieFlowerBlock extends IndicaFlower implements LiquidBlockContainer {
+public class MauiWowieFlowerBlock extends UncommonFlower implements LiquidBlockContainer {
 
     public MauiWowieFlowerBlock(MobEffect stewEffect, int effectLengthInSeconds, Properties settings) {
         super(stewEffect, effectLengthInSeconds, settings);
