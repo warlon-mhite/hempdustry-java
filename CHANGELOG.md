@@ -30,6 +30,8 @@ beta be told when the release lands.
   right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
 - **Ruderalis on Terralith's Yellowstone**, the cold plateau of spruce on coarse dirt and grass, as rarely as in
   vanilla's taigas.
+- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, so
+  in its worlds most riverbanks had no Ditchweed; they all grow it now.
 
 ### Changed
 
