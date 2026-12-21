@@ -411,7 +411,8 @@ public final class TierGameTest {
         Map<BudTier, Integer> tiers = new EnumMap<>(BudTier.class);
         for (int roll = 0; roll < 60; roll++) {
             long seed = seeds.nextLong();
-            List<ItemStack> plain = drops(world, pos, ripe, null, hoe, null, seed);
+            // Rolled at an empty spot: one asked without a block entity at the plant's own reads its record.
+            List<ItemStack> plain = drops(world, pos.east(2), ripe, null, hoe, null, seed);
             List<ItemStack> tiered = drops(world, pos, ripe, record, hoe, null, seed);
             context.assertValueEqual(tiered.size(), plain.size(), "a recorded harvest's stacks against a recordless one's");
             BudTier harvest = null;

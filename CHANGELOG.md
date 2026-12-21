@@ -51,6 +51,10 @@ beta be told when the release lands.
 - **A growth soil that ticks its plant several times at once grows hemp instead of cutting it back.** Another mod's
   soil may tick the plant on it three times in one go; once the first tick had grown the plant, the next ones took it
   back a stage, so it hardly grew. Every tall strain now ripens on such a soil, faster than on farmland.
+- **Other mods' farms keep a plant's genetics.** A farm that asks the plant for its drops without handing over what
+  the plant keeps of itself, as some mods' farming machines do, gathered every bud as if the plant had no genetics:
+  no potency band, no resin, and always Mids. Its buds now carry the plant's band, resin and tier, as a harvest by
+  hand does. The chemotype was never lost.
 
 ## [2.2.0+26.3] — 2026-12-17
 

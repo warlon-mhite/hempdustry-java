@@ -10,7 +10,6 @@ import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -42,7 +41,7 @@ public final class SetResinFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return Set.of(LootContextParams.BLOCK_ENTITY);
+        return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN);
     }
 
     @Override
@@ -50,8 +49,8 @@ public final class SetResinFunction extends LootItemConditionalFunction {
         if (!SetPotencyFunction.isBud(stack, context.getLevel().registryAccess())) {
             return stack;
         }
-        BlockEntity blockEntity = context.getOptional(LootContextParams.BLOCK_ENTITY);
-        if (!(blockEntity instanceof PlantRecordBlockEntity record)) {
+        PlantRecordBlockEntity record = HarvestedRecord.of(context);
+        if (record == null) {
             return stack;
         }
         return Resins.stamp(stack, record.resin());
