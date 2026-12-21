@@ -276,6 +276,13 @@ public class EnderHazeCropBlock extends CropBlock implements ItemUse, RecordOnTh
 
     @Override
     public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        // A tick may be handed a state read before an earlier one grew the plant: Irregular Implements'
+        // Fertilized Dirt ticks the block above three times from one read. Aged from that, the plant would be
+        // written back a stage, and its top taken with it; it ages from what stands here instead.
+        state = world.getBlockState(pos);
+        if (!state.is(this)) {
+            return;
+        }
         if (!isRoot(state)) {
             return;
         }
