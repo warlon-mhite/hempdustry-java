@@ -59,8 +59,10 @@ beta be told when the release lands.
   right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
 - **Wild hemp in Regions Unexplored's biomes, as All the Mods 10 makes its worlds.** Every Regions Unexplored
   biome was weighed the same way: Purple Kush now also grows in the Bamboo Forest, Lemon Haze here and there in
-  the Arid Mountains, Ditchweed along the Cold, Muddy and Tropical Rivers, and Maui Wowie on the Rocky Reef. Its
-  taigas stay without Ruderalis, whose roots take none of their peat or silt.
+  the Arid Mountains, Ditchweed along the Cold, Muddy and Tropical Rivers, and Maui Wowie on the Rocky Reef.
+  Ruderalis grows, as rarely as in vanilla's taigas, in its Boreal, Golden Boreal and Pine Taigas and, snowed in,
+  the Cold Boreal Taiga (in the Frozen Pine Taiga only on the odd patch of dirt among the snow), and can be planted
+  on their peat and silt, which it now takes for the dirt the sniffer digs.
 - **Wild hemp in Oh The Biomes We've Gone's twins of vanilla's homes.** Cherry Wine grows in its Sakura Grove,
   Lemon Haze sparsely in the Sierra Badlands and the Red Rock Valley and here and there in the Rugged Badlands
   and the Red Rock Peaks, and Ruderalis in the Maple Taiga and, snowed in, the Frosted Taiga.

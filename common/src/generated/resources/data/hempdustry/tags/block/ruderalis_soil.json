@@ -1,0 +1,45 @@
+{
+  "values": [
+    "#minecraft:sniffer_diggable_block",
+    {
+      "id": "regions_unexplored:peat_grass_block",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:peat_dirt",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:peat_coarse_dirt",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:peat_podzol",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:peat_mud",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:silt_grass_block",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:silt_dirt",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:silt_coarse_dirt",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:silt_podzol",
+      "required": false
+    },
+    {
+      "id": "regions_unexplored:silt_mud",
+      "required": false
+    }
+  ]
+}
