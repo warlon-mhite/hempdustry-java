@@ -85,9 +85,9 @@ public final class TagBackedBehaviourGameTest {
     }
 
     /**
-     * A fluid is hot by the temperature the loader keeps for it, the rule that makes every mod's molten metal stop
-     * counting as a light over a plant without naming one: lava, source or flowing, is hotter than
-     * boiling water on both loaders, water is not.
+     * A fluid is hot by the temperature the loader keeps for it, the rule that makes every mod's molten metal heat the
+     * Infuser and stop counting as a light over a plant without naming one: lava, source or flowing, is hotter than
+     * boiling water on both loaders, water is not. And a heat source burns only while its own state says so.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void aFluidIsHotByItsTemperature(GameTestHelper context) {
@@ -100,6 +100,13 @@ public final class TagBackedBehaviourGameTest {
         context.assertFalse(Heat.hotFluid(Blocks.WATER.defaultBlockState()), "water is a hot fluid");
         context.assertFalse(Heat.hotFluid(Blocks.AIR.defaultBlockState()), "air is a hot fluid");
         context.assertFalse(Heat.hotFluid(Blocks.MAGMA_BLOCK.defaultBlockState()), "a magma block holds a hot fluid");
+
+        context.assertTrue(InfuserBlockEntity.isHeatedFrom(Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.LIT, true)),
+                "a lit furnace does not heat the Infuser");
+        context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.FURNACE.defaultBlockState()),
+                "a cold furnace heats the Infuser");
+        context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false)),
+                "a put-out campfire heats the Infuser");
         context.succeed();
     }
 

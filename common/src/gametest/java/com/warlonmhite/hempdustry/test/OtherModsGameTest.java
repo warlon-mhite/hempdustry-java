@@ -862,7 +862,7 @@ public final class OtherModsGameTest {
     public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
         Map<String, Path> files = Sweep.modFiles();
         Map<String, String> findings = new TreeMap<>();
-        for (String tag : new String[] {"not_grow_lights"}) {
+        for (String tag : new String[] {"heat_sources", "not_grow_lights"}) {
             int others = 0;
             boolean lava = false;
             for (JsonElement entry : Sweep.json(files.get("data/hempdustry/tags/blocks/" + tag + ".json")).getAsJsonObject()
