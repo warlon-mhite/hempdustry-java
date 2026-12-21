@@ -46,6 +46,9 @@ beta be told when the release lands.
   Kush in the jungle and the swamp, Lemon Haze in the badlands, Cherry Wine in a cherry grove, Ruderalis in the
   mountains, the Nether's strains in a crimson or warped house. Dungeons and Taverns' woodland mansion keeps the
   mansion's seeds at a third of the chance (it has far more chests). All under the existing `loot` switches.
+  Repurposed Structures copies other mods' loot from vanilla's village houses into its own, so its oak, birch, dark
+  forest and giant taiga houses get their seeds that way, once, and some of its other houses get a vanilla house's
+  seeds besides their own.
 
 ### Changed
 
