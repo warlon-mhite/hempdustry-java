@@ -10,6 +10,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.mojang.authlib.GameProfile;
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -272,5 +273,50 @@ public final class NeoForgeTestPlatform implements TestPlatform {
             }
         }
         return poured / 1000.0;
+    }
+
+    @Override
+    public double drawWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        int asked = (int) Math.floor(buckets * 1000 + 1e-9);
+        long taken = 0;
+        try (Transaction root = Transaction.openRoot()) {
+            for (int i = 0; i < lookups; i++) {
+                ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, side);
+                if (handler == null) {
+                    return -1;
+                }
+                taken += handler.extract(FluidResource.of(Fluids.WATER), asked, root);
+            }
+            if (!abort) {
+                root.commit();
+            }
+        }
+        return taken / 1000.0;
+    }
+
+    @Override
+    public double pipeWater(ServerLevel level, BlockPos from, Direction fromSide, BlockPos to, Direction toSide, double buckets) {
+        ResourceHandler<FluidResource> source = level.getCapability(Capabilities.Fluid.BLOCK, from, fromSide);
+        ResourceHandler<FluidResource> target = level.getCapability(Capabilities.Fluid.BLOCK, to, toSide);
+        if (source == null || target == null) {
+            return -1;
+        }
+        // Tries the extraction first, then moves what both sides agreed on, as most pipes do.
+        return ResourceHandlerUtil.move(source, target, resource -> true, (int) Math.floor(buckets * 1000 + 1e-9), null) / 1000.0;
+    }
+
+    @Override
+    public java.util.function.DoubleUnaryOperator heldWaterSource(ServerLevel level, BlockPos pos, Direction side) {
+        ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, side);
+        return buckets -> {
+            if (handler == null) {
+                return -1;
+            }
+            try (Transaction root = Transaction.openRoot()) {
+                int taken = handler.extract(FluidResource.of(Fluids.WATER), (int) Math.floor(buckets * 1000 + 1e-9), root);
+                root.commit();
+                return taken / 1000.0;
+            }
+        };
     }
 }

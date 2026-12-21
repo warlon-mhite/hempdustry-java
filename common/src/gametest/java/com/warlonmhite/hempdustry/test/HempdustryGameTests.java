@@ -415,6 +415,9 @@ public final class HempdustryGameTests {
         register("a_dispenser_with_shears_trims_hemp", GrowClimateGameTest::aDispenserWithShearsTrimsHemp);
         register("a_hygrometer_reads_the_air", GrowClimateGameTest::aHygrometerReadsTheAir);
         register("a_hygrometer_reads_the_plants_around_it", GrowClimateGameTest::aHygrometerReadsThePlantsAroundIt);
+        register("a_slow_pipe_empties_a_dehumidifier", GrowClimateGameTest::aSlowPipeEmptiesADehumidifier);
+        register("a_dehumidifier_keeps_what_a_pipe_left_of_a_level", GrowClimateGameTest::aDehumidifierKeepsWhatAPipeLeftOfALevel);
+        register("a_slow_pipe_carries_a_dehumidifier_into_a_tray", GrowClimateGameTest::aSlowPipeCarriesADehumidifierIntoATray);
         register("a_uvc_lamp_lights_in_the_dark_only", UvcLampGameTest::aUvcLampLightsInTheDarkOnly);
         register("a_uvc_lamp_gives_no_light_and_is_no_roof", UvcLampGameTest::aUvcLampGivesNoLightAndIsNoRoof);
         register("a_lit_uvc_lamp_clears_mildew_in_the_dark", UvcLampGameTest::aLitUvcLampClearsMildewInTheDark);

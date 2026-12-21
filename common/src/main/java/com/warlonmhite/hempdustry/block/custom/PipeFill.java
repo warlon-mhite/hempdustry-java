@@ -20,10 +20,11 @@ import java.util.WeakHashMap;
  *
  * <p>A pot takes a bottle at a time and a tub a bucket of milk, whole, as by hand: a pipe offering less is refused.
  * <b>A reservoir takes any amount</b>, and rises a level for each third of a bucket, the share of a water bucket each
- * of its three levels holds: most pipes hand over a little each tick (Pipez 50 mB with no upgrade, 100 with a basic
- * one), less than a third of a bucket, and a tray that waited for a whole measure would never fill from them. What
- * a pipe has paid toward the next level is kept for it ({@link #held}) until that level is whole. It is kept while
- * the world runs, not saved: a restart loses less than a level of water, which no pipe can take back out.
+ * of its three levels holds ({@link WaterUnits#levels}: the three make the whole bucket on either loader): most pipes
+ * hand over a little each tick (Pipez 50 mB with no upgrade, 100 with a basic one), less than a third of a bucket,
+ * and a tray that waited for a whole measure would never fill from them. What a pipe has paid past the tray's level
+ * is kept for it ({@link #held}) until the next level is whole. It is kept while the world runs, not saved: a
+ * restart loses less than a level of water, which no pipe can take back out.
  *
  * <p>A block refuses what it would refuse in a player's hand: a full reservoir, a tray in a world where water boils
  * away, an Infuser with milk in it. <b>A watered pot refuses too</b>, where a bottle by hand would overwater it: a
@@ -31,33 +32,27 @@ import java.util.WeakHashMap;
  */
 public enum PipeFill {
     /** Water by the level, a third of a bucket each, into a reservoir that is not full; any amount toward one. */
-    HYDRO_TRAY(Measure.LEVEL, false),
+    HYDRO_TRAY(false),
     /** Water by the bottle, into a dry pot. */
-    GROW_POT(Measure.BOTTLE, false),
+    GROW_POT(false),
     /** Milk by the bucket, into an empty tub: one milk still buys one cannabutter. */
-    INFUSER(Measure.BUCKET, true);
+    INFUSER(true);
 
-    /** The measure a block fills by; each loader says how much fluid that is. A level is a third of a bucket. */
-    public enum Measure { BUCKET, BOTTLE, LEVEL }
-
-    /** What pipes have paid toward a tray's next level, per world and position, in the running loader's units. */
+    /** What pipes have paid past a tray's level, per world and position, in the running loader's units. */
     private static final Map<Level, Map<BlockPos, Long>> HELD = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private final Measure measure;
     private final boolean milk;
 
-    PipeFill(Measure measure, boolean milk) {
-        this.measure = measure;
+    PipeFill(boolean milk) {
         this.milk = milk;
     }
 
-    public Measure measure() {
-        return measure;
-    }
-
-    /** The most measures this block holds: a tray's three levels, a pot's bottle, a tub's bucket. */
-    public int most() {
-        return this == HYDRO_TRAY ? HydroTrayBlock.MAX_LEVEL : 1;
+    /**
+     * What this block holds when full, in {@code units}: a pot's bottle; a tub's bucket; a tray's three levels, a
+     * bucket. A pot or a tub takes all of it at once.
+     */
+    public long capacity(WaterUnits units) {
+        return this == GROW_POT ? units.bottle() : units.bucket();
     }
 
     /** Whether a pipe may pay part of a measure: only the reservoir, where the part waits for the rest. */
@@ -87,31 +82,35 @@ public enum PipeFill {
     }
 
     /**
-     * How much the block at {@code pos} takes from a pipe now, in the loader's units, {@code perMeasure} of them to a
-     * measure: a reservoir its empty levels less what is already paid toward them, any of it; a pot or a tub one whole
-     * measure, or nothing.
+     * How much the block at {@code pos} takes from a pipe now, counted in {@code units}: a reservoir what its levels
+     * and the part already paid past them leave of a bucket, any of it; a pot or a tub its whole measure, or nothing.
      */
-    public long space(Level level, BlockPos pos, long perMeasure) {
+    public long space(Level level, BlockPos pos, WaterUnits units) {
         int room = room(level, pos);
-        if (!takesParts()) {
-            return room > 0 ? perMeasure : 0;
+        if (room <= 0) {
+            return 0;
         }
-        return Math.max(0, room * perMeasure - held(level, pos));
+        if (!takesParts()) {
+            return capacity(units);
+        }
+        return Math.max(0, units.bucket() - units.levels(HydroTrayBlock.MAX_LEVEL - room) - held(level, pos));
     }
 
     /**
-     * Pours {@code amount} of the loader's units that a pipe has handed over, {@code perMeasure} to a measure: every
-     * whole measure goes in at once, and on a reservoir the rest waits for the next pipe. {@code amount} must be within
-     * {@link #space}; a pot or a tub takes whole measures only. Returns how much it took: all of it on a reservoir,
-     * the measures that went in on a pot or a tub.
+     * Pours {@code amount} that a pipe has handed over, counted in {@code units}: every whole level or measure goes in
+     * at once, and on a reservoir the rest waits for the next pipe. {@code amount} must be within {@link #space}; a pot
+     * or a tub takes whole measures only. Returns how much it took: all of it on a reservoir, the measures that went in
+     * on a pot or a tub.
      */
-    public long take(Level level, BlockPos pos, long amount, long perMeasure) {
+    public long take(Level level, BlockPos pos, long amount, WaterUnits units) {
         if (!takesParts()) {
-            return pour(level, pos, (int) (amount / perMeasure)) * perMeasure;
+            long measure = capacity(units);
+            return pour(level, pos, (int) (amount / measure)) * measure;
         }
-        long total = held(level, pos) + amount;
-        int poured = pour(level, pos, (int) (total / perMeasure));
-        hold(level, pos, total - poured * perMeasure);
+        int before = HydroTrayBlock.MAX_LEVEL - room(level, pos);
+        long total = units.levels(before) + held(level, pos) + amount;
+        int now = before + pour(level, pos, units.levelsIn(total) - before);
+        hold(level, pos, now >= HydroTrayBlock.MAX_LEVEL ? 0 : total - units.levels(now));
         return amount;
     }
 
@@ -135,7 +134,7 @@ public enum PipeFill {
         };
     }
 
-    /** What pipes have paid toward the next level of the tray at {@code pos}, in the loader's units. */
+    /** What pipes have paid past the level of the tray at {@code pos}, toward the next one, in the loader's units. */
     public static long held(Level level, BlockPos pos) {
         Map<BlockPos, Long> here = HELD.get(level);
         return here == null ? 0 : here.getOrDefault(pos, 0L);

@@ -240,4 +240,53 @@ public final class FabricTestPlatform implements TestPlatform {
         }
         return poured / (double) FluidConstants.BUCKET;
     }
+
+    @Override
+    public double drawWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        long asked = (long) Math.floor(buckets * FluidConstants.BUCKET + 1e-6);
+        long taken = 0;
+        try (Transaction outer = Transaction.openOuter()) {
+            for (int i = 0; i < lookups; i++) {
+                Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+                if (storage == null) {
+                    return -1;
+                }
+                taken += storage.extract(FluidVariant.of(Fluids.WATER), asked, outer);
+            }
+            if (abort) {
+                outer.abort();
+            } else {
+                outer.commit();
+            }
+        }
+        return taken / (double) FluidConstants.BUCKET;
+    }
+
+    @Override
+    public double pipeWater(ServerLevel level, BlockPos from, Direction fromSide, BlockPos to, Direction toSide, double buckets) {
+        Storage<FluidVariant> source = FluidStorage.SIDED.find(level, from, fromSide);
+        Storage<FluidVariant> target = FluidStorage.SIDED.find(level, to, toSide);
+        if (source == null || target == null) {
+            return -1;
+        }
+        long moved = net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil.move(source, target, variant -> true,
+                (long) Math.floor(buckets * FluidConstants.BUCKET + 1e-6), null);
+        return moved / (double) FluidConstants.BUCKET;
+    }
+
+    @Override
+    public java.util.function.DoubleUnaryOperator heldWaterSource(ServerLevel level, BlockPos pos, Direction side) {
+        Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+        return buckets -> {
+            if (storage == null) {
+                return -1;
+            }
+            try (Transaction outer = Transaction.openOuter()) {
+                long taken = storage.extract(FluidVariant.of(Fluids.WATER),
+                        (long) Math.floor(buckets * FluidConstants.BUCKET + 1e-6), outer);
+                outer.commit();
+                return taken / (double) FluidConstants.BUCKET;
+            }
+        };
+    }
 }

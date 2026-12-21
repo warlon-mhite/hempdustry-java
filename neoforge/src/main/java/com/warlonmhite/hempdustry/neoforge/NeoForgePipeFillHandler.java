@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.neoforge;
 
 import com.google.common.collect.MapMaker;
 import com.warlonmhite.hempdustry.block.custom.PipeFill;
+import com.warlonmhite.hempdustry.block.custom.WaterUnits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -15,8 +16,8 @@ import java.util.WeakHashMap;
 
 /**
  * A Hydro Tray, Grow Pot or Infuser as NeoForge's transfer API sees it: a pipe may put in and take nothing out,
- * counted in millibuckets — 1,000 for a bucket, 250 for a bottle, and 333 for one of a tray's levels, a third of a
- * bucket as the Dehumidifier gives one, so a level drained from it is a level in a tray. A tray takes any amount
+ * counted in millibuckets — 1,000 for a bucket, 250 for a bottle, and a tray's levels at 333, 666 and 1,000, the
+ * Dehumidifier's, so a level drained from one is a level in a tray ({@link WaterUnits}). A tray takes any amount
  * toward its next level; a pot or a tub a whole measure or nothing. The rules are {@link PipeFill}'s; this only
  * counts in millibuckets and keeps the transaction.
  *
@@ -26,6 +27,9 @@ import java.util.WeakHashMap;
  * commits.
  */
 final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements ResourceHandler<FluidResource> {
+    /** NeoForge's millibuckets: a thousand to the bucket, a bottle a quarter of it. */
+    static final WaterUnits UNITS = new WaterUnits(1000, 250);
+
     /** The handlers pipes hold now, per world and position; a handler nobody holds goes on its own. */
     private static final Map<Level, Map<BlockPos, NeoForgePipeFillHandler>> HANDLERS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -49,14 +53,6 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
                         known != null && known.target == target ? known : new NeoForgePipeFillHandler(level, at, target));
     }
 
-    private int measure() {
-        return switch (target.measure()) {
-            case BUCKET -> 1000;
-            case BOTTLE -> 250;
-            case LEVEL -> 1000 / 3;
-        };
-    }
-
     @Override
     public int size() {
         return 1;
@@ -74,7 +70,7 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
 
     @Override
     public long getCapacityAsLong(int index, FluidResource resource) {
-        return (long) measure() * target.most();
+        return target.capacity(UNITS);
     }
 
     @Override
@@ -87,10 +83,10 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
         if (index != 0 || !target.takes(resource.getFluid())) {
             return 0;
         }
-        int measure = measure();
-        long space = target.space(level, pos, measure) - poured;
+        long measure = target.capacity(UNITS);
+        long space = target.space(level, pos, UNITS) - poured;
         int taken = (int) (target.takesParts() ? Math.min(amount, space)
-                : amount >= measure ? Math.min(measure, space) : 0);
+                : amount >= measure && space >= measure ? measure : 0);
         if (taken <= 0) {
             return 0;
         }
@@ -119,7 +115,7 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
         if (poured > 0) {
             int amount = poured;
             poured = 0;
-            target.take(level, pos, amount, measure());
+            target.take(level, pos, amount, UNITS);
         }
     }
 }
