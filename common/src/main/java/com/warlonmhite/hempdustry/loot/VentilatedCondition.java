@@ -7,7 +7,6 @@ import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import java.util.Set;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -34,13 +33,13 @@ public final class VentilatedCondition implements LootItemCondition {
 
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return Set.of(LootContextParams.BLOCK_ENTITY);
+        return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN);
     }
 
     @Override
     public boolean test(LootContext context) {
-        BlockEntity blockEntity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-        return blockEntity instanceof PlantRecordBlockEntity record && record.ventilated()
+        PlantRecordBlockEntity record = HarvestedRecord.of(context);
+        return record != null && record.ventilated()
                 && record.getBlockState().getBlock() instanceof CropBlock crop && crop.isMaxAge(record.getBlockState());
     }
 

@@ -8,7 +8,6 @@ import com.warlonmhite.hempdustry.strain.BudTier;
 import java.util.Set;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
@@ -39,7 +38,7 @@ public final class SetTierFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.THIS_ENTITY);
+        return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN, LootContextParams.THIS_ENTITY);
     }
 
     @Override
@@ -47,8 +46,8 @@ public final class SetTierFunction extends LootItemConditionalFunction {
         if (!SetPotencyFunction.isBud(stack, context.getLevel().registryAccess())) {
             return stack;
         }
-        BlockEntity blockEntity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-        if (!(blockEntity instanceof PlantRecordBlockEntity record)) {
+        PlantRecordBlockEntity record = HarvestedRecord.of(context);
+        if (record == null) {
             return Tiers.stamp(stack, BudTier.MIDS);
         }
         return Tiers.stamp(stack, record.harvestTier(context, context.getLevel(), record.getBlockState(),

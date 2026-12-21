@@ -13,7 +13,6 @@ import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
@@ -47,7 +46,7 @@ public final class SetPotencyFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE);
+        return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN);
     }
 
     @Override
@@ -57,8 +56,8 @@ public final class SetPotencyFunction extends LootItemConditionalFunction {
             return HempLeavesBlock.markBlockItem(stack,
                     state.getValue(HempLeavesBlock.HIGH_POTENCY) ? PotencyBand.HIGH : PotencyBand.MID);
         }
-        BlockEntity blockEntity = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-        if (!(blockEntity instanceof PlantRecordBlockEntity record)) {
+        PlantRecordBlockEntity record = HarvestedRecord.of(context);
+        if (record == null) {
             return stack;
         }
         if (stack.is(ModItems.HEMP_LEAF)) {
