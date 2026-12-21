@@ -1,6 +1,15 @@
 {
   "type": "forge:add_features",
-  "biomes": "#hempdustry:ditchweed_gen",
+  "biomes": {
+    "type": "forge:and",
+    "values": [
+      "#hempdustry:ditchweed_gen",
+      {
+        "type": "forge:not",
+        "value": "#hempdustry:not_ditchweed_gen"
+      }
+    ]
+  },
   "features": "hempdustry:ditchweed_placed",
   "step": "vegetal_decoration"
 }

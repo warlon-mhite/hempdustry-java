@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.forge.data;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.forge.ForgeRegistration;
 import com.warlonmhite.hempdustry.platform.Services;
@@ -36,7 +37,21 @@ public final class ForgeData {
             List<CompletableFuture<?>> written = registration.features().stream().<CompletableFuture<?>>map(feature -> {
                 JsonObject json = new JsonObject();
                 json.addProperty("type", "forge:add_features");
-                json.addProperty("biomes", "#" + feature.biomes().location());
+                if (feature.except() == null) {
+                    json.addProperty("biomes", "#" + feature.biomes().location());
+                } else {
+                    // Forge's own holder sets: the biomes of one tag that are not in the other.
+                    JsonObject not = new JsonObject();
+                    not.addProperty("type", "forge:not");
+                    not.addProperty("value", "#" + feature.except().location());
+                    JsonArray both = new JsonArray();
+                    both.add("#" + feature.biomes().location());
+                    both.add(not);
+                    JsonObject biomes = new JsonObject();
+                    biomes.addProperty("type", "forge:and");
+                    biomes.add("values", both);
+                    json.add("biomes", biomes);
+                }
                 json.addProperty("features", feature.feature().location().toString());
                 json.addProperty("step", feature.step().getSerializedName());
                 return DataProvider.saveStable(cache, json, files.json(feature.feature().location()));

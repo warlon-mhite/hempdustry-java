@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import org.jetbrains.annotations.Nullable;
 
 public final class FabricRegistration implements Registration {
     @Override
@@ -96,7 +97,9 @@ public final class FabricRegistration implements Registration {
     }
 
     @Override
-    public void addFeature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
-        BiomeModifications.addFeature(BiomeSelectors.tag(biomes), step, feature);
+    public void addFeature(TagKey<Biome> biomes, @Nullable TagKey<Biome> except, GenerationStep.Decoration step,
+                           ResourceKey<PlacedFeature> feature) {
+        BiomeModifications.addFeature(except == null ? BiomeSelectors.tag(biomes)
+                : BiomeSelectors.tag(biomes).and(BiomeSelectors.tag(except).negate()), step, feature);
     }
 }

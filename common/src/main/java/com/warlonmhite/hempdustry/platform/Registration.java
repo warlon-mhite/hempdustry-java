@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What the mod registers that vanilla gives no public way to register, or that each loader keeps a
@@ -79,5 +80,15 @@ public interface Registration {
     void flammable(Block block, int igniteOdds, int burnOdds);
 
     /** Places {@code feature} in every biome in {@code biomes}, at {@code step}. */
-    void addFeature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature);
+    default void addFeature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
+        addFeature(biomes, null, step, feature);
+    }
+
+    /**
+     * Places {@code feature} in every biome in {@code biomes} but those in {@code except} (none if null), at
+     * {@code step}. Both are tags, so a datapack can widen or narrow either, and other mods' biomes we have never
+     * seen still come in through the convention tags {@code biomes} reads.
+     */
+    void addFeature(TagKey<Biome> biomes, @Nullable TagKey<Biome> except, GenerationStep.Decoration step,
+                    ResourceKey<PlacedFeature> feature);
 }

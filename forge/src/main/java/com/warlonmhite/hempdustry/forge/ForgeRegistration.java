@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.forge;
 import java.util.LinkedHashMap;
 import net.minecraftforge.registries.IdMappingEvent;
 import net.minecraftforge.common.MinecraftForge;
+import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 import net.minecraftforge.registries.GameData;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,8 +62,9 @@ public final class ForgeRegistration implements Registration {
     private final Map<Block, Item> blockItems = new ConcurrentHashMap<>();
     private boolean listening;
 
-    /** A feature added to every biome in a tag, at a step: what one biome modifier file says. */
-    public record Feature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
+    /** A feature for the biomes of one tag, less those of another ({@code except}, none if null): one biome modifier file. */
+    public record Feature(TagKey<Biome> biomes, @Nullable TagKey<Biome> except, GenerationStep.Decoration step,
+                          ResourceKey<PlacedFeature> feature) {
     }
 
     @Override
@@ -164,8 +166,9 @@ public final class ForgeRegistration implements Registration {
     }
 
     @Override
-    public void addFeature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
-        features.add(new Feature(biomes, step, feature));
+    public void addFeature(TagKey<Biome> biomes, @Nullable TagKey<Biome> except, GenerationStep.Decoration step,
+                           ResourceKey<PlacedFeature> feature) {
+        features.add(new Feature(biomes, except, step, feature));
     }
 
     void onNewDatapackRegistries(DataPackRegistryEvent.NewRegistry event) {

@@ -888,4 +888,59 @@ public final class OtherModsGameTest {
         Sweep.report(context, "our tags hold what other mods' blocks they name, each optional", findings, Map.of());
         context.succeed();
     }
+
+    /**
+     * A biome in a wild strain's home tag and in its exclusion grows none of that strain, on either loader. The home
+     * tags read convention tags ({@code #c:is_swamp}, {@code #c:is_plains}) so that other mods' biomes we have never
+     * seen still take the strain, and the exclusions take out the members that are no home (Terralith's frozen
+     * marsh, its dry and alpine highlands). Vanilla has no such biome, so the test pack files the ice spikes under
+     * both convention tags, as another mod would its biome, and in both exclusions: what is asked is the biome each
+     * loader actually decorates, after its own biome selection.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aBiomeLeftOutOfAWildHomeGrowsNoneOfThatStrain(GameTestHelper context) {
+        var biomes = context.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
+        record Home(TagKey<net.minecraft.world.level.biome.Biome> home, TagKey<net.minecraft.world.level.biome.Biome> not,
+                    List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature>> features) {
+        }
+        List<Home> homes = List.of(
+                new Home(ModTags.Biomes.INDICA_FLOWER_GEN, ModTags.Biomes.NOT_INDICA_FLOWER_GEN,
+                        List.of(com.warlonmhite.hempdustry.world.ModPlacedFeatures.INDICA_PLACED_KEY)),
+                new Home(ModTags.Biomes.DITCHWEED_GEN, ModTags.Biomes.NOT_DITCHWEED_GEN,
+                        List.of(com.warlonmhite.hempdustry.world.ModPlacedFeatures.DITCHWEED_PLACED_KEY,
+                                com.warlonmhite.hempdustry.world.ModPlacedFeatures.DITCHWEED_FIELD_PLACED_KEY)));
+        Map<String, String> findings = new java.util.TreeMap<>();
+        int decorated = 0, leftOut = 0;
+        for (var biome : biomes.holders().toList()) {
+            java.util.Set<net.minecraft.resources.ResourceKey<?>> carried = new java.util.HashSet<>();
+            for (var step : biome.value().getGenerationSettings().features()) {
+                for (var feature : step) {
+                    feature.unwrapKey().ifPresent(carried::add);
+                }
+            }
+            for (Home h : homes) {
+                boolean wanted = biome.is(h.home()) && !biome.is(h.not());
+                for (var key : h.features()) {
+                    boolean has = carried.contains(key);
+                    if (has != wanted) {
+                        findings.put(biome.key().location() + " " + key.location(), wanted
+                                ? "is in " + h.home().location() + " and not left out, but does not carry it"
+                                : (biome.is(h.not()) ? "is left out by " + h.not().location() : "is not in "
+                                + h.home().location()) + ", but carries it");
+                    }
+                    if (has) {
+                        decorated++;
+                    }
+                    if (biome.is(h.home()) && biome.is(h.not())) {
+                        leftOut++;
+                    }
+                }
+            }
+        }
+        Sweep.atLeast(context, "home biomes carrying the strain", decorated, 6);
+        Sweep.atLeast(context, "biomes in a home tag and in its exclusion (the ice spikes)", leftOut, 3);
+        Sweep.report(context, "a biome carries a wild strain exactly when it is in the home tag and not left out",
+                findings, Map.of());
+        context.succeed();
+    }
 }
