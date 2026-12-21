@@ -26,7 +26,9 @@ beta be told when the release lands.
   Taverns' woodland mansion keeps the mansion's seeds at a third of the chance (it has far more chests); Medieval
   Buildings' Nether house keeps the Nether's seeds and its End castle Ender Haze's, as a fortress and an end city
   do; its ships keep a shipwreck's fibre and canvas, and Pillager Caravans' plains and swamp harvests now and then
-  carry fibre or a hemp bale. All under the existing `loot` switches.
+  carry fibre or a hemp bale. All under the existing `loot` switches. Repurposed Structures copies other mods' loot
+  from vanilla's village houses into its own, so its oak, birch, dark forest and giant taiga houses get their seeds
+  that way, once, and some of its other houses get a vanilla house's seeds besides their own.
 - **A first seed where there is no surface.** With FTB Stuff & Things, breaking short grass with a crook may give a
   seed of Purple Kush, Lemon Haze or Industrial Hemp (1 in 40 each), on top of the grass's own drops; with FTB
   Unearthed, brushing rooted dirt may give the same seeds (1 in 100 each), by hand or by a farmer in an Unearther.
