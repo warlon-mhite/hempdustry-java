@@ -131,6 +131,43 @@ public class ModLootEntryTypes {
             return SPOILING;
         }
 
+        // Read by a loot viewer that draws what the entry gives (compat/ali); nothing in the mod needs them.
+
+        /** The entry whose items spoil. */
+        public LootPoolEntryContainer child() {
+            return child;
+        }
+
+        /** What a spoiled item becomes. */
+        public Item into() {
+            return into;
+        }
+
+        /** The enchantment whose level picks the odds, if any; without one the odds are level 0's. */
+        public Optional<Holder<Enchantment>> enchantment() {
+            return enchantment;
+        }
+
+        /** The odds that one item spoils, per level. */
+        public List<Float> oneItemChances() {
+            return oneItemChances;
+        }
+
+        /** The odds that each item left spoils, per level. */
+        public List<Float> eachItemChances() {
+            return eachItemChances;
+        }
+
+        /** This entry's own condition, beside the child's. */
+        public Optional<LootItemCondition> ownCondition() {
+            return condition.map(Holder::value);
+        }
+
+        /** This entry's own function, run on what is left after the spoiling. */
+        public Optional<LootItemFunction> ownModifier() {
+            return modifier.map(Holder::value);
+        }
+
         @Override
         public void validate(ValidationContext reporter) {
             super.validate(reporter);

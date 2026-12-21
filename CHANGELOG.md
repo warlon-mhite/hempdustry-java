@@ -52,6 +52,9 @@ beta be told when the release lands.
   Structures copies other mods' loot from vanilla's village houses into its own, so its oak, birch, dark forest and
   giant taiga houses get their seeds that way, once, and some of its other houses get a vanilla house's seeds besides
   their own.
+- **Advanced Loot Info shows what a ripe plant gives.** Its page for a bud crop now lists the buds and the Schwag
+  that some of them spoil into, each with its chance at every level of Fortune, where it used to say the entry was
+  not implemented.
 
 ### Changed
 
