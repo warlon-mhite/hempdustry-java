@@ -190,4 +190,12 @@ public interface TestPlatform {
      * answer says whether that cache finds a fluid storage there at that moment.
      */
     java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side);
+
+    /**
+     * Offers water to the fluid storage at {@code pos} on {@code side} as a pipe does, {@code buckets} of a bucket at a
+     * time in the loader's own units (rounded down: a third is 333 mB on NeoForge, 27,000 droplets on Fabric):
+     * {@code lookups} lookups in one root transaction, then commits, or rolls back if {@code abort}. Answers what went
+     * in, in buckets, or -1 when nothing there exposes a fluid storage.
+     */
+    double offerWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort);
 }
