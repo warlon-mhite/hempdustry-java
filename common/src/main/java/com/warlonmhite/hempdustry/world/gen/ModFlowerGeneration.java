@@ -8,9 +8,11 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class ModFlowerGeneration {
     public static void generateFlowers() {
-        // Surface biomes (plains / jungles / swamps + modded equivalents).
+        // Surface biomes (plains / jungles / swamps + modded equivalents), less the frozen marshes other mods file
+        // under the swamps.
         Services.REGISTRATION.addFeature(
                 ModTags.Biomes.INDICA_FLOWER_GEN,
+                ModTags.Biomes.NOT_INDICA_FLOWER_GEN,
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.INDICA_PLACED_KEY
         );
@@ -52,14 +54,16 @@ public class ModFlowerGeneration {
         );
 
         // Ditchweed, the feral fibre crop: temperate lowland — plains and their rivers, along the
-        // water and on the open ground.
+        // water and on the open ground. Not on the dry and alpine grasslands other mods file under the plains.
         Services.REGISTRATION.addFeature(
                 ModTags.Biomes.DITCHWEED_GEN,
+                ModTags.Biomes.NOT_DITCHWEED_GEN,
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.DITCHWEED_PLACED_KEY
         );
         Services.REGISTRATION.addFeature(
                 ModTags.Biomes.DITCHWEED_GEN,
+                ModTags.Biomes.NOT_DITCHWEED_GEN,
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.DITCHWEED_FIELD_PLACED_KEY
         );
