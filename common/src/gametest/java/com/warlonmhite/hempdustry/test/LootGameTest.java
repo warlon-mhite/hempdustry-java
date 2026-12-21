@@ -398,8 +398,9 @@ public final class LootGameTest {
     /**
      * Other mods' villages and mansion keep what their place calls for, and only that: a house of no region the
      * strains found everywhere, a region's house its own strain, a Nether house the Nether's. A mushroom, ocean or
-     * beach house and a library hold nothing of ours. Run through the injection itself, as the tables load with their
-     * mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
+     * beach house and a library hold nothing of ours; nor do Repurposed Structures' oak, birch, dark forest and giant
+     * taiga houses, which copy a vanilla house's seeds themselves. Run through the injection itself, as the tables
+     * load with their mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
      */
     public static void otherModsChestsKeepTheirPlacesSeeds(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -408,7 +409,7 @@ public final class LootGameTest {
         Predicate<ItemStack> nether = s -> s.is(ModItems.WARPED_KUSH_SEEDS) || s.is(ModItems.CRIMSON_SEEDS);
         List<OtherChest> chests = List.of(
                 new OtherChest("ctov:chests/village/village_farm", PLAIN_SEEDS, "the shared seeds"),
-                new OtherChest("repurposed_structures:chests/villages/oak_house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("ctov:chests/village/village_dark_forest_house", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("takesapillage:chests/bastille/farm", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("ctov:chests/village/village_jungle_house", kush, "Purple Kush"),
                 new OtherChest("kaisyn:village/village_swamp_house", kush, "Purple Kush"),
@@ -418,6 +419,10 @@ public final class LootGameTest {
                 new OtherChest("repurposed_structures:chests/villages/warped_house", nether, "the Nether's seeds"),
                 new OtherChest("minecraft:chests/illager_mansion/generic",
                         PLAIN_SEEDS.or(s -> s.is(ModItems.WHITE_WIDOW_SEEDS)), "the mansion's stash"),
+                new OtherChest("repurposed_structures:chests/villages/oak_house", s -> false, "nothing"),
+                new OtherChest("repurposed_structures:chests/villages/birch_house", s -> false, "nothing"),
+                new OtherChest("repurposed_structures:chests/villages/dark_forest_house", s -> false, "nothing"),
+                new OtherChest("repurposed_structures:chests/villages/giant_taiga_house", s -> false, "nothing"),
                 new OtherChest("ctov:chests/village/village_mushroom_house", s -> false, "nothing"),
                 new OtherChest("repurposed_structures:chests/villages/ocean_house", s -> false, "nothing"),
                 new OtherChest("ctov:chests/village/village_beach_house", s -> false, "nothing"),

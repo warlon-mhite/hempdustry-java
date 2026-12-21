@@ -284,15 +284,17 @@ public class ModLootTableModifiers {
     // of no region, and in a house of a region of its own of that region's strain, as a desert house keeps the
     // desert's. Nothing in a mushroom, ocean or beach house, a library or a workshop. Each key names a table that
     // exists only with its mod, so nothing here needs to ask which mods are loaded.
+    //
+    // Repurposed Structures copies every other mod's items from a vanilla village house's table into its own houses,
+    // on by default (its StructureModdedLootImporter): its oak, birch and dark forest houses take the plains house's,
+    // its giant taiga house the taiga house's. Those four already keep our village roll through that copy, so they are
+    // left to it here: a pool of ours beside it would roll the stash twice. Its other houses take what fits them
+    // only from us; the copy gives some of them a vanilla house's seeds too, as it would any mod's.
 
     /** Other mods' village houses and farms of no region: the strains found everywhere. */
     private static final Set<ResourceKey<LootTable>> OTHER_VILLAGE_HOUSES = tables(
             "ctov:chests/village/village_farm",
             "ctov:chests/village/village_dark_forest_house",
-            "repurposed_structures:chests/villages/oak_house",
-            "repurposed_structures:chests/villages/birch_house",
-            "repurposed_structures:chests/villages/dark_forest_house",
-            "repurposed_structures:chests/villages/giant_taiga_house",
             "takesapillage:chests/bastille/farm");
 
     /**
