@@ -14,9 +14,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * A Hydro Tray, Grow Pot or Infuser as NeoForge's transfer API sees it: a pipe may put in one whole measure at a
- * time, 1,000 mB for a bucket and 250 mB for a bottle, and take nothing out. The rules are {@link PipeFill}'s; this
- * only counts in millibuckets and keeps the transaction.
+ * A Hydro Tray, Grow Pot or Infuser as NeoForge's transfer API sees it: a pipe may put in and take nothing out,
+ * counted in millibuckets — 1,000 for a bucket, 250 for a bottle, and 333 for one of a tray's levels, a third of a
+ * bucket as the Dehumidifier gives one, so a level drained from it is a level in a tray. A tray takes any amount
+ * toward its next level; a pot or a tub a whole measure or nothing. The rules are {@link PipeFill}'s; this only
+ * counts in millibuckets and keeps the transaction.
  *
  * <p>The blocks keep their water in their state, with no block entity to hold a handler, so one is kept per position
  * for as long as a pipe holds it, as NeoForge keeps its cauldrons': a second lookup in the same transaction must see
@@ -48,7 +50,11 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
     }
 
     private int measure() {
-        return target.measure() == PipeFill.Measure.BUCKET ? 1000 : 250;
+        return switch (target.measure()) {
+            case BUCKET -> 1000;
+            case BOTTLE -> 250;
+            case LEVEL -> 1000 / 3;
+        };
     }
 
     @Override
@@ -68,7 +74,7 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
 
     @Override
     public long getCapacityAsLong(int index, FluidResource resource) {
-        return measure();
+        return (long) measure() * target.most();
     }
 
     @Override
@@ -78,14 +84,19 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
 
     @Override
     public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        if (index != 0 || !target.takes(resource.getFluid())) {
+            return 0;
+        }
         int measure = measure();
-        if (index != 0 || poured > 0 || amount < measure || !target.takes(resource.getFluid())
-                || !target.accepts(level, pos)) {
+        long space = target.space(level, pos, measure) - poured;
+        int taken = (int) (target.takesParts() ? Math.min(amount, space)
+                : amount >= measure ? Math.min(measure, space) : 0);
+        if (taken <= 0) {
             return 0;
         }
         updateSnapshots(transaction);
-        poured = measure;
-        return measure;
+        poured += taken;
+        return taken;
     }
 
     @Override
@@ -106,8 +117,9 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
     @Override
     protected void onRootCommit(Integer original) {
         if (poured > 0) {
+            int amount = poured;
             poured = 0;
-            target.pour(level, pos);
+            target.take(level, pos, amount, measure());
         }
     }
 }
