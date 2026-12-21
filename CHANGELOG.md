@@ -30,8 +30,11 @@ beta be told when the release lands.
   right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
 - **Ruderalis on Terralith's Yellowstone**, the cold plateau of spruce on coarse dirt and grass, as rarely as in
   vanilla's taigas.
-- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, so
-  in its worlds most riverbanks had no Ditchweed; they all grow it now.
+- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, and
+  widens them: its river biomes hold only the middle of the channel, while the banks belong to the land beside
+  them, so in its worlds most riverbanks had no Ditchweed. Ditchweed started in one of its rivers now goes to the
+  nearest bank of dirt within twelve blocks and grows there. Sand banks still grow none, as along any river.
+  Vanilla's rivers are unchanged.
 
 ### Changed
 

@@ -305,6 +305,101 @@ public final class IndustrialHempGameTest {
     }
 
     /**
+     * Along a river whose biome covers only the middle of the channel (Climate Rivers' rivers, whose banks belong to
+     * the land beside them), Ditchweed's river patch is taken from the water to the nearest bank of dirt at the
+     * water's height, and grows there; from the same start without that step it reaches no bank. The field patch
+     * there takes the same step. Climate Rivers' three rivers take those placements and vanilla's river keeps its own.
+     */
+    public static void ditchweedFindsTheBankOfAWideRiver(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        // A channel seven blocks wide (x 0..6) with a bank of grass one column wide at x 7, open air above.
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                context.setBlock(new BlockPos(x, 1, z), x < 7 ? Blocks.WATER : Blocks.GRASS_BLOCK);
+                context.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
+                context.setBlock(new BlockPos(x, 3, z), Blocks.AIR);
+            }
+        }
+        var placed = world.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
+                .getOrThrow(com.warlonmhite.hempdustry.world.ModPlacedFeatures.DITCHWEED_WIDE_RIVER_PLACED_KEY).value();
+        var toBank = placed.placement().stream()
+                .filter(modifier -> modifier instanceof com.warlonmhite.hempdustry.world.ModPlacementModifiers.ToBankPlacement)
+                .findFirst().orElse(null);
+        context.assertTrue(toBank != null, "the wide-river Ditchweed patch has no step to the bank: " + placed.placement());
+        var field = world.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
+                .getOrThrow(com.warlonmhite.hempdustry.world.ModPlacedFeatures.DITCHWEED_WIDE_RIVER_FIELD_PLACED_KEY).value();
+        context.assertTrue(field.feature().is(com.warlonmhite.hempdustry.world.ModConfiguredFeatures.DITCHWEED_FIELD_KEY)
+                        && field.placement().stream().anyMatch(modifier -> modifier instanceof com.warlonmhite.hempdustry.world.ModPlacementModifiers.ToBankPlacement),
+                "the wide-river Ditchweed field patch is not the field patch taken to the bank: " + field);
+        // The patch itself, from wherever its start was taken.
+        var feature = new net.minecraft.world.level.levelgen.placement.PlacedFeature(placed.feature(),
+                placed.placement().subList(placed.placement().indexOf(toBank) + 1, placed.placement().size()));
+        var generator = world.getChunkSource().getGenerator();
+        var where = new net.minecraft.world.level.levelgen.placement.PlacementContext(world, generator, java.util.Optional.empty());
+
+        // Started on the water six blocks out, past the patch's own reach of four.
+        BlockPos start = context.absolutePos(new BlockPos(1, 2, 4));
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(42L);
+        for (int i = 0; i < 20; i++) {
+            feature.place(world, generator, random, start);
+        }
+        context.assertTrue(ditchweed(context) == 0, "a patch started six blocks out on the water reached the bank by itself");
+
+        // Twenty starts taken to the bank first (a bank with a plant on it is no longer open air), then planted.
+        List<BlockPos> taken = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            List<BlockPos> banks = new ArrayList<>();
+            toBank.modify(where, random, start, banks::add);
+            context.assertTrue(banks.size() == 1, "the step to the bank gave " + banks + " from " + start);
+            // Compared in absolute positions: relativePos does not undo the room's rotation.
+            BlockPos bank = banks.getFirst();
+            boolean onTheBank = false;
+            for (int z = 0; z < 8; z++) {
+                onTheBank |= bank.equals(context.absolutePos(new BlockPos(7, 2, z)));
+            }
+            context.assertTrue(onTheBank, "the step to the bank went to " + bank + ", not onto the bank at x 7");
+            taken.add(bank);
+        }
+        for (BlockPos bank : taken) {
+            feature.place(world, generator, random, bank);
+        }
+        int grown = ditchweed(context);
+        context.assertTrue(grown > 0, "twenty patches taken to the bank grew " + grown + " Ditchweed");
+
+        // Which rivers take it: Climate Rivers' three, and not vanilla's, which keeps the plain patch.
+        var biomes = world.registryAccess().lookupOrThrow(Registries.BIOME);
+        java.util.Map<String, Boolean> wide = new java.util.TreeMap<>();
+        for (var entry : Sweep.json(Sweep.modFiles().get("data/hempdustry/tags/worldgen/biome/ditchweed_wide_river_gen.json"))
+                .getAsJsonObject().getAsJsonArray("values")) {
+            wide.put(entry.isJsonObject() ? entry.getAsJsonObject().get("id").getAsString() : entry.getAsString(),
+                    !entry.isJsonObject() || entry.getAsJsonObject().get("required").getAsBoolean());
+        }
+        for (String river : new String[]{"climaterivers:cold_river", "climaterivers:lukewarm_river", "climaterivers:warm_river"}) {
+            context.assertTrue(Boolean.FALSE.equals(wide.get(river)), "#hempdustry:ditchweed_wide_river_gen does not name "
+                    + river + " optionally");
+        }
+        String plain = Sweep.json(Sweep.modFiles().get("data/hempdustry/tags/worldgen/biome/ditchweed_gen.json")).toString();
+        context.assertTrue(!plain.contains("climaterivers:"), "Climate Rivers' rivers are in #hempdustry:ditchweed_gen too");
+        var river = biomes.getOrThrow(net.minecraft.world.level.biome.Biomes.RIVER);
+        context.assertTrue(river.is(com.warlonmhite.hempdustry.util.ModTags.Biomes.DITCHWEED_GEN)
+                        && !river.is(com.warlonmhite.hempdustry.util.ModTags.Biomes.DITCHWEED_WIDE_RIVER_GEN),
+                "vanilla's river left #hempdustry:ditchweed_gen or took the wide rivers' patch");
+        context.succeed();
+    }
+
+    private static int ditchweed(GameTestHelper context) {
+        int found = 0;
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                if (context.getBlockState(new BlockPos(x, 2, z)).is(ModBlocks.DITCHWEED)) {
+                    found++;
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
      * Ditchweed is the commonest wild strain, so it grows on the open plains too, far from any water: of the
      * features the plains carry, those that place Ditchweed together put whole plants on dry grass. Each is the
      * real feature, placed into a fresh proto-chunk the way chunk generation places it (no shape update there to

@@ -13,6 +13,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import net.minecraft.world.level.material.Fluids;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ModPlacedFeatures {
 
@@ -47,6 +49,8 @@ public class ModPlacedFeatures {
     public static final ResourceKey<PlacedFeature> BELDIA_PLACED_KEY = registerKey("beldia_placed");
     public static final ResourceKey<PlacedFeature> DITCHWEED_PLACED_KEY = registerKey("ditchweed_placed");
     public static final ResourceKey<PlacedFeature> DITCHWEED_FIELD_PLACED_KEY = registerKey("ditchweed_field_placed");
+    public static final ResourceKey<PlacedFeature> DITCHWEED_WIDE_RIVER_PLACED_KEY = registerKey("ditchweed_wide_river_placed");
+    public static final ResourceKey<PlacedFeature> DITCHWEED_WIDE_RIVER_FIELD_PLACED_KEY = registerKey("ditchweed_wide_river_field_placed");
     public static final ResourceKey<PlacedFeature> WARPED_KUSH_PLACED_KEY = registerKey("warped_kush_placed");
     public static final ResourceKey<PlacedFeature> RUDERALIS_PLACED_KEY = registerKey("ruderalis_placed");
     public static final ResourceKey<PlacedFeature> RUDERALIS_SNOWY_PLACED_KEY = registerKey("ruderalis_snowy_placed");
@@ -275,12 +279,7 @@ public class ModPlacedFeatures {
         // land nothing. And on open ground: a small clump every few chunks with no water needed, which makes
         // Ditchweed the commonest wild strain, as the weed it is. It is a fibre plant with no buds, so being
         // common costs nothing; a smoking strain stays a find.
-        register(context, DITCHWEED_PLACED_KEY,
-                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY),
-                RarityFilter.onAverageOnceEvery(DITCHWEED_RARITY),
-                InSquarePlacement.spread(),
-                PlacementUtils.HEIGHTMAP,
-                BiomeFilter.biome(),
+        PlacementModifier[] byTheWater = {
                 CountPlacement.of(DITCHWEED_TRIES),
                 OffsetPlacement.ofTriangle(4, 0),
                 BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
@@ -290,19 +289,24 @@ public class ModPlacedFeatures {
                                 BlockPredicate.matchesFluids(new Vec3i(1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
                                 BlockPredicate.matchesFluids(new Vec3i(-1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
                                 BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER, Fluids.FLOWING_WATER))))));
-
-        register(context, DITCHWEED_FIELD_PLACED_KEY,
-                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY),
-                RarityFilter.onAverageOnceEvery(DITCHWEED_FIELD_RARITY),
-                InSquarePlacement.spread(),
-                PlacementUtils.HEIGHTMAP,
-                BiomeFilter.biome(),
+                                BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER, Fluids.FLOWING_WATER)))))};
+        PlacementModifier[] inTheOpen = {
                 CountPlacement.of(DITCHWEED_FIELD_TRIES),
                 OffsetPlacement.ofTriangle(DITCHWEED_FIELD_SPREAD, 1),
                 BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                         BlockPredicate.ONLY_IN_AIR_PREDICATE,
-                        BlockPredicate.wouldSurvive(ModBlocks.DITCHWEED))));
+                        BlockPredicate.wouldSurvive(ModBlocks.DITCHWEED)))};
+        register(context, DITCHWEED_PLACED_KEY,
+                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY), fromTheSurface(DITCHWEED_RARITY, byTheWater));
+        register(context, DITCHWEED_FIELD_PLACED_KEY,
+                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY), fromTheSurface(DITCHWEED_FIELD_RARITY, inTheOpen));
+        // The same two patches along a river whose biome covers only the middle of the channel (Climate Rivers'):
+        // the same odds, started in the river's biome, then taken to the nearest bank of dirt within twelve blocks.
+        // Vanilla's river biome takes in its banks, so there both patches start on them as they are.
+        register(context, DITCHWEED_WIDE_RIVER_PLACED_KEY,
+                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY), fromTheBank(DITCHWEED_RARITY, byTheWater));
+        register(context, DITCHWEED_WIDE_RIVER_FIELD_PLACED_KEY,
+                features.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY), fromTheBank(DITCHWEED_FIELD_RARITY, inTheOpen));
 
         // Warped Kush: a heightmap in the Nether only finds the bedrock roof, so this is placed the
         // way vanilla's own Nether vegetation is -- CountOnEveryLayer, one attempt on each floor of the
@@ -463,6 +467,25 @@ public class ModPlacedFeatures {
                 CountPlacement.of(tries),
                 OffsetPlacement.ofTriangle(6, ySpread),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)};
+    }
+
+    /** {@code patch} started once per {@code rarity} chunks, on the terrain top. */
+    private static PlacementModifier[] fromTheSurface(int rarity, PlacementModifier... patch) {
+        return Stream.concat(Stream.of(
+                RarityFilter.onAverageOnceEvery(rarity),
+                InSquarePlacement.spread(),
+                PlacementUtils.HEIGHTMAP,
+                BiomeFilter.biome()), Stream.of(patch)).toArray(PlacementModifier[]::new);
+    }
+
+    /**
+     * {@link #fromTheSurface} for a river whose biome covers only the middle of the channel: the same odds, then the
+     * start taken to the nearest bank of dirt within twelve blocks at the water's height. Dirt as the overworld lays
+     * it, grass and mud among it: since 26.1 {@code #minecraft:dirt} holds the bare dirts only.
+     */
+    private static PlacementModifier[] fromTheBank(int rarity, PlacementModifier... patch) {
+        return fromTheSurface(rarity, Stream.concat(Stream.of(ModPlacementModifiers.ToBankPlacement.of(12,
+                BlockPredicate.matchesTag(BlockTags.SUBSTRATE_OVERWORLD))), Stream.of(patch)).toArray(PlacementModifier[]::new));
     }
 
     private static PlacementModifier[] wildPatch(int rarity, IntProvider tries) {
