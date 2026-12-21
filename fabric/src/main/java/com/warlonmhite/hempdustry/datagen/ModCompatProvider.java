@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: stalks on Farmer's Delight's cutting board,
  * and its rope made from hemp fibre on the crafting table; bio fuel from Mekanism's crusher; Supplementaries' rope and
- * sack.
+ * sack; seed oil in Hearth and Harvest.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
  * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
@@ -39,6 +39,23 @@ public class ModCompatProvider implements DataProvider {
     private static final String FARMERS_DELIGHT = "farmersdelight";
     private static final String MEKANISM = "mekanism";
     private static final String SUPPLEMENTARIES = "supplementaries";
+    private static final String HEARTH_AND_HARVEST = "hearthandharvest";
+
+    /**
+     * Cooking oil from hemp seeds in Hearth and Harvest's stomping basin, a bucket for {@link #SEED_COOKING_OIL_SEEDS}.
+     * Its generic seed recipe pays 125 mB for eight seeds of anything, which hemp already gets through
+     * {@code forge:seeds}; hemp seed is about a third oil by weight, a real oil seed, so it pays four times that, still
+     * half of what its peanuts give (500 mB for four).
+     */
+    public static final int SEED_COOKING_OIL_MB = 1000;
+    /**
+     * How many hemp seeds the basin takes for {@link #SEED_COOKING_OIL_MB}: more than the generic recipe's eight. The
+     * basin tries the recipes that take the most items first and accepts extra items, so a smaller hemp recipe never
+     * ran once eight seeds were in; and between two of the same size the order is the recipe manager's, a hash order
+     * that moves with every recipe a pack adds, so an eight-seed recipe would win in one pack and lose in the next.
+     * Sixteen wins wherever there are sixteen, and a stack goes in four stomps.
+     */
+    public static final int SEED_COOKING_OIL_SEEDS = 16;
 
     private final PackOutput output;
     private final List<CompletableFuture<?>> writes = new ArrayList<>();
@@ -55,6 +72,7 @@ public class ModCompatProvider implements DataProvider {
         farmersDelight();
         mekanism();
         supplementaries();
+        hearthAndHarvest();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -154,6 +172,23 @@ public class ModCompatProvider implements DataProvider {
         // Vanilla's string by name, since no Fabric mod need fill forge:string, and any string where it is filled.
         sack.getAsJsonObject("key").add("S", entries(item("minecraft:string"), tag("forge:string")));
         write(SUPPLEMENTARIES, "sack", sack);
+    }
+
+    // ----- Hearth and Harvest -----
+
+    /** Hemp seed pressed for Hearth and Harvest's cooking oil, at an oil seed's rate. */
+    private void hearthAndHarvest() {
+        JsonObject recipe = conditioned(HEARTH_AND_HARVEST, "hearthandharvest:stomping");
+        JsonArray seeds = new JsonArray();
+        for (int i = 0; i < SEED_COOKING_OIL_SEEDS; i++) {
+            seeds.add(tag(ModTags.Items.HEMP_SEEDS.location().toString()));
+        }
+        recipe.add("ingredients", seeds);
+        JsonObject oil = new JsonObject();
+        oil.addProperty("amount", SEED_COOKING_OIL_MB);
+        oil.addProperty("id", "hearthandharvest:cooking_oil");
+        recipe.add("result_fluid", oil);
+        write(HEARTH_AND_HARVEST, "stomping/cooking_oil_from_hemp_seeds", recipe);
     }
 
     // ----- the JSON -----

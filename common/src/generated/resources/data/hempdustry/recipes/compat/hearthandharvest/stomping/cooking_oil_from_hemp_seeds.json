@@ -1,0 +1,71 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "hearthandharvest"
+      ]
+    }
+  ],
+  "type": "hearthandharvest:stomping",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "hearthandharvest"
+    }
+  ],
+  "ingredients": [
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    }
+  ],
+  "result_fluid": {
+    "amount": 1000,
+    "id": "hearthandharvest:cooking_oil"
+  }
+}

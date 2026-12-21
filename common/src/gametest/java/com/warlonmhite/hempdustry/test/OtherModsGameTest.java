@@ -1019,7 +1019,8 @@ public final class OtherModsGameTest {
      * The other mods' burners, heaters and hot blocks in our tags: each optional, so a pack without the mod still
      * loads the tag whole, and lava stays in. And ours in theirs, read from the tags as the game loaded them and from the
      * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds, toasted seed as
-     * Starcatcher's bait with a worm's bite, the hemp bale guarded in a Thief village.
+     * Starcatcher's bait with a worm's bite, the hemp bale guarded in a Thief village, and sixteen hemp seeds pressed for
+     * oil at better than any seed and worse than a peanut.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
@@ -1069,6 +1070,16 @@ public final class OtherModsGameTest {
         }
         if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
             findings.put("thief:break_protected/light", "has no hemp bale");
+        }
+
+        JsonObject oil = Sweep.json(files.get(
+                "data/hempdustry/recipes/compat/hearthandharvest/stomping/cooking_oil_from_hemp_seeds.json")).getAsJsonObject();
+        int seeds = oil.getAsJsonArray("ingredients").size();
+        float perSeed = oil.getAsJsonObject("result_fluid").get("amount").getAsFloat() / seeds;
+        // Hearth and Harvest's own: any eight seeds give 125 mB, four peanuts 500; the recipe with more items is tried first.
+        if (perSeed <= 125.0F / 8 || perSeed >= 500.0F / 4 || seeds <= 8) {
+            findings.put("hearthandharvest stomping", perSeed + " mB a seed for " + seeds
+                    + " seeds, where any eight give 15.6 each and a peanut 125");
         }
 
         // Starcatcher is a Forge mod on this version, and only the Forge jar holds its pack.
