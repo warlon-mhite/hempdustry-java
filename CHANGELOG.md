@@ -33,6 +33,13 @@ beta be told when the release lands.
 - **On Fabric, a hemp plant saved without one of its fields no longer hangs the server.** A plant fills in what its
   save lacks as its chunk loads; on Fabric that asked for the chunk while it was still loading, and the server waited
   on itself for good. A record written by another mod, by a structure or by an older build was enough.
+- **A slow pipe now empties a Dehumidifier.** Its tank gave water to a pipe only a whole level at a time, a third of
+  a bucket, and most pipes ask for a little each tick (Pipez 50 mB with no upgrade, 100 with a basic one), so they
+  took nothing, and a full tank stopped drying the room. A pipe now takes any amount: the level goes down as soon as
+  a pipe starts on it, and the rest of that level waits in the tank for the next ask, kept through a restart. The
+  sight tube, a comparator, a bottle and a bucket still count whole levels. A bucket's worth piped out of a full
+  Dehumidifier fills an empty Hydro Tray to the top, to the drop: on NeoForge a tray's three levels now take the
+  whole 1000 mB, as the Dehumidifier's do, not 999.
 
 ## [2.2.0+26.3] — 2026-12-17
 

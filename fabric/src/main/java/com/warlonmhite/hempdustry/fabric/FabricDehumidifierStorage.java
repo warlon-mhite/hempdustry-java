@@ -1,8 +1,6 @@
 package com.warlonmhite.hempdustry.fabric;
 
-import com.warlonmhite.hempdustry.block.custom.DehumidifierBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.DehumidifierBlockEntity;
-import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.ExtractionOnlyStorage;
@@ -12,75 +10,77 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.world.level.material.Fluids;
 
 /**
- * A Dehumidifier's tank as Fabric's transfer API sees it: water a pipe may take out, a bottle a level, as Fabric
- * reads a water cauldron. Nothing goes in: its water comes from the plants it dries. One per tank, kept by the
- * block entity. Outside a transaction it reads the block's levels; inside one it keeps what the transaction has
- * left, and writes it to the block when the outermost transaction commits.
+ * A Dehumidifier's tank as Fabric's transfer API sees it: water a pipe may take out, any amount of it, a bottle a
+ * level as Fabric reads a water cauldron ({@link FabricPipeFillStorage#UNITS}). A level goes as soon as a pipe
+ * starts on it, and what is left of it waits in the block entity for the next ask
+ * ({@link DehumidifierBlockEntity#water}). Nothing goes in: its water comes from the plants it dries. One per tank,
+ * kept by the block entity. Outside a transaction it reads the tank; inside one it keeps what the transaction has
+ * left, and writes it to the tank when the outermost transaction commits.
  */
-final class FabricDehumidifierStorage extends SnapshotParticipant<Integer>
+final class FabricDehumidifierStorage extends SnapshotParticipant<Long>
         implements ExtractionOnlyStorage<FluidVariant>, SingleSlotStorage<FluidVariant> {
     private static final FluidVariant WATER = FluidVariant.of(Fluids.WATER);
-    private static final int NONE = -1;
+    private static final long NONE = -1;
 
     private final DehumidifierBlockEntity tank;
-    /** The levels an open transaction has left, or {@link #NONE} when none is open: the block's are the truth. */
-    private int pending = NONE;
+    /** The droplets an open transaction has left, or {@link #NONE} when none is open: the tank's are the truth. */
+    private long pending = NONE;
 
     FabricDehumidifierStorage(DehumidifierBlockEntity tank) {
         this.tank = tank;
     }
 
-    private int levels() {
-        return pending == NONE ? tank.levels() : pending;
+    private long water() {
+        return pending == NONE ? tank.water(FabricPipeFillStorage.UNITS) : pending;
     }
 
     @Override
     public long extract(FluidVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
-        int now = levels();
-        int taken = resource.equals(WATER) ? (int) Math.min(now, maxAmount / FluidConstants.BOTTLE) : 0;
+        long now = water();
+        long taken = resource.equals(WATER) ? Math.min(now, maxAmount) : 0;
         if (taken <= 0) {
             return 0;
         }
         updateSnapshots(transaction);
         pending = now - taken;
-        return taken * FluidConstants.BOTTLE;
+        return taken;
     }
 
     @Override
     public boolean isResourceBlank() {
-        return levels() == 0;
+        return water() == 0;
     }
 
     @Override
     public FluidVariant getResource() {
-        return levels() == 0 ? FluidVariant.blank() : WATER;
+        return water() == 0 ? FluidVariant.blank() : WATER;
     }
 
     @Override
     public long getAmount() {
-        return levels() * FluidConstants.BOTTLE;
+        return water();
     }
 
     @Override
     public long getCapacity() {
-        return DehumidifierBlock.MAX_LEVEL * FluidConstants.BOTTLE;
+        return FabricPipeFillStorage.UNITS.bucket();
     }
 
     @Override
-    protected Integer createSnapshot() {
+    protected Long createSnapshot() {
         return pending;
     }
 
     @Override
-    protected void readSnapshot(Integer snapshot) {
+    protected void readSnapshot(Long snapshot) {
         pending = snapshot;
     }
 
     @Override
     protected void onFinalCommit() {
         if (pending != NONE) {
-            tank.setLevels(pending);
+            tank.setWater(pending, FabricPipeFillStorage.UNITS);
             pending = NONE;
         }
     }
