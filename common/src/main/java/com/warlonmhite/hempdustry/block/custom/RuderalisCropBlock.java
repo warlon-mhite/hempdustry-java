@@ -2,9 +2,9 @@ package com.warlonmhite.hempdustry.block.custom;
 
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
@@ -24,10 +24,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * second half, no trimming and no light record there is nothing of that class to inherit.
  *
  * <ul>
- *   <li><b>{@code #minecraft:sniffer_diggable_block}, and nothing else.</b> It grows exactly where a
- *       sniffer digs it up. That tag is {@code #minecraft:dirt} without mycelium, and farmland is in
- *       neither, so it cannot be tilled for — and a Grow Pot or a Hydro Tray is refused outright
- *       rather than accepted and ignored.</li>
+ *   <li><b>{@code #hempdustry:ruderalis_soil}, and nothing else.</b> It grows exactly where a
+ *       sniffer digs it up ({@code #minecraft:sniffer_diggable_block}: {@code #minecraft:dirt} without
+ *       mycelium), and on the same ground of other mods' taigas. Farmland is in none of it, so it
+ *       cannot be tilled for — and a Grow Pot or a Hydro Tray is refused outright rather than
+ *       accepted and ignored.</li>
  *   <li><b>A flat 1-in-4 per random tick</b> (~32 min seed to ripe), from a growth resistance of
  *       {@value #GROWTH_RESISTANCE} over a moisture of 1: there is no farmland under it to be moist,
  *       so it neither needs water nor minds being packed solid. Faster than a crowded Purple Kush
@@ -75,7 +76,7 @@ public class RuderalisCropBlock extends CropBlock implements EntityBlock {
 
     @Override
     public boolean mayPlaceOn(BlockState floor, BlockGetter world, BlockPos pos) {
-        return floor.is(BlockTags.SNIFFER_DIGGABLE_BLOCK);
+        return floor.is(ModTags.Blocks.RUDERALIS_SOIL);
     }
 
     /**

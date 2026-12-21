@@ -84,6 +84,18 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .addOptional(new ResourceLocation("natures_spirit", "pink_sand"))
                 .addOptional(new ResourceLocation("natures_spirit", "sandy_soil"));
 
+        // Ruderalis' ground: every block a sniffer digs, and the same ground of other mods' taigas. Regions
+        // Unexplored makes its boreal and pine taigas of peat and silt -- grass, dirt, coarse dirt, podzol and mud
+        // of their own, in #minecraft:dirt but kept out of #minecraft:sniffer_diggable_block -- so they are named,
+        // each the twin of a block the sniffer digs. Never their farmland or paths.
+        var ruderalis = getOrCreateTagBuilder(ModTags.Blocks.RUDERALIS_SOIL)
+                .forceAddTag(BlockTags.SNIFFER_DIGGABLE_BLOCK);
+        for (String ground : new String[]{"peat", "silt"}) {
+            for (String block : new String[]{"grass_block", "dirt", "coarse_dirt", "podzol", "mud"}) {
+                ruderalis.addOptional(new ResourceLocation("regions_unexplored", ground + "_" + block));
+            }
+        }
+
         // Ender Haze's ground: end stone by name, so the plant grows on any loader, and #c:end_stones
         // optionally, which is how a modded End's own end stones join. Never farmland. (Fabric API
         // 0.105 names no constant for it, as for #c:sands above.)

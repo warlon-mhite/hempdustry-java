@@ -82,6 +82,51 @@ public final class RuderalisGameTest {
             context.assertTrue(!seedling.canSurvive(world, crop), "Ruderalis can be planted on " + soil);
         }
 
+        // The rule is #hempdustry:ruderalis_soil: every block the sniffer digs is in it, and on every ground of
+        // the game that is dirt, a sniffer's or ours, the plant stands exactly where the tag says.
+        java.util.Set<Block> grounds = new java.util.LinkedHashSet<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            BlockState ground = block.defaultBlockState();
+            if (ground.is(BlockTags.SNIFFER_DIGGABLE_BLOCK) && !ground.is(ModTags.Blocks.RUDERALIS_SOIL)) {
+                context.fail("#hempdustry:ruderalis_soil lost " + block + ", which the sniffer digs");
+            }
+            if (ground.is(BlockTags.DIRT) || ground.is(ModTags.Blocks.RUDERALIS_SOIL)) {
+                grounds.add(block);
+            }
+        }
+        context.assertTrue(grounds.size() >= 8, "saw only " + grounds.size() + " grounds to plant Ruderalis on");
+        for (Block ground : grounds) {
+            context.setBlock(SOIL, ground);
+            boolean soil = ground.defaultBlockState().is(ModTags.Blocks.RUDERALIS_SOIL);
+            context.assertTrue(seedling.canSurvive(world, crop) == soil, "Ruderalis " + (soil ? "refuses " : "stands on ")
+                    + ground + ", which #hempdustry:ruderalis_soil " + (soil ? "holds" : "does not hold"));
+        }
+
+        // Regions Unexplored makes its boreal and pine taigas of peat and silt, kept out of the sniffer's tag: the
+        // twin of each block the sniffer digs is named, optionally, and never their farmland or paths.
+        java.nio.file.Path file = Sweep.modFiles().get("data/hempdustry/tags/blocks/ruderalis_soil.json");
+        context.assertTrue(file != null, "no data/hempdustry/tags/blocks/ruderalis_soil.json in the mod");
+        java.util.Map<String, Boolean> named = new java.util.TreeMap<>();
+        for (com.google.gson.JsonElement entry : Sweep.json(file).getAsJsonObject().getAsJsonArray("values")) {
+            if (entry.isJsonObject()) {
+                named.put(entry.getAsJsonObject().get("id").getAsString(), entry.getAsJsonObject().get("required").getAsBoolean());
+            } else {
+                named.put(entry.getAsString(), true);
+            }
+        }
+        for (String ground : new String[]{"peat", "silt"}) {
+            for (String block : new String[]{"grass_block", "dirt", "coarse_dirt", "podzol", "mud"}) {
+                String id = "regions_unexplored:" + ground + "_" + block;
+                context.assertTrue(Boolean.FALSE.equals(named.get(id)), "#hempdustry:ruderalis_soil does not name " + id
+                        + " optionally (" + named.get(id) + ")");
+            }
+        }
+        for (String id : named.keySet()) {
+            context.assertTrue(!id.contains("farmland") && !id.contains("path"), "#hempdustry:ruderalis_soil names " + id);
+            context.assertTrue(id.startsWith("#") || id.startsWith("minecraft:") || !named.get(id),
+                    "#hempdustry:ruderalis_soil requires " + id + ", another mod's block");
+        }
+
         // Planted through the real click: seeds on grass take, seeds on farmland stay in the hand.
         ServerPlayer player = Players.survival(context);
         context.setBlock(CROP, Blocks.AIR);
