@@ -59,6 +59,262 @@
     {
       "id": "ironfurnaces:unobtainium_furnace",
       "required": false
+    },
+    {
+      "id": "create:blaze_burner",
+      "required": false
+    },
+    {
+      "id": "create:lit_blaze_burner",
+      "required": false
+    },
+    {
+      "id": "createaddition:liquid_blaze_burner",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:brazier",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:brazier_soul",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:ritual_brazier",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:brazier_relay",
+      "required": false
+    },
+    {
+      "id": "supplementaries:fire_pit",
+      "required": false
+    },
+    {
+      "id": "merrymaking:fireplace_logs",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:stove",
+      "required": false
+    },
+    {
+      "id": "refurbished_furniture:light_stove",
+      "required": false
+    },
+    {
+      "id": "refurbished_furniture:dark_stove",
+      "required": false
+    },
+    {
+      "id": "twilightforest:cinder_furnace",
+      "required": false
+    },
+    {
+      "id": "twilightforest:fiery_block",
+      "required": false
+    },
+    {
+      "id": "oritech:powered_furnace_block",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:resistive_heater",
+      "required": false
+    },
+    {
+      "id": "mekanismgenerators:heat_generator",
+      "required": false
+    },
+    {
+      "id": "mekanismgenerators:gas_burning_generator",
+      "required": false
+    },
+    {
+      "id": "mekmm:large_heat_generator",
+      "required": false
+    },
+    {
+      "id": "mekmm:large_gas_burning_generator",
+      "required": false
+    },
+    {
+      "id": "xycraft_override:magma_blue",
+      "required": false
+    },
+    {
+      "id": "xycraft_override:magma_green",
+      "required": false
+    },
+    {
+      "id": "xycraft_override:magma_red",
+      "required": false
+    },
+    {
+      "id": "xycraft_override:magma_dark",
+      "required": false
+    },
+    {
+      "id": "xycraft_override:magma_light",
+      "required": false
+    },
+    {
+      "id": "allthemodium:soul_lava",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:white_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:orange_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:magenta_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:light_blue_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:yellow_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:lime_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:pink_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:gray_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:light_gray_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:cyan_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:purple_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:blue_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:brown_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:green_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:red_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:black_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_amber_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_aquamarine_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_bubblegum_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_cherenkov_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_conifer_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_fluorescent_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_honey_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_icy_blue_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_lavender_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_maroon_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_mint_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_navy_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_peach_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_persimmon_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_rose_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_spring_green_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_ultramarine_oven",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_wine_oven",
+      "required": false
     }
   ]
 }

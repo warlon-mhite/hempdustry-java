@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.block.entity.custom;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.mojang.serialization.Codec;
+import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
@@ -46,7 +47,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -406,12 +406,11 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * {@link ModTags.Blocks#HEAT_SOURCES} counts, and where that block carries a {@code LIT}
      * property it has to actually be lit — which is what makes a campfire (permanently lit, cheap)
      * a very different proposition from a furnace (only lit while it is itself busy smelting).
+     * Another mod's heater counts while it runs, and any fluid hotter than boiling water heats, as
+     * lava does ({@link Heat#heats}).
      */
     public static boolean isHeatedFrom(BlockState below) {
-        if (!below.is(ModTags.Blocks.HEAT_SOURCES)) {
-            return false;
-        }
-        return !below.hasProperty(BlockStateProperties.LIT) || below.getValue(BlockStateProperties.LIT);
+        return Heat.heats(below);
     }
 
     // ----- ticking -----

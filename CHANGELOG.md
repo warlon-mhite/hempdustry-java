@@ -85,6 +85,12 @@ beta be told when the release lands.
   eleven birds, for WilderNature's turkeys and cassowaries, Spawn's dodos and Environmental's ducks, and tames and
   breeds Alex's Mobs' crows. A nest from Bird Nests sometimes holds a hemp seed (1 in 10,
   `loot.chestSeeds`).
+- **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
+  and so, while they burn, do Create's blaze burners (with a blaze in them), Iron's Spells' and Ars Nouveau's
+  braziers, Supplementaries' fire pit, Merrymaking's fireplace logs, Farmer's Delight's and Refurbished Furniture's
+  stoves, Cooking for Blockheads' ovens, Twilight Forest's cinder furnace, Oritech's powered furnace, and Mekanism's
+  smelting factories, resistive heater and heat generators; XyCraft's coloured magma and Allthemodium's soul lava
+  heat them as magma and lava do.
 
 ### Changed
 

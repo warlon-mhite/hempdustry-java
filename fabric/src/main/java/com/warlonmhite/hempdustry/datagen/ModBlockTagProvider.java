@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -225,6 +226,35 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 "crystal", "netherite", "million", "allthemodium", "vibranium", "unobtainium"}) {
             getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES)
                     .addOptional(ResourceLocation.fromNamespaceAndPath("ironfurnaces", furnace + "_furnace"));
+        }
+        // Other mods' burners, braziers, stoves, ovens and heaters, hot while they burn: lit, active, or holding a
+        // blaze (Heat#heats reads which). Hot fluids need no entry, their temperature says it, but for soul lava, left
+        // at a fluid's default. Fires stay out, as vanilla's fire does; so do blocks with no state to say when they
+        // burn (a forge core, a heating coil). Read off ATM10's blocks by hand, each optional.
+        for (String id : new String[] {
+                "create:blaze_burner", "create:lit_blaze_burner", "createaddition:liquid_blaze_burner",
+                "irons_spellbooks:brazier", "irons_spellbooks:brazier_soul", "ars_nouveau:ritual_brazier",
+                "ars_nouveau:brazier_relay", "supplementaries:fire_pit", "merrymaking:fireplace_logs",
+                "farmersdelight:stove", "refurbished_furniture:light_stove", "refurbished_furniture:dark_stove",
+                "twilightforest:cinder_furnace", "twilightforest:fiery_block", "oritech:powered_furnace_block",
+                "mekanism:basic_smelting_factory", "mekanism:advanced_smelting_factory",
+                "mekanism:elite_smelting_factory", "mekanism:ultimate_smelting_factory", "mekanism:resistive_heater",
+                "mekanismgenerators:heat_generator", "mekanismgenerators:gas_burning_generator",
+                "mekmm:large_heat_generator", "mekmm:large_gas_burning_generator",
+                "xycraft_override:magma_blue", "xycraft_override:magma_green", "xycraft_override:magma_red",
+                "xycraft_override:magma_dark", "xycraft_override:magma_light", "allthemodium:soul_lava"}) {
+            getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES).addOptional(ResourceLocation.parse(id));
+        }
+        // Cooking for Blockheads' ovens, in every colour it and Dyenamics give them: hot while they bake.
+        for (DyeColor color : DyeColor.values()) {
+            getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES).addOptional(
+                    ResourceLocation.fromNamespaceAndPath("cookingforblockheads", color.getSerializedName() + "_oven"));
+        }
+        for (String color : new String[] {"amber", "aquamarine", "bubblegum", "cherenkov", "conifer", "fluorescent",
+                "honey", "icy_blue", "lavender", "maroon", "mint", "navy", "peach", "persimmon", "rose", "spring_green",
+                "ultramarine", "wine"}) {
+            getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES).addOptional(
+                    ResourceLocation.fromNamespaceAndPath("dyenamicsandfriends", "cookingforblockheads_" + color + "_oven"));
         }
         // A Thief village guards its hay and its crops; a hemp bale is the same store of the harvest.
         getOrCreateTagBuilder(ModTags.OtherMods.THIEF_PROTECTED).add(ModBlocks.HEMP_BALE);
