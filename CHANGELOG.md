@@ -28,6 +28,8 @@ beta be told when the release lands.
   Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
   Mesa, and Ruderalis in the Shield Clearing. Purple Kush's caves now name Terralith's Underground Jungle by its
   right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
+- **Ruderalis on Terralith's Yellowstone**, the cold plateau of spruce on coarse dirt and grass, as rarely as in
+  vanilla's taigas.
 
 ### Changed
 
