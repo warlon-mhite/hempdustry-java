@@ -38,6 +38,11 @@ public class ModTags {
          * grassland filed under {@code #c:is_plains}, where a lowland weed of ditches and riverbanks finds no water.
          */
         public static final TagKey<Biome> NOT_DITCHWEED_GEN = createTag("not_ditchweed_gen");
+        /**
+         * Rivers whose biome covers only the middle of the channel, their banks belonging to the land beside them
+         * (Climate Rivers'): Ditchweed's river and field patches are taken to the nearest bank there.
+         */
+        public static final TagKey<Biome> DITCHWEED_WIDE_RIVER_GEN = createTag("ditchweed_wide_river_gen");
         public static final TagKey<Biome> WARPED_KUSH_GEN = createTag("warped_kush_gen");
         /** Where Ruderalis grows wild at its plain rate: the taiga. */
         public static final TagKey<Biome> RUDERALIS_GEN = createTag("ruderalis_gen");
