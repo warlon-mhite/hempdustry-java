@@ -21,6 +21,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,7 +48,9 @@ public final class NeoForgeRegistration implements Registration {
     private final List<Feature> features = new ArrayList<>();
 
     /** A feature added to every biome in a tag, at a step: what one biome modifier file says. */
-    public record Feature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
+    /** A feature for the biomes of one tag, less those of another ({@code except}, none if null). */
+    public record Feature(TagKey<Biome> biomes, @Nullable TagKey<Biome> except, GenerationStep.Decoration step,
+                          ResourceKey<PlacedFeature> feature) {
     }
 
     @Override
@@ -105,8 +108,9 @@ public final class NeoForgeRegistration implements Registration {
     }
 
     @Override
-    public void addFeature(TagKey<Biome> biomes, GenerationStep.Decoration step, ResourceKey<PlacedFeature> feature) {
-        features.add(new Feature(biomes, step, feature));
+    public void addFeature(TagKey<Biome> biomes, @Nullable TagKey<Biome> except, GenerationStep.Decoration step,
+                           ResourceKey<PlacedFeature> feature) {
+        features.add(new Feature(biomes, except, step, feature));
     }
 
     void onNewDatapackRegistries(DataPackRegistryEvent.NewRegistry event) {

@@ -21,6 +21,11 @@ public class ModTags {
     public static class Biomes {
 
         public static final TagKey<Biome> INDICA_FLOWER_GEN = createTag("indica_flower_gen");
+        /**
+         * Biomes of {@link #INDICA_FLOWER_GEN} that grow no wild Purple Kush all the same: a biome another mod files
+         * under a convention tag we read ({@code #c:is_swamp}) that is no home for it, a frozen marsh.
+         */
+        public static final TagKey<Biome> NOT_INDICA_FLOWER_GEN = createTag("not_indica_flower_gen");
         public static final TagKey<Biome> INDICA_FLOWER_GEN_CAVE = createTag("indica_flower_gen_cave");
         // Three disjoint tiers — see the tag JSONs in resources and ModConfiguredFeatures.
         public static final TagKey<Biome> SATIVA_FLOWER_GEN = createTag("sativa_flower_gen");
@@ -28,6 +33,11 @@ public class ModTags {
         public static final TagKey<Biome> SATIVA_FLOWER_GEN_RARE = createTag("sativa_flower_gen_rare");
         public static final TagKey<Biome> BELDIA_GEN = createTag("beldia_gen");
         public static final TagKey<Biome> DITCHWEED_GEN = createTag("ditchweed_gen");
+        /**
+         * Biomes of {@link #DITCHWEED_GEN} that grow no wild Ditchweed all the same: another mod's dry or alpine
+         * grassland filed under {@code #c:is_plains}, where a lowland weed of ditches and riverbanks finds no water.
+         */
+        public static final TagKey<Biome> NOT_DITCHWEED_GEN = createTag("not_ditchweed_gen");
         /**
          * Rivers whose biome covers only the middle of the channel, their banks belonging to the land beside them
          * (Climate Rivers'): Ditchweed's river and field patches are taken to the nearest bank there.
