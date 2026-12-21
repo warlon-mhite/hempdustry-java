@@ -101,6 +101,10 @@ beta be told when the release lands.
   swaps each flower bone meal grows for one from every flower in the game. White Widow keeps to the pale garden and
   Maui Wowie to the sea floor; Purple Kush and Cherry Wine can still come up, a lucky meadow find. Nothing else about
   the two changes: same shape, same suspicious stew, same pots.
+- **Other mods' farms keep a plant's genetics.** Actually Additions' Farmer, Ender IO's Farming Station and
+  Extended Industrialization's Farmer gathered every bud as if the plant had none: no potency band, no resin, and
+  always Mids. Their buds now carry the plant's band, resin and tier, as a harvest by hand does. The chemotype was
+  never lost.
 
 ## [2.2.0+1.21.1] — 2026-12-17
 

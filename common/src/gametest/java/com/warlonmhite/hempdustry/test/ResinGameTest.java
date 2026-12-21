@@ -273,7 +273,9 @@ public final class ResinGameTest {
                 }
                 context.assertTrue(any, "a ripe " + crop + " dropped no buds");
             }
-            for (ItemStack drop : drops(world, pos, state, null, 3L)) {
+            // Rolled where no plant of ours stands: a harvest asked without a block entity reads the record at its
+            // origin, so only an empty spot holds no record at all.
+            for (ItemStack drop : drops(world, pos.east(2), state, null, 3L)) {
                 context.assertTrue(!drop.has(ModComponents.RESIN_STEP), drop + " from a harvest with no record carries a resin step");
             }
         }
