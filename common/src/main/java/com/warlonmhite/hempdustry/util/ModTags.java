@@ -329,6 +329,13 @@ public class ModTags {
          */
         public static final TagKey<Block> BELDIA_SOIL = createTag("beldia_soil");
         /**
+         * The ground Ruderalis grows on, and generates on: every block a sniffer digs ({@code
+         * #minecraft:sniffer_diggable_block}, which is dirt, grass, podzol, coarse and rooted dirt, moss and mud,
+         * never mycelium or farmland), and the twins of those that other mods' taigas are made of, named
+         * optionally. A tag of our own, so a pack can add its own ground without teaching the sniffer to dig it.
+         */
+        public static final TagKey<Block> RUDERALIS_SOIL = createTag("ruderalis_soil");
+        /**
          * Hemp crops that never catch powdery mildew — see {@code Mildew}. Empty in the mod: real
          * cultivars do differ (seven of twelve resisted it in one trial), but which named strain
          * does is folklore, so none of ours claims it. It is here for a datapack or an addon crop.

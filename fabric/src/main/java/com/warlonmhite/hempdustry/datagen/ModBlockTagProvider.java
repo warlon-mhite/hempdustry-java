@@ -79,6 +79,11 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .add(Blocks.RED_SAND)
                 .addOptionalTag(ConventionalBlockTags.SANDS);
 
+        // Ruderalis' ground: every block a sniffer digs. A tag of its own, so another mod's taiga ground joins
+        // without teaching the sniffer to dig it.
+        valueLookupBuilder(ModTags.Blocks.RUDERALIS_SOIL)
+                .forceAddTag(BlockTags.SNIFFER_DIGGABLE_BLOCK);
+
         // Ender Haze's ground: end stone by name, so the plant grows on any loader, and #c:end_stones
         // optionally, which is how a modded End's own end stones join. Never farmland.
         valueLookupBuilder(ModTags.Blocks.ENDER_HAZE_SOIL)
