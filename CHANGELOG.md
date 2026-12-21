@@ -91,6 +91,9 @@ beta be told when the release lands.
   stoves, Cooking for Blockheads' ovens, Twilight Forest's cinder furnace, Oritech's powered furnace, and Mekanism's
   smelting factories, resistive heater and heat generators; XyCraft's coloured magma and Allthemodium's soul lava
   heat them as magma and lava do.
+- **Advanced Loot Info shows what a ripe plant gives.** Its page for a bud crop now lists the buds and the Schwag
+  that some of them spoil into, each with its chance at every level of Fortune, where it used to say the entry was
+  not implemented.
 
 ### Changed
 

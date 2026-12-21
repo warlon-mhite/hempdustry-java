@@ -59,6 +59,9 @@ dependencies {
 	// way: each finds its plugin on its own, and a player with neither never loads a line of it.
 	compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
 	compileOnly "maven.modrinth:wthit:${wthit_neoforge_version}"
+	// Advanced Loot Info's API (compat/ali), and Advanced Core Info's, which ALI's names: compile-only the same way.
+	compileOnly "maven.modrinth:advanced-loot-info:${ali_neoforge_version}"
+	compileOnly "maven.modrinth:advanced-core-info:${aci_neoforge_version}"
 }
 
 // What the loaders' projects take from here: the sources, and the resources -- hand-written and
