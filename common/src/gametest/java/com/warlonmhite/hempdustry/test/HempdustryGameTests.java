@@ -475,6 +475,7 @@ public final class HempdustryGameTests {
         register("a_raw_replant_starts_a_new_ruderalis", RawWritesGameTest::aRawReplantStartsANewRuderalis);
         register("a_plant_taken_as_it_ripens_leaves_only_the_replanting",
                 RawWritesGameTest::aPlantTakenAsItRipensLeavesOnlyTheReplanting);
+        register("a_tick_handed_an_older_state_leaves_the_plant_as_it_stands", RawWritesGameTest::aTickHandedAnOlderStateLeavesThePlantAsItStands);
         register("a_top_a_farmer_reaps_brings_the_plant_down", TallPlantBreakGameTest::aTopAFarmerReapsBringsThePlantDown);
         register("a_top_a_harvester_cuts_brings_the_plant_down", TallPlantBreakGameTest::aTopAHarvesterCutsBringsThePlantDown);
         register("a_top_an_explosion_reaches_takes_the_root_as_the_explosion",

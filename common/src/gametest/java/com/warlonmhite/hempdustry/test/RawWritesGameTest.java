@@ -179,6 +179,26 @@ public final class RawWritesGameTest {
     }
 
     /**
+     * A growth soil that ticks the plant on it several times from one read of it (Irregular Implements' Fertilized
+     * Dirt: three random ticks of the block above, each handed the state it read before the first): once the first
+     * tick has grown the plant, the next ones hand it the state it had a stage earlier. The plant ages from what
+     * stands, so such a tick never takes it back a stage, whether it grew or just ripened.
+     */
+    public static void aTickHandedAnOlderStateLeavesThePlantAsItStands(GameTestHelper context) {
+        for (Block crop : TALL) {
+            for (int age : new int[]{5, IndicaCropBlock.MAX_AGE}) {
+                BlockState now = root(crop, age, worked(crop), true, false, false);
+                ground(context, crop, field(crop));
+                place(context, crop, now);
+                root(crop, age - 1, worked(crop), true, false, false)
+                        .randomTick(context.getLevel(), context.absolutePos(seg(crop, 0)), MISS);
+                expect(context, crop, now, "at age " + age + ", ticked with its state from age " + (age - 1));
+            }
+        }
+        context.succeed();
+    }
+
+    /**
      * The raw write above the root leaves no record behind it: the game makes a block entity from the root's state
      * it was handed, after the crop has put the block back, and the crop takes it away again. Only the root keeps
      * one. One crop after another, a few ticks apart, since the record goes on the server's next turn.

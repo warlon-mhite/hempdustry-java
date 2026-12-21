@@ -48,6 +48,9 @@ beta be told when the release lands.
   no fluid hotter than boiling water counts (every mod's molten metal, and a block standing in lava), nor do Create's
   blaze burner, Twilight Forest's cinder furnace and fire jets, and SecurityCraft's reinforced lava cauldron. Other
   mods' lamps and lanterns still light a plant.
+- **A growth soil that ticks its plant several times at once grows hemp instead of cutting it back.** Another mod's
+  soil may tick the plant on it three times in one go; once the first tick had grown the plant, the next ones took it
+  back a stage, so it hardly grew. Every tall strain now ripens on such a soil, faster than on farmland.
 
 ## [2.2.0+26.3] — 2026-12-17
 
