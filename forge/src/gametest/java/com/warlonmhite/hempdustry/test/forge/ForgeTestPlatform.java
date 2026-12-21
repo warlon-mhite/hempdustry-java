@@ -227,9 +227,7 @@ public final class ForgeTestPlatform implements TestPlatform {
         int asked = bottles >= 3 ? 1000 * (bottles / 3) : bottles * 333;
         long taken = 0;
         for (int i = 0; i < lookups; i++) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            IFluidHandler handler = blockEntity == null ? null
-                    : blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null);
+            IFluidHandler handler = fluidsAt(level, pos, side);
             if (handler == null) {
                 return -1;
             }
@@ -238,5 +236,33 @@ public final class ForgeTestPlatform implements TestPlatform {
         }
         // 333 mB is a bottle as much as 1000 is three: rounded, not cut.
         return (int) Math.round(taken * 3 / 1000.0);
+    }
+
+    @Override
+    public double drawWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        int asked = (int) Math.floor(buckets * 1000 + 1e-9);
+        long taken = 0;
+        for (int i = 0; i < lookups; i++) {
+            IFluidHandler handler = fluidsAt(level, pos, side);
+            if (handler == null) {
+                return -1;
+            }
+            taken += handler.drain(new FluidStack(Fluids.WATER, asked),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
+        }
+        return taken / 1000.0;
+    }
+
+    @Override
+    public java.util.function.DoubleUnaryOperator heldWaterSource(ServerLevel level, BlockPos pos, Direction side) {
+        IFluidHandler handler = fluidsAt(level, pos, side);
+        return buckets -> handler == null ? -1 : handler.drain((int) Math.floor(buckets * 1000 + 1e-9),
+                IFluidHandler.FluidAction.EXECUTE).getAmount() / 1000.0;
+    }
+
+    /** The fluid handler a pipe on {@code side} of {@code pos} finds, or null: on this version only a block entity has one. */
+    private static IFluidHandler fluidsAt(ServerLevel level, BlockPos pos, Direction side) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity == null ? null : blockEntity.getCapability(ForgeCapabilities.FLUID_HANDLER, side).resolve().orElse(null);
     }
 }

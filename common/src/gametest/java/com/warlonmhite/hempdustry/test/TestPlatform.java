@@ -210,4 +210,19 @@ public interface TestPlatform {
      * Answers the water taken in all, in bottles, or -1 when nothing there exposes a fluid storage.
      */
     int extractWater(ServerLevel level, BlockPos pos, Direction side, int bottles, int lookups, boolean abort);
+
+    /**
+     * Asks the fluid storage at {@code pos} on {@code side} for water as a pipe does, {@code buckets} of a bucket at a
+     * time in the loader's own units (rounded down: 50 mB on Forge, 4,050 droplets on Fabric for a twentieth):
+     * {@code lookups} lookups in one root transaction, then commits, or rolls back if {@code abort} (Forge: a
+     * simulated drain). Answers what came out, in buckets, or -1 when nothing there exposes a fluid storage.
+     */
+    double drawWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort);
+
+    /**
+     * Looks up the fluid storage at {@code pos} on {@code side} once, now, and keeps it, as a pipe holds the handler of
+     * its neighbour: each call of the answer asks that same storage for its argument's worth of water, in buckets,
+     * and commits, answering what came out, or -1 when nothing was found there.
+     */
+    java.util.function.DoubleUnaryOperator heldWaterSource(ServerLevel level, BlockPos pos, Direction side);
 }

@@ -47,8 +47,9 @@ import org.jetbrains.annotations.Nullable;
  * the sight tube). A level drips straight into a cauldron under it, if one stands there with room, as a pointed
  * dripstone's water does ({@code PointedDripstoneBlock#maybeTransferFluid}, then the cauldron's
  * {@code receiveStalactiteDrip}: a level at a time). Otherwise it stays in the tank, to be taken out as a cauldron's
- * water is ({@code CauldronInteraction}), a bottle a level or a bucket when full, or by a pipe. <b>Full, with nowhere to drip, it stops</b>, and the room goes back
- * to its own air.
+ * water is ({@code CauldronInteraction}), a bottle a level or a bucket when full, or by a pipe, any amount of it
+ * (what is left of a level a pipe started on waits in the {@link DehumidifierBlockEntity}). <b>Full, with nowhere to
+ * drip, it stops</b>, and the room goes back to its own air.
  *
  * <p>Every change of the tank tells the comparators around it, as a cauldron's does, which reads its level
  * ({@code LayeredCauldronBlock#getAnalogOutputSignal}). No ticking: it fills from
@@ -137,7 +138,12 @@ public class DehumidifierBlock extends Block implements EntityBlock, ItemUse {
             return;
         }
         if (!drip(world, pos.below()) && state.getValue(LEVEL) < MAX_LEVEL) {
-            world.setBlock(pos, state.setValue(LEVEL, state.getValue(LEVEL) + 1), Block.UPDATE_ALL);
+            int levels = state.getValue(LEVEL) + 1;
+            if (levels == MAX_LEVEL && world.getBlockEntity(pos) instanceof DehumidifierBlockEntity tank) {
+                // The top level fills what a pipe left of the one it started on; the rest has no room.
+                tank.forgetPart();
+            }
+            world.setBlock(pos, state.setValue(LEVEL, levels), Block.UPDATE_ALL);
         }
     }
 
@@ -199,6 +205,9 @@ public class DehumidifierBlock extends Block implements EntityBlock, ItemUse {
             if (!world.isClientSide()) {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.WATER_BUCKET)));
                 player.awardStat(Stats.ITEM_USED.get(Items.BUCKET));
+                if (world.getBlockEntity(pos) instanceof DehumidifierBlockEntity tank) {
+                    tank.forgetPart();
+                }
                 world.setBlock(pos, state.setValue(LEVEL, 0), Block.UPDATE_ALL);
                 world.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
                 world.gameEvent(null, GameEvent.FLUID_PICKUP, pos);

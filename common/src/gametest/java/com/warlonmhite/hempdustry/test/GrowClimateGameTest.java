@@ -819,10 +819,10 @@ public final class GrowClimateGameTest {
     }
 
     /**
-     * A pipe takes its water through the loader's own fluid API a level at a time, on either loader: a bottle on
-     * Fabric, 333 mB on NeoForge, the whole bucket for a full tank. Nothing goes in. A rolled-back transaction leaves the
-     * tank as it was, two lookups in one transaction take the water once, and a comparator beside the tank sees
-     * what the pipe took.
+     * A pipe takes its water through the loader's own fluid API, on either loader: a third of a bucket takes a level (a
+     * bottle on Fabric, 333 mB on Forge), and a full tank gives the whole bucket. Nothing goes in. A rolled-back
+     * transaction leaves the tank as it was, two lookups in one transaction take the water once, and a comparator
+     * beside the tank sees what the pipe took.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void aPipeTakesADehumidifiersWater(GameTestHelper context) {
@@ -855,6 +855,156 @@ public final class GrowClimateGameTest {
                 })
                 .thenWaitUntil(() -> compared(context, comparator, 0, "after a pipe emptied the tank"))
                 .thenSucceed();
+    }
+
+    /**
+     * A slow pipe empties a Dehumidifier, on either loader: the twentieth of a bucket an un-upgraded Pipez pipe asks
+     * each tick comes out, the level goes as soon as a pipe starts on it, and the rest of that level waits for the
+     * next ask. Twenty asks take a full tank level by level and the whole bucket, no more; a rolled-back ask moves
+     * nothing, and two lookups in one transaction take their water once each; a comparator follows the levels.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aSlowPipeEmptiesADehumidifier(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos drier = new BlockPos(3, 2, 3);
+        BlockPos at = context.absolutePos(drier);
+        BlockPos comparator = drier.north();
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        context.setBlock(comparator.below(), Blocks.STONE);
+        context.setBlock(comparator, Blocks.COMPARATOR.defaultBlockState().setValue(ComparatorBlock.FACING, Direction.SOUTH));
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        double[] drawn = new double[1];
+        context.startSequence()
+                .thenWaitUntil(() -> compared(context, comparator, DehumidifierBlock.MAX_LEVEL, "with a full tank"))
+                .thenExecute(() -> {
+                    double aborted = pipe.drawWater(world, at, Direction.UP, 0.05, 1, true);
+                    context.assertTrue(near(aborted, 0.05) && tank(context, drier) == DehumidifierBlock.MAX_LEVEL,
+                            "a rolled-back twentieth of a bucket took " + aborted + " and left the tank at " + tank(context, drier));
+                    drawn[0] = pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+                    context.assertTrue(near(drawn[0], 0.05) && tank(context, drier) == 2,
+                            "a pipe asking a full tank for a twentieth of a bucket took " + drawn[0] + " and left it at "
+                                    + tank(context, drier) + ", not 2: the level goes when a pipe starts on it");
+                })
+                .thenWaitUntil(() -> compared(context, comparator, 2, "after a pipe took a twentieth of a bucket"))
+                .thenExecute(() -> {
+                    for (int ask = 2; ask <= 20; ask++) {
+                        double took = pipe.drawWater(world, at, Direction.NORTH, 0.05, 1, false);
+                        drawn[0] += took;
+                        int expected = DehumidifierBlock.MAX_LEVEL * (20 - ask) / 20;
+                        context.assertTrue(near(took, 0.05) && tank(context, drier) == expected,
+                                "a twentieth of a bucket at a time, ask " + ask + ": took " + took + ", the tank at "
+                                        + tank(context, drier) + ", expected " + expected);
+                        if (ask == 10) {
+                            double aborted = pipe.drawWater(world, at, Direction.UP, 0.3, 1, true);
+                            context.assertTrue(near(aborted, 0.3) && tank(context, drier) == 1,
+                                    "a rolled-back ask of 0.3 from a half-empty tank took " + aborted + " and left it at "
+                                            + tank(context, drier) + ", not 1");
+                        }
+                    }
+                    double after = pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+                    context.assertTrue(near(drawn[0], 1.0) && after == 0,
+                            "twenty asks of a twentieth took " + drawn[0] + " from a full tank, and a twenty-first " + after
+                                    + ": a full tank holds one bucket");
+                    dehumidifier(context, drier, 2, false);
+                    double twice = pipe.drawWater(world, at, Direction.UP, 0.05, 2, false);
+                    double rest = pipe.drawWater(world, at, Direction.UP, 1.0, 1, false);
+                    context.assertTrue(near(twice, 0.1) && nearThirds(twice + rest, 2.0 / 3),
+                            "two lookups of a twentieth each in one transaction took " + twice + ", and the rest of a tank of two "
+                                    + rest + ": two levels hold two thirds of a bucket");
+                })
+                .thenWaitUntil(() -> compared(context, comparator, 0, "after a pipe emptied the tank"))
+                .thenSucceed();
+    }
+
+    /**
+     * What is left of a level a pipe started on is the tank's, on either loader, and nothing else's: it survives a
+     * save and a load (a tank saved before pipes took parts has none); a bottle by hand takes a whole level and leaves
+     * it; a level condensed into the top fills it up and makes no more than a bucket; a tank set full by a command and
+     * emptied by a bucket keeps none; and a Dehumidifier taken away forgets it, so the next one set there holds its
+     * own levels and no more, and a pipe still holding the old one's handler takes nothing.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aDehumidifierKeepsWhatAPipeLeftOfALevel(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        ServerPlayer player = Players.survival(context);
+        BlockPos drier = new BlockPos(3, 2, 3);
+        BlockPos at = context.absolutePos(drier);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+        net.minecraft.nbt.CompoundTag saved = context.getBlockEntity(drier).saveWithFullMetadata();
+        net.minecraft.nbt.CompoundTag old = saved.copy();
+        old.remove("part");
+        old.remove("part_bucket");
+        reload(context, drier, 2, saved);
+        double loaded = pipe.drawWater(world, at, Direction.UP, 1.0, 1, false);
+        context.assertTrue(near(loaded, 0.95), "a tank saved after a pipe took a twentieth of a bucket gave " + loaded
+                + " once loaded, not the 0.95 left");
+        reload(context, drier, 2, old);
+        double before = pipe.drawWater(world, at, Direction.UP, 1.0, 1, false);
+        context.assertTrue(nearThirds(before, 2.0 / 3), "a tank of two saved by an older build gave " + before + ", not two thirds");
+
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+        Players.click(context, player, drier, new ItemStack(Items.GLASS_BOTTLE));
+        double bottled = pipe.drawWater(world, at, Direction.UP, 1.0, 1, false);
+        context.assertTrue(player.getMainHandItem().is(Items.POTION) && nearThirds(bottled, 0.95 - 1.0 / 3),
+                "a bottle on a tank a pipe had started on came back as " + player.getMainHandItem() + ", and a pipe took "
+                        + bottled + " after it, not 0.95 less a level");
+
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+        DehumidifierBlock.condense(world, at);
+        context.assertTrue(tank(context, drier) == DehumidifierBlock.MAX_LEVEL, "a level condensed into a tank of two and a part left it at "
+                + tank(context, drier));
+        Players.click(context, player, drier, new ItemStack(Items.GLASS_BOTTLE));
+        double topped = pipe.drawWater(world, at, Direction.UP, 1.0, 1, false);
+        context.assertTrue(nearThirds(topped, 2.0 / 3), "a tank topped up by a condensed level, then bottled, gave a pipe " + topped
+                + ", not two thirds: the top level filled the started one");
+
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        Players.click(context, player, drier, new ItemStack(Items.BUCKET));
+        double bucketed = pipe.drawWater(world, at, Direction.UP, 1.0, 1, false);
+        context.assertTrue(player.getMainHandItem().is(Items.WATER_BUCKET) && bucketed == 0,
+                "a bucket on a full tank came back as " + player.getMainHandItem() + " and left a pipe " + bucketed);
+
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        pipe.drawWater(world, at, Direction.UP, 0.05, 1, false);
+        java.util.function.DoubleUnaryOperator held = pipe.heldWaterSource(world, at, Direction.UP);
+        context.setBlock(drier, Blocks.AIR);
+        dehumidifier(context, drier, DehumidifierBlock.MAX_LEVEL, false);
+        double stale = held.applyAsDouble(1.0);
+        double fresh = pipe.drawWater(world, at, Direction.UP, 1.0, 2, false);
+        context.assertTrue(stale == 0 && near(fresh, 1.0), "a pipe holding the handler of a Dehumidifier taken away took "
+                + stale + ", and the full one set in its place gave " + fresh + ": it holds a bucket, no more");
+        context.succeed();
+    }
+
+    /** A Dehumidifier at {@code at} read from {@code saved}, as a chunk loads it, holding {@code level}. */
+    private static void reload(GameTestHelper context, BlockPos at, int level, net.minecraft.nbt.CompoundTag saved) {
+        context.setBlock(at, Blocks.AIR);
+        dehumidifier(context, at, level, false);
+        context.getBlockEntity(at).load(saved);
+    }
+
+    private static int tank(GameTestHelper context, BlockPos at) {
+        return context.getBlockState(at).getValue(DehumidifierBlock.LEVEL);
+    }
+
+    /** Whether two amounts in buckets agree to within a drop of either loader's units. */
+    private static boolean near(double amount, double expected) {
+        return Math.abs(amount - expected) < 1e-5;
+    }
+
+    /**
+     * Whether two amounts in buckets agree to within less than a millibucket: thirds of a bucket, which Forge rounds
+     * down to 333 and 666 mB and Fabric counts exactly.
+     */
+    private static boolean nearThirds(double amount, double expected) {
+        return Math.abs(amount - expected) < 0.001;
     }
 
     /**
