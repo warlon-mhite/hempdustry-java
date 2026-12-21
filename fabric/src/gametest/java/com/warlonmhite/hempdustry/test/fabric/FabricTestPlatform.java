@@ -266,4 +266,25 @@ public final class FabricTestPlatform implements TestPlatform {
         BlockApiCache<Storage<FluidVariant>, Direction> cache = BlockApiCache.create(FluidStorage.SIDED, level, pos.immutable());
         return () -> cache.find(side) != null;
     }
+
+    @Override
+    public double offerWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        long offered = (long) Math.floor(buckets * FluidConstants.BUCKET + 1e-6);
+        long poured = 0;
+        try (Transaction outer = Transaction.openOuter()) {
+            for (int i = 0; i < lookups; i++) {
+                Storage<FluidVariant> storage = FluidStorage.SIDED.find(level, pos, side);
+                if (storage == null) {
+                    return -1;
+                }
+                poured += storage.insert(FluidVariant.of(Fluids.WATER), offered, outer);
+            }
+            if (abort) {
+                outer.abort();
+            } else {
+                outer.commit();
+            }
+        }
+        return poured / (double) FluidConstants.BUCKET;
+    }
 }

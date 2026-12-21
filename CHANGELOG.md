@@ -11,10 +11,13 @@ beta be told when the release lands.
 
 ### Added
 
-- **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water (a bucket at a time, as by
-  hand, never into a full one), water a Grow Pot (a bottle at a time, and never a pot that is still wet, so a drip
-  line left running cannot overwater it) and pour milk into an empty Infuser (a bucket, refused while the tub is
-  full, so one milk still makes one cannabutter). Pipes only put in; nothing comes back out but the Dehumidifier's
+- **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water, a level for each third of a
+  bucket, as a bucket by hand fills its three, and never into a full one: it takes whatever a pipe hands over, a
+  slow pipe's trickle included, and rises a level each time a third is in. A pipe can water a Grow Pot (a bottle at
+  a time, and never a pot that is still wet, so a drip line left running cannot overwater it) and pour milk into an
+  empty Infuser (a bucket, refused while the tub is full, so one milk still makes one cannabutter); those two take
+  their bottle or their bucket all at once, so the pipe must hand over that much in one go (Pipez needs an improved
+  upgrade for a pot and an advanced one for the Infuser). Pipes only put in; nothing comes back out but the Dehumidifier's
   water, which can now be piped straight back into the trays. A pipe laid before the tray or the pot finds it the
   moment it is set down, without waiting for the chunk to reload.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages,

@@ -265,4 +265,19 @@ public final class NeoForgeTestPlatform implements TestPlatform {
                 BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, level, pos.immutable(), side);
         return () -> cache.getCapability() != null;
     }
+
+    @Override
+    public double offerWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        int offered = (int) Math.floor(buckets * 1000 + 1e-9);
+        long poured = 0;
+        for (int i = 0; i < lookups; i++) {
+            IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+            if (handler == null) {
+                return -1;
+            }
+            poured += handler.fill(new FluidStack(Fluids.WATER, offered),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
+        }
+        return poured / 1000.0;
+    }
 }

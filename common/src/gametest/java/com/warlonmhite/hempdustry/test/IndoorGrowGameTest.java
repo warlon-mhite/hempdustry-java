@@ -654,9 +654,11 @@ public final class IndoorGrowGameTest {
     }
 
     /**
-     * A pipe fills a Hydro Tray as a water bucket does, on either loader: a whole bucket that tops it up from any level,
-     * nothing short of a bucket, no milk, nothing into a full one. A rolled-back pour leaves it as it was, and two
-     * lookups in one transaction pour once.
+     * A pipe fills a Hydro Tray a level at a time, on either loader, a third of a bucket to a level, as a water bucket
+     * fills its three: it takes any amount, the little a pipe hands over each tick (an un-upgraded Pipez pipe gives 50
+     * mB, a twentieth of a bucket) waits toward the next level, and the level rises once a third is in. No milk,
+     * nothing into a full one, nothing back out. A rolled-back pour leaves it as it was, two lookups in one transaction
+     * both count, and what was paid toward a level goes with a tray taken away.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void aPipeFillsAHydroTray(GameTestHelper context) {
@@ -664,22 +666,38 @@ public final class IndoorGrowGameTest {
         BlockPos at = context.absolutePos(SOIL);
         context.setBlock(SOIL, ModBlocks.HYDRO_TRAY);
         TestPlatform pipe = TestPlatform.INSTANCE;
-        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, false, 1, false) == 0 && trayLevel(context) == 0,
-                "a pipe offering a bottle filled an empty tray to " + trayLevel(context));
         context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, true, 1, false) == 0 && trayLevel(context) == 0,
                 "a pipe of milk filled a tray to " + trayLevel(context));
-        int aborted = pipe.insertFluid(world, at, Direction.UP, false, true, 1, true);
-        context.assertTrue(aborted == 1 && trayLevel(context) == 0,
+        double aborted = pipe.offerWater(world, at, Direction.UP, 1.0, 1, true);
+        context.assertTrue(Math.abs(aborted - 1.0) < 0.01 && trayLevel(context) == 0,
                 "a rolled-back bucket took " + aborted + " and left the tray at " + trayLevel(context));
-        int twice = pipe.insertFluid(world, at, Direction.NORTH, false, true, 2, false);
-        context.assertTrue(twice == 1 && trayLevel(context) == HydroTrayBlock.MAX_LEVEL,
-                "two lookups offering a bucket each took " + twice + " and left the tray at " + trayLevel(context));
-        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, true, 1, false) == 0,
-                "a full tray took another bucket");
+        context.assertTrue(pipe.offerWater(world, at, Direction.UP, 0.05, 1, true) > 0 && trayLevel(context) == 0,
+                "a rolled-back twentieth was refused or raised the tray to " + trayLevel(context));
+        for (int tick = 1; tick <= 20; tick++) {
+            double took = pipe.offerWater(world, at, Direction.NORTH, 0.05, 1, false);
+            int expected = Math.min(HydroTrayBlock.MAX_LEVEL, 3 * tick / 20);
+            context.assertTrue(took > 0 && trayLevel(context) == expected, "a twentieth of a bucket at a time, after "
+                    + tick + ": took " + took + ", the tray at " + trayLevel(context) + ", expected " + expected);
+        }
+        context.assertTrue(pipe.offerWater(world, at, Direction.UP, 0.05, 1, false) == 0,
+                "a full tray took more water");
+        context.assertTrue(pipe.extractWater(world, at, Direction.UP, 3, 1, false) == 0,
+                "a pipe took water back out of a tray");
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 0));
+        double twice = pipe.offerWater(world, at, Direction.EAST, 1.0 / 3, 2, false);
+        context.assertTrue(Math.abs(twice - 2.0 / 3) < 0.01 && trayLevel(context) == 2,
+                "two lookups offering a third each took " + twice + " and left the tray at " + trayLevel(context));
         context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 1));
-        context.assertTrue(pipe.insertFluid(world, at, Direction.DOWN, false, true, 1, false) == 1
-                        && trayLevel(context) == HydroTrayBlock.MAX_LEVEL,
-                "a bucket into a tray at one level left it at " + trayLevel(context));
+        double topped = pipe.offerWater(world, at, Direction.DOWN, 1.0, 1, false);
+        context.assertTrue(Math.abs(topped - 2.0 / 3) < 0.01 && trayLevel(context) == HydroTrayBlock.MAX_LEVEL,
+                "a bucket into a tray at one level took " + topped + " and left it at " + trayLevel(context));
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(HydroTrayBlock.LEVEL, 0));
+        pipe.offerWater(world, at, Direction.UP, 0.05, 1, false);
+        context.setBlock(SOIL, Blocks.AIR);
+        context.setBlock(SOIL, ModBlocks.HYDRO_TRAY);
+        pipe.offerWater(world, at, Direction.UP, 0.3, 1, false);
+        context.assertTrue(trayLevel(context) == 0,
+                "a new tray counted what a pipe paid toward the one taken away: it rose to " + trayLevel(context));
         context.succeed();
     }
 

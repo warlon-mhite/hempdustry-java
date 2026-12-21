@@ -160,13 +160,19 @@ public class HydroTrayBlock extends Block implements GrowMedium {
 
     // ----- filling and feeding -----
 
-    /** Fills the reservoir, if this one can hold water and is not already full. */
+    /** Fills the reservoir to the top, as a water bucket does, if this one can hold water and is not already full. */
     public static boolean fill(Level world, BlockPos pos, BlockState state) {
-        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(LEVEL) >= MAX_LEVEL
+        return fill(world, pos, state, MAX_LEVEL);
+    }
+
+    /** Raises the reservoir by {@code levels}, up to the top, if this one can hold water and is not already full. */
+    public static boolean fill(Level world, BlockPos pos, BlockState state, int levels) {
+        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(LEVEL) >= MAX_LEVEL || levels <= 0
                 || boilsAway(world, pos)) {
             return false;
         }
-        world.setBlock(pos, state.setValue(LEVEL, MAX_LEVEL), Block.UPDATE_CLIENTS);
+        world.setBlock(pos, state.setValue(LEVEL, Math.min(MAX_LEVEL, state.getValue(LEVEL) + levels)),
+                Block.UPDATE_CLIENTS);
         world.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         world.gameEvent(null, GameEvent.FLUID_PLACE, pos);
         return true;
@@ -240,6 +246,8 @@ public class HydroTrayBlock extends Block implements GrowMedium {
     protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!newState.is(this)) {
             Services.PLATFORM.invalidateCapabilities(world, pos);
+            // What a pipe paid toward the next level goes with the tray.
+            PipeFill.forget(world, pos);
         }
         super.onRemove(state, world, pos, newState, movedByPiston);
     }

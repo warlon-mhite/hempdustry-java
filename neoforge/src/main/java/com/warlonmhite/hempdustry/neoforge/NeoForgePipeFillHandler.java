@@ -7,10 +7,12 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 /**
- * A Hydro Tray, Grow Pot or Infuser as NeoForge's fluid handlers see it: a tank a pipe may fill one whole measure at a
- * time, 1,000 mB for a bucket and 250 mB for a bottle, and never drain. The rules are {@link PipeFill}'s; this only
- * counts in millibuckets. It holds nothing between calls (the block's state is the tank), so one is made per lookup,
- * and a fill writes the block at once: this version's handlers have no transaction to wait for.
+ * A Hydro Tray, Grow Pot or Infuser as NeoForge's fluid handlers see it: a tank a pipe may fill and never drain,
+ * counted in millibuckets — 1,000 for a bucket, 250 for a bottle, and 333 for one of a tray's levels, a third of a
+ * bucket as the Dehumidifier gives one, so a level drained from it is a level in a tray. A tray takes any amount
+ * toward its next level; a pot or a tub a whole measure or nothing. The rules are {@link PipeFill}'s. It holds nothing
+ * between calls (the block's state is the tank, and what is paid toward a level is kept by {@link PipeFill}), so one is
+ * made per lookup, and a fill writes at once: this version's handlers have no transaction to wait for.
  */
 final class NeoForgePipeFillHandler implements IFluidHandler {
     private final Level level;
@@ -24,7 +26,11 @@ final class NeoForgePipeFillHandler implements IFluidHandler {
     }
 
     private int measure() {
-        return target.measure() == PipeFill.Measure.BUCKET ? 1000 : 250;
+        return switch (target.measure()) {
+            case BUCKET -> 1000;
+            case BOTTLE -> 250;
+            case LEVEL -> 1000 / 3;
+        };
     }
 
     @Override
@@ -39,7 +45,7 @@ final class NeoForgePipeFillHandler implements IFluidHandler {
 
     @Override
     public int getTankCapacity(int tank) {
-        return measure();
+        return measure() * target.most();
     }
 
     @Override
@@ -49,15 +55,17 @@ final class NeoForgePipeFillHandler implements IFluidHandler {
 
     @Override
     public int fill(FluidStack resource, FluidAction action) {
+        if (resource.isEmpty() || !target.takes(resource.getFluid())) {
+            return 0;
+        }
         int measure = measure();
-        if (resource.isEmpty() || resource.getAmount() < measure || !target.takes(resource.getFluid())
-                || !target.accepts(level, pos)) {
+        long space = target.space(level, pos, measure);
+        long taken = target.takesParts() ? Math.min(resource.getAmount(), space)
+                : resource.getAmount() >= measure ? Math.min(measure, space) : 0;
+        if (taken <= 0) {
             return 0;
         }
-        if (action.execute() && !target.pour(level, pos)) {
-            return 0;
-        }
-        return measure;
+        return (int) (action.execute() ? target.take(level, pos, taken, measure) : taken);
     }
 
     @Override
