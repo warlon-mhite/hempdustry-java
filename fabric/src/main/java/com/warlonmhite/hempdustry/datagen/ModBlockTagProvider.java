@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -189,6 +190,20 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 // fire heats the Infuser sitting on it. Same LIT caveat as a furnace — it only
                 // radiates while it is actually cooking something.
                 .add(ModBlocks.DECARBOXYLATOR);
+        // Other mods' burners, stoves, ovens and furnaces, hot while they burn: lit, active, or holding a blaze
+        // (Heat#heats reads which). Hot fluids need no entry, their temperature says it. Fires stay out, as vanilla's
+        // fire does; so do blocks with no state to say when they burn. Only the mods with a build for this Minecraft,
+        // each optional.
+        for (String id : new String[] {
+                "create:blaze_burner", "create:lit_blaze_burner", "farmersdelight:stove",
+                "twilightforest:cinder_furnace", "twilightforest:fiery_block"}) {
+            builder(ModTags.Blocks.HEAT_SOURCES).addOptional(block(id));
+        }
+        // Cooking for Blockheads' ovens, in every colour: hot while they bake.
+        for (DyeColor color : DyeColor.values()) {
+            builder(ModTags.Blocks.HEAT_SOURCES).addOptional(
+                    ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("cookingforblockheads", color.getSerializedName() + "_oven")));
+        }
 
         // The block half of the convention tags granted in ModItemTagProvider. Only the two that
         // exist block-side in convention tags v2 -- there is no c:concrete_powders block tag, and

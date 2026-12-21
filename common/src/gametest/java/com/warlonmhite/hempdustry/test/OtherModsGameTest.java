@@ -266,7 +266,7 @@ public final class OtherModsGameTest {
         Map<String, Path> files = Sweep.modFiles();
         // The other mods' burners, heaters and hot blocks: each optional, so a pack without the mod still loads the tag
         // whole, and lava and fire stay in.
-        for (String tag : new String[] {"not_grow_lights"}) {
+        for (String tag : new String[] {"heat_sources", "not_grow_lights"}) {
             int others = 0;
             boolean lava = false;
             for (JsonElement entry : Sweep.json(files.get("data/hempdustry/tags/block/" + tag + ".json")).getAsJsonObject()
@@ -285,8 +285,9 @@ public final class OtherModsGameTest {
             if (!lava) {
                 findings.put(tag, "has lost minecraft:lava");
             }
-            if (others < 5) {
-                findings.put(tag, "holds " + others + " other mods' blocks, fewer than the 5 named");
+            int named = tag.equals("heat_sources") ? 21 : 5;
+            if (others < named) {
+                findings.put(tag, "holds " + others + " other mods' blocks, fewer than the " + named + " named");
             }
         }
         context.assertTrue(findings.isEmpty(), "a hook into another mod does not hold: " + findings);
