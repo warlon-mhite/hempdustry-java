@@ -854,4 +854,38 @@ public final class OtherModsGameTest {
         context.succeed();
     }
 
+    /**
+     * The other mods' burners, heaters and hot blocks in our tags: each optional, so a pack without the mod still
+     * loads the tag whole, and lava stays in.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
+        Map<String, Path> files = Sweep.modFiles();
+        Map<String, String> findings = new TreeMap<>();
+        for (String tag : new String[] {"not_grow_lights"}) {
+            int others = 0;
+            boolean lava = false;
+            for (JsonElement entry : Sweep.json(files.get("data/hempdustry/tags/blocks/" + tag + ".json")).getAsJsonObject()
+                    .getAsJsonArray("values")) {
+                String id = entry.isJsonObject() ? entry.getAsJsonObject().get("id").getAsString() : entry.getAsString();
+                lava |= id.equals("minecraft:lava");
+                String namespace = id.substring(id.startsWith("#") ? 1 : 0, id.indexOf(':'));
+                if (namespace.equals("minecraft") || namespace.equals(Hempdustry.MOD_ID)) {
+                    continue;
+                }
+                others++;
+                if (!entry.isJsonObject() || entry.getAsJsonObject().get("required").getAsBoolean()) {
+                    findings.put(tag + " " + id, "another mod's block is required: a pack without the mod drops the tag");
+                }
+            }
+            if (!lava) {
+                findings.put(tag, "has lost minecraft:lava");
+            }
+            if (others < 30) {
+                findings.put(tag, "holds " + others + " other mods' blocks, fewer than the 30 read off the packs");
+            }
+        }
+        Sweep.report(context, "our tags hold what other mods' blocks they name, each optional", findings, Map.of());
+        context.succeed();
+    }
 }

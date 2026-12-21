@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.common.ForgeHooks;
@@ -109,6 +110,11 @@ public final class ForgePlatform implements Platform {
     @Override
     public Biome.ClimateSettings climateOf(Biome biome) {
         return biome.getModifiedClimateSettings();
+    }
+
+    @Override
+    public int fluidTemperature(FluidState fluid) {
+        return fluid.getFluidType().getTemperature();
     }
 
     @Override

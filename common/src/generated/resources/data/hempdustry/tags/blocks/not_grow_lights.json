@@ -4,6 +4,142 @@
     "#minecraft:campfires",
     "#minecraft:fire",
     "minecraft:lava",
-    "minecraft:lava_cauldron"
+    "minecraft:lava_cauldron",
+    {
+      "id": "create:blaze_burner",
+      "required": false
+    },
+    {
+      "id": "createaddition:liquid_blaze_burner",
+      "required": false
+    },
+    {
+      "id": "create_enchantment_industry:blaze_enchanter",
+      "required": false
+    },
+    {
+      "id": "create_enchantment_industry:classic_blaze_enchanter",
+      "required": false
+    },
+    {
+      "id": "create_enchantment_industry:blaze_forger",
+      "required": false
+    },
+    {
+      "id": "create_enchantment_industry:blaze_composer",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:brazier",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:brazier_soul",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:ritual_brazier",
+      "required": false
+    },
+    {
+      "id": "ars_nouveau:brazier_relay",
+      "required": false
+    },
+    {
+      "id": "supplementaries:fire_pit",
+      "required": false
+    },
+    {
+      "id": "merrymaking:fireplace_logs",
+      "required": false
+    },
+    {
+      "id": "twilightforest:cinder_furnace",
+      "required": false
+    },
+    {
+      "id": "oritech:powered_furnace_block",
+      "required": false
+    },
+    {
+      "id": "mekanism:basic_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:advanced_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:elite_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:ultimate_smelting_factory",
+      "required": false
+    },
+    {
+      "id": "mekanism:resistive_heater",
+      "required": false
+    },
+    {
+      "id": "mekanismgenerators:heat_generator",
+      "required": false
+    },
+    {
+      "id": "mekanismgenerators:gas_burning_generator",
+      "required": false
+    },
+    {
+      "id": "mekmm:large_heat_generator",
+      "required": false
+    },
+    {
+      "id": "mekmm:solar_heat_generator",
+      "required": false
+    },
+    {
+      "id": "mekmm:large_gas_burning_generator",
+      "required": false
+    },
+    {
+      "id": "dyenamicsandfriends:cookingforblockheads_fluorescent_oven",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonforge_fire_core",
+      "required": false
+    },
+    {
+      "id": "mahoutsukai:black_fire",
+      "required": false
+    },
+    {
+      "id": "eternal_starlight:amaramber_fire",
+      "required": false
+    },
+    {
+      "id": "irregular_implements:blaze_fire",
+      "required": false
+    },
+    {
+      "id": "twilightforest:fire_jet",
+      "required": false
+    },
+    {
+      "id": "twilightforest:encased_fire_jet",
+      "required": false
+    },
+    {
+      "id": "allthemodium:soul_lava",
+      "required": false
+    },
+    {
+      "id": "oritech:still_sheol_fire_block",
+      "required": false
+    },
+    {
+      "id": "securitycraft:reinforced_lava_cauldron",
+      "required": false
+    }
   ]
 }

@@ -5,6 +5,9 @@ import com.warlonmhite.hempdustry.fabric.compat.TravelersBackSlot;
 import com.warlonmhite.hempdustry.fabric.compat.TrinketsSlots;
 import com.warlonmhite.hempdustry.platform.ModReader;
 import com.warlonmhite.hempdustry.platform.Platform;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 import java.nio.file.Path;
 import java.util.function.Consumer;
@@ -68,6 +72,12 @@ public final class FabricPlatform implements Platform {
     @Override
     public Biome.ClimateSettings climateOf(Biome biome) {
         return biome.climateSettings;
+    }
+
+    @Override
+    public int fluidTemperature(FluidState fluid) {
+        // A variant is made of the still fluid; flowing lava is as hot as its source.
+        return fluid.isEmpty() ? FluidConstants.WATER_TEMPERATURE : FluidVariantAttributes.getTemperature(FluidVariant.of(fluid.getType()));
     }
 
     @Override
