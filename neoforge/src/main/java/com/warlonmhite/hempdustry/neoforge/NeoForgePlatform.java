@@ -16,6 +16,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.fml.loading.FMLPaths;
@@ -78,6 +79,11 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public void invalidateCapabilities(Level level, BlockPos pos) {
         level.invalidateCapabilities(pos);
+    }
+
+    @Override
+    public int fluidTemperature(FluidState fluid) {
+        return fluid.getFluidType().getTemperature();
     }
 
     @Override

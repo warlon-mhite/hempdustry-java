@@ -255,6 +255,15 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .forceAddTag(BlockTags.FIRE)
                 .add(Blocks.LAVA)
                 .add(Blocks.LAVA_CAULDRON);
+        // Other mods' blocks that glow at 15 because they burn, as lava and fire do: their burners, furnaces and fire
+        // jets, and the lava cauldron no fluid tells of (a hot fluid is left out by its temperature, Heat#hotFluid).
+        // Only the mods with a build for this Minecraft; their lamps and lanterns stay lights. Each optional, so a pack
+        // without the mod loads it.
+        for (String id : new String[] {
+                "create:blaze_burner", "twilightforest:cinder_furnace", "twilightforest:fire_jet",
+                "twilightforest:encased_fire_jet", "securitycraft:reinforced_lava_cauldron"}) {
+            builder(ModTags.Blocks.NOT_GROW_LIGHTS).addOptional(block(id));
+        }
 
         valueLookupBuilder(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(ModBlocks.HEMPCRETE_POWDER_BLOCK);
@@ -362,6 +371,11 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         valueLookupBuilder(BlockTags.ALL_SIGNS)
                 .add(ModBlocks.HEMP_PLANKS_SIGN, ModBlocks.HEMP_PLANKS_WALL_SIGN,
                         ModBlocks.HEMP_PLANKS_HANGING_SIGN, ModBlocks.HEMP_PLANKS_WALL_HANGING_SIGN);
+    }
+
+    /** Another mod's block by its id, for an optional entry: the tag loads without it where that mod is missing. */
+    private static ResourceKey<Block> block(String id) {
+        return ResourceKey.create(Registries.BLOCK, Identifier.parse(id));
     }
 
     /** An entry's key, which is what a tag entry written as optional is named by. */
