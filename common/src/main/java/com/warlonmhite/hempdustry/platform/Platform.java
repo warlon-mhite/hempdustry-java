@@ -11,6 +11,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 import java.nio.file.Path;
 import java.util.Optional;
@@ -77,6 +78,13 @@ public interface Platform {
      * modifier puts its change. Read by the grow climate, which makes a swamp damp and a desert dry.
      */
     Biome.ClimateSettings climateOf(Biome biome);
+
+    /**
+     * How hot {@code fluid} is, in kelvin, as the loader keeps it for every fluid: NeoForge's {@code FluidType}, Fabric
+     * API's fluid variant attributes. Water and most fluids are 300, lava 1300 on both; a mod gives its own fluids
+     * theirs (molten metals 1000 to 1300 in ATM10). Read by {@code Heat}, which tells a hot fluid from a glowing one.
+     */
+    int fluidTemperature(FluidState fluid);
 
     /**
      * Whether {@code pack} is this mod's own data pack, the one its jar brings: the pack a datapack registry

@@ -481,6 +481,31 @@ public final class OtherModsGameTest {
         if (furnaces.size() != 13) {
             findings.put("heat_sources", "holds " + furnaces.size() + " Iron Furnaces furnaces, not 13: " + furnaces);
         }
+        // The other mods' burners, heaters and hot blocks: each optional, so a pack without the mod still loads the tag
+        // whole, and lava and fire stay in.
+        for (String tag : new String[] {"not_grow_lights"}) {
+            int others = 0;
+            boolean lava = false;
+            for (JsonElement entry : Sweep.json(files.get("data/hempdustry/tags/block/" + tag + ".json")).getAsJsonObject()
+                    .getAsJsonArray("values")) {
+                String id = entry.isJsonObject() ? entry.getAsJsonObject().get("id").getAsString() : entry.getAsString();
+                lava |= id.equals("minecraft:lava");
+                String namespace = id.substring(id.startsWith("#") ? 1 : 0, id.indexOf(':'));
+                if (namespace.equals("minecraft") || namespace.equals(Hempdustry.MOD_ID)) {
+                    continue;
+                }
+                others++;
+                if (!entry.isJsonObject() || entry.getAsJsonObject().get("required").getAsBoolean()) {
+                    findings.put(tag + " " + id, "another mod's block is required: a pack without the mod drops the tag");
+                }
+            }
+            if (!lava) {
+                findings.put(tag, "has lost minecraft:lava");
+            }
+            if (others < 30) {
+                findings.put(tag, "holds " + others + " other mods' blocks, fewer than the 30 read off ATM10");
+            }
+        }
 
         JsonObject oil = Sweep.json(files.get(
                 "data/hempdustry/recipe/compat/hearthandharvest/stomping/cooking_oil_from_hemp_seeds.json")).getAsJsonObject();

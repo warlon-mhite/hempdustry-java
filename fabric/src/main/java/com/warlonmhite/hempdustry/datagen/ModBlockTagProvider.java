@@ -298,6 +298,27 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .forceAddTag(BlockTags.FIRE)
                 .add(Blocks.LAVA)
                 .add(Blocks.LAVA_CAULDRON);
+        // Other mods' blocks that glow at 15 because they burn, as lava and fire do: their burners, braziers, furnaces
+        // and heaters, fires they keep out of #minecraft:fire, and the two hot fluids they left at a fluid's default
+        // temperature (every other hot fluid is left out by its temperature, Heat#hotFluid). Read off ATM10's blocks
+        // by hand; their lamps, lava lamps and lanterns stay lights. Each optional, so a pack without the mod loads it.
+        for (String id : new String[] {
+                "create:blaze_burner", "createaddition:liquid_blaze_burner",
+                "create_enchantment_industry:blaze_enchanter", "create_enchantment_industry:classic_blaze_enchanter",
+                "create_enchantment_industry:blaze_forger", "create_enchantment_industry:blaze_composer",
+                "irons_spellbooks:brazier", "irons_spellbooks:brazier_soul", "ars_nouveau:ritual_brazier",
+                "ars_nouveau:brazier_relay", "supplementaries:fire_pit", "merrymaking:fireplace_logs",
+                "twilightforest:cinder_furnace", "oritech:powered_furnace_block",
+                "mekanism:basic_smelting_factory", "mekanism:advanced_smelting_factory",
+                "mekanism:elite_smelting_factory", "mekanism:ultimate_smelting_factory", "mekanism:resistive_heater",
+                "mekanismgenerators:heat_generator", "mekanismgenerators:gas_burning_generator",
+                "mekmm:large_heat_generator", "mekmm:solar_heat_generator", "mekmm:large_gas_burning_generator",
+                "dyenamicsandfriends:cookingforblockheads_fluorescent_oven", "iceandfire:dragonforge_fire_core",
+                "mahoutsukai:black_fire", "eternal_starlight:amaramber_fire", "irregular_implements:blaze_fire",
+                "twilightforest:fire_jet", "twilightforest:encased_fire_jet",
+                "allthemodium:soul_lava", "oritech:still_sheol_fire_block", "securitycraft:reinforced_lava_cauldron"}) {
+            getOrCreateTagBuilder(ModTags.Blocks.NOT_GROW_LIGHTS).addOptional(ResourceLocation.parse(id));
+        }
 
         getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(ModBlocks.HEMPCRETE_POWDER_BLOCK);

@@ -3,8 +3,10 @@ package com.warlonmhite.hempdustry.test;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.ModCrops;
+import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -36,6 +38,8 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +82,25 @@ public final class TagBackedBehaviourGameTest {
         context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.STONE.defaultBlockState()),
                 "plain stone heats the Infuser, so the tag is matching more than it should");
 
+        context.succeed();
+    }
+
+    /**
+     * A fluid is hot by the temperature the loader keeps for it, the rule that makes every mod's molten metal stop
+     * counting as a light over a plant without naming one: lava, source or flowing, is hotter than
+     * boiling water on both loaders, water is not.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aFluidIsHotByItsTemperature(GameTestHelper context) {
+        int lava = Services.PLATFORM.fluidTemperature(Fluids.LAVA.defaultFluidState());
+        int water = Services.PLATFORM.fluidTemperature(Fluids.WATER.defaultFluidState());
+        context.assertTrue(lava > Heat.BOILING, "the loader says lava is " + lava + " K, no hotter than boiling water");
+        context.assertTrue(water <= Heat.BOILING, "the loader says water is " + water + " K, hotter than boiling");
+        context.assertTrue(Heat.hotFluid(Blocks.LAVA.defaultBlockState().setValue(BlockStateProperties.LEVEL, 3)),
+                "flowing lava is not a hot fluid");
+        context.assertFalse(Heat.hotFluid(Blocks.WATER.defaultBlockState()), "water is a hot fluid");
+        context.assertFalse(Heat.hotFluid(Blocks.AIR.defaultBlockState()), "air is a hot fluid");
+        context.assertFalse(Heat.hotFluid(Blocks.MAGMA_BLOCK.defaultBlockState()), "a magma block holds a hot fluid");
         context.succeed();
     }
 

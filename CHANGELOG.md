@@ -98,6 +98,11 @@ beta be told when the release lands.
 
 ### Fixed
 
+- **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
+  counted as a light in a grow room, as lava and fire never did, so a pool of molten iron, a blaze burner or a
+  brazier did. Now no fluid hotter than boiling water counts (every mod's molten metal, and a block standing in
+  lava), nor do the burners, braziers, furnaces, heaters and fires of the mods in All the Mods 10. Their lamps, lava
+  lamps and lanterns still light a plant.
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
 - **With Create, washing Decarboxylated Hemp in a fan keeps what it is**: a CBD, balanced, CBG or cannabinoid-free
