@@ -2,6 +2,8 @@ package com.warlonmhite.hempdustry.datagen;
 
 import net.minecraft.core.Registry;
 import net.minecraft.data.tags.TagAppender;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 
 import java.util.stream.Stream;
@@ -44,6 +46,12 @@ public final class ValueTagAppender<T> {
     public ValueTagAppender<T> addOptional(T value) {
         keys.addOptional(registry.getResourceKey(value).orElseThrow(
                 () -> new IllegalStateException(value + " is not registered in " + registry.key().identifier())));
+        return this;
+    }
+
+    /** Another mod's entry by its id, which the tag loads without where that mod is missing. */
+    public ValueTagAppender<T> addOptional(Identifier id) {
+        keys.addOptional(ResourceKey.create(registry.key(), id));
         return this;
     }
 

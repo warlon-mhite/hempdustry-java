@@ -40,6 +40,11 @@ beta be told when the release lands.
   sight tube, a comparator, a bottle and a bucket still count whole levels. A bucket's worth piped out of a full
   Dehumidifier fills an empty Hydro Tray to the top, to the drop: on NeoForge a tray's three levels now take the
   whole 1000 mB, as the Dehumidifier's do, not 999.
+- **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
+  counted as a light in a grow room, as lava and fire never did, so a pool of molten iron or a blaze burner did. Now
+  no fluid hotter than boiling water counts (every mod's molten metal, and a block standing in lava), nor do Create's
+  blaze burner, Twilight Forest's cinder furnace and fire jets, and SecurityCraft's reinforced lava cauldron. Other
+  mods' lamps and lanterns still light a plant.
 
 ## [2.2.0+26.3] — 2026-12-17
 

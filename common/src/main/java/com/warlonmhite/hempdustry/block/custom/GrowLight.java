@@ -162,14 +162,16 @@ public enum GrowLight implements StringRepresentable {
      * What one block counts as. The tag first, so a pack can name a grow light outright; then light
      * 15 decides, and the {@code LIT} property is what tells a lamp from glowstone. Only 15 counts,
      * which keeps torches and end rods (14) out — otherwise every lit room would be a bonus — and
-     * lets a copper bulb stop counting as it oxidises. {@code #hempdustry:not_grow_lights} catches
-     * what is bright but is not a light over a plant: campfires, fire, lava.
+     * lets a copper bulb stop counting as it oxidises. What is bright because it is hot is no light
+     * over a plant: a fluid hotter than boiling water ({@link Heat#hotFluid}: lava, molten metals,
+     * whatever is logged with them), and {@code #hempdustry:not_grow_lights} — campfires, fire, and
+     * the other mods' burners, furnaces and fires that glow.
      */
     public static GrowLight of(BlockState state) {
         if (state.is(ModTags.Blocks.GROW_LAMPS)) {
             return !state.hasProperty(BlockStateProperties.LIT) || state.getValue(BlockStateProperties.LIT) ? GROW_LAMP : NATURAL;
         }
-        if (state.getLightEmission() < 15 || state.is(ModTags.Blocks.NOT_GROW_LIGHTS)) {
+        if (state.getLightEmission() < 15 || state.is(ModTags.Blocks.NOT_GROW_LIGHTS) || Heat.hotFluid(state)) {
             return NATURAL;
         }
         return state.hasProperty(BlockStateProperties.LIT) ? LAMP : AMBIENT;

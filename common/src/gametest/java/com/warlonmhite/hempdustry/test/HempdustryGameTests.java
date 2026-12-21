@@ -265,6 +265,7 @@ public final class HempdustryGameTests {
         register("hemp_fiber_repairs_the_outfit", TagBackedBehaviourGameTest::hempFiberRepairsTheOutfit);
         register("only_the_garments_take_a_trim", TagBackedBehaviourGameTest::onlyTheGarmentsTakeATrim);
         register("every_device_takes_unbreaking", TagBackedBehaviourGameTest::everyDeviceTakesUnbreaking);
+        register("a_fluid_is_hot_by_its_temperature", TagBackedBehaviourGameTest::aFluidIsHotByItsTemperature);
         register("the_two_zero_api_still_answers", ApiBridgeGameTest::theTwoZeroApiStillAnswers);
         register("the_two_one_constructors_read_the_default_traits", ApiBridgeGameTest::theTwoOneConstructorsReadTheDefaultTraits);
         register("a_strain_with_no_id_smokes_like_its_twin", ApiBridgeGameTest::aStrainWithNoIdSmokesLikeItsTwin);
@@ -456,6 +457,7 @@ public final class HempdustryGameTests {
         register("every_recipe_for_another_mod_waits_for_it", OtherModsGameTest::everyRecipeForAnotherModWaitsForIt);
         register("every_seed_a_villager_plants_stands_on_farmland",
                 OtherModsGameTest::everySeedAVillagerPlantsStandsOnFarmland);
+        register("every_small_hook_for_another_mod_holds_ours", OtherModsGameTest::everySmallHookForAnotherModHoldsOurs);
         register("a_raw_growth_step_keeps_what_the_plant_went_through", RawWritesGameTest::aRawGrowthStepKeepsWhatThePlantWentThrough);
         register("a_raw_ripening_grows_the_whole_plant_and_eats_from_its_pot", RawWritesGameTest::aRawRipeningGrowsTheWholePlantAndEatsFromItsPot);
         register("a_raw_replant_starts_a_new_plant", RawWritesGameTest::aRawReplantStartsANewPlant);

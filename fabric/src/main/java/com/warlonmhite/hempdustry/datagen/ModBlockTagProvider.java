@@ -292,6 +292,15 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 .forceAddTag(BlockTags.FIRE)
                 .add(Blocks.LAVA)
                 .add(Blocks.LAVA_CAULDRON);
+        // Other mods' blocks that glow at 15 because they burn, as lava and fire do: their burners, furnaces and fire
+        // jets, and the lava cauldron no fluid tells of (a hot fluid is left out by its temperature, Heat#hotFluid).
+        // Only the mods with a build for this Minecraft; their lamps and lanterns stay lights. Each optional, so a pack
+        // without the mod loads it.
+        for (String id : new String[] {
+                "create:blaze_burner", "twilightforest:cinder_furnace", "twilightforest:fire_jet",
+                "twilightforest:encased_fire_jet", "securitycraft:reinforced_lava_cauldron"}) {
+            valueLookupBuilder(ModTags.Blocks.NOT_GROW_LIGHTS).addOptional(Identifier.parse(id));
+        }
 
         valueLookupBuilder(BlockTags.MINEABLE_WITH_SHOVEL)
                 .add(ModBlocks.HEMPCRETE_POWDER_BLOCK);

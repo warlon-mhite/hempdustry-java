@@ -3,6 +3,26 @@
     "#minecraft:campfires",
     "#minecraft:fire",
     "minecraft:lava",
-    "minecraft:lava_cauldron"
+    "minecraft:lava_cauldron",
+    {
+      "id": "create:blaze_burner",
+      "required": false
+    },
+    {
+      "id": "twilightforest:cinder_furnace",
+      "required": false
+    },
+    {
+      "id": "twilightforest:fire_jet",
+      "required": false
+    },
+    {
+      "id": "twilightforest:encased_fire_jet",
+      "required": false
+    },
+    {
+      "id": "securitycraft:reinforced_lava_cauldron",
+      "required": false
+    }
   ]
 }

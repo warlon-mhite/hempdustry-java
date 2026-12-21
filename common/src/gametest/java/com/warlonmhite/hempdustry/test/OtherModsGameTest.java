@@ -260,6 +260,42 @@ public final class OtherModsGameTest {
         context.succeed();
     }
 
+    /**
+     * Each small hook into another mod holds what it is for, read from the files we ship: the other mods' burners and
+     * hot blocks in the tags that ask what is hot, each of them optional.
+     */
+    public static void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        Map<String, Path> files = Sweep.modFiles();
+        // The other mods' burners, heaters and hot blocks: each optional, so a pack without the mod still loads the tag
+        // whole, and lava and fire stay in.
+        for (String tag : new String[] {"not_grow_lights"}) {
+            int others = 0;
+            boolean lava = false;
+            for (JsonElement entry : Sweep.json(files.get("data/hempdustry/tags/block/" + tag + ".json")).getAsJsonObject()
+                    .getAsJsonArray("values")) {
+                String id = entry.isJsonObject() ? entry.getAsJsonObject().get("id").getAsString() : entry.getAsString();
+                lava |= id.equals("minecraft:lava");
+                String namespace = id.substring(id.startsWith("#") ? 1 : 0, id.indexOf(':'));
+                if (namespace.equals("minecraft") || namespace.equals(Hempdustry.MOD_ID)) {
+                    continue;
+                }
+                others++;
+                if (!entry.isJsonObject() || entry.getAsJsonObject().get("required").getAsBoolean()) {
+                    findings.put(tag + " " + id, "another mod's block is required: a pack without the mod drops the tag");
+                }
+            }
+            if (!lava) {
+                findings.put(tag, "has lost minecraft:lava");
+            }
+            if (others < 5) {
+                findings.put(tag, "holds " + others + " other mods' blocks, fewer than the 5 named");
+            }
+        }
+        context.assertTrue(findings.isEmpty(), "a hook into another mod does not hold: " + findings);
+        context.succeed();
+    }
+
     /** What one loader's conditions do with a file: wait for the mod, turn it off, or something else. */
     private enum Gate { WAITS, OFF, OTHER }
 
