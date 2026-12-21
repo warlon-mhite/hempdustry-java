@@ -1,5 +1,9 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.strain.PotencyBand;
+import com.warlonmhite.hempdustry.strain.ResinStep;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.properties.Property;
 import com.warlonmhite.hempdustry.block.ModCrops;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -524,6 +528,96 @@ public final class OtherModsGameTest {
             Sweep.report(context, "Every crop asks the loader before it grows", findings, Map.of());
             context.succeed();
         });
+    }
+
+    /**
+     * Other mods' harvesters ask a ripe root for its drops and then take it away, and not all of them hand the
+     * loot its block entity: Actually Additions' Farmer asks with none (as vanilla's {@code Block.dropResources(state,
+     * level, pos)} does), Ender IO's Farming Station passes its own. The plant's record is still on the root when
+     * they ask, so every bud of such a harvest carries the plant's band and resin, as a player's harvest does,
+     * for every crop of ours that grows buds.
+     */
+    public static void aHarvesterThatAsksForDropsKeepsThePlantsGenetics(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos pos = context.absolutePos(CROP);
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            if (crop.buds().isEmpty()) {
+                continue;
+            }
+            BlockState root = ripeRoot(crop.crop());
+            String id = BuiltInRegistries.BLOCK.getKey(crop.crop()).toString();
+            if (root == null) {
+                findings.put(id, "no ripe root state");
+                continue;
+            }
+            seen++;
+            Map<String, java.util.function.Supplier<List<ItemStack>>> asks = new java.util.LinkedHashMap<>();
+            asks.put("no block entity, as Actually Additions' Farmer asks", () -> root.getDrops(
+                    new net.minecraft.world.level.storage.loot.LootParams.Builder(world)
+                            .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
+                                    net.minecraft.world.phys.Vec3.atCenterOf(pos))
+                            .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL,
+                                    ItemStack.EMPTY)));
+            asks.put("the machine's own block entity, as Ender IO's Farming Station asks", () -> Block.getDrops(root, world,
+                    pos, new net.minecraft.world.level.block.entity.FurnaceBlockEntity(pos.east(), Blocks.FURNACE.defaultBlockState())));
+            asks.put("vanilla's dropResources without a block entity", () -> Block.getDrops(root, world, pos, null));
+            for (Map.Entry<String, java.util.function.Supplier<List<ItemStack>>> ask : asks.entrySet()) {
+                int buds = 0;
+                for (int harvest = 0; harvest < 6 && buds == 0; harvest++) {
+                    world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    world.setBlock(pos, root, Block.UPDATE_CLIENTS);
+                    if (!(world.getBlockEntity(pos) instanceof com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity record)) {
+                        findings.put(id, "its ripe root keeps no plant record");
+                        break;
+                    }
+                    record.setBand(PotencyBand.EXTRA_HIGH);
+                    record.setResin(ResinStep.VERY_RICH);
+                    for (ItemStack stack : ask.getValue().get()) {
+                        if (!stack.is(crop.buds().get())) {
+                            continue;
+                        }
+                        buds++;
+                        if (PotencyBand.of(stack) != PotencyBand.EXTRA_HIGH || ResinStep.of(stack) != ResinStep.VERY_RICH) {
+                            findings.put(id + " (" + ask.getKey() + ")", "an extra-high, very rich plant's buds came out "
+                                    + PotencyBand.of(stack) + ", " + ResinStep.of(stack) + ": " + stack.getComponentsPatch());
+                        }
+                    }
+                }
+                if (buds == 0 && !findings.containsKey(id)) {
+                    findings.put(id + " (" + ask.getKey() + ")", "no buds in six harvests of a ripe root");
+                }
+            }
+            world.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        Sweep.atLeast(context, "crops of ours that grow buds", seen, 10);
+        Sweep.report(context, "a harvester's drops keep the plant's genetics", findings, Map.of());
+        context.succeed();
+    }
+
+    /** {@code crop}'s root at its last age, with nothing worked on it, or {@code null}. */
+    private static BlockState ripeRoot(Block crop) {
+        BlockState plain = crop.defaultBlockState().hasProperty(Defoliation.TRIMMED_EARLY)
+                ? Defoliation.unworked(crop.defaultBlockState()) : crop.defaultBlockState();
+        BlockState best = null;
+        int bestDiff = Integer.MAX_VALUE;
+        for (BlockState state : crop.getStateDefinition().getPossibleStates()) {
+            if (!(crop instanceof CropBlock grown) || !grown.isMaxAge(state) || !TallHemp.isRoot(state)) {
+                continue;
+            }
+            int diff = 0;
+            for (Property<?> property : state.getProperties()) {
+                if (!state.getValue(property).equals(plain.getValue(property))) {
+                    diff++;
+                }
+            }
+            if (diff < bestDiff) {
+                best = state;
+                bestDiff = diff;
+            }
+        }
+        return best;
     }
 
     /** Clears the column and plants {@code seedling} on {@code ground}. */

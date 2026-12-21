@@ -454,6 +454,7 @@ public final class HempdustryGameTests {
         register("every_seed_a_villager_plants_stands_on_farmland",
                 OtherModsGameTest::everySeedAVillagerPlantsStandsOnFarmland);
         register("every_small_hook_for_another_mod_holds_ours", OtherModsGameTest::everySmallHookForAnotherModHoldsOurs);
+        register("a_harvester_that_asks_for_drops_keeps_the_plants_genetics", OtherModsGameTest::aHarvesterThatAsksForDropsKeepsThePlantsGenetics);
         register("a_raw_growth_step_keeps_what_the_plant_went_through", RawWritesGameTest::aRawGrowthStepKeepsWhatThePlantWentThrough);
         register("a_raw_ripening_grows_the_whole_plant_and_eats_from_its_pot", RawWritesGameTest::aRawRipeningGrowsTheWholePlantAndEatsFromItsPot);
         register("a_raw_replant_starts_a_new_plant", RawWritesGameTest::aRawReplantStartsANewPlant);
