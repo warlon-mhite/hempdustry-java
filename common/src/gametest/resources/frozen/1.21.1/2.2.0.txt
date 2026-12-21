@@ -671,6 +671,8 @@ asset assets/hempdustry/models/block/stash_jar_full.json
 asset assets/hempdustry/models/block/stash_jar_lid.json
 asset assets/hempdustry/models/block/stash_jar_low.json
 asset assets/hempdustry/models/block/stash_jar_mid.json
+asset assets/hempdustry/models/block/stash_jar_ribbon.json
+asset assets/hempdustry/models/block/stash_jar_ribbon_lid.json
 asset assets/hempdustry/models/block/tinted_bong.json
 asset assets/hempdustry/models/block/tinted_bong_packed.json
 asset assets/hempdustry/models/block/tinted_crop.json
@@ -772,9 +774,13 @@ asset assets/hempdustry/models/item/decarboxylator.json
 asset assets/hempdustry/models/item/dehumidifier.json
 asset assets/hempdustry/models/item/diamond_stash_jar.json
 asset assets/hempdustry/models/item/diamond_stash_jar_empty.json
+asset assets/hempdustry/models/item/diamond_stash_jar_empty_gift.json
 asset assets/hempdustry/models/item/diamond_stash_jar_full.json
+asset assets/hempdustry/models/item/diamond_stash_jar_full_gift.json
 asset assets/hempdustry/models/item/diamond_stash_jar_low.json
+asset assets/hempdustry/models/item/diamond_stash_jar_low_gift.json
 asset assets/hempdustry/models/item/diamond_stash_jar_mid.json
+asset assets/hempdustry/models/item/diamond_stash_jar_mid_gift.json
 asset assets/hempdustry/models/item/ditchweed.json
 asset assets/hempdustry/models/item/dud_weed_buds.json
 asset assets/hempdustry/models/item/dud_weed_seeds.json
@@ -788,9 +794,13 @@ asset assets/hempdustry/models/item/filtered_kief.json
 asset assets/hempdustry/models/item/flip_flops.json
 asset assets/hempdustry/models/item/gilded_stash_jar.json
 asset assets/hempdustry/models/item/gilded_stash_jar_empty.json
+asset assets/hempdustry/models/item/gilded_stash_jar_empty_gift.json
 asset assets/hempdustry/models/item/gilded_stash_jar_full.json
+asset assets/hempdustry/models/item/gilded_stash_jar_full_gift.json
 asset assets/hempdustry/models/item/gilded_stash_jar_low.json
+asset assets/hempdustry/models/item/gilded_stash_jar_low_gift.json
 asset assets/hempdustry/models/item/gilded_stash_jar_mid.json
+asset assets/hempdustry/models/item/gilded_stash_jar_mid_gift.json
 asset assets/hempdustry/models/item/gray_bong.json
 asset assets/hempdustry/models/item/gray_bong_in_hand.json
 asset assets/hempdustry/models/item/green_bong.json
@@ -886,9 +896,13 @@ asset assets/hempdustry/models/item/music_disc_moonlight.json
 asset assets/hempdustry/models/item/music_disc_robadob.json
 asset assets/hempdustry/models/item/netherite_stash_jar.json
 asset assets/hempdustry/models/item/netherite_stash_jar_empty.json
+asset assets/hempdustry/models/item/netherite_stash_jar_empty_gift.json
 asset assets/hempdustry/models/item/netherite_stash_jar_full.json
+asset assets/hempdustry/models/item/netherite_stash_jar_full_gift.json
 asset assets/hempdustry/models/item/netherite_stash_jar_low.json
+asset assets/hempdustry/models/item/netherite_stash_jar_low_gift.json
 asset assets/hempdustry/models/item/netherite_stash_jar_mid.json
+asset assets/hempdustry/models/item/netherite_stash_jar_mid_gift.json
 asset assets/hempdustry/models/item/orange_bong.json
 asset assets/hempdustry/models/item/orange_bong_in_hand.json
 asset assets/hempdustry/models/item/packed_black_bong.json
@@ -1043,9 +1057,13 @@ asset assets/hempdustry/models/item/spliff_white_widow_ember_2.json
 asset assets/hempdustry/models/item/spliff_white_widow_ember_3.json
 asset assets/hempdustry/models/item/stash_jar.json
 asset assets/hempdustry/models/item/stash_jar_empty.json
+asset assets/hempdustry/models/item/stash_jar_empty_gift.json
 asset assets/hempdustry/models/item/stash_jar_full.json
+asset assets/hempdustry/models/item/stash_jar_full_gift.json
 asset assets/hempdustry/models/item/stash_jar_low.json
+asset assets/hempdustry/models/item/stash_jar_low_gift.json
 asset assets/hempdustry/models/item/stash_jar_mid.json
+asset assets/hempdustry/models/item/stash_jar_mid_gift.json
 asset assets/hempdustry/models/item/tinted_bong.json
 asset assets/hempdustry/models/item/tinted_bong_in_hand.json
 asset assets/hempdustry/models/item/toasted_hemp_seeds.json
@@ -1580,6 +1598,7 @@ asset assets/hempdustry/textures/block/space_cake_side.png
 asset assets/hempdustry/textures/block/space_cake_top.png
 asset assets/hempdustry/textures/block/stash_jar_glass.png
 asset assets/hempdustry/textures/block/stash_jar_pistils.png
+asset assets/hempdustry/textures/block/stash_jar_ribbon.png
 asset assets/hempdustry/textures/block/stash_jar_stash.png
 asset assets/hempdustry/textures/block/tinted_bong.png
 asset assets/hempdustry/textures/block/uvc_lamp_tube.png
@@ -1763,6 +1782,7 @@ asset assets/hempdustry/textures/item/spliff_ember_3.png
 asset assets/hempdustry/textures/item/spliff_load.png
 asset assets/hempdustry/textures/item/stash_jar_back.png
 asset assets/hempdustry/textures/item/stash_jar_front.png
+asset assets/hempdustry/textures/item/stash_jar_gift.png
 asset assets/hempdustry/textures/item/stash_jar_piece_0.png
 asset assets/hempdustry/textures/item/stash_jar_piece_1.png
 asset assets/hempdustry/textures/item/stash_jar_piece_2.png
@@ -1794,6 +1814,7 @@ asset assets/hempdustry/textures/models/armor/hemp_fiber_layer_1.png
 asset assets/hempdustry/textures/models/armor/hemp_fiber_layer_2.png
 asset assets/hempdustry/textures/painting/b_rappaz.png
 asset assets/hempdustry/textures/painting/brownie_mary.png
+asset assets/hempdustry/textures/painting/gondwana.png
 asset assets/hempdustry/textures/painting/hendrix.png
 asset assets/hempdustry/textures/painting/marley.png
 asset assets/hempdustry/textures/painting/pineapple_express.png
@@ -2228,6 +2249,7 @@ entry minecraft:mob_effect hempdustry:averted_gaze
 entry minecraft:mob_effect hempdustry:hush
 entry minecraft:painting_variant hempdustry:b_rappaz
 entry minecraft:painting_variant hempdustry:brownie_mary
+entry minecraft:painting_variant hempdustry:gondwana
 entry minecraft:painting_variant hempdustry:hendrix
 entry minecraft:painting_variant hempdustry:marley
 entry minecraft:painting_variant hempdustry:pineapple_express
@@ -2570,6 +2592,10 @@ recipe hempdustry:red_bed_from_hemp_bed
 recipe hempdustry:red_bong
 recipe hempdustry:red_concrete_powder
 recipe hempdustry:scorched_hemp
+recipe hempdustry:scorched_hemp_balanced
+recipe hempdustry:scorched_hemp_cannabinoid_free
+recipe hempdustry:scorched_hemp_cbd_dominant
+recipe hempdustry:scorched_hemp_cbg_dominant
 recipe hempdustry:scorched_hemp_from_beldia_buds
 recipe hempdustry:scorched_hemp_from_cherry_wine_buds
 recipe hempdustry:scorched_hemp_from_crimson_buds
