@@ -118,6 +118,38 @@ public class ModLootEntryTypes {
             this.eachItemChances = List.copyOf(eachItemChances);
         }
 
+        // Read by a loot viewer that draws what the entry gives (compat/ali); nothing in the mod needs them.
+
+        /** The entry whose items spoil. */
+        public LootPoolEntryContainer child() {
+            return child;
+        }
+
+        /** What a spoiled item becomes. */
+        public Item into() {
+            return into;
+        }
+
+        /** The enchantment whose level picks the odds, if any; without one the odds are level 0's. */
+        public Optional<Enchantment> enchantment() {
+            return enchantment;
+        }
+
+        /** The odds that one item spoils, per level. */
+        public List<Float> oneItemChances() {
+            return oneItemChances;
+        }
+
+        /** The odds that each item left spoils, per level. */
+        public List<Float> eachItemChances() {
+            return eachItemChances;
+        }
+
+        /** This entry's own conditions, beside the child's. */
+        public List<LootItemCondition> ownConditions() {
+            return List.of(conditions);
+        }
+
         @Override
         public LootPoolEntryType getType() {
             return SPOILING;

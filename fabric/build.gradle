@@ -76,6 +76,10 @@ dependencies {
 	// same reason as the animation mods': what the plugins call is the mods' own API.
 	compileOnly "maven.modrinth:jade:${jade_forge_version}"
 	compileOnly "maven.modrinth:wthit:${wthit_forge_version}"
+	// Advanced Loot Info's API and Advanced Core Info's, which ALI's names, for common's compat/ali (compile-only),
+	// their Forge builds for the same reason.
+	compileOnly "maven.modrinth:advanced-loot-info:${ali_forge_version}"
+	compileOnly "maven.modrinth:advanced-core-info:${aci_forge_version}"
 
 	//   ./gradlew :fabric:runClient -Pjade           # ...and Jade, to read a plant's grow climate under the crosshair
 	//   ./gradlew :fabric:runClient -Pwthit          # ...or WTHIT (with Bad Packets, which it needs)

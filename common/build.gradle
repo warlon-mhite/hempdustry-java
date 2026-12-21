@@ -65,6 +65,9 @@ dependencies {
 	// class of its own, which ours extends.
 	modCompileOnly("maven.modrinth:botany-pots:${botany_pots_forge_version}") { transitive = false }
 	modCompileOnly("maven.modrinth:bookshelf-lib:${bookshelf_forge_version}") { transitive = false }
+	// Advanced Loot Info's API (compat/ali), and Advanced Core Info's, which ALI's names (compile-only).
+	modCompileOnly("maven.modrinth:advanced-loot-info:${ali_forge_version}") { transitive = false }
+	modCompileOnly("maven.modrinth:advanced-core-info:${aci_forge_version}") { transitive = false }
 }
 
 // What the loaders' projects take from here: the sources, and the resources -- hand-written and
