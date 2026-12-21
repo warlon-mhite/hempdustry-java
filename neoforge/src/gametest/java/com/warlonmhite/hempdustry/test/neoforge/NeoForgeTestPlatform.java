@@ -280,4 +280,38 @@ public final class NeoForgeTestPlatform implements TestPlatform {
         }
         return poured / 1000.0;
     }
+
+    @Override
+    public double drawWater(ServerLevel level, BlockPos pos, Direction side, double buckets, int lookups, boolean abort) {
+        int asked = (int) Math.floor(buckets * 1000 + 1e-9);
+        long taken = 0;
+        for (int i = 0; i < lookups; i++) {
+            IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+            if (handler == null) {
+                return -1;
+            }
+            taken += handler.drain(new FluidStack(Fluids.WATER, asked),
+                    abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE).getAmount();
+        }
+        return taken / 1000.0;
+    }
+
+    @Override
+    public double pipeWater(ServerLevel level, BlockPos from, Direction fromSide, BlockPos to, Direction toSide, double buckets) {
+        IFluidHandler source = level.getCapability(Capabilities.FluidHandler.BLOCK, from, fromSide);
+        IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, to, toSide);
+        if (source == null || target == null) {
+            return -1;
+        }
+        // Drains and fills simulated first, then moves what both sides agreed on, as most pipes do.
+        return net.neoforged.neoforge.fluids.FluidUtil.tryFluidTransfer(target, source,
+                (int) Math.floor(buckets * 1000 + 1e-9), true).getAmount() / 1000.0;
+    }
+
+    @Override
+    public java.util.function.DoubleUnaryOperator heldWaterSource(ServerLevel level, BlockPos pos, Direction side) {
+        IFluidHandler handler = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side);
+        return buckets -> handler == null ? -1 : handler.drain((int) Math.floor(buckets * 1000 + 1e-9),
+                IFluidHandler.FluidAction.EXECUTE).getAmount() / 1000.0;
+    }
 }

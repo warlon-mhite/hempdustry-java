@@ -115,6 +115,13 @@ beta be told when the release lands.
 
 ### Fixed
 
+- **A slow pipe now empties a Dehumidifier.** Its tank gave water to a pipe only a whole level at a time, a third of
+  a bucket, and most pipes ask for a little each tick (Pipez 50 mB with no upgrade, 100 with a basic one), so they
+  took nothing, and a full tank stopped drying the room. A pipe now takes any amount: the level goes down as soon as
+  a pipe starts on it, and the rest of that level waits in the tank for the next ask, kept through a restart. The
+  sight tube, a comparator, a bottle and a bucket still count whole levels. A bucket's worth piped out of a full
+  Dehumidifier fills an empty Hydro Tray to the top, to the drop: on NeoForge a tray's three levels now take the
+  whole 1000 mB, as the Dehumidifier's do, not 999.
 - **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
   counted as a light in a grow room, as lava and fire never did, so a pool of molten iron, a blaze burner or a
   brazier did. Now no fluid hotter than boiling water counts (every mod's molten metal, and a block standing in

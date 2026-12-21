@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.fabric;
 
 import com.warlonmhite.hempdustry.block.custom.PipeFill;
+import com.warlonmhite.hempdustry.block.custom.WaterUnits;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
@@ -15,9 +16,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A Hydro Tray, Grow Pot or Infuser as Fabric's transfer API sees it: a pipe may put in and take nothing out, counted
- * in droplets — a bucket, a bottle, and for one of a tray's levels a bottle too, a third of a bucket exactly. A tray
- * takes any amount toward its next level; a pot or a tub a whole measure or nothing. The rules are {@link PipeFill}'s;
- * this only counts in droplets and keeps the transaction.
+ * in droplets — a bucket, a bottle, and for one of a tray's levels a bottle too, a third of a bucket exactly
+ * ({@link WaterUnits}). A tray takes any amount toward its next level; a pot or a tub a whole measure or nothing. The
+ * rules are {@link PipeFill}'s; this only counts in droplets and keeps the transaction.
  *
  * <p>The blocks keep their water in their state, with no block entity to hold a storage, so one is kept per position
  * <b>while a transaction is open</b>, as Fabric keeps its cauldrons': a second lookup in the same transaction must see
@@ -25,6 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * block is written only when that commits.
  */
 final class FabricPipeFillStorage extends SnapshotParticipant<Long> implements InsertionOnlyStorage<FluidVariant> {
+    /** Fabric's droplets: 81,000 to the bucket, a bottle a third of it. */
+    static final WaterUnits UNITS = new WaterUnits(FluidConstants.BUCKET, FluidConstants.BOTTLE);
+
     private record Where(Level level, BlockPos pos) {
     }
 
@@ -48,21 +52,14 @@ final class FabricPipeFillStorage extends SnapshotParticipant<Long> implements I
         return open != null && open.target == target ? open : new FabricPipeFillStorage(where, target);
     }
 
-    private long measure() {
-        return switch (target.measure()) {
-            case BUCKET -> FluidConstants.BUCKET;
-            case BOTTLE, LEVEL -> FluidConstants.BOTTLE;
-        };
-    }
-
     @Override
     public long insert(FluidVariant resource, long maxAmount, TransactionContext transaction) {
         StoragePreconditions.notBlankNotNegative(resource, maxAmount);
         if (!target.takes(resource.getFluid())) {
             return 0;
         }
-        long measure = measure();
-        long space = target.space(where.level(), where.pos(), measure) - poured;
+        long measure = target.capacity(UNITS);
+        long space = target.space(where.level(), where.pos(), UNITS) - poured;
         long taken = target.takesParts() ? Math.min(maxAmount, space)
                 : maxAmount >= measure && space >= measure ? measure : 0;
         if (taken <= 0) {
@@ -96,7 +93,7 @@ final class FabricPipeFillStorage extends SnapshotParticipant<Long> implements I
         if (poured > 0) {
             long amount = poured;
             poured = 0;
-            target.take(where.level(), where.pos(), amount, measure());
+            target.take(where.level(), where.pos(), amount, UNITS);
         }
     }
 }
