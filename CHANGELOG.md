@@ -115,6 +115,9 @@ beta be told when the release lands.
   Extended Industrialization's Farmer gathered every bud as if the plant had none: no potency band, no resin, and
   always Mids. Their buds now carry the plant's band, resin and tier, as a harvest by hand does. The chemotype was
   never lost.
+- **Irregular Implements' Fertilized Dirt grows hemp instead of cutting it back.** The dirt ticks the plant three
+  times at once, and once the first tick had grown the plant, the next ones took it back a stage, so it hardly
+  grew: a young Purple Kush on it stayed where it was. Every tall strain now ripens on it, faster than on farmland.
 
 ## [2.2.0+1.21.1] — 2026-12-17
 
