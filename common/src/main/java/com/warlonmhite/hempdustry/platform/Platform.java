@@ -68,6 +68,14 @@ public interface Platform {
     Biome.ClimateSettings climateOf(Biome biome);
 
     /**
+     * Tells the loader that the block at {@code pos} began or stopped offering something to the blocks around it, for
+     * a block that offers it with no block entity (the Hydro Tray's and the Grow Pot's water). NeoForge: the level's
+     * capability caches, which a pipe keeps per neighbour and which NeoForge clears on its own only for a block entity
+     * or a chunk. Fabric: nothing, as its lookup caches read the block state again on every lookup.
+     */
+    void invalidateCapabilities(Level level, BlockPos pos);
+
+    /**
      * Whether {@code pack} is this mod's own data pack, the one its jar brings: the pack a datapack registry
      * entry or a data file says it came from. Fabric knows a mod's pack by the mod's id, NeoForge by
      * {@code mod/} and the ids of every mod in the jar.

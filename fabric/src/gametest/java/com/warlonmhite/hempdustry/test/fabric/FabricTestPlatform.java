@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache;
 import net.minecraft.world.level.material.Fluids;
 import com.mojang.authlib.GameProfile;
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -211,5 +212,11 @@ public final class FabricTestPlatform implements TestPlatform {
             }
         }
         return (int) (poured / measure);
+    }
+
+    @Override
+    public java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side) {
+        BlockApiCache<Storage<FluidVariant>, Direction> cache = BlockApiCache.create(FluidStorage.SIDED, level, pos.immutable());
+        return () -> cache.find(side) != null;
     }
 }

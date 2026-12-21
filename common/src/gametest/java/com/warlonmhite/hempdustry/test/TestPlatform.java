@@ -195,4 +195,11 @@ public interface TestPlatform {
      * {@code abort}. Answers how many of those measures went in, or -1 when nothing there exposes a fluid storage.
      */
     int insertFluid(ServerLevel level, BlockPos pos, Direction side, boolean milk, boolean bucket, int lookups, boolean abort);
+
+    /**
+     * Watches the fluid storage at {@code pos} on {@code side} the way a pipe does, through the loader's own cached
+     * lookup made now (NeoForge's {@code BlockCapabilityCache}, Fabric's {@code BlockApiCache}): each call of the
+     * answer says whether that cache finds a fluid storage there at that moment.
+     */
+    java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side);
 }
