@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.world;
 
 
+import net.minecraft.tags.BlockTags;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.Direction;
@@ -47,6 +48,8 @@ public class ModPlacedFeatures {
     private static final int BELDIA_RARITY = 8;
     public static final ResourceKey<PlacedFeature> DITCHWEED_PLACED_KEY = registerKey("ditchweed_placed");
     public static final ResourceKey<PlacedFeature> DITCHWEED_FIELD_PLACED_KEY = registerKey("ditchweed_field_placed");
+    public static final ResourceKey<PlacedFeature> DITCHWEED_WIDE_RIVER_PLACED_KEY = registerKey("ditchweed_wide_river_placed");
+    public static final ResourceKey<PlacedFeature> DITCHWEED_WIDE_RIVER_FIELD_PLACED_KEY = registerKey("ditchweed_wide_river_field_placed");
 
     /** One open-ground Ditchweed clump per this many chunks of its biomes: the commonest wild strain. */
     static final int DITCHWEED_FIELD_RARITY = 4;
@@ -213,6 +216,13 @@ public class ModPlacedFeatures {
                 configured.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY), surfacePatch(12));
         register(context, DITCHWEED_FIELD_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY), surfacePatch(DITCHWEED_FIELD_RARITY));
+        // The same two patches along a river whose biome covers only the middle of the channel (Climate Rivers'):
+        // the same odds, started in the river's biome, then taken to the nearest bank of dirt within twelve blocks.
+        // Vanilla's river biome takes in its banks, so there both patches start on them as they are.
+        register(context, DITCHWEED_WIDE_RIVER_PLACED_KEY,
+                configured.getOrThrow(ModConfiguredFeatures.DITCHWEED_KEY), toTheBank(12));
+        register(context, DITCHWEED_WIDE_RIVER_FIELD_PLACED_KEY,
+                configured.getOrThrow(ModConfiguredFeatures.DITCHWEED_FIELD_KEY), toTheBank(DITCHWEED_FIELD_RARITY));
 
         // Warped Kush: a heightmap in the Nether only finds the bedrock roof, so this is placed the
         // way vanilla's own Nether vegetation is -- CountOnEveryLayer, one attempt on each floor of the
@@ -319,6 +329,19 @@ public class ModPlacedFeatures {
                 InSquarePlacement.spread(),
                 PlacementUtils.HEIGHTMAP,
                 BiomeFilter.biome()};
+    }
+
+    /**
+     * {@link #surfacePatch} for a river whose biome covers only the middle of the channel: the same odds, then the
+     * start taken to the nearest bank of dirt within twelve blocks at the water's height.
+     */
+    private static PlacementModifier[] toTheBank(int rarity) {
+        return new PlacementModifier[]{
+                RarityFilter.onAverageOnceEvery(rarity),
+                InSquarePlacement.spread(),
+                PlacementUtils.HEIGHTMAP,
+                BiomeFilter.biome(),
+                ModPlacementModifiers.ToBankPlacement.of(12, BlockPredicate.matchesTag(BlockTags.DIRT))};
     }
 
 

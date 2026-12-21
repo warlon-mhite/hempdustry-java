@@ -63,6 +63,17 @@ public class ModFlowerGeneration {
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.DITCHWEED_FIELD_PLACED_KEY
         );
+        // Along rivers whose banks lie outside their biome (Climate Rivers'): both patches go to the bank.
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.DITCHWEED_WIDE_RIVER_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.DITCHWEED_WIDE_RIVER_PLACED_KEY
+        );
+        Services.REGISTRATION.addFeature(
+                ModTags.Biomes.DITCHWEED_WIDE_RIVER_GEN,
+                GenerationStep.Decoration.VEGETAL_DECORATION,
+                ModPlacedFeatures.DITCHWEED_WIDE_RIVER_FIELD_PLACED_KEY
+        );
 
         // Ruderalis, ripe and wild, in the two taigas: a few stands survive where the plant came
         // from, at a fraction of any other plant's rate, about twice as often in the snowy one. Digging

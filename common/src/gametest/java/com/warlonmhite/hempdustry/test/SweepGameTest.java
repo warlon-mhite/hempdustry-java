@@ -814,6 +814,7 @@ public final class SweepGameTest {
                 // Wild White Widow's home is the pale garden, which is newer than this version: until it
                 // has a home here, its tag names the pale garden alone, as optional, and holds nothing.
                 "#hempdustry:white_widow_gen", "names only the pale garden, which 1.21.1 lacks",
+                "#hempdustry:ditchweed_wide_river_gen", "names only Climate Rivers' rivers, optionally: empty without it",
                 "#hempdustry:mildew_resistant", "empty on purpose: which named strain resists mildew is folklore, "
                         + "so no crop of ours claims it; the tag is for a datapack or an addon crop"));
         context.succeed();

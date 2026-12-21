@@ -66,8 +66,11 @@ beta be told when the release lands.
 - **Wild hemp in Oh The Biomes We've Gone's twins of vanilla's homes.** Cherry Wine grows in its Sakura Grove,
   Lemon Haze sparsely in the Sierra Badlands and the Red Rock Valley and here and there in the Rugged Badlands
   and the Red Rock Peaks, and Ruderalis in the Maple Taiga and, snowed in, the Frosted Taiga.
-- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, so
-  in its worlds most riverbanks had no Ditchweed; they all grow it now.
+- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, and
+  widens them: its river biomes hold only the middle of the channel, while the banks belong to the land beside
+  them, so in its worlds most riverbanks had no Ditchweed. Ditchweed started in one of its rivers now goes to the
+  nearest bank of dirt within twelve blocks and grows there. Sand banks still grow none, as along any river.
+  Vanilla's rivers are unchanged.
 - **Wild hemp in Nature's Spirit's biomes.** Purple Kush grows in its Tropical Woods, sparse or not; Lemon Haze in
   its Oak Savanna, Chaparral and shrublands, sparsely in the Xeric Plains, the Cedar Thicket and the Wooded
   Drylands, and here and there in its highlands, Red Peaks and Dusty Slopes; Cherry Wine in the Blooming Sugi
