@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.block.custom;
 
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -220,6 +221,27 @@ public class HydroTrayBlock extends Block implements GrowMedium {
     public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
         GrowMedium.harvestAbove(world, pos, player);
         return super.playerWillDestroy(world, pos, state, player);
+    }
+
+    /**
+     * A pipe keeps what it found beside it: tell the loader when a tray is set down or taken away, so a pipe laid
+     * first fills it, as NeoForge does for a cauldron. Its level, feed and pump need nothing: the handler reads the
+     * state on each call.
+     */
+    @Override
+    protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, world, pos, oldState, movedByPiston);
+        if (!oldState.is(this)) {
+            Services.PLATFORM.invalidateCapabilities(world, pos);
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!newState.is(this)) {
+            Services.PLATFORM.invalidateCapabilities(world, pos);
+        }
+        super.onRemove(state, world, pos, newState, movedByPiston);
     }
 
     // ----- the pump -----

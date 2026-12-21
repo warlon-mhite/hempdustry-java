@@ -707,6 +707,30 @@ public final class IndoorGrowGameTest {
         context.succeed();
     }
 
+    /**
+     * A pipe laid before the tray or the pot finds it the moment it is set down, and loses it the moment it goes: a
+     * pipe keeps what it found beside it, through the loader's cached lookup, and the block must say when it comes and
+     * goes (NeoForge clears its caches by itself only for a block entity or a chunk). A change of state within the
+     * block, a fill, keeps it found.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aPipeLaidFirstFindsATrayAndAPot(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        context.setBlock(SOIL, Blocks.AIR);
+        for (Block block : new Block[] {ModBlocks.HYDRO_TRAY, ModBlocks.GROW_POT}) {
+            java.util.function.BooleanSupplier pipe = TestPlatform.INSTANCE.watchFluidStorage(world, at, Direction.UP);
+            context.assertFalse(pipe.getAsBoolean(), "a pipe found water storage in the air before " + block);
+            context.setBlock(SOIL, block);
+            context.assertTrue(pipe.getAsBoolean(), "a pipe laid first never found the " + block + " set down beside it");
+            TestPlatform.INSTANCE.insertFluid(world, at, Direction.UP, false, true, 1, false);
+            context.assertTrue(pipe.getAsBoolean(), "a pipe lost the " + block + " once water went in");
+            context.setBlock(SOIL, Blocks.AIR);
+            context.assertFalse(pipe.getAsBoolean(), "a pipe still found the " + block + " after it was taken away");
+        }
+        context.succeed();
+    }
+
     private static int trayLevel(GameTestHelper context) {
         return context.getBlockState(SOIL).getValue(HydroTrayBlock.LEVEL);
     }

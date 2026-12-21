@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -255,5 +256,13 @@ public final class NeoForgeTestPlatform implements TestPlatform {
                     abort ? IFluidHandler.FluidAction.SIMULATE : IFluidHandler.FluidAction.EXECUTE);
         }
         return (int) (poured / measure);
+    }
+
+    @Override
+    public java.util.function.BooleanSupplier watchFluidStorage(ServerLevel level, BlockPos pos, Direction side) {
+        // The lambda holds the cache: the level keeps it only weakly.
+        BlockCapabilityCache<IFluidHandler, Direction> cache =
+                BlockCapabilityCache.create(Capabilities.FluidHandler.BLOCK, level, pos.immutable(), side);
+        return () -> cache.getCapability() != null;
     }
 }

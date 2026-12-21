@@ -15,7 +15,8 @@ beta be told when the release lands.
   hand, never into a full one), water a Grow Pot (a bottle at a time, and never a pot that is still wet, so a drip
   line left running cannot overwater it) and pour milk into an empty Infuser (a bucket, refused while the tub is
   full, so one milk still makes one cannabutter). Pipes only put in; nothing comes back out but the Dehumidifier's
-  water, which can now be piped straight back into the trays.
+  water, which can now be piped straight back into the trays. A pipe laid before the tray or the pot finds it the
+  moment it is set down, without waiting for the chunk to reload.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages,
   Repurposed Structures, Oh The Biomes We've Gone, It Takes a Pillage, Towns and Towers, Luki's Grand Capitals,
   Nature's Spirit and Medieval Buildings keep a village house's seeds (1 in 10): the strains found everywhere in a
