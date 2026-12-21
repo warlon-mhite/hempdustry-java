@@ -98,11 +98,20 @@ public class ModCompatProvider implements DataProvider {
     /** How long a brush works a block of rooted dirt, in ticks: the pack's own dirt takes 400. */
     private static final int BRUSH_TICKS = 400;
     /**
-     * Cooking oil from four hemp seeds in Hearth and Harvest's stomping basin. Its generic seed recipe pays 125 mB for
-     * eight seeds of anything, which hemp already gets through {@code c:seeds}; hemp seed is about a third oil by
-     * weight, a real oil seed, so it pays four times that, still half of what its peanuts give (500 mB for four).
+     * Cooking oil from hemp seeds in Hearth and Harvest's stomping basin, a bucket for {@link #SEED_COOKING_OIL_SEEDS}.
+     * Its generic seed recipe pays 125 mB for eight seeds of anything, which hemp already gets through {@code c:seeds};
+     * hemp seed is about a third oil by weight, a real oil seed, so it pays four times that, still half of what its
+     * peanuts give (500 mB for four).
      */
-    public static final int SEED_COOKING_OIL_MB = 250;
+    public static final int SEED_COOKING_OIL_MB = 1000;
+    /**
+     * How many hemp seeds the basin takes for {@link #SEED_COOKING_OIL_MB}: more than the generic recipe's eight. The
+     * basin tries the recipes that take the most items first and accepts extra items, so a smaller hemp recipe never
+     * ran once eight seeds were in; and between two of the same size the order is the recipe manager's, a hash order
+     * that moves with every recipe a pack adds, so an eight-seed recipe would win in one pack and lose in the next.
+     * Sixteen wins wherever there are sixteen, and a stack goes in four stomps.
+     */
+    public static final int SEED_COOKING_OIL_SEEDS = 16;
     /** Plant oil from a hemp seed, as Immersive Engineering pays its own (wheat seeds give 80). */
     private static final int SEED_OIL_MB = 120;
 
@@ -720,7 +729,7 @@ public class ModCompatProvider implements DataProvider {
     private void hearthAndHarvest() {
         JsonObject recipe = conditioned(HEARTH_AND_HARVEST, "hearthandharvest:stomping");
         JsonArray seeds = new JsonArray();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < SEED_COOKING_OIL_SEEDS; i++) {
             seeds.add(tag("hempdustry:hemp_seeds"));
         }
         recipe.add("ingredients", seeds);

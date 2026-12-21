@@ -34,8 +34,10 @@ beta be told when the release lands.
   Unearthed, brushing rooted dirt may give the same seeds (1 in 100 each), by hand or by a farmer in an Unearther.
   In a world made of stone, as in FTB StoneBlock, that is the way to start a farm.
 - **More small hooks into other mods.** Hemp flour is in `c:flours` too, the name the newer mods read. With
-  Hearth and Harvest, four hemp seeds stomp into 250 mB of cooking oil (hemp seed is an oil seed; any eight seeds
-  still give 125). Deep Aether's quail eats hemp seed; toasted hemp seed is a bait for Starcatcher, as quick to bite
+  Hearth and Harvest, sixteen hemp seeds stomp into a bucket of cooking oil (hemp seed is an oil seed; any eight
+  seeds still give 125 mB). It takes sixteen at a time because the basin always runs the recipe that wants the most
+  items first, and between two of the same size it keeps no set order: with fewer than sixteen in, hemp seeds go the way
+  of any seed. A stack makes four buckets. Deep Aether's quail eats hemp seed; toasted hemp seed is a bait for Starcatcher, as quick to bite
   as a worm. Industrial Foregoing's simulated Hydroponic Bed refuses White Widow and Maui Wowie, as every pot does.
   A Thief village guards its hemp bales as it does its hay. Iron Furnaces' furnaces heat the Infuser and the Hemp
   Press while they burn. A retted stem grinds into fibre in Ender IO's SAG Mill and Actually Additions' Crusher, as

@@ -515,6 +515,13 @@ public final class OtherModsGameTest {
         if (perSeed <= 125.0F / 8 || perSeed >= 500.0F / 4) {
             findings.put("hearthandharvest stomping", perSeed + " mB a seed, where any seed gives 15.6 and a peanut 125");
         }
+        // Its basin tries the recipe taking the most items first and takes extra items; of two the same size, the
+        // recipe manager's hash order picks. Ours must take more than its eight any-seeds, or that one runs instead.
+        int seeds = oil.getAsJsonArray("ingredients").size();
+        if (seeds <= 8) {
+            findings.put("hearthandharvest stomping size", seeds + " hemp seeds, which the basin's own 8 any-seed recipe"
+                    + " beats or ties once 8 are in");
+        }
 
         JsonObject ie = Sweep.json(files.get("data/hempdustry/recipe/compat/immersiveengineering/crusher/hemp_fiber.json"))
                 .getAsJsonObject();

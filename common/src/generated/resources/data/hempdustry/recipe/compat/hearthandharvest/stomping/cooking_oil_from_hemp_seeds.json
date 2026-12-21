@@ -20,6 +20,42 @@
     },
     {
       "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
+    },
+    {
+      "tag": "hempdustry:hemp_seeds"
     }
   ],
   "neoforge:conditions": [
@@ -29,7 +65,7 @@
     }
   ],
   "result_fluid": {
-    "amount": 250,
+    "amount": 1000,
     "id": "hearthandharvest:cooking_oil"
   }
 }
