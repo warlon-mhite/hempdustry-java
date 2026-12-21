@@ -20,6 +20,9 @@ beta be told when the release lands.
   upgrade for a pot and an advanced one for the Infuser). Pipes only put in; nothing comes back out but the Dehumidifier's
   water, which can now be piped straight back into the trays. A pipe laid before the tray or the pot finds it the
   moment it is set down, without waiting for the chunk to reload.
+- **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
+  and so, while they burn, do Create's blaze burners (with a blaze in them), Farmer's Delight's stove, Cooking for
+  Blockheads' ovens, and Twilight Forest's cinder furnace and fiery blocks.
 
 ### Changed
 

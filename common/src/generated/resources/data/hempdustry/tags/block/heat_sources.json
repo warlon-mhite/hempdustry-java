@@ -7,6 +7,90 @@
     "minecraft:magma_block",
     "minecraft:lava",
     "minecraft:lava_cauldron",
-    "hempdustry:decarboxylator"
+    "hempdustry:decarboxylator",
+    {
+      "id": "create:blaze_burner",
+      "required": false
+    },
+    {
+      "id": "create:lit_blaze_burner",
+      "required": false
+    },
+    {
+      "id": "farmersdelight:stove",
+      "required": false
+    },
+    {
+      "id": "twilightforest:cinder_furnace",
+      "required": false
+    },
+    {
+      "id": "twilightforest:fiery_block",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:white_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:orange_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:magenta_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:light_blue_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:yellow_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:lime_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:pink_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:gray_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:light_gray_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:cyan_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:purple_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:blue_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:brown_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:green_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:red_oven",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:black_oven",
+      "required": false
+    }
   ]
 }
