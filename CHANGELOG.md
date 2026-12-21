@@ -30,6 +30,11 @@ beta be told when the release lands.
   Loader 0.20.1 and Fabric API 0.165.0. It now goes into packs such as Vanilla Perfected without updating either.
 - **Ditchweed is now the commonest wild strain.** Besides its riverbanks, it grows in small clumps on the open
   plains, far from any water, as feral hemp does along field edges. New chunks only.
+- **Wild hemp keeps to the biomes that suit it in Terralith's worlds.** Purple Kush no longer grows in the frozen
+  Ice Marsh, and Ditchweed no longer on the Alpine Highlands, the Arid Highlands or the Brushland, where it found
+  hardly any water: other mods file those biomes with the swamps and the plains, which our wild homes still follow
+  so that biomes we have never seen keep their strains. A datapack can leave out more through
+  `#hempdustry:not_indica_flower_gen` and `#hempdustry:not_ditchweed_gen`. New chunks only.
 
 ### Fixed
 

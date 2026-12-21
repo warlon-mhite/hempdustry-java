@@ -21,6 +21,11 @@ public class ModTags {
     public static class Biomes {
 
         public static final TagKey<Biome> INDICA_FLOWER_GEN = createTag("indica_flower_gen");
+        /**
+         * Biomes of {@link #INDICA_FLOWER_GEN} that grow no wild Purple Kush all the same: a biome another mod files
+         * under a convention tag we read ({@code #c:is_swamp}) that is no home for it, a frozen marsh.
+         */
+        public static final TagKey<Biome> NOT_INDICA_FLOWER_GEN = createTag("not_indica_flower_gen");
         public static final TagKey<Biome> INDICA_FLOWER_GEN_CAVE = createTag("indica_flower_gen_cave");
         // Three disjoint tiers — see the tag JSONs in resources and ModConfiguredFeatures.
         public static final TagKey<Biome> SATIVA_FLOWER_GEN = createTag("sativa_flower_gen");
@@ -28,6 +33,11 @@ public class ModTags {
         public static final TagKey<Biome> SATIVA_FLOWER_GEN_RARE = createTag("sativa_flower_gen_rare");
         public static final TagKey<Biome> BELDIA_GEN = createTag("beldia_gen");
         public static final TagKey<Biome> DITCHWEED_GEN = createTag("ditchweed_gen");
+        /**
+         * Biomes of {@link #DITCHWEED_GEN} that grow no wild Ditchweed all the same: another mod's dry or alpine
+         * grassland filed under {@code #c:is_plains}, where a lowland weed of ditches and riverbanks finds no water.
+         */
+        public static final TagKey<Biome> NOT_DITCHWEED_GEN = createTag("not_ditchweed_gen");
         public static final TagKey<Biome> WARPED_KUSH_GEN = createTag("warped_kush_gen");
         /** Where Ruderalis grows wild at its plain rate: the taiga. */
         public static final TagKey<Biome> RUDERALIS_GEN = createTag("ruderalis_gen");

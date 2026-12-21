@@ -462,6 +462,7 @@ public final class HempdustryGameTests {
         register("every_small_hook_for_another_mod_holds_ours", OtherModsGameTest::everySmallHookForAnotherModHoldsOurs);
         register("a_harvester_that_asks_for_drops_keeps_the_plants_genetics", OtherModsGameTest::aHarvesterThatAsksForDropsKeepsThePlantsGenetics);
         register("only_purple_kush_and_cherry_wine_are_flowers_to_other_mods", OtherModsGameTest::onlyPurpleKushAndCherryWineAreFlowersToOtherMods);
+        register("a_biome_left_out_of_a_wild_home_grows_none_of_that_strain", OtherModsGameTest::aBiomeLeftOutOfAWildHomeGrowsNoneOfThatStrain);
         register("a_raw_growth_step_keeps_what_the_plant_went_through", RawWritesGameTest::aRawGrowthStepKeepsWhatThePlantWentThrough);
         register("a_raw_ripening_grows_the_whole_plant_and_eats_from_its_pot", RawWritesGameTest::aRawRipeningGrowsTheWholePlantAndEatsFromItsPot);
         register("a_raw_replant_starts_a_new_plant", RawWritesGameTest::aRawReplantStartsANewPlant);

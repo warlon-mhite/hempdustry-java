@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "terralith:ice_marsh", "required": false }
+  ]
+}
