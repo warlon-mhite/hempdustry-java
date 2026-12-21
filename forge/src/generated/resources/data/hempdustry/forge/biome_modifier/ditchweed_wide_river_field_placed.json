@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#hempdustry:ditchweed_wide_river_gen",
+  "features": "hempdustry:ditchweed_wide_river_field_placed",
+  "step": "vegetal_decoration"
+}

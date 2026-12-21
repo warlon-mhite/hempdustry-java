@@ -1,9 +1,11 @@
 package com.warlonmhite.hempdustry.world;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,15 +13,21 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 
 public class ModPlacementModifiers {
 
@@ -30,6 +38,10 @@ public class ModPlacementModifiers {
     public static final PlacementModifierType<InStructurePlacementFilter> IN_STRUCTURE =
             Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, new ResourceLocation(Hempdustry.MOD_ID, "in_structure"),
                     () -> InStructurePlacementFilter.CODEC);
+
+    public static final PlacementModifierType<ToBankPlacement> TO_BANK =
+            Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, new ResourceLocation(Hempdustry.MOD_ID, "to_bank"),
+                    () -> ToBankPlacement.CODEC);
 
     public static void registerPlacementModifiers() {
         Hempdustry.LOGGER.info("Registering Placement Modifiers for " + Hempdustry.MOD_ID);
@@ -119,6 +131,97 @@ public class ModPlacementModifiers {
         @Override
         public PlacementModifierType<?> type() {
             return IN_STRUCTURE;
+        }
+    }
+
+    /**
+     * Moves a patch that starts on the water to the nearest bank at the water's own height: a column whose top
+     * block matches {@code ground}, is no fluid, and has water beside it. A patch that starts on such a bank stays
+     * where it is; one that finds none within {@code radius} blocks places nothing.
+     *
+     * <p>For rivers whose biome covers only the middle of the channel. Climate Rivers widens the rivers it gives a
+     * climate of their own, and its river biomes hold the water mid-stream; the water along the banks, and the banks
+     * themselves, belong to the land biome beside them, five to thirty blocks out. A patch starting in such a river
+     * reaches four blocks at its own height, so it met a bank almost never (measured: none of 664 starts in one cold
+     * river). Vanilla's river biome takes in its banks, and its patch is placed without this.
+     *
+     * <p>The bank is looked for at the start's height, the water's surface, ring by ring outwards, one of the nearest
+     * taken at random. The radius stays at twelve so a patch spreading four blocks round the bank writes no further from the chunk
+     * being decorated than vanilla lets a feature write.
+     */
+    public static final class ToBankPlacement extends PlacementModifier {
+        public static final Codec<ToBankPlacement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(1, 12).fieldOf("radius").forGetter(ToBankPlacement::radius),
+                BlockPredicate.CODEC.fieldOf("ground").forGetter(ToBankPlacement::ground)
+        ).apply(instance, ToBankPlacement::new));
+
+        private final int radius;
+        private final BlockPredicate ground;
+
+        private ToBankPlacement(int radius, BlockPredicate ground) {
+            this.radius = radius;
+            this.ground = ground;
+        }
+
+        public static ToBankPlacement of(int radius, BlockPredicate ground) {
+            return new ToBankPlacement(radius, ground);
+        }
+
+        public int radius() {
+            return radius;
+        }
+
+        public BlockPredicate ground() {
+            return ground;
+        }
+
+        @Override
+        public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos origin) {
+            WorldGenLevel level = context.getLevel();
+            if (isBank(level, origin)) {
+                return Stream.of(origin);
+            }
+            for (int distance = 1; distance <= radius; distance++) {
+                List<BlockPos> banks = new ArrayList<>();
+                for (int dx = -distance; dx <= distance; dx++) {
+                    for (int dz = -distance; dz <= distance; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != distance) {
+                            continue;
+                        }
+                        BlockPos at = origin.offset(dx, 0, dz);
+                        if (isBank(level, at)) {
+                            banks.add(at);
+                        }
+                    }
+                }
+                if (!banks.isEmpty()) {
+                    return Stream.of(banks.get(random.nextInt(banks.size())));
+                }
+            }
+            return Stream.empty();
+        }
+
+        /**
+         * Whether a plant at {@code at} would stand on a bank at the water's height: open air there, ground of the kind
+         * asked under it, water beside that ground. Read at the start's own height, never off a heightmap: the patch
+         * spreads no higher or lower, and a heightmap would answer with a tree's crown over the bank.
+         */
+        private boolean isBank(WorldGenLevel level, BlockPos at) {
+            BlockPos below = at.below();
+            if (!level.isEmptyBlock(at) || !level.getFluidState(below).isEmpty() || !ground.test(level, below)) {
+                return false;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (level.getFluidState(below.relative(side)).is(FluidTags.WATER)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public PlacementModifierType<?> type() {
+            return TO_BANK;
         }
     }
 }

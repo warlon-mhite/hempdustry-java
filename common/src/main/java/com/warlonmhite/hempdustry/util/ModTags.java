@@ -28,6 +28,11 @@ public class ModTags {
         public static final TagKey<Biome> SATIVA_FLOWER_GEN_RARE = createTag("sativa_flower_gen_rare");
         public static final TagKey<Biome> BELDIA_GEN = createTag("beldia_gen");
         public static final TagKey<Biome> DITCHWEED_GEN = createTag("ditchweed_gen");
+        /**
+         * Rivers whose biome covers only the middle of the channel, their banks belonging to the land beside them
+         * (Climate Rivers'): Ditchweed's river and field patches are taken to the nearest bank there.
+         */
+        public static final TagKey<Biome> DITCHWEED_WIDE_RIVER_GEN = createTag("ditchweed_wide_river_gen");
         public static final TagKey<Biome> WARPED_KUSH_GEN = createTag("warped_kush_gen");
         /** Where Ruderalis grows wild at its plain rate: the taiga. */
         public static final TagKey<Biome> RUDERALIS_GEN = createTag("ruderalis_gen");
