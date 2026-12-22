@@ -21,8 +21,11 @@ public class ModFlowerGeneration {
         // UNDERGROUND_DECORATION: lush-cave moss is itself vegetation, so a step earlier the floor is
         // still stone and clay, indica finds no dirt, and the tier placed nothing at all. Added
         // features run after vanilla's in the same step, so the moss is down by the time this runs.
+        // Less the surface biomes other mods file as lush (#c:is_lush, #forge:is_lush): this placement reaches the surface too, at a
+        // cave's rate.
         Services.REGISTRATION.addFeature(
                 ModTags.Biomes.INDICA_FLOWER_GEN_CAVE,
+                ModTags.Biomes.NOT_INDICA_FLOWER_GEN_CAVE,
                 GenerationStep.Decoration.VEGETAL_DECORATION,
                 ModPlacedFeatures.INDICA_CAVE_PLACED_KEY
         );
