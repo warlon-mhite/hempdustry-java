@@ -263,6 +263,8 @@ public final class HempdustryGameTests {
         register("a_stash_jars_buds_are_upgraded", DataFixerGameTest::aStashJarsBudsAreUpgraded);
         register("every_value_of_ours_comes_back_from_1_20_1", DataFixerGameTest::everyValueOfOursComesBackFrom1201);
         register("the_machines_contents_come_back_from_1_20_1", DataFixerGameTest::theMachinesContentsComeBackFrom1201);
+        register("a_carried_jar_comes_back_from_1_20_1", DataFixerGameTest::aCarriedJarComesBackFrom1201);
+        register("a_beds_part_comes_back_from_1_20_1", DataFixerGameTest::aBedsPartComesBackFrom1201);
         register("hemp_fiber_repairs_the_outfit", TagBackedBehaviourGameTest::hempFiberRepairsTheOutfit);
         register("only_the_garments_take_a_trim", TagBackedBehaviourGameTest::onlyTheGarmentsTakeATrim);
         register("every_device_takes_unbreaking", TagBackedBehaviourGameTest::everyDeviceTakesUnbreaking);

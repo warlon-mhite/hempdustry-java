@@ -12,6 +12,7 @@
 		"ItemStackComponentizationFixMixin",
 		"LivingEntityVisibilityMixin",
 		"MobGoalsMixin",
+		"OldItemTagSchemaMixin",
 		"PlayerSmellMixin",
 		"PointOfInterestTypesAccessor",
 		"ReloadableServerRegistriesMixin",

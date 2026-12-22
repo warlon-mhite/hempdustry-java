@@ -3,6 +3,9 @@ package com.warlonmhite.hempdustry.test;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
+import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
+import com.warlonmhite.hempdustry.block.custom.WaterUnits;
 import com.warlonmhite.hempdustry.block.entity.custom.BongBlockEntity;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.component.StashContents;
@@ -248,13 +251,30 @@ public final class DataFixerGameTest {
      * component's id as the key and the component's own shape. Every component of ours must have one
      * here, so a new one is held to the lift the day it registers.
      */
-    private static final Map<String, String> OLD_VALUES = Map.of(
-            "hempdustry:smoke_contents", "{entries:[{strain:\"hempdustry:indica\",count:2}]}",
-            "hempdustry:charges", "3",
-            "hempdustry:potency", "2",
-            "hempdustry:cooldown_until", "123456789L",
-            "hempdustry:strength", "12",
-            "hempdustry:quality", "\"clean\"");
+    private static final Map<String, String> OLD_VALUES = Map.ofEntries(
+            Map.entry("hempdustry:smoke_contents", "{entries:[{strain:\"hempdustry:indica\",count:2}]}"),
+            Map.entry("hempdustry:charges", "3"),
+            Map.entry("hempdustry:potency", "2"),
+            Map.entry("hempdustry:cooldown_until", "123456789L"),
+            Map.entry("hempdustry:strength", "12"),
+            Map.entry("hempdustry:quality", "\"clean\""),
+            Map.entry("hempdustry:cbd_strength", "4"),
+            Map.entry("hempdustry:cbd_potency", "1"),
+            Map.entry("hempdustry:chemotype", "\"cbd_dominant\""),
+            Map.entry("hempdustry:potency_band", "\"high\""),
+            Map.entry("hempdustry:bud_tier", "\"top_shelf\""),
+            Map.entry("hempdustry:resin_step", "\"rich\""),
+            Map.entry("hempdustry:stash_contents", "[{item:" + stampedBud(true) + ",count:40}]"));
+
+    /** The one value that holds a stack, and so changes shape on the way, as this version writes it. */
+    private static final Map<String, String> VALUES_NOW = Map.of(
+            "hempdustry:stash_contents", "[{item:" + stampedBud(false) + ",count:40}]");
+
+    /** A Purple Kush bud with a band and a tier of its own, in 1.20.1's shape or in this version's. */
+    private static String stampedBud(boolean old) {
+        String stamps = "{\"hempdustry:potency_band\":\"high\",\"hempdustry:bud_tier\":\"top_shelf\"}";
+        return "{id:\"hempdustry:indica_buds\"," + (old ? "Count:1b,tag:" : "count:1,components:") + stamps + "}";
+    }
 
     /**
      * A 1.20.1 stack carrying every value of ours, a vanilla value (its damage) and a key that is no
@@ -300,20 +320,78 @@ public final class DataFixerGameTest {
                 findings.put(id, "was left in custom data");
                 continue;
             }
-            Object expected = type.codecOrThrow().parse(ops, readValue(value)).getOrThrow();
+            Object expected = type.codecOrThrow().parse(ops, readValue(VALUES_NOW.getOrDefault(id, value))).getOrThrow();
             if (!expected.equals(stack.get(type))) {
                 findings.put(id, "came back as " + stack.get(type) + ", not " + expected);
             }
         }
-        Sweep.report(context, "Every value of ours on a 1.20.1 stack comes back as its component", findings, Map.of(
-                "hempdustry:chemotype", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one",
-                "hempdustry:cbd_strength", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one",
-                "hempdustry:cbd_potency", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one",
-                "hempdustry:potency_band", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one",
-                "hempdustry:stash_contents", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one",
-                "hempdustry:bud_tier", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one",
-                "hempdustry:resin_step", "added in 2.2, after the 1.20.1 build: no 1.20.1 stack carries one"));
+        Sweep.report(context, "Every value of ours on a 1.20.1 stack comes back as its component", findings, Map.of());
         context.succeed();
+    }
+
+    /**
+     * A Stash Jar carried in a 1.20.1 world keeps what its buds are, not only how many. There the jar's list sits in
+     * the stack's tag with 1.20.1-shaped stacks inside, which the fixer reaches only where the tag's shape names them
+     * ({@code OldItemTagSchemaMixin}); untyped, forty Top Shelf buds came up as forty plain ones. Forty buds with a
+     * tier and a band, nine blended ones that carry their sums, and one named in an anvil, beside a vanilla bundle of
+     * the same named bud as the control. The jar then has to equal the one this version would write.
+     */
+    public static void aCarriedJarComesBackFrom1201(GameTestHelper context) {
+        String named = "{id:\"hempdustry:indica_buds\",Count:1b,tag:{display:{Name:'{\"text\":\"" + NAME + "\"}'}}}";
+        CompoundTag bundle = fromMinecraft1201(context, "{id:\"minecraft:bundle\",Count:1b,tag:{Items:[" + named + "]}}");
+        context.assertValueEqual(NAME, text(context, bundle.getCompoundOrEmpty("components")
+                        .getListOrEmpty("minecraft:bundle_contents").getCompoundOrEmpty(0)),
+                "the control bundle's bud name after the fixer, so it never reached the item stack: " + bundle);
+
+        CompoundTag fixed = fromMinecraft1201(context, "{id:\"hempdustry:stash_jar\",Count:1b,tag:{"
+                + "\"hempdustry:stash_contents\":[{item:" + stampedBud(true) + ",count:40},"
+                + "{item:{id:\"hempdustry:sativa_buds\",Count:1b},count:9,tier_sum:18,band_sum:9,resin_sum:9},"
+                + "{item:" + named + ",count:1}]}}");
+        DynamicOps<Tag> ops = context.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        StashContents jar = ItemStack.OPTIONAL_CODEC.parse(ops, fixed).getOrThrow()
+                .getOrDefault(ModComponents.STASH_CONTENTS, StashContents.EMPTY);
+        StashContents now = StashContents.CODEC.parse(ops, readValue("[{item:" + stampedBud(false) + ",count:40},"
+                + "{item:{id:\"hempdustry:sativa_buds\"},count:9,tier_sum:18,band_sum:9,resin_sum:9},"
+                + "{item:{id:\"hempdustry:indica_buds\",components:{\"minecraft:custom_name\":\"" + NAME + "\"}},count:1}]"))
+                .getOrThrow();
+        context.assertValueEqual(50, now.count(), "the buds in the jar this version writes");
+        context.assertTrue(now.equals(jar), "a carried jar of " + now.entries() + " came back from 1.20.1 holding "
+                + jar.entries());
+        context.succeed();
+    }
+
+    /**
+     * What a slow pipe has paid toward a tray's next level or a pot's bottle on the 1.20.1 build comes through the
+     * fixer and into this version's block entity, whichever loader wrote it: the id and the two keys are one contract
+     * over the lines. The chest beside them shows the chunk went through the fixer.
+     */
+    public static void aBedsPartComesBackFrom1201(GameTestHelper context) {
+        ListTag blockEntities = DataFixTypes.CHUNK.updateToCurrentVersion(context.getLevel().getServer().getFixerUpper(),
+                read("{DataVersion:" + MINECRAFT_1_20_1 + ",xPos:0,zPos:0,yPos:-4,Status:\"minecraft:full\",sections:[],"
+                        + "block_entities:[" + oldBlockEntity("minecraft:chest", 0, true, null)
+                        + ",{id:\"hempdustry:grow_medium\",x:1,y:-60,z:0,part:500L,part_bucket:1000L}"
+                        + ",{id:\"hempdustry:grow_medium\",x:2,y:-60,z:0,part:20250L,part_bucket:81000L}]}"),
+                MINECRAFT_1_20_1).getListOrEmpty("block_entities");
+        context.assertTrue(oldContentsUpgraded(blockEntities.getCompoundOrEmpty(0)),
+                "the control chest's stacks kept their 1.20.1 shape: " + blockEntities);
+        WaterUnits thousandths = new WaterUnits(1000, 250);
+        long[] parts = {500, 250};
+        Block[] beds = {ModBlocks.HYDRO_TRAY, ModBlocks.GROW_POT};
+        for (int i = 0; i < beds.length; i++) {
+            CompoundTag saved = blockEntities.getCompoundOrEmpty(i + 1);
+            BlockEntity bed = BlockEntity.loadStatic(context.absolutePos(new BlockPos(1, 1, 1)),
+                    beds[i].defaultBlockState(), saved, context.getLevel().registryAccess());
+            context.assertTrue(bed instanceof PipeFill.Held held && held.held(thousandths) == parts[i],
+                    beds[i] + " from 1.20.1 should keep " + parts[i] + " of 1000, and is " + bed + " from " + saved);
+        }
+        context.succeed();
+    }
+
+    /** A 1.20.1 stack through the real fixer to this version. */
+    private static CompoundTag fromMinecraft1201(GameTestHelper context, String stack) {
+        return (CompoundTag) context.getLevel().getServer().getFixerUpper().update(References.ITEM_STACK,
+                new Dynamic<>(NbtOps.INSTANCE, read(stack)), MINECRAFT_1_20_1,
+                SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
     }
 
     /**
