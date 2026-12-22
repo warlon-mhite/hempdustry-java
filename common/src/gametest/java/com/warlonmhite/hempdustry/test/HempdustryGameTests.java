@@ -296,6 +296,8 @@ public final class HempdustryGameTests {
         register("no_recipe_reads_a_stack_size", SweepGameTest::noRecipeReadsAStackSize);
         register("every_container_spills_when_broken", SweepGameTest::everyContainerSpillsWhenBroken);
         register("every_count_read_from_data_is_bounded", SweepGameTest::everyCountReadFromDataIsBounded);
+        register("the_mechanical_crafter_makes_the_crafts_create_is_told_to_leave",
+                SweepGameTest::theMechanicalCrafterMakesTheCraftsCreateIsToldToLeave);
         register("every_written_result_is_what_the_recipe_makes", SweepGameTest::everyWrittenResultIsWhatTheRecipeMakes);
         register("every_container_answers_pipes", SweepGameTest::everyContainerAnswersPipes);
         register("every_crop_is_listed_once", ModCropsGameTest::everyCropIsListedOnce);
@@ -458,6 +460,7 @@ public final class HempdustryGameTests {
         register("every_recipe_for_another_mod_waits_for_it", OtherModsGameTest::everyRecipeForAnotherModWaitsForIt);
         register("every_seed_a_villager_plants_stands_on_farmland",
                 OtherModsGameTest::everySeedAVillagerPlantsStandsOnFarmland);
+        register("every_recipe_for_another_mod_keeps_the_chemotype", OtherModsGameTest::everyRecipeForAnotherModKeepsTheChemotype);
         register("every_small_hook_for_another_mod_holds_ours", OtherModsGameTest::everySmallHookForAnotherModHoldsOurs);
         register("a_harvester_that_asks_for_drops_keeps_the_plants_genetics", OtherModsGameTest::aHarvesterThatAsksForDropsKeepsThePlantsGenetics);
         register("only_purple_kush_and_cherry_wine_are_flowers_to_other_mods", OtherModsGameTest::onlyPurpleKushAndCherryWineAreFlowersToOtherMods);

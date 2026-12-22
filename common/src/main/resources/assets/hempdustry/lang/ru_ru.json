@@ -109,6 +109,7 @@
   "hempdustry.category.infusing.batch": "До %s кучек конопли · %s–%s минуты",
   "hempdustry.category.cauldron": "Котёл впитывает",
   "hempdustry.category.cauldron.info": "%s на уровень воды",
+  "tag.item.create.pulpifiable": "Измельчаемое",
   "tag.item.c.crops.hemp": "Ростки конопли",
   "tag.item.c.bricks.hemp": "Конопляные кирпичи",
   "tag.item.c.storage_blocks.hemp": "Конопляные контейнеры",
