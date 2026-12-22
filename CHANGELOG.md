@@ -40,6 +40,10 @@ beta be told when the release lands.
 
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
+- **On Fabric, other mods' chest loot no longer crowds hemp out of its own pools.** A mod that adds its seeds to
+  every pool of a vanilla chest (Nemo's Farming did on Minecraft 1.21.1, at weight 10 in a dungeon) put them into the
+  pools hemp adds as well, and a dungeon's hemp seed roll gave hemp a tenth of the time. Hemp's pools now come after
+  other mods' edits.
 - **On Fabric, a hemp plant saved without one of its fields no longer hangs the server.** A plant fills in what its
   save lacks as its chunk loads; on Fabric that asked for the chunk while it was still loading, and the server waited
   on itself for good. A record written by another mod, by a structure or by an older build was enough.
