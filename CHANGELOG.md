@@ -15,9 +15,10 @@ Nothing yet — everything below shipped in 2.2.1+1.21.1.
 
 Better support for other mods, for modpacks. Pipes water the grow room; other mods' villages, structures and
 biomes keep hemp seeds and wild plants; other mods' farms, pots, burners, birds and creepers treat hemp as they
-should; and a few fixes. This patch comes for NeoForge on Minecraft 1.21.1 first, the Fabric build later. In German
-and Russian the names of the new tags read in English until their translators have read them; Russian is still
-incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
+should; and a few fixes. This patch is for Minecraft 1.21.1, on NeoForge and on Fabric; the Fabric build came a few
+hours after the NeoForge one, with three fixes of its own (the last three below). In German and Russian the names
+of the new tags read in English until their translators have read them; Russian is still incomplete. A 2.2.0 world
+opens on 2.2.1 with nothing to do.
 
 ### Added
 
@@ -160,6 +161,15 @@ incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
 - **Irregular Implements' Fertilized Dirt grows hemp instead of cutting it back.** The dirt ticks the plant three
   times at once, and once the first tick had grown the plant, the next ones took it back a stage, so it hardly
   grew: a young Purple Kush on it stayed where it was. Every tall strain now ripens on it, faster than on farmland.
+- **On Fabric, hemp goes on the cutting board of Farmer's Delight Refabricated 3.2 too.** Its two recipes asked for
+  the knife in a form only 3.3 reads, so 3.2 refused both. They now take any knife in `c:tools/knife`, which every
+  version reads.
+- **On Fabric, other mods' chest loot no longer crowds hemp out of its own pools.** A mod that adds its seeds to
+  every pool of a vanilla chest (Nemo's Farming, at weight 10 in a dungeon) put them into the pools hemp adds as
+  well, and a dungeon's hemp seed roll gave hemp a tenth of the time. Hemp's pools now come after other mods' edits.
+- **On Fabric, a hemp plant saved without one of its fields no longer hangs the server.** A plant fills in what its
+  save lacks as its chunk loads; on Fabric that asked for the chunk while it was still loading, and the server waited
+  on itself for good. A record written by another mod, by a structure or by an older build was enough.
 
 ## [2.2.0+1.21.1] — 2026-12-17
 
@@ -1234,7 +1244,7 @@ major version and it will say so here.
   dependencies { modImplementation "maven.modrinth:hempdustry:2.0.0-beta+1.21.1" }
   ```
 
-[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B1.21.1...HEAD
+[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B1.21.1-fabric...HEAD
 [2.2.1+1.21.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.1%2B1.21.1
 [2.2.0+1.21.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.0
 [2.1.2+1.21.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.2
