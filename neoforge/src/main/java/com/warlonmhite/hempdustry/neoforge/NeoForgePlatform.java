@@ -91,11 +91,6 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
-    public void invalidateCapabilities(Level level, BlockPos pos) {
-        level.invalidateCapabilities(pos);
-    }
-
-    @Override
     public boolean isOwnPack(KnownPack pack) {
         // NeoForge names a jar's pack "mod/" and the ids of the mods in it, joined by commas.
         return pack.namespace().equals("neoforge") && pack.id().startsWith("mod/")

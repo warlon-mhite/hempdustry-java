@@ -1,8 +1,10 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
+import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
-import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -70,7 +72,7 @@ import org.jetbrains.annotations.Nullable;
  * {@code WATER_EVAPORATES_GAMEPLAY}, the attribute {@code BucketItem} checks, so a datapack's own
  * scorching dimension gets it for free — and the Grow Pot is left owning hemp in the Nether.
  */
-public class HydroTrayBlock extends Block implements GrowMedium {
+public class HydroTrayBlock extends Block implements GrowMedium, EntityBlock {
     public static final MapCodec<HydroTrayBlock> CODEC = simpleCodec(HydroTrayBlock::new);
 
     public static final int MAX_LEVEL = 3;
@@ -229,27 +231,10 @@ public class HydroTrayBlock extends Block implements GrowMedium {
         return super.playerWillDestroy(world, pos, state, player);
     }
 
-    /**
-     * A pipe keeps what it found beside it: tell the loader when a tray is set down or taken away, so a pipe laid
-     * first fills it, as NeoForge does for a cauldron. Its level, feed and pump need nothing: the handler reads the
-     * state on each call.
-     */
+    /** What a pipe has paid toward the next measure, and what a pipe looks for ({@link GrowMediumBlockEntity}). */
     @Override
-    protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, world, pos, oldState, movedByPiston);
-        if (!oldState.is(this)) {
-            Services.PLATFORM.invalidateCapabilities(world, pos);
-        }
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!newState.is(this)) {
-            Services.PLATFORM.invalidateCapabilities(world, pos);
-            // What a pipe paid toward the next level goes with the tray.
-            PipeFill.forget(world, pos);
-        }
-        super.onRemove(state, world, pos, newState, movedByPiston);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new GrowMediumBlockEntity(pos, state);
     }
 
     // ----- the pump -----

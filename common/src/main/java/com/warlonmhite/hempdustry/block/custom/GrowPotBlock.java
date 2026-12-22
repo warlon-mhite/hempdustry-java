@@ -1,8 +1,10 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.EntityBlock;
+import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
-import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,7 +63,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>The fertility is kept when the pot is picked up (the loot table copies it, as a beehive keeps its
  * honey); the water is not, and a freshly crafted pot starts dry and empty.
  */
-public class GrowPotBlock extends Block implements GrowMedium {
+public class GrowPotBlock extends Block implements GrowMedium, EntityBlock {
     public static final MapCodec<GrowPotBlock> CODEC = simpleCodec(GrowPotBlock::new);
 
     public static final int MAX_FERTILITY = 3;
@@ -229,25 +231,10 @@ public class GrowPotBlock extends Block implements GrowMedium {
         return SHAPE;
     }
 
-    /**
-     * A pipe keeps what it found beside it: tell the loader when a pot is set down or taken away, so a pipe laid
-     * first waters it, as NeoForge does for a cauldron. Watering it needs nothing: the handler reads the state on
-     * each call.
-     */
+    /** What a pipe has paid toward the next measure, and what a pipe looks for ({@link GrowMediumBlockEntity}). */
     @Override
-    protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, world, pos, oldState, movedByPiston);
-        if (!oldState.is(this)) {
-            Services.PLATFORM.invalidateCapabilities(world, pos);
-        }
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!newState.is(this)) {
-            Services.PLATFORM.invalidateCapabilities(world, pos);
-        }
-        super.onRemove(state, world, pos, newState, movedByPiston);
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new GrowMediumBlockEntity(pos, state);
     }
 
     @Override

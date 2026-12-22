@@ -9,7 +9,20 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.2.1+1.21.1.
+Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
+
+### Changed
+
+- **A piston no longer moves a Hydro Tray or a Grow Pot**, as it moves no machine: both now keep data of their own,
+  what a pipe has paid toward the next level or bottle.
+
+### Fixed
+
+- **Create's pumps fill a Hydro Tray, a Grow Pot and an Infuser.** 2.2.1 said any mod's pipe does, and Create's did
+  not: a pump passed a tray and a pot by, and hands over less at a time than an Infuser asked for. A pot and an Infuser
+  now take whatever a pipe hands over, as a tray did, and are filled once a bottle or a bucket is in, so Pipez needs
+  no upgrade for them either. What is paid toward the next measure is kept through a restart. Trays and pots already
+  placed need nothing.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 

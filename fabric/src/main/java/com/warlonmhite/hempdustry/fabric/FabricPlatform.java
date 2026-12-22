@@ -90,11 +90,6 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public void invalidateCapabilities(Level level, BlockPos pos) {
-        // BlockApiCache reads the block state on each find and picks the provider again when it has changed.
-    }
-
-    @Override
     public boolean isOwnPack(KnownPack pack) {
         // Fabric API on this version files every mod's pack under the namespace "fabric" (not the game's own,
         // "minecraft"), by the mod's id.
