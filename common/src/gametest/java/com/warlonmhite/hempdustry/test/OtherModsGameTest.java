@@ -266,8 +266,7 @@ public final class OtherModsGameTest {
     /**
      * Each small hook into another mod holds what it is for, read from the tags as the game loaded them and from the
      * files we ship: hemp flour under the plural flour tag the newer mods read; every hemp seed in the foods of other
-     * mods' birds; the hemp bale guarded in a Thief village;
-     * the other mods' burners and hot blocks in the tags that ask what is hot, each of them optional.
+     * mods' birds and in Rustic Delight's cooking oil; the hemp bale guarded in a Thief village; the other mods' burners and hot blocks in the tags that ask what is hot, each of them optional.
      */
     public static void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
         Map<String, String> findings = new TreeMap<>();
@@ -277,10 +276,12 @@ public final class OtherModsGameTest {
         if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
             findings.put("thief:break_protected/light", "has no hemp bale");
         }
-        for (TagKey<net.minecraft.world.item.Item> birdFood : ModTags.OtherMods.BIRD_FOODS) {
+        List<TagKey<net.minecraft.world.item.Item>> seedTags = new ArrayList<>(ModTags.OtherMods.BIRD_FOODS);
+        seedTags.add(ModTags.OtherMods.COOKING_OIL_INGREDIENTS);
+        for (TagKey<net.minecraft.world.item.Item> seedTag : seedTags) {
             for (ModCrops.Crop crop : ModCrops.ALL) {
-                if (!crop.seeds().builtInRegistryHolder().is(birdFood)) {
-                    findings.put(birdFood.location().toString(), "has no " + crop.seeds());
+                if (!crop.seeds().builtInRegistryHolder().is(seedTag)) {
+                    findings.put(seedTag.location().toString(), "has no " + crop.seeds());
                 }
             }
         }

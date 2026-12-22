@@ -302,6 +302,11 @@ public class ModTags {
                 item("alexsmobs", "crow_tameables"),
                 item("alexsmobs", "crow_breedables"));
 
+        /**
+         * The seeds Rustic Delight's cooking pot presses for cooking oil, six to two bottles: cotton and pumpkin seed.
+         * About a third of a hemp seed is oil.
+         */
+        public static final TagKey<Item> COOKING_OIL_INGREDIENTS = item("rusticdelight", "cooking_oil_ingredients");
         /** What a Thief villager guards in its village as it does hay and crops: break one and the village knows. */
         public static final TagKey<Block> THIEF_PROTECTED = TagKey.create(Registries.BLOCK,
                 Identifier.fromNamespaceAndPath("thief", "break_protected/light"));
