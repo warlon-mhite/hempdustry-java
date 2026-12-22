@@ -435,6 +435,16 @@ public class ModTags {
         }
     }
 
+    /**
+     * Dew Drop Farmland's growth edition, which we only add to: a crop on its farmland gains one stage each watered
+     * morning, and a crop in {@code #minecraft:crops} no longer grows by random ticks anywhere. A block in its
+     * {@code not_daily} tag is left out of both, and grows as it would without the mod.
+     */
+    public static class DewDrop {
+        public static final TagKey<Block> NOT_DAILY =
+                TagKey.create(Registries.BLOCK, new ResourceLocation("dew_drop_farmland_growth", "not_daily"));
+    }
+
     public static class MobEffects {
 
         /**

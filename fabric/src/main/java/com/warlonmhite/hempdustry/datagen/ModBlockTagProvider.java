@@ -220,6 +220,12 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         var unbreakable = getOrCreateTagBuilder(ModTags.SereneSeasons.UNBREAKABLE);
         ModCrops.ALL.forEach(crop -> unbreakable.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
 
+        // Dew Drop Farmland takes the random tick from every crop in #minecraft:crops and gives a stage each watered
+        // morning instead, on its own farmland alone: hemp in a Grow Pot or a Hydro Tray never grew at all, and in a
+        // field its light, its stress and its soil counted for nothing. Every hemp crop keeps its own growth.
+        var notDaily = getOrCreateTagBuilder(ModTags.DewDrop.NOT_DAILY);
+        ModCrops.ALL.forEach(crop -> notDaily.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
+
         // HEMP_LEAVES joins the vanilla leaves tag, which is the only route to shears' 15x mining
         // rule — that rule names this tag rather than a block list (ShearsItem#createToolComponent).
         // #minecraft:sword_efficient includes this tag, so that comes along; the cost that also comes

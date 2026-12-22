@@ -634,6 +634,37 @@ public final class OtherModsGameTest {
         context.succeed();
     }
 
+    /**
+     * Dew Drop Farmland cancels the random tick of every crop in {@code #minecraft:crops} and gives a stage each
+     * watered morning instead, on its own farmland alone, so a hemp plant in a Grow Pot never grew. Its
+     * {@code not_daily} tag leaves a block out of both. The tag holds every crop of ours and nothing else of ours,
+     * each entry optional.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void everyCropKeepsItsOwnGrowthOnDailyFarmland(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            boolean crop = Sweep.ours(id) && block instanceof CropBlock;
+            if (crop) {
+                seen++;
+            }
+            if (block.defaultBlockState().is(ModTags.DewDrop.NOT_DAILY) != crop) {
+                findings.put(id.toString(), crop ? "a crop, and not in the tag" : "in the tag, and no crop of ours");
+            }
+        }
+        JsonObject file = Sweep.json(Sweep.modFiles().get("data/dew_drop_farmland_growth/tags/blocks/not_daily.json")).getAsJsonObject();
+        for (JsonElement entry : file.getAsJsonArray("values")) {
+            if (!entry.isJsonObject() || entry.getAsJsonObject().get("required").getAsBoolean()) {
+                findings.put(entry.toString(), "a required entry in another mod's tag");
+            }
+        }
+        Sweep.atLeast(context, "crops of ours", seen, 13);
+        Sweep.report(context, "every hemp crop, and nothing else, grows by its own rules on daily farmland", findings, Map.of());
+        context.succeed();
+    }
+
     private static boolean waitsOnForge(JsonElement conditions, String mod) {
         if (conditions == null || !conditions.isJsonArray()) {
             return false;
