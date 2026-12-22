@@ -10,6 +10,7 @@
     { "id": "terralith:wintry_forest", "required": false },
     { "id": "terralith:wintry_lowlands", "required": false },
     { "id": "biomesoplenty:snowy_coniferous_forest", "required": false },
-    { "id": "biomesoplenty:snowy_fir_clearing", "required": false }
+    { "id": "biomesoplenty:snowy_fir_clearing", "required": false },
+    { "id": "wilderwild:snowy_old_growth_pine_taiga", "required": false }
   ]
 }
