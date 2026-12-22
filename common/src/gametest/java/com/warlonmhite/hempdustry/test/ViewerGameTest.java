@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.test;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.balance.GrowClimate;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.compat.NoteCard;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
@@ -151,15 +152,7 @@ public final class ViewerGameTest {
      * wash and rubbing pages did that until their room was counted here.
      */
     public static void everyViewerNoteFitsItsPage(GameTestHelper context) {
-        ServerLevel world = context.getLevel();
-        Map<Identifier, List<ViewerRecipes.Entry>> pages = Map.of(
-                ViewerRecipes.DECARBOXYLATING, ViewerRecipes.decarboxylating(world),
-                ViewerRecipes.INFUSING, ViewerRecipes.infusing(world),
-                ViewerRecipes.PRESSING, ViewerRecipes.pressing(world),
-                ViewerRecipes.CAULDRON, ViewerRecipes.cauldron(),
-                ViewerRecipes.SIFTING, ViewerRecipes.sifting(world),
-                ViewerRecipes.ICE_O_LATOR, ViewerRecipes.iceOLator(world),
-                ViewerRecipes.WORLD, ViewerRecipes.world(world));
+        Map<Identifier, List<ViewerRecipes.Entry>> pages = pages(context.getLevel());
         List<String> over = new ArrayList<>();
         int seen = 0;
         for (Map.Entry<Identifier, List<ViewerRecipes.Entry>> page : pages.entrySet()) {
@@ -174,6 +167,66 @@ public final class ViewerGameTest {
         context.assertTrue(seen >= 20, "only " + seen + " viewer rows to measure");
         context.assertTrue(over.isEmpty(), "viewer notes past their page's room: " + over);
         context.succeed();
+    }
+
+    /**
+     * In every locale, every viewer note breaks into lines a card inside REI's narrowest panel can hold, with no word
+     * lost, moved or cut, and no number left at a line's end. REI sizes its panel from the middle of the open
+     * categories' widths, so a card as wide as its longest note hung out of it, and the item list covered the end of
+     * the sentence. A letter is counted as 6 wide, the widest a common letter of the game's font is.
+     */
+    public static void everyNoteFitsAPanelInEveryLocale(GameTestHelper context) {
+        int room = NoteCard.MAX_WIDTH - 10;
+        Map<String, String> findings = new TreeMap<>();
+        int checked = 0;
+        int broken = 0;
+        for (Map.Entry<String, java.nio.file.Path> file : Sweep.modFiles().entrySet()) {
+            if (!file.getKey().startsWith("assets/hempdustry/lang/")) {
+                continue;
+            }
+            String locale = file.getKey().substring(file.getKey().lastIndexOf('/') + 1);
+            JsonObject lang = Sweep.json(file.getValue()).getAsJsonObject();
+            for (List<ViewerRecipes.Entry> entries : pages(context.getLevel()).values()) {
+                for (ViewerRecipes.Entry entry : entries) {
+                    for (Component note : entry.notes()) {
+                        // a locale still being translated falls back to English in the game
+                        if (!lang.has(((TranslatableContents) note.getContents()).getKey())) {
+                            continue;
+                        }
+                        String text = page(lang, note);
+                        List<String> lines = NoteCard.wrap(Component.literal(text), room, line -> line.length() * 6)
+                                .stream().map(Component::getString).toList();
+                        checked++;
+                        broken += lines.size() > 1 ? 1 : 0;
+                        if (lines.stream().anyMatch(line -> line.length() * 6 > room)) {
+                            findings.put(locale + " " + entry.id(), "a line wider than the card: " + lines);
+                        }
+                        if (lines.subList(0, lines.size() - 1).stream().anyMatch(line -> line.matches(".* [0-9–]+"))) {
+                            findings.put(locale + " " + entry.id(), "a number parted from the word it counts: " + lines);
+                        }
+                        if (!String.join(" ", lines).equals(text)) {
+                            findings.put(locale + " " + entry.id(), "\"" + text + "\" became " + lines);
+                        }
+                    }
+                }
+            }
+        }
+        context.assertTrue(broken > 0, "no note was long enough to break, so this proves nothing");
+        Sweep.atLeast(context, "viewer notes in the locales", checked, 200);
+        Sweep.report(context, "Every viewer note fits a card inside REI's narrowest panel", findings, Map.of());
+        context.succeed();
+    }
+
+    /** Every category's rows, as the viewers are handed them. */
+    private static Map<Identifier, List<ViewerRecipes.Entry>> pages(ServerLevel world) {
+        return Map.of(
+                ViewerRecipes.DECARBOXYLATING, ViewerRecipes.decarboxylating(world),
+                ViewerRecipes.INFUSING, ViewerRecipes.infusing(world),
+                ViewerRecipes.PRESSING, ViewerRecipes.pressing(world),
+                ViewerRecipes.CAULDRON, ViewerRecipes.cauldron(),
+                ViewerRecipes.SIFTING, ViewerRecipes.sifting(world),
+                ViewerRecipes.ICE_O_LATOR, ViewerRecipes.iceOLator(world),
+                ViewerRecipes.WORLD, ViewerRecipes.world(world));
     }
 
     /**

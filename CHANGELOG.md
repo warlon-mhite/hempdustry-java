@@ -155,6 +155,8 @@ beta be told when the release lands.
   jar is out for Minecraft 1.20.1 yet; its worlds will open whole the day there is one.
 - **A milk that comes in no container no longer gives a free bucket** when it is poured into the Infuser: only a milk
   bucket hands one back.
+- **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
+  as on the French Dry Sifting page. Long notes now take a second line.
 
 ## [2.2.0+26.3] — 2026-12-17
 

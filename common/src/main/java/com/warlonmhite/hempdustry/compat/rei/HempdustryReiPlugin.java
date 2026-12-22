@@ -54,8 +54,7 @@ public class HempdustryReiPlugin implements REIClientPlugin {
 
     @Override
     public void registerCategories(CategoryRegistry registry) {
-        // The note-line counts are fixed per category rather than measured, because REI asks for a
-        // category's height once and uses it for every page in it.
+        // The note-line counts stand in for the measured ones off the render thread, where text cannot be measured.
         add(registry, DECARBOXYLATING, ModBlocks.DECARBOXYLATOR, ViewerRecipes.noteLines(ViewerRecipes.DECARBOXYLATING));
         add(registry, INFUSING, ModBlocks.INFUSER, ViewerRecipes.noteLines(ViewerRecipes.INFUSING));
         add(registry, CAULDRON, Blocks.WATER_CAULDRON, ViewerRecipes.noteLines(ViewerRecipes.CAULDRON));
