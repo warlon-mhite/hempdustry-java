@@ -9,6 +9,13 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Better support for other mods, for modpacks. Pipes and Create's pumps water the grow room, other mods' burners heat
+the machines, their villages and chests keep hemp seeds, and wild hemp has homes in the biomes of Terralith, Biomes O'
+Plenty, Wilder Wild, BetterEnd, BetterNether, Incendium, Enderscape and Climate Rivers. On Fabric, Create Fly's
+machines work hemp, and the mod asks for an older loader and Fabric API, so it goes into more packs. And a few fixes. In
+German and Russian the names of the new tags read in English until their translators have read them; Russian is
+still incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
+
 ### Added
 
 - **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water, a level for each third of a
@@ -18,8 +25,7 @@ beta be told when the release lands.
   pipe hands over, a slow pipe's or a Create pump's trickle included, and keeps what is paid until the measure is
   whole, through a restart too. Pipes only put in; nothing comes back out but the Dehumidifier's water, which can now
   be piped straight back into the trays. A pipe laid before the tray or the pot finds it the moment it is set down,
-  without waiting for the chunk to reload. For this a tray and a pot keep data of their own, so a piston no longer moves
-  them, as it moves no machine.
+  without waiting for the chunk to reload.
 - **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
   and so do these while they burn: Create's blaze burners (with a blaze in them), Crafts & Additions' liquid blaze
   burner, Diesel Generators' burner, Power Grid's basin heater and Alloyed's forge; Farmer's Delight's stove, My
@@ -78,13 +84,16 @@ beta be told when the release lands.
   that some of them spoil into, each with its chance at every level of Fortune, where it used to say the entry was
   not implemented.
 - **More small hooks into other mods.** Hemp flour is in `c:flours` too, the name the newer mods read. Toasted hemp
-  seed is a bait for Starcatcher, as quick to bite as a worm. A Thief village guards its hemp bales as it does its hay.
+  seed is a bait for Starcatcher, as quick to bite as a worm. With the mod Thief, a village guards its hemp bales as it
+  does its hay.
   Hemp seed makes cooking oil in a pot with Rustic Delight, six seeds to two bottles.
 
 ### Changed
 
 - **On Fabric, the mod asks for less.** Fabric Loader 0.19.5 and Fabric API 0.161.0 or newer will do, where it wanted
   Loader 0.20.1 and Fabric API 0.165.0. It now goes into packs such as Vanilla Perfected without updating either.
+- **A piston no longer moves a Hydro Tray or a Grow Pot**, as it moves no machine: both now keep data of their own,
+  what a pipe has paid toward the next level or bottle.
 - **Ditchweed is now the commonest wild strain.** Besides its riverbanks, it grows in small clumps on the open
   plains, far from any water, as feral hemp does along field edges. New chunks only.
 - **Wild hemp keeps to the biomes that suit it in Terralith's worlds.** Purple Kush no longer grows in the frozen
@@ -101,8 +110,8 @@ beta be told when the release lands.
   Shrublands, the Lush Savanna, the Lavender Field and the Subtropics, filed with the plains. New chunks only.
 - **Warped Kush, Crimson Weed and Echo OG no longer follow Serene Seasons' seasons.** Serene Seasons slows every crop
   it knows in a biome called infertile, all year, or stops it in its stricter settings, and a modpack that calls the
-  Nether and the Deep Dark that left the three with no good place to grow. They now grow there by their own rules, and Echo OG no longer rests in winter. Their seeds'
-  tooltips still name their seasons.
+  Nether and the Deep Dark that left the three with no good place to grow. They now grow there by their own rules, and
+  Echo OG no longer rests in winter. Their seeds' tooltips still name their seasons.
 - **The Infuser takes the milk of every infusing recipe a data pack adds**, where it read only one of them and which
   one was up to the game. What comes out stays the mod's own recipe's, or the first by id if a pack took that one away.
 
