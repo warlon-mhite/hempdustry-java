@@ -69,14 +69,6 @@ public interface Platform {
     Biome.ClimateSettings climateOf(Biome biome);
 
     /**
-     * Tells the loader that the block at {@code pos} began or stopped offering something to the blocks around it, for
-     * a block that offers it with no block entity (the Hydro Tray's and the Grow Pot's water). NeoForge: the level's
-     * capability caches, which a pipe keeps per neighbour and which NeoForge clears on its own only for a block entity
-     * or a chunk. Fabric: nothing, as its lookup caches read the block state again on every lookup.
-     */
-    void invalidateCapabilities(Level level, BlockPos pos);
-
-    /**
      * How hot {@code fluid} is, in kelvin, as the loader keeps it for every fluid: NeoForge's {@code FluidType}, Fabric
      * API's fluid variant attributes. Water and most fluids are 300, lava 1300 on both; a mod gives its own fluids
      * theirs (molten metals 1000 to 1300 in ATM10). Read by {@code Heat}, which tells a hot fluid from a glowing one.

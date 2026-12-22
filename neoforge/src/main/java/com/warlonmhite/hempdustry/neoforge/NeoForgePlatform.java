@@ -77,11 +77,6 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
-    public void invalidateCapabilities(Level level, BlockPos pos) {
-        level.invalidateCapabilities(pos);
-    }
-
-    @Override
     public int fluidTemperature(FluidState fluid) {
         return fluid.getFluidType().getTemperature();
     }

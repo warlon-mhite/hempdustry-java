@@ -17,13 +17,13 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * A Hydro Tray, Grow Pot or Infuser as Fabric's transfer API sees it: a pipe may put in and take nothing out, counted
  * in droplets — a bucket, a bottle, and for one of a tray's levels a bottle too, a third of a bucket exactly
- * ({@link WaterUnits}). A tray takes any amount toward its next level; a pot or a tub a whole measure or nothing. The
- * rules are {@link PipeFill}'s; this only counts in droplets and keeps the transaction.
+ * ({@link WaterUnits}). Each takes any amount toward its next measure. The rules are {@link PipeFill}'s; this only
+ * counts in droplets and keeps the transaction.
  *
- * <p>The blocks keep their water in their state, with no block entity to hold a storage, so one is kept per position
- * <b>while a transaction is open</b>, as Fabric keeps its cauldrons': a second lookup in the same transaction must see
- * the first one's pour, or a pipe would pay twice for one fill. It goes when the outer transaction closes, and the
- * block is written only when that commits.
+ * <p>The water is in the blocks' state and only a part of a measure in their block entity, so a storage is kept per
+ * position <b>while a transaction is open</b>, as Fabric keeps its cauldrons': a second lookup in the same transaction
+ * must see the first one's pour, or a pipe would pay twice for one fill. It goes when the outer transaction closes, and
+ * the block is written only when that commits.
  */
 final class FabricPipeFillStorage extends SnapshotParticipant<Long> implements InsertionOnlyStorage<FluidVariant> {
     /** Fabric's droplets: 81,000 to the bucket, a bottle a third of it. */
@@ -58,10 +58,7 @@ final class FabricPipeFillStorage extends SnapshotParticipant<Long> implements I
         if (!target.takes(resource.getFluid())) {
             return 0;
         }
-        long measure = target.capacity(UNITS);
-        long space = target.space(where.level(), where.pos(), UNITS) - poured;
-        long taken = target.takesParts() ? Math.min(maxAmount, space)
-                : maxAmount >= measure && space >= measure ? measure : 0;
+        long taken = Math.min(maxAmount, target.space(where.level(), where.pos(), UNITS) - poured);
         if (taken <= 0) {
             return 0;
         }

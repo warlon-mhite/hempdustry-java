@@ -690,9 +690,9 @@ public final class IndoorGrowGameTest {
     }
 
     /**
-     * A pipe waters a Grow Pot a bottle at a time, on either loader, and refuses a pot already watered, so a drip line
-     * left running never overwaters. No milk. A rolled-back pour leaves it dry, and two lookups in one transaction
-     * pour once.
+     * A pipe waters a Grow Pot once a bottle is in, on either loader, all at once or a little at a time, and refuses a
+     * pot already watered, so a drip line left running never overwaters. No milk. A rolled-back pour leaves it dry, and
+     * two lookups in one transaction pour once.
      */
     public static void aPipeWatersAGrowPot(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -709,6 +709,47 @@ public final class IndoorGrowGameTest {
                 "two lookups offering a bottle each took " + twice + " and left the pot watered: " + potWatered(context));
         context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, false, 1, false) == 0,
                 "a pipe poured a bottle into a watered pot: a drip line would overwater it");
+        context.setBlock(SOIL, context.getBlockState(SOIL).setValue(GrowPotBlock.WATERED, false));
+        double bottle = TestPlatform.INSTANCE.loaderName().equals("fabric") ? 1.0 / 3 : 0.25;
+        double paid = 0;
+        while (!potWatered(context) && paid < 1) {
+            double took = pipe.offerWater(world, at, Direction.UP, 0.02, 1, false);
+            context.assertTrue(took > 0, "a dry pot refused a slow pipe's fiftieth of a bucket after " + paid);
+            paid += took;
+        }
+        context.assertTrue(Math.abs(paid - bottle) < 0.001, "a slow pipe watered a pot with " + paid
+                + " of a bucket, and a bottle is " + bottle);
+        context.assertTrue(pipe.offerWater(world, at, Direction.UP, 0.02, 1, false) == 0,
+                "a slow pipe went on into a watered pot");
+        context.succeed();
+    }
+
+    /**
+     * What a slow pipe has paid toward a tray's next level or a pot's bottle is kept in the block's own entity, saved
+     * with the world. A tray from before it had one gets it the moment a pipe asks: Create's pumps look for a block
+     * entity before they ask a block for its fluid, and pass by one that has none.
+     */
+    public static void aBedKeepsWhatAPipePaid(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos at = context.absolutePos(SOIL);
+        TestPlatform pipe = TestPlatform.INSTANCE;
+        for (Block bed : new Block[] {ModBlocks.HYDRO_TRAY, ModBlocks.GROW_POT}) {
+            context.setBlock(SOIL, Blocks.AIR);
+            context.setBlock(SOIL, bed);
+            world.removeBlockEntity(at);
+            context.assertTrue(world.getBlockEntity(at) != null, bed + " saved without a block entity gets none when asked");
+            double first = pipe.offerWater(world, at, Direction.UP, 0.2, 1, false);
+            net.minecraft.nbt.CompoundTag saved = world.getBlockEntity(at).saveWithFullMetadata(world.registryAccess());
+            context.setBlock(SOIL, Blocks.AIR);
+            context.setBlock(SOIL, bed);
+            world.getBlockEntity(at).loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+                    net.minecraft.util.ProblemReporter.DISCARDING, world.registryAccess(), saved));
+            double rest = pipe.offerWater(world, at, Direction.UP, 1.0, 1, false);
+            double whole = bed == ModBlocks.GROW_POT && !pipe.loaderName().equals("fabric") ? 0.25
+                    : bed == ModBlocks.GROW_POT ? 1.0 / 3 : 1.0;
+            context.assertTrue(first > 0 && Math.abs(first + rest - whole) < 0.001, bed + " took " + first
+                    + " of a bucket, was saved and loaded, and then took " + rest + " more, " + whole + " in all expected");
+        }
         context.succeed();
     }
 

@@ -17,11 +17,10 @@ import java.util.WeakHashMap;
 /**
  * A Hydro Tray, Grow Pot or Infuser as NeoForge's transfer API sees it: a pipe may put in and take nothing out,
  * counted in millibuckets — 1,000 for a bucket, 250 for a bottle, and a tray's levels at 333, 666 and 1,000, the
- * Dehumidifier's, so a level drained from one is a level in a tray ({@link WaterUnits}). A tray takes any amount
- * toward its next level; a pot or a tub a whole measure or nothing. The rules are {@link PipeFill}'s; this only
- * counts in millibuckets and keeps the transaction.
+ * Dehumidifier's, so a level drained from one is a level in a tray ({@link WaterUnits}). Each takes any amount toward
+ * its next measure. The rules are {@link PipeFill}'s; this only counts in millibuckets and keeps the transaction.
  *
- * <p>The blocks keep their water in their state, with no block entity to hold a handler, so one is kept per position
+ * <p>The water is in the blocks' state and only a part of a measure in their block entity, so a handler is kept per position
  * for as long as a pipe holds it, as NeoForge keeps its cauldrons': a second lookup in the same transaction must see
  * the first one's pour, or a pipe would pay twice for one fill. The block is written only when the root transaction
  * commits.
@@ -83,10 +82,7 @@ final class NeoForgePipeFillHandler extends SnapshotJournal<Integer> implements 
         if (index != 0 || !target.takes(resource.getFluid())) {
             return 0;
         }
-        long measure = target.capacity(UNITS);
-        long space = target.space(level, pos, UNITS) - poured;
-        int taken = (int) (target.takesParts() ? Math.min(amount, space)
-                : amount >= measure && space >= measure ? measure : 0);
+        int taken = (int) Math.min(amount, target.space(level, pos, UNITS) - poured);
         if (taken <= 0) {
             return 0;
         }

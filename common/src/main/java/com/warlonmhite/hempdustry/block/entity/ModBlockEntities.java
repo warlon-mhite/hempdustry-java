@@ -7,6 +7,7 @@ import com.warlonmhite.hempdustry.block.entity.custom.BongBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.DehumidifierBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.HempBedBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
@@ -79,6 +80,12 @@ public class ModBlockEntities {
             Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
                     Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "dehumidifier"),
                     Services.REGISTRATION.blockEntityType(DehumidifierBlockEntity::new, ModBlocks.DEHUMIDIFIER));
+
+    // What pipes have paid toward a Hydro Tray's or a Grow Pot's next measure (see GrowMediumBlockEntity).
+    public static final BlockEntityType<GrowMediumBlockEntity> GROW_MEDIUM =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "grow_medium"),
+                    Services.REGISTRATION.blockEntityType(GrowMediumBlockEntity::new, ModBlocks.GROW_POT, ModBlocks.HYDRO_TRAY));
 
     public static void registerBlockEntities() {
         Hempdustry.LOGGER.info("Registering Block Entities for " + Hempdustry.MOD_ID);
