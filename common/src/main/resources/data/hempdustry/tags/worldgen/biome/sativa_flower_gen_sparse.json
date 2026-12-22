@@ -5,6 +5,8 @@
     { "id": "biomesoplenty:dryland", "required": false },
     { "id": "terralith:red_oasis", "required": false },
     { "id": "terralith:bryce_canyon", "required": false },
-    { "id": "regions_unexplored:mesa_spires", "required": false }
+    { "id": "regions_unexplored:mesa_spires", "required": false },
+    { "id": "biomesoplenty:shrubland", "required": false },
+    { "id": "biomesoplenty:rocky_shrubland", "required": false }
   ]
 }

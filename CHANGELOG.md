@@ -43,6 +43,11 @@ beta be told when the release lands.
 - **Wild hemp in modded worlds.** With BetterEnd, Ender Haze also grows wild in the Chorus Forest (on chorus
   nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
   moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods.
+- **Wild hemp in Biomes O' Plenty's biomes.** The strains that had no home there have one: Ruderalis in the Coniferous
+  Forest, the Fir Clearing and the Tundra, and twice as often in the snowy Coniferous Forest and Fir Clearing, Cherry
+  Wine in the Snowblossom Grove, and Ender Haze in the End Wilds, on algal end stone, where it can be planted too.
+  Purple Kush also grows in the Tropics, Lemon Haze in the Lavender Field and more sparsely in the Shrubland and the
+  Rocky Shrubland, and Ditchweed in the Forested Field.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed
@@ -78,6 +83,9 @@ beta be told when the release lands.
   lush, and Biomes O' Plenty calls thirteen of its surface biomes that, from the lavender field to the lush desert,
   so they grew it as thick as the lush caves do. The cave patches now keep to caves; a datapack can leave out more
   biomes through `#hempdustry:not_indica_flower_gen_cave`. New chunks only.
+- **Wild hemp keeps to the biomes that suit it in Biomes O' Plenty's worlds.** Purple Kush no longer grows in the cold
+  Bog, Moor and Muskeg, which are filed with the swamps, nor Ditchweed in the Highland, the Tundra, the two
+  Shrublands, the Lush Savanna, the Lavender Field and the Subtropics, filed with the plains. New chunks only.
 
 ### Fixed
 

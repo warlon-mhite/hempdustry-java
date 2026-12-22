@@ -19,6 +19,7 @@
     { "id": "terralith:brushland", "required": false },
     { "id": "terralith:shrubland", "required": false },
     { "id": "terralith:savanna_slopes", "required": false },
-    { "id": "terralith:hot_shrubland", "required": false }
+    { "id": "terralith:hot_shrubland", "required": false },
+    { "id": "biomesoplenty:lavender_field", "required": false }
   ]
 }
