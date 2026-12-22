@@ -899,4 +899,43 @@ public final class OtherModsGameTest {
                 findings, Map.of());
         context.succeed();
     }
+
+    /**
+     * Wild Ender Haze leaves other mods free to plant the End in the order they like. The game sorts every feature of a
+     * dimension into one order and stops generating it when two biomes disagree. Another mod may add its plants to
+     * vanilla's End biomes after ours (Enderscape does, through a library that runs later than the loader), and own a
+     * biome with the same plants in which ours comes last: both are built here from the biomes as the loader decorated
+     * them, with one more plant put after ours in the first and before it in the second.
+     */
+    public static void wildEnderHazeLeavesOtherModsTheirOrder(GameTestHelper context) {
+        var registries = context.getLevel().registryAccess();
+        var biomes = registries.lookupOrThrow(Registries.BIOME);
+        var ours = com.warlonmhite.hempdustry.world.ModPlacedFeatures.ENDER_HAZE_PLACED_KEY;
+        Holder<net.minecraft.world.level.levelgen.placement.PlacedFeature> theirs = registries
+                .lookupOrThrow(Registries.PLACED_FEATURE)
+                .getOrThrow(net.minecraft.data.worldgen.placement.VegetationPlacements.PATCH_PUMPKIN);
+        int plants = net.minecraft.world.level.levelgen.GenerationStep.Decoration.VEGETAL_DECORATION.ordinal();
+        List<List<net.minecraft.core.HolderSet<net.minecraft.world.level.levelgen.placement.PlacedFeature>>> decorated =
+                new ArrayList<>();
+        for (var key : List.of(net.minecraft.world.level.biome.Biomes.END_HIGHLANDS,
+                net.minecraft.world.level.biome.Biomes.END_MIDLANDS)) {
+            var steps = new ArrayList<>(biomes.getOrThrow(key).value().getGenerationSettings().features());
+            context.assertTrue(steps.stream().flatMap(step -> step.stream()).anyMatch(feature -> feature.is(ours)),
+                    key.identifier() + " does not carry wild Ender Haze");
+            while (steps.size() <= plants) {
+                steps.add(net.minecraft.core.HolderSet.empty());
+            }
+            var list = new ArrayList<>(steps.get(plants).stream().toList());
+            list.add(decorated.isEmpty() ? list.size() : 0, theirs);
+            steps.set(plants, net.minecraft.core.HolderSet.direct(list));
+            decorated.add(steps);
+        }
+        try {
+            net.minecraft.world.level.biome.FeatureSorter.buildFeaturesPerStep(decorated, steps -> steps, true);
+        } catch (IllegalStateException cycle) {
+            context.fail("another mod's End plants, after wild Ender Haze in one biome and before it in another, stop the"
+                    + " End from generating: " + cycle.getMessage().split(":")[0]);
+        }
+        context.succeed();
+    }
 }

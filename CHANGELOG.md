@@ -120,6 +120,9 @@ beta be told when the release lands.
   as White Widow's always did. New chunks only.
 - **Wild Lemon Haze starts on the ground under the savanna's acacias** too, instead of on their crowns, where a
   patch could only grow nothing. New chunks only.
+- **Wild Ender Haze gets on with other mods' End plants.** The game asks every biome of the End to agree on the order of
+  its plants, and stops generating the End when two do not. Ender Haze now grows in a step after them, so a mod
+  that adds its own plants to the End, in any order, cannot clash with it. New chunks only.
 
 ## [2.2.0+26.3] — 2026-12-17
 
