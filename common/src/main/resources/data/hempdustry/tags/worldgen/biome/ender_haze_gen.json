@@ -27,6 +27,10 @@
     {
       "id": "betterend:neon_oasis",
       "required": false
+    },
+    {
+      "id": "biomesoplenty:end_wilds",
+      "required": false
     }
   ]
 }

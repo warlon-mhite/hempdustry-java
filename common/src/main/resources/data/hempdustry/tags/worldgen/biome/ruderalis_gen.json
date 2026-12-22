@@ -11,6 +11,9 @@
     { "id": "regions_unexplored:boreal_taiga", "required": false },
     { "id": "regions_unexplored:golden_boreal_taiga", "required": false },
     { "id": "regions_unexplored:pine_taiga", "required": false },
-    { "id": "terralith:yellowstone", "required": false }
+    { "id": "terralith:yellowstone", "required": false },
+    { "id": "biomesoplenty:coniferous_forest", "required": false },
+    { "id": "biomesoplenty:fir_clearing", "required": false },
+    { "id": "biomesoplenty:tundra", "required": false }
   ]
 }

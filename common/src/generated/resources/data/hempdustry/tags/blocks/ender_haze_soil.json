@@ -17,6 +17,10 @@
     {
       "id": "betterend:end_moss",
       "required": false
+    },
+    {
+      "id": "biomesoplenty:algal_end_stone",
+      "required": false
     }
   ]
 }
