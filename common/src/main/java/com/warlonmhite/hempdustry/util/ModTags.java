@@ -487,8 +487,10 @@ public class ModTags {
      * rests in the others (in its default setting it grows a sixth as often, and its bone meal mostly does
      * nothing); a crop in none of them grows all year as if there were no seasons. The mod puts its
      * {@code year_round_crops} inside every season's tag itself, on the block side and the item side, and the item
-     * side is what names a seed's seasons in its tooltip. Every entry of ours is optional, and a tag in another
-     * mod's namespace is read by nothing where that mod is not installed.
+     * side is what names a seed's seasons in its tooltip. The strains of the Nether and the Deep Dark are listed on
+     * the item side alone, since a listed block is held back in a biome Serene Seasons calls infertile
+     * ({@code ModCrops.Home#barren}). Every entry of ours is optional, and a tag in another mod's namespace is read
+     * by nothing where that mod is not installed.
      */
     public static class SereneSeasons {
         private static final String NAMESPACE = "sereneseasons";
