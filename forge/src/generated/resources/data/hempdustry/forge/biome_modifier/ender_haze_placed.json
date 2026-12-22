@@ -2,5 +2,5 @@
   "type": "forge:add_features",
   "biomes": "#hempdustry:ender_haze_gen",
   "features": "hempdustry:ender_haze_placed",
-  "step": "vegetal_decoration"
+  "step": "top_layer_modification"
 }
