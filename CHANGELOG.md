@@ -9,6 +9,12 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Better support for other mods, for modpacks. Pipes water the grow room; other mods' villages, structures and
+biomes keep hemp seeds and wild plants; other mods' farms, pots, burners, birds and creepers treat hemp as they
+should; and a few fixes. This patch comes for NeoForge on Minecraft 1.21.1 first, the Fabric build later. In German
+and Russian the names of the new tags read in English until their translators have read them; Russian is still
+incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
+
 ### Added
 
 - **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water, a level for each third of a
