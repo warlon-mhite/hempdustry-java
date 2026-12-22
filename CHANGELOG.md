@@ -188,7 +188,8 @@ they load.
     dispenser too.
   - **Serene Seasons**: hemp rests in winter like the vanilla crops,
     and grows in spring, summer and autumn. Ruderalis, Warped Kush, Crimson Weed and Ender Haze grow all year. Glass
-    overhead keeps a plant growing in winter, and the seeds' tooltips name their seasons.
+    overhead keeps a plant growing in winter, and the seeds' tooltips name their seasons. Warped Kush, Crimson Weed and
+    Echo OG also grow in the Nether and the Deep Dark where a pack calls those biomes infertile.
   - **Dew Drop Farmland Growth**: hemp grows by its own rules on its farmland, in a Grow Pot and in a Hydro Tray, not a
     stage each watered morning.
   - **Jade and WTHIT**: a line under the crosshair on a hemp plant, read from its root,
