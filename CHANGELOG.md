@@ -23,6 +23,10 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   now take whatever a pipe hands over, as a tray did, and are filled once a bottle or a bucket is in, so Pipez needs
   no upgrade for them either. What is paid toward the next measure is kept through a restart. Trays and pots already
   placed need nothing.
+- **Purple Kush no longer floods Biomes O' Plenty's surface.** Its cave patches grow in every biome other mods call
+  lush, and Biomes O' Plenty calls thirteen of its surface biomes that, from the lavender field to the lush desert,
+  so they grew it as thick as the lush caves do. The cave patches now keep to caves; a datapack can leave out more
+  biomes through `#hempdustry:not_indica_flower_gen_cave`. New chunks only.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 
