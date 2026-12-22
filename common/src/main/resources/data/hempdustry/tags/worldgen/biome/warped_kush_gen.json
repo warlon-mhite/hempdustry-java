@@ -5,6 +5,10 @@
     {
       "id": "betternether:old_warped_woods",
       "required": false
+    },
+    {
+      "id": "incendium:inverted_forest",
+      "required": false
     }
   ]
 }
