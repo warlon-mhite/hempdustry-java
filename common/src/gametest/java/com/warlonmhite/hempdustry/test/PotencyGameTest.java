@@ -24,6 +24,11 @@ import com.warlonmhite.hempdustry.strain.Potency;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.strain.ResinStep;
 import com.warlonmhite.hempdustry.strain.Strain;
+import com.warlonmhite.hempdustry.test.mixin.ChunkMapAccess;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -188,6 +193,82 @@ public final class PotencyGameTest {
         context.assertTrue(replanted != null && replanted != PotencyBand.EXTRA_HIGH,
                 "a plant a harvester set back to age 0 is " + replanted + ": it kept its old band, or rolled none");
         context.succeed();
+    }
+
+    /** A chunk far from every test, so that nothing but this test holds it in memory. */
+    private static final ChunkPos FAR_CHUNK = new ChunkPos(-4000, -4000);
+
+    /**
+     * A record saved without a roll (a world from before that roll existed, or a record another mod or a
+     * structure wrote short) rolls it when its chunk is read back from disk, and has the chunk saved with it,
+     * without asking for the chunk it is being loaded into: asking hangs the server (see
+     * {@code PlantRecordBlockEntity#markRolled}), and then this test never ends. Run for real: the plant is
+     * saved, its chunk leaves memory, and is read back.
+     */
+    public static void aRecordRollsWhatItsSaveLackedAsItsChunkLoads(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        ChunkMapAccess chunks = (ChunkMapAccess) world.getChunkSource().chunkMap;
+        BlockPos pos = FAR_CHUNK.getMiddleBlockPosition(world.getMinY() + 8);
+        PlantRecordBlockEntity[] before = new PlantRecordBlockEntity[1];
+        LevelChunk[] loaded = new LevelChunk[1];
+        context.startSequence()
+                .thenExecute(() -> {
+                    // Loaded under a ticket that lapses next tick, and written as an old world would hold it.
+                    world.getChunk(FAR_CHUNK.x, FAR_CHUNK.z);
+                    world.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    CropBlock ruderalis = (CropBlock) ModBlocks.RUDERALIS_CROP;
+                    world.setBlock(pos, ruderalis.getStateForAge(ruderalis.getMaxAge()), Block.UPDATE_CLIENTS);
+                    before[0] = (PlantRecordBlockEntity) world.getBlockEntity(pos);
+                    before[0].setBand(null);
+                })
+                .thenWaitUntil(() -> context.assertTrue(
+                        world.getChunkSource().getChunkNow(FAR_CHUNK.x, FAR_CHUNK.z) == null
+                                && !chunks.hempdustryTest$updating().containsKey(FAR_CHUNK.toLong())
+                                && !chunks.hempdustryTest$pendingUnloads().containsKey(FAR_CHUNK.toLong()),
+                        "the far chunk is still in memory"))
+                .thenExecute(() -> {
+                    // Loaded and not simulated from here: no random tick, nothing else saves it.
+                    world.getChunkSource().addTicketWithRadius(TicketType.PLAYER_LOADING, FAR_CHUNK, 0);
+                    loaded[0] = world.getChunk(FAR_CHUNK.x, FAR_CHUNK.z);
+                    BlockEntity after = world.getBlockEntity(pos);
+                    context.assertTrue(after instanceof PlantRecordBlockEntity && after != before[0],
+                            "the plant came back as " + after + ", not as a record read from disk");
+                    context.assertTrue(((PlantRecordBlockEntity) after).rolledBand().isPresent(),
+                            "a record saved without a band loaded without rolling one");
+                })
+                .thenWaitUntil(() -> context.assertTrue(loaded[0].isUnsaved(),
+                        "the band rolled as the chunk loaded never marked it to be saved: the plant rolls again next load"))
+                .thenExecute(() -> world.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, FAR_CHUNK, 0))
+                .thenSucceed();
+    }
+
+    /**
+     * A record that joins the server's level away from any live chunk (built into a chunk by hand, or moved by
+     * another mod) looks for its chunk a few times, then lets go. Looking for as long as the chunk was not live
+     * starves the chunk system for good, since the server serves its own tasks first: no chunk leaves memory, no
+     * light moves, and the server never finishes stopping. So a chunk loaded after it must still leave memory.
+     */
+    public static void aRecordAwayFromAnyLiveChunkLetsTheChunksGo(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        ChunkMapAccess chunks = (ChunkMapAccess) world.getChunkSource().chunkMap;
+        ChunkPos nowhere = new ChunkPos(-4400, -4400);
+        ChunkPos next = new ChunkPos(-4200, -4200);
+        context.assertTrue(world.getChunkSource().getChunkNow(nowhere.x, nowhere.z) == null
+                && world.getChunkSource().getChunkNow(next.x, next.z) == null, "a far chunk of this test is loaded");
+        CropBlock ruderalis = (CropBlock) ModBlocks.RUDERALIS_CROP;
+        PlantRecordBlockEntity record = new PlantRecordBlockEntity(
+                nowhere.getMiddleBlockPosition(world.getMinY() + 8), ruderalis.getStateForAge(ruderalis.getMaxAge()));
+        record.setLevel(world);
+        context.assertTrue(record.rolledBand().isPresent(), "a record joining a level rolled no band");
+        // Loaded under a ticket that lapses next tick: the chunk system has to unload it again.
+        world.getChunk(next.x, next.z);
+        context.startSequence()
+                .thenWaitUntil(() -> context.assertTrue(
+                        world.getChunkSource().getChunkNow(next.x, next.z) == null
+                                && !chunks.hempdustryTest$updating().containsKey(next.toLong())
+                                && !chunks.hempdustryTest$pendingUnloads().containsKey(next.toLong()),
+                        "no chunk leaves memory any more once a record has looked for a chunk that is not live"))
+                .thenSucceed();
     }
 
     /** Each strain's sheet is the agreed one, and a plant rolls its band at those odds. */
