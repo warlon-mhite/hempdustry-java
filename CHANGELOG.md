@@ -30,6 +30,9 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
 - **Wild Ender Haze gets on with other mods' End plants.** The game asks every biome of the End to agree on the order
   of its plants, and stops generating the End when two do not. Ender Haze now grows in a step after them, so a mod
   that adds its own plants to the End, in any order, cannot clash with it. New chunks only.
+- **A Stash Jar carried in a Minecraft 1.20.1 world comes over with its buds as they were.** Opened here, a jar in an
+  inventory or a chest kept how many buds it held and lost their tier and potency band. A placed jar and loose buds
+  were whole already.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 
