@@ -9,6 +9,11 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+### Changed
+
+- **On Fabric, the mod asks for less.** Fabric Loader 0.19.5 and Fabric API 0.161.0 or newer will do, where it wanted
+  Loader 0.20.1 and Fabric API 0.165.0. It now goes into packs such as Vanilla Perfected without updating either.
+
 ### Fixed
 
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
