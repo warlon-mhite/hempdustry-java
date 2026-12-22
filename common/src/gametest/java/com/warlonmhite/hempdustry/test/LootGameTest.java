@@ -397,8 +397,9 @@ public final class LootGameTest {
 
     /**
      * Other mods' villages and mansion keep what their place calls for, and only that: a house of no region the
-     * strains found everywhere, a region's house its own strain, a Nether house the Nether's. A mushroom, ocean or
-     * beach house and a library hold nothing of ours; nor do Repurposed Structures' oak, birch, dark forest and giant
+     * strains found everywhere, a region's house its own strain, a Nether house or a Dungeons and Taverns
+     * fortress room the Nether's; a beekeeper's barrel fibre. A mushroom, ocean or beach house, a library and a tavern
+     * hold nothing of ours; nor do Repurposed Structures' oak, birch, dark forest and giant
      * taiga houses, which copy a vanilla house's seeds themselves. Run through the injection itself, as the tables
      * load with their mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
      */
@@ -411,6 +412,14 @@ public final class LootGameTest {
                 new OtherChest("ctov:chests/village/village_farm", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("ctov:chests/village/village_dark_forest_house", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("takesapillage:chests/bastille/farm", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("nova_structures:chests/village/village_birch_house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("nova_structures:chests/witch_villa/gardening", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("minecraft:chests/village/village_jungle_house", kush, "Purple Kush"),
+                new OtherChest("minecraft:chests/village/village_swamp_house", kush, "Purple Kush"),
+                new OtherChest("minecraft:chests/nether_fortress/fort_inside_generic", nether, "the Nether's seeds"),
+                new OtherChest("friendsandfoes:barrels/beekeeper_hut", s -> s.is(ModItems.HEMP_FIBER), "fibre"),
+                new OtherChest("nova_structures:chests/food_supply", s -> false, "nothing"),
+                new OtherChest("minecraft:chests/nether_fortress/fort_inside", s -> false, "nothing"),
                 new OtherChest("ctov:chests/village/village_jungle_house", kush, "Purple Kush"),
                 new OtherChest("kaisyn:village/village_swamp_house", kush, "Purple Kush"),
                 new OtherChest("repurposed_structures:chests/villages/badlands_house", haze, "Lemon Haze"),

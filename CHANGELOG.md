@@ -41,14 +41,17 @@ beta be told when the release lands.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages,
-  Repurposed Structures, It Takes a Pillage and Towns and Towers keep a village house's seeds (1 in 10): the strains
-  found everywhere in a house of no region, and the strain that grows wild nearby in a house of its region — Purple
-  Kush in the jungle and the swamp, Lemon Haze in the badlands, Cherry Wine in a cherry grove, Ruderalis in the
-  mountains, the Nether's strains in a crimson or warped house. Dungeons and Taverns' woodland mansion keeps the
-  mansion's seeds at a third of the chance (it has far more chests). All under the existing `loot` switches.
-  Repurposed Structures copies other mods' loot from vanilla's village houses into its own, so its oak, birch, dark
-  forest and giant taiga houses get their seeds that way, once, and some of its other houses get a vanilla house's
-  seeds besides their own.
+  Repurposed Structures, It Takes a Pillage, Towns and Towers and Dungeons and Taverns keep a village house's seeds
+  (1 in 10): the strains found everywhere in a house of no region, and the strain that grows wild nearby in a house
+  of its region — Purple Kush in the jungle and the swamp, Lemon Haze in the badlands, Cherry Wine in a cherry
+  grove, Ruderalis in the mountains, the Nether's strains in a crimson or warped house. In Dungeons and Taverns that
+  is Purple Kush in its jungle and swamp villages and the strains found everywhere in its birch village and its witch
+  villa's garden room; its fortress's inner rooms keep the Nether's seeds, as a fortress does, and its woodland
+  mansion keeps the mansion's seeds at a third of the chance (it has far more chests). The barrel of Friends&Foes'
+  beekeeper hut sometimes holds hemp fibre beside its string. All under the existing `loot` switches. Repurposed
+  Structures copies other mods' loot from vanilla's village houses into its own, so its oak, birch, dark forest and
+  giant taiga houses get their seeds that way, once, and some of its other houses get a vanilla house's seeds besides
+  their own.
 
 ### Changed
 
