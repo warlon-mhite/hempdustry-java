@@ -22,11 +22,14 @@ beta be told when the release lands.
   moment it is set down, without waiting for the chunk to reload.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages,
   Repurposed Structures, Oh The Biomes We've Gone, It Takes a Pillage, Towns and Towers, Luki's Grand Capitals,
-  Nature's Spirit and Medieval Buildings keep a village house's seeds (1 in 10): the strains found everywhere in a
+  Nature's Spirit, Medieval Buildings and Dungeons and Taverns keep a village house's seeds (1 in 10): the strains found everywhere in a
   house of no region, Beldía in a desert house, and the strain that grows wild nearby in a house of its region —
   Purple Kush in the jungle and the swamp, Lemon Haze on the savanna and in the badlands, Cherry Wine in a cherry
-  grove, Ruderalis in the mountains and the snow, the Nether's strains in a crimson or warped house. Dungeons and
-  Taverns' woodland mansion keeps the mansion's seeds at a third of the chance (it has far more chests); Medieval
+  grove, Ruderalis in the mountains and the snow, the Nether's strains in a crimson or warped house. In Dungeons
+  and Taverns that is Purple Kush in its jungle and swamp villages and the strains found everywhere in its birch
+  village and its witch villa's garden room; its fortress's inner rooms keep the Nether's seeds, as a fortress does,
+  and its woodland mansion keeps the mansion's seeds at a third of the chance (it has far more
+  chests). The barrel of Friends&Foes' beekeeper hut sometimes holds hemp fibre beside its string. Medieval
   Buildings' Nether house keeps the Nether's seeds and its End castle Ender Haze's, as a fortress and an end city
   do; its ships keep a shipwreck's fibre and canvas, and Pillager Caravans' plains and swamp harvests now and then
   carry fibre or a hemp bale. All under the existing `loot` switches. Repurposed Structures copies other mods' loot

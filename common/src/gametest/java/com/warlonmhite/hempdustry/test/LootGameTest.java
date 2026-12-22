@@ -340,8 +340,8 @@ public final class LootGameTest {
     /**
      * Other mods' villages, ships, caravans, castles and mansion keep what their place calls for, and only that: a
      * house of no region the strains found everywhere, a desert house the desert's, a region's house its own strain, a
-     * Nether house the Nether's, the End's castle Ender Haze; a ship or a caravan its cordage. A mushroom, ocean or
-     * beach house and a library hold nothing of ours; nor do Repurposed Structures' oak, birch, dark forest and giant
+     * Nether house or a Dungeons and Taverns fortress room the Nether's, the End's castle Ender Haze; a ship, a caravan
+     * or a beekeeper's barrel its cordage. A mushroom, ocean or beach house, a library and a tavern hold nothing of ours; nor do Repurposed Structures' oak, birch, dark forest and giant
      * taiga houses, which copy a vanilla house's seeds themselves. Run through the injection itself, as the tables
      * load with their mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
      */
@@ -359,10 +359,14 @@ public final class LootGameTest {
                 new OtherChest("takesapillage:chests/bastille/farm", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("revampedvillages:plains_common", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("medieval_buildings:chests/town_outside_chests", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("nova_structures:chests/village/village_birch_house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("nova_structures:chests/witch_villa/gardening", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("revampedvillages:desert_common", s -> s.is(ModItems.BELDIA_SEEDS), "Beldía"),
                 new OtherChest("natures_spirit:chests/village/village_adobe_house", s -> s.is(ModItems.BELDIA_SEEDS), "Beldía"),
                 new OtherChest("ctov:chests/village/village_jungle_house", kush, "Purple Kush"),
                 new OtherChest("kaisyn:village/village_swamp_house", kush, "Purple Kush"),
+                new OtherChest("minecraft:chests/village/village_jungle_house", kush, "Purple Kush"),
+                new OtherChest("minecraft:chests/village/village_swamp_house", kush, "Purple Kush"),
                 new OtherChest("repurposed_structures:chests/villages/badlands_house", haze, "Lemon Haze"),
                 new OtherChest("revampedvillages:savanna_common", haze, "Lemon Haze"),
                 new OtherChest("repurposed_structures:chests/villages/cherry_house", s -> s.is(ModItems.CHERRY_WINE_SEEDS), "Cherry Wine"),
@@ -370,12 +374,16 @@ public final class LootGameTest {
                 new OtherChest("revampedvillages:snowy_common", s -> s.is(ModItems.RUDERALIS_SEEDS), "Ruderalis"),
                 new OtherChest("repurposed_structures:chests/villages/warped_house", nether, "the Nether's seeds"),
                 new OtherChest("medieval_nether:barrier_house", nether, "the Nether's seeds"),
+                new OtherChest("minecraft:chests/nether_fortress/fort_inside_generic", nether, "the Nether's seeds"),
                 new OtherChest("medievalend:end_castle", s -> s.is(ModItems.ENDER_HAZE_SEEDS), "Ender Haze"),
                 new OtherChest("minecraft:chests/illager_mansion/generic",
                         PLAIN_SEEDS.or(s -> s.is(ModItems.WHITE_WIDOW_SEEDS)), "the mansion's stash"),
                 new OtherChest("medieval_buildings:chests/ship_barrel", cordage, "fibre and canvas"),
                 new OtherChest("classic_caravans:cargo/swamp_harvest",
                         s -> s.is(ModItems.HEMP_FIBER) || s.is(ModBlocks.HEMP_BALE.asItem()), "fibre and bales"),
+                new OtherChest("friendsandfoes:barrels/beekeeper_hut", s -> s.is(ModItems.HEMP_FIBER), "fibre"),
+                new OtherChest("nova_structures:chests/food_supply", s -> false, "nothing"),
+                new OtherChest("minecraft:chests/nether_fortress/fort_inside", s -> false, "nothing"),
                 new OtherChest("ctov:chests/village/village_mushroom_house", s -> false, "nothing"),
                 new OtherChest("repurposed_structures:chests/villages/ocean_house", s -> false, "nothing"),
                 new OtherChest("repurposed_structures:chests/villages/oak_house", s -> false, "nothing"),

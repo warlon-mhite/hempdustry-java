@@ -305,7 +305,10 @@ public class ModLootTableModifiers {
     // left to it here: a pool of ours beside it would roll the stash twice. Its other houses take what fits them
     // only from us; the copy gives some of them a vanilla house's seeds too, as it would any mod's.
 
-    /** Other mods' village houses and farms of no region: the strains found everywhere. */
+    /**
+     * Other mods' village houses and farms of no region: the strains found everywhere. Dungeons and Taverns' witch villa
+     * counts its garden room's chest among them, a gardener's seeds beside its pumpkin and beetroot seeds.
+     */
     private static final Set<ResourceKey<LootTable>> OTHER_VILLAGE_HOUSES = tables(
             "ctov:chests/village/village_farm",
             "ctov:chests/village/village_dark_forest_house",
@@ -317,7 +320,9 @@ public class ModLootTableModifiers {
             "revampedvillages:plains_common",
             "revampedvillages:taiga_common",
             "medieval_buildings:chests/town_outside_chests",
-            "medieval_buildings:chests/medium_shack_hay_bale");
+            "medieval_buildings:chests/medium_shack_hay_bale",
+            "nova_structures:chests/village/village_birch_house",
+            "nova_structures:chests/witch_villa/gardening");
 
     /** Other mods' desert village houses, which keep the desert's strains as vanilla's desert house does. */
     private static final Set<ResourceKey<LootTable>> OTHER_DESERT_HOUSES = tables(
@@ -327,13 +332,16 @@ public class ModLootTableModifiers {
     /**
      * Other mods' village houses of a region, each with the seeds of the strain that grows wild there: Purple Kush in
      * the jungle and the swamp, Lemon Haze on the savanna and in the badlands, Cherry Wine in the cherry grove,
-     * Ruderalis in the mountains and the snow.
+     * Ruderalis in the mountains and the snow. Dungeons and Taverns' jungle and swamp villages keep their houses' chests
+     * under vanilla's naming, in tables vanilla never had.
      */
     private static final Map<ResourceKey<LootTable>, Item> REGION_HOUSES = Map.ofEntries(
             Map.entry(table("ctov:chests/village/village_jungle_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("ctov:chests/village/village_swamp_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("ctov:chests/village/village_badlands_house"), ModItems.SATIVA_SEEDS),
             Map.entry(table("ctov:chests/village/village_mountain_house"), ModItems.RUDERALIS_SEEDS),
+            Map.entry(table("minecraft:chests/village/village_jungle_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("minecraft:chests/village/village_swamp_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("repurposed_structures:chests/villages/jungle_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("repurposed_structures:chests/villages/swamp_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("repurposed_structures:chests/villages/bamboo_house"), ModItems.INDICA_SEEDS),
@@ -386,6 +394,12 @@ public class ModLootTableModifiers {
             "classic_caravans:cargo/plains_harvest",
             "classic_caravans:cargo/swamp_harvest");
     private static final int CARGO_FIBER_WEIGHT = 3;
+
+    /**
+     * Friends&Foes' beekeeper hut keeps one barrel of stores, string among them: hemp fibre beside it, as much, at a
+     * shipwreck's chance for its stores.
+     */
+    private static final ResourceKey<LootTable> BEEKEEPER_HUT = table("friendsandfoes:barrels/beekeeper_hut");
     private static final int CARGO_BALE_WEIGHT = 1;
 
     private static ResourceKey<LootTable> table(String id) {
@@ -431,10 +445,14 @@ public class ModLootTableModifiers {
             BuiltInLootTables.WOODLAND_MANSION,
             BuiltInLootTables.PILLAGER_OUTPOST);
 
-    /** The Nether's own chests, where its seeds are found instead: a fortress, and a bastion's stores. */
+    /**
+     * The Nether's own chests, where its seeds are found instead: a fortress, and a bastion's stores. Dungeons and
+     * Taverns' fortress keeps vanilla's chest beside one of its own, its inner rooms', which counts as a fortress's.
+     */
     private static final Set<ResourceKey<LootTable>> NETHER_CHEST_SOURCES = Set.of(
             BuiltInLootTables.NETHER_BRIDGE,
-            BuiltInLootTables.BASTION_OTHER);
+            BuiltInLootTables.BASTION_OTHER,
+            table("minecraft:chests/nether_fortress/fort_inside_generic"));
 
     /** The two chests vanilla stocks its common (creeper-droppable) discs in — 13 and cat. */
     private static final Set<ResourceKey<LootTable>> DISC_CHEST_SOURCES = Set.of(
@@ -805,6 +823,14 @@ public class ModLootTableModifiers {
                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4))))
                     .add(LootItem.lootTableItem(ModBlocks.HEMP_BALE)
                             .setWeight(CARGO_BALE_WEIGHT)));
+        }
+
+        if (key.equals(BEEKEEPER_HUT) && loot.shipwreckFiber()) {
+            table.addPool("fibre", LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_FIBER_CHANCE)))
+                    .add(LootItem.lootTableItem(ModItems.HEMP_FIBER)
+                            .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
         }
 
         // Both of these have exactly one pool, so the hemp goes in beside vanilla's own entries
