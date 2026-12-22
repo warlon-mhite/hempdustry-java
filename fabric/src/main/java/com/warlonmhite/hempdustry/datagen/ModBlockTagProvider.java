@@ -95,14 +95,17 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         // is named: the Chorus Forest's chorus nylium, the end stone dust of the Dust Wastelands, the Megalake
         // and the Neon Oasis, and the end moss that covers the Glowing Grasslands, the Megalake and the Neon Oasis --
         // the End's own ground under a coat, as a grass block is dirt. Biomes O' Plenty's algal end stone, the floor of
-        // its End Wilds, is not in #c:end_stones either.
+        // its End Wilds, is not in #c:end_stones either, nor are Enderscape's celestial overgrowth and veiled end stone,
+        // the ground of its Celestial Grove and its Veiled Woodlands.
         valueLookupBuilder(ModTags.Blocks.ENDER_HAZE_SOIL)
                 .add(Blocks.END_STONE)
                 .addOptionalTag(ConventionalBlockTags.END_STONES)
                 .addOptional(Identifier.fromNamespaceAndPath("betterend", "chorus_nylium"))
                 .addOptional(Identifier.fromNamespaceAndPath("betterend", "endstone_dust"))
                 .addOptional(Identifier.fromNamespaceAndPath("betterend", "end_moss"))
-                .addOptional(Identifier.fromNamespaceAndPath("biomesoplenty", "algal_end_stone"));
+                .addOptional(Identifier.fromNamespaceAndPath("biomesoplenty", "algal_end_stone"))
+                .addOptional(Identifier.fromNamespaceAndPath("enderscape", "celestial_overgrowth"))
+                .addOptional(Identifier.fromNamespaceAndPath("enderscape", "veiled_end_stone"));
 
         // Echo OG's ground: sculk by name, and nothing else -- not the sensors, shriekers, catalysts or veins
         // that grow on it, which are no floor. Deliberately NOT #minecraft:crops: bone meal is refused and no

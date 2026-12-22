@@ -52,6 +52,8 @@ beta be told when the release lands.
   the Parched Forest, and Ruderalis in the Birch Taiga, the Old Growth Birch Taiga and the Dark Taiga, and twice as
   often in the Snowy Old Growth Pine Taiga.
 - **Warped Kush in Incendium's Inverted Forest**, on its warped nylium.
+- **Ender Haze in Enderscape's Celestial Grove and Veiled Woodlands**, on celestial overgrowth and veiled end stone,
+  where it can be planted too.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed

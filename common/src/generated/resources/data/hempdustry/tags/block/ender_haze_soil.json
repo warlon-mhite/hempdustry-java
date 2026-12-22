@@ -20,6 +20,14 @@
     {
       "id": "biomesoplenty:algal_end_stone",
       "required": false
+    },
+    {
+      "id": "enderscape:celestial_overgrowth",
+      "required": false
+    },
+    {
+      "id": "enderscape:veiled_end_stone",
+      "required": false
     }
   ]
 }
