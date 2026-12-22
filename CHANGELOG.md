@@ -41,6 +41,8 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   were whole already.
 - **A milk that comes in no container no longer gives a free bucket** when it is poured into the Infuser: only a milk
   bucket hands one back.
+- **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
+  as on the French Dry Sifting page. Long notes now take a second line.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 

@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.compat.rei;
 
+import com.warlonmhite.hempdustry.compat.NoteCard;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import me.shedaniel.math.Point;
 import me.shedaniel.math.Rectangle;
@@ -15,9 +16,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ItemLike;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * One {@link EntryReiDisplay} drawn as a REI page: the inputs in a row, an arrow, the output, and
@@ -35,8 +36,8 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
     private static final int LINE_HEIGHT = 10;
     /** Widest an entry gets: the Infuser's four inputs. Fixed, so pages in a category line up. */
     private static final int MAX_INPUTS = 4;
-    /** Room REI's corner button takes at the end of the last note line. */
-    private static final int CORNER_BUTTON = 12;
+    /** The width a note has: the widest card's, inside its padding. REI's button stands beside the card, not on it. */
+    private static final int NOTE_WIDTH = NoteCard.MAX_WIDTH - PADDING * 2;
     /** REI's own note colours, light theme then dark — {@code DefaultFuelCategory} uses this pair. */
     private static final int NOTE_LIGHT = 0xFF404040;
     private static final int NOTE_DARK = 0xFFBBBBBB;
@@ -45,8 +46,14 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
     private final Component title;
     private final Renderer icon;
     private final int noteLines;
-    /** Every row this category shows, so each page is as wide as the widest of them. */
-    private List<ViewerRecipes.Entry> entries = List.of();
+    /** Every row this category shows, so each page is as wide and as tall as the largest of them needs. */
+    private volatile List<ViewerRecipes.Entry> entries = List.of();
+    /** {@link #entries} laid out in the language they were last measured in, or null to measure again. */
+    private volatile @Nullable Layout layout;
+
+    /** The widest note line and the most note lines over a category's rows, in one language. */
+    private record Layout(String language, int widest, int lines) {
+    }
 
     public EntryReiCategory(ResourceLocation id, ItemLike icon, int noteLines) {
         this.id = CategoryIdentifier.of(id);
@@ -73,16 +80,48 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
         return icon;
     }
 
-    /** Keeps this category's rows for {@link #getDisplayWidth}. */
+    /** Keeps this category's rows for {@link #getDisplayWidth} and {@link #getDisplayHeight}. */
     public void fitted(List<ViewerRecipes.Entry> entries) {
         this.entries = entries;
+        this.layout = null;
+    }
+
+    /** The rows' notes as they are drawn, measured again when the language changes. Render thread only. */
+    private Layout layout() {
+        String language = Minecraft.getInstance().getLanguageManager().getSelected();
+        Layout known = layout;
+        if (known != null && known.language().equals(language)) {
+            return known;
+        }
+        Font font = Minecraft.getInstance().font;
+        int widest = 0;
+        int most = 0;
+        for (ViewerRecipes.Entry entry : entries) {
+            List<Component> lines = lines(entry.notes());
+            most = Math.max(most, lines.size());
+            for (Component line : lines) {
+                widest = Math.max(widest, font.width(line));
+            }
+        }
+        Layout measured = new Layout(language, widest, most);
+        layout = measured;
+        return measured;
+    }
+
+    private static List<Component> lines(List<Component> notes) {
+        Font font = Minecraft.getInstance().font;
+        List<Component> lines = new ArrayList<>();
+        for (Component note : notes) {
+            lines.addAll(NoteCard.wrap(note, NOTE_WIDTH, font::width));
+        }
+        return lines;
     }
 
     /**
-     * The slots' width, or the widest note's if that is wider. A note is translated text, and
-     * "Needs a heat source underneath" is already wider than the Infuser's slots in English; a fixed
-     * width ran it off the recipe and under REI's own button in the bottom-right corner, which the
-     * last line has to clear. Measured on every call, so a language change is picked up too.
+     * The slots' width, or the widest note line's if that is wider. A note is translated text, and
+     * "Needs a heat source underneath" is already wider than the Infuser's slots in English. It never
+     * passes {@link NoteCard#MAX_WIDTH}, so a card stays inside REI's panel: a longer note takes a
+     * second line instead.
      *
      * <p>Measured over <b>every row in the category</b>, not just this one, so the rows stacked on
      * one page are one width: sized each on its own, the wash rows came out a few pixels apart and
@@ -95,20 +134,17 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
     @Override
     public int getDisplayWidth(EntryReiDisplay display) {
         int slots = MAX_INPUTS * SLOT + ARROW_WIDTH + SLOT;
-        Minecraft client = Minecraft.getInstance();
-        if (!client.isSameThread()) {
+        if (!Minecraft.getInstance().isSameThread()) {
             return slots + PADDING * 2;
         }
-        Font font = client.font;
-        int widest = Stream.concat(entries.stream().flatMap(entry -> entry.notes().stream()),
-                        display.notes().stream())
-                .mapToInt(font::width).max().orElse(0);
-        return Math.max(slots, widest + CORNER_BUTTON) + PADDING * 2;
+        return Math.max(slots, layout().widest()) + PADDING * 2;
     }
 
+    /** The slots, and room for the most note lines any of the category's rows takes, for the same reason. */
     @Override
     public int getDisplayHeight() {
-        return SLOT + PADDING + noteLines * LINE_HEIGHT + PADDING * 2;
+        int lines = Minecraft.getInstance().isSameThread() ? layout().lines() : noteLines;
+        return SLOT + PADDING + lines * LINE_HEIGHT + PADDING * 2;
     }
 
     @Override
@@ -130,7 +166,7 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
                 .entries(display.getOutputEntries().getFirst()).markOutput());
 
         int noteY = y + SLOT + PADDING;
-        for (Component note : display.notes()) {
+        for (Component note : lines(display.notes())) {
             widgets.add(Widgets.createLabel(new Point(bounds.x + PADDING, noteY), note)
                     .color(NOTE_LIGHT, NOTE_DARK).noShadow().leftAligned());
             noteY += LINE_HEIGHT;
