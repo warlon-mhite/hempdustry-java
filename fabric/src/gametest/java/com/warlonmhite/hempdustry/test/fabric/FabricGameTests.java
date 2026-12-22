@@ -23,6 +23,9 @@ public class FabricGameTests implements ModInitializer {
     public void onInitialize() {
         HempdustryGameTests.registerAll();
         HempdustryGameTests.register("the_update_checker_orders_versions_like_fabric", SemVerGameTest::semVerOrdersLikeFabric);
+        HempdustryGameTests.register("another_mods_every_pool_entry_stays_out_of_our_pools",
+                OtherModsPoolsGameTest::anotherModsEveryPoolEntryStaysOutOfOurPools);
+        OtherModsPoolsGameTest.standInForAnotherMod();
     }
 
     /** A still fluid with no block and no bucket: enough for a transfer API to carry it. */
