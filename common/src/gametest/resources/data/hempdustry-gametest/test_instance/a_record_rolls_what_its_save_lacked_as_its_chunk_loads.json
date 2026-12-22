@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:a_record_rolls_what_its_save_lacked_as_its_chunk_loads",
+  "structure": "hempdustry-gametest:empty",
+  "max_ticks": 600,
+  "setup_ticks": 0,
+  "required": true
+}

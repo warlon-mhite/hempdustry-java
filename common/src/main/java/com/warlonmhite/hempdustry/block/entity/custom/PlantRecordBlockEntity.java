@@ -26,8 +26,12 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -176,7 +180,43 @@ public class PlantRecordBlockEntity extends BlockEntity {
             if (resin == null) {
                 resin = Rolls.roll(resinOf(level, getBlockState()), RandomSource.create());
             }
+            markRolled();
+        }
+    }
+
+    /**
+     * Has the chunk saved with what {@link #setLevel} just rolled, without asking for the chunk while it
+     * is still being loaded.
+     *
+     * <p>A chunk read from disk hands its block entities their level inside its own promotion to a full
+     * chunk, on the server thread. {@link #setChanged()} there asks the level for that chunk
+     * ({@code Level#blockEntityChanged} → {@code getChunkAt}), which waits on the very task it is
+     * running in: the server hangs. So the mark waits until the chunk is live: at once when it already
+     * is (a seed planted, a block placed), else on a later server task, which looks again.
+     *
+     * <p>It looks again a few times only. The server serves its own tasks before the chunk system's
+     * ({@code MinecraftServer#pollTask}), so a mark that asked again for as long as its chunk was not live
+     * would starve every chunk load, unload and light update for good the day a record joins a server
+     * level away from any live chunk: one placed into a chunk being built by hand, or moved by another
+     * mod. A chunk being promoted is live by the next task, so a few looks are plenty.
+     */
+    private void markRolled() {
+        markRolled(MARK_LOOKS);
+    }
+
+    /** How many times the deferred mark looks for its chunk before it lets go ({@link #markRolled()}). */
+    private static final int MARK_LOOKS = 8;
+
+    private void markRolled(int looksLeft) {
+        if (isRemoved() || !(level instanceof ServerLevel server)) {
+            return;
+        }
+        ChunkPos chunk = ChunkPos.containing(worldPosition);
+        if (server.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null) {
             setChanged();
+        } else if (looksLeft > 0) {
+            MinecraftServer owner = server.getServer();
+            owner.schedule(new TickTask(owner.getTickCount(), () -> markRolled(looksLeft - 1)));
         }
     }
 
