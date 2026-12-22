@@ -138,10 +138,13 @@ public class ModFlowerGeneration {
                 ModPlacedFeatures.ECHO_OG_PLACED_KEY
         );
 
-        // Ender Haze, ripe and wild, on the outer End islands -- never the dragon's.
+        // Ender Haze, ripe and wild, on the outer End islands -- never the dragon's. A step after the plants: the
+        // game wants one order of a step's features across every biome of the End and stops generating it on a
+        // contradiction, and other mods add their plants to vanilla's End biomes after ours, but before ours in
+        // biomes of their own.
         Services.REGISTRATION.addFeature(
                 ModTags.Biomes.ENDER_HAZE_GEN,
-                GenerationStep.Decoration.VEGETAL_DECORATION,
+                GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
                 ModPlacedFeatures.ENDER_HAZE_PLACED_KEY
         );
     }

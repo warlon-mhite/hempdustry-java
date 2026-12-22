@@ -27,6 +27,9 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   lush, and Biomes O' Plenty calls thirteen of its surface biomes that, from the lavender field to the lush desert,
   so they grew it as thick as the lush caves do. The cave patches now keep to caves; a datapack can leave out more
   biomes through `#hempdustry:not_indica_flower_gen_cave`. New chunks only.
+- **Wild Ender Haze gets on with other mods' End plants.** The game asks every biome of the End to agree on the order
+  of its plants, and stops generating the End when two do not. Ender Haze now grows in a step after them, so a mod
+  that adds its own plants to the End, in any order, cannot clash with it. New chunks only.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 
