@@ -74,6 +74,10 @@ beta be told when the release lands.
   hardly any water: other mods file those biomes with the swamps and the plains, which our wild homes still follow
   so that biomes we have never seen keep their strains. A datapack can leave out more through
   `#hempdustry:not_indica_flower_gen` and `#hempdustry:not_ditchweed_gen`. New chunks only.
+- **Purple Kush no longer floods Biomes O' Plenty's surface.** Its cave patches grow in every biome other mods call
+  lush, and Biomes O' Plenty calls thirteen of its surface biomes that, from the lavender field to the lush desert,
+  so they grew it as thick as the lush caves do. The cave patches now keep to caves; a datapack can leave out more
+  biomes through `#hempdustry:not_indica_flower_gen_cave`. New chunks only.
 
 ### Fixed
 
