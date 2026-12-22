@@ -19,7 +19,8 @@ beta be told when the release lands.
   their bottle or their bucket all at once, so the pipe must hand over that much in one go (Pipez needs an improved
   upgrade for a pot and an advanced one for the Infuser). Pipes only put in; nothing comes back out but the Dehumidifier's
   water, which can now be piped straight back into the trays. A pipe laid before the tray or the pot finds it the
-  moment it is set down, without waiting for the chunk to reload.
+  moment it is set down, without waiting for the chunk to reload. Create's pumps are the exception: they only see
+  blocks that keep data of their own, so they empty a Dehumidifier but pass a tray and a pot by.
 - **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
   and so do these while they burn: Create's blaze burners (with a blaze in them), Crafts & Additions' liquid blaze
   burner, Diesel Generators' burner, Power Grid's basin heater and Alloyed's forge; Farmer's Delight's stove, My
