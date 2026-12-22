@@ -10,11 +10,16 @@ import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleMap;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /**
  * The mod's game rules: five switches a world can turn off for itself, each read beside its config key. What each
@@ -55,6 +60,34 @@ public final class GameRuleGameTest {
         }
         context.assertTrue(ModGameRules.CATEGORY.id().equals(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID,
                 Hempdustry.MOD_ID)), "the rules' heading is " + ModGameRules.CATEGORY.id());
+        context.succeed();
+    }
+
+    /**
+     * A world from Minecraft 1.21.1 or 1.20.1 keeps the rules it had set. Those versions store every rule as text, and
+     * vanilla's fixer turns only its own into booleans; one of ours left as {@code "false"} failed to read and came up
+     * on again. The world's rules go through the real fixer, with one of vanilla's beside ours as the control.
+     */
+    public static void anOlderWorldKeepsItsGameRules(GameTestHelper context) {
+        for (int version : new int[] {3465, 3955}) {
+            CompoundTag old = new CompoundTag();
+            old.putString("keepInventory", "true");
+            for (Switch on : Switch.values()) {
+                old.putString(on.rule().id(), on == Switch.EFFECTS ? "true" : "false");
+            }
+            CompoundTag level = new CompoundTag();
+            level.put("GameRules", old);
+            CompoundTag fixed = DataFixTypes.LEVEL.updateToCurrentVersion(
+                    context.getLevel().getServer().getFixerUpper(), level, version);
+            GameRuleMap rules = GameRuleMap.CODEC.parse(NbtOps.INSTANCE, fixed.getCompoundOrEmpty("game_rules"))
+                    .getOrThrow(why -> new IllegalStateException("the rules of " + fixed + " do not read: " + why));
+            context.assertTrue(Boolean.TRUE.equals(rules.get(GameRules.KEEP_INVENTORY)),
+                    "vanilla's own rule did not come through the fixer: " + fixed);
+            for (Switch on : Switch.values()) {
+                context.assertValueEqual(on == Switch.EFFECTS, rules.get(on.rule()),
+                        on.rule().id() + " of a world of data version " + version);
+            }
+        }
         context.succeed();
     }
 

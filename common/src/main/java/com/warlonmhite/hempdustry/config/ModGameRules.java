@@ -36,6 +36,13 @@ public final class ModGameRules {
     public static final GameRuleCategory CATEGORY =
             GameRuleCategory.register(Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, Hempdustry.MOD_ID));
 
+    /**
+     * How a rule is read from a world and written to it. Up to Minecraft 1.21.10 a world keeps every rule as text;
+     * vanilla's fixer turns its own into booleans and passes ours by, so {@code "false"} is read as well, as that fixer
+     * reads it, or a world that had switched a feature off would come up with it on.
+     */
+    private static final Codec<Boolean> STORED = Codec.withAlternative(Codec.BOOL, Codec.STRING, Boolean::parseBoolean);
+
     public static final GameRule<Boolean> EFFECTS = register("effects");
     public static final GameRule<Boolean> GREEN_OUTS = register("green_outs");
     public static final GameRule<Boolean> MOBS_DRAWN_TO_HEMP = register("mobs_drawn_to_hemp");
@@ -115,7 +122,7 @@ public final class ModGameRules {
     private static GameRule<Boolean> register(String name) {
         return Registry.register(BuiltInRegistries.GAME_RULE, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name),
                 new GameRule<>(CATEGORY, GameRuleType.BOOL, BoolArgumentType.bool(), GameRuleTypeVisitor::visitBoolean,
-                        Codec.BOOL, on -> on ? 1 : 0, true, FeatureFlagSet.of()));
+                        STORED, on -> on ? 1 : 0, true, FeatureFlagSet.of()));
     }
 
     /** Registers the rules (class load) and keeps {@code running} to the server that is running, from start to stop. */
