@@ -1,16 +1,24 @@
 package com.warlonmhite.hempdustry.test.forge;
 
+import com.warlonmhite.hempdustry.forge.mixin.LootPoolAccessor;
+import com.warlonmhite.hempdustry.forge.mixin.LootTableAccessor;
 import com.warlonmhite.hempdustry.test.HempdustryGameTests;
+import com.warlonmhite.hempdustry.test.OtherModsPoolsGameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistry;
 import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.registries.RegistryManager;
+import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +52,17 @@ public final class ForgeGameTests {
         // Forge's own registration reads the annotations its way; the shared tests are named and
         // placed as on Fabric instead, so they are handed to the game directly when Forge asks.
         FMLJavaModLoadingContext.get().getModEventBus().addListener((RegisterGameTestsEvent event) -> HempdustryGameTests.register());
+        // What a mod that adds its crops to every pool of a chest does, after the mod's own entries. The mod's listener
+        // registers from the block registry's event, so one registered here at the normal priority would run before it.
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, (LootTableLoadEvent event) -> {
+            if (event.getName().equals(OtherModsPoolsGameTest.MARKED)) {
+                for (LootPool pool : ((LootTableAccessor) event.getTable()).hempdustry$pools()) {
+                    LootPoolAccessor access = (LootPoolAccessor) pool;
+                    access.hempdustry$setEntries(ArrayUtils.add(access.hempdustry$entries(),
+                            OtherModsPoolsGameTest.marker().build()));
+                }
+            }
+        });
     }
 
     static List<ResourceLocation> closedEarly() {

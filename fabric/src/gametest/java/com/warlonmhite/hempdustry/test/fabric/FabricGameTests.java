@@ -1,8 +1,10 @@
 package com.warlonmhite.hempdustry.test.fabric;
 
 import com.warlonmhite.hempdustry.test.HempdustryGameTests;
+import com.warlonmhite.hempdustry.test.OtherModsPoolsGameTest;
 import com.warlonmhite.hempdustry.test.SemVerGameTest;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -22,6 +24,12 @@ public class FabricGameTests implements ModInitializer {
     @Override
     public void onInitialize() {
         HempdustryGameTests.register(SemVerGameTest.class);
+        // What a mod that adds its crops to every pool of a chest does, registered after the mod's own listener.
+        LootTableEvents.MODIFY.register((resources, lootManager, key, table, source) -> {
+            if (key.equals(OtherModsPoolsGameTest.MARKED)) {
+                table.modifyPools(pool -> pool.add(OtherModsPoolsGameTest.marker()));
+            }
+        });
     }
 
     /** A still fluid with no block and no bucket: enough for a transfer API to carry it. */

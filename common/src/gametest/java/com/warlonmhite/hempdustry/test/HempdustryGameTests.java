@@ -95,6 +95,7 @@ public final class HempdustryGameTests {
             MildewGameTest.class,
             ModCropsGameTest.class,
             OtherModsGameTest.class,
+            OtherModsPoolsGameTest.class,
             PackingGameTest.class,
             PlantStressGameTest.class,
             PlatformGameTest.class,

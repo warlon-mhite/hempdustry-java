@@ -22,6 +22,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.function.Consumer;
@@ -65,12 +66,20 @@ public final class ForgeEvents implements Events {
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> listener.accept(event.getDispatcher()));
     }
 
+    /**
+     * The listener runs twice per table. At the event's normal priority it adds its entries to the table's own pools;
+     * last of all, its pools of its own. Another mod may put an entry into every pool of a vanilla chest after the normal
+     * priority, and a pool of ours already there would take it too: a seed stash that gives mostly that mod's seeds.
+     */
     @Override
     public void onLootTableLoad(LootTableListener listener) {
         // 1.20.1's event hands over no registries; the loot loads against the ones LootTableOrigin keeps.
         MinecraftForge.EVENT_BUS.addListener((LootTableLoadEvent event) -> listener.onLoad(
                 event.getName(), LootTableOrigin.fromTheGameOrAMod(event.getName()), registries(),
-                new Editor(event.getTable())));
+                new Editor(event.getTable(), false)));
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (LootTableLoadEvent event) -> listener.onLoad(
+                event.getName(), LootTableOrigin.fromTheGameOrAMod(event.getName()), registries(),
+                new Editor(event.getTable(), true)));
     }
 
     private static HolderLookup.Provider registries() {
@@ -83,22 +92,30 @@ public final class ForgeEvents implements Events {
 
     /**
      * Forge hands over a table already built; a pool it adds needs a name of its own, {@code hempdustry:<kind>}. A
-     * name by kind rather than by count keeps a pool's name when a loot switch takes another pool out.
+     * name by kind rather than by count keeps a pool's name when a loot switch takes another pool out. An editor holds
+     * one half of the listener's work: {@code ownPools} adds only pools, otherwise only entries.
      */
     private static final class Editor implements LootTableEditor {
         private final LootTable table;
+        private final boolean ownPools;
 
-        Editor(LootTable table) {
+        Editor(LootTable table, boolean ownPools) {
             this.table = table;
+            this.ownPools = ownPools;
         }
 
         @Override
         public void addPool(String name, LootPool.Builder pool) {
-            table.addPool(pool.name(Hempdustry.MOD_ID + ":" + name).build());
+            if (ownPools) {
+                table.addPool(pool.name(Hempdustry.MOD_ID + ":" + name).build());
+            }
         }
 
         @Override
         public void addToEveryPool(LootPoolEntryContainer.Builder<?> entry) {
+            if (ownPools) {
+                return;
+            }
             LootPoolEntryContainer built = entry.build();
             for (LootPool pool : ((LootTableAccessor) table).hempdustry$pools()) {
                 LootPoolAccessor access = (LootPoolAccessor) pool;
