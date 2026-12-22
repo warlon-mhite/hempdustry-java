@@ -1,0 +1,39 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "society"
+      ]
+    }
+  ],
+  "type": "hempdustry:container_carried",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "society"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "hempdustry:decarboxylated_hemp"
+    },
+    {
+      "item": "hempdustry:decarboxylated_hemp"
+    },
+    {
+      "tag": "society:large_milk"
+    },
+    {
+      "item": "minecraft:bucket"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "item": "hempdustry:bhang_bucket",
+    "nbt": "{\"hempdustry:potency\":1,\"hempdustry:quality\":\"rough\"}"
+  }
+}

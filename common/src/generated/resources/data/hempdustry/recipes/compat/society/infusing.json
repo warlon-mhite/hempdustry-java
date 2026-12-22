@@ -1,0 +1,37 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "society"
+      ]
+    }
+  ],
+  "type": "hempdustry:infusing",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "society"
+    }
+  ],
+  "container": [
+    {
+      "item": "hempdustry:hemp_milk_bucket"
+    },
+    {
+      "tag": "society:large_milk"
+    }
+  ],
+  "hemp": {
+    "item": "hempdustry:decarboxylated_hemp"
+  },
+  "result": {
+    "item": "hempdustry:cannabutter"
+  },
+  "scorched_hemp": {
+    "item": "hempdustry:scorched_hemp"
+  },
+  "washed_hemp": {
+    "item": "hempdustry:washed_decarboxylated_hemp"
+  }
+}

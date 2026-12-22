@@ -194,6 +194,8 @@ they load.
     stage each watered morning.
   - **Jade and WTHIT**: a line under the crosshair on a hemp plant, read from its root,
     gives its air and humidity (*Air: Stirred · Humidity: Damp*) and its mildew when it has any.
+  - **Society: Sunlit Valley**: cannabutter, Space Cake and bhang can also be made with the pack's own large milk. That
+    milk comes in no container, so the bhang asks for an empty bucket beside it.
 - **A Spanish translation**, by **Geanator**: Spanish for Spain, Chile, Argentina, Mexico and Uruguay, translated by
   hand and adapted to each country. Ecuador and Venezuela get locales adapted from his Spanish with a Large Language
   Model. Nineteen locales now ship: five English variants, three French, three German, seven Spanish and Russian.

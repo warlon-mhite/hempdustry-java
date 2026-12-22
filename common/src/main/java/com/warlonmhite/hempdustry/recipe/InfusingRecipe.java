@@ -1,8 +1,8 @@
 package com.warlonmhite.hempdustry.recipe;
 
 import com.google.gson.JsonObject;
+import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
-import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -45,17 +45,37 @@ public record InfusingRecipe(ResourceLocation id, Ingredient container, Ingredie
                              Optional<Ingredient> scorchedHemp, ItemStack result)
         implements Recipe<Container> {
 
+    /** The mod's own conversion, the one a pack overrides. */
+    private static final ResourceLocation OWN = new ResourceLocation(Hempdustry.MOD_ID, "infusing");
+
     /**
-     * The conversion this world is running.
+     * The conversion this world is running: which hemps play each part, and what comes out.
      *
-     * <p>ponytail: first entry wins if a pack ships more than one — the mod ships exactly one, and
-     * per-recipe results would mean persisting the chosen recipe in the block entity's NBT, since the
-     * milk that selected it is spent long before the batch is collected. If a second one is ever
-     * genuinely wanted, that is the work.
+     * <p>One for the whole tub, since the milk that would choose between two is spent long before the batch is
+     * collected. With more than one loaded it is the mod's own, else the first by id, never the order the recipe
+     * manager happens to hold them in; the others add their milk ({@link #takesMilk}) and nothing else.
      */
     public static InfusingRecipe of(Level world) {
-        List<InfusingRecipe> all = world.getRecipeManager().getAllRecipesFor(ModRecipes.INFUSING_TYPE);
-        return all.isEmpty() ? null : all.get(0);
+        InfusingRecipe chosen = null;
+        for (InfusingRecipe recipe : world.getRecipeManager().getAllRecipesFor(ModRecipes.INFUSING_TYPE)) {
+            if (recipe.id.equals(OWN)) {
+                return recipe;
+            }
+            if (chosen == null || recipe.id.compareTo(chosen.id) < 0) {
+                chosen = recipe;
+            }
+        }
+        return chosen;
+    }
+
+    /** Whether any conversion loaded takes {@code stack} as its milk. */
+    public static boolean takesMilk(Level world, ItemStack stack) {
+        for (InfusingRecipe recipe : world.getRecipeManager().getAllRecipesFor(ModRecipes.INFUSING_TYPE)) {
+            if (recipe.container.test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

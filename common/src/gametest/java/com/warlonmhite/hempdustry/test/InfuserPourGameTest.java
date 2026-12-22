@@ -4,11 +4,13 @@ import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.screen.custom.InfuserScreenHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -16,10 +18,17 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Milk goes into the Infuser in the world, like water into a cauldron — by hand or by dispenser —
@@ -99,6 +108,55 @@ public final class InfuserPourGameTest {
                 "hemp milk's empty did not come back: holding " + player.getMainHandItem());
 
         context.succeed();
+    }
+
+    /**
+     * A second conversion adds its milk to the tub and changes nothing else: what comes out stays the mod's own
+     * recipe's, whatever order the recipe manager holds them in. And a milk with no container, which only such a
+     * recipe names, hands back nothing: a bucket for it would be free iron. The recipes are put back before the
+     * tick ends, so no other test sees them.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void anotherRecipesMilkIsPouredWithNoBucketBack(GameTestHelper context) {
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        ServerPlayer player = survivalPlayer(context);
+        RecipeManager recipes = context.getLevel().getRecipeManager();
+        List<Recipe<?>> shipped = List.copyOf(recipes.getRecipes());
+        InfusingRecipe own = InfusingRecipe.of(context.getLevel());
+        InfusingRecipe first = infusing("a_pack:infusing", Items.SNOWBALL);
+        InfusingRecipe last = infusing("z_pack:infusing", Items.SLIME_BALL);
+        try {
+            List<Recipe<?>> with = new ArrayList<>(List.of(last, first));
+            with.addAll(shipped);
+            recipes.replaceRecipes(with);
+            context.assertTrue(InfusingRecipe.of(context.getLevel()) == own, "another recipe took the mod's own place");
+            for (Item milk : List.of(Items.SNOWBALL, Items.SLIME_BALL, Items.MILK_BUCKET, ModItems.HEMP_MILK_BUCKET)) {
+                context.assertTrue(InfuserBlockEntity.isMilk(context.getLevel(), new ItemStack(milk)), milk + " is no milk");
+            }
+
+            rightClick(context, player, new ItemStack(Items.SNOWBALL, 2));
+            context.assertTrue(filled(context), "a milk with no container was not poured in");
+            Line.equal(context, player.getMainHandItem().getCount(), 1, "the pour did not take one milk");
+            Line.equal(context, player.getInventory().countItem(Items.BUCKET), 0, "a milk with no container gave a bucket back");
+
+            context.setBlock(TUB, Blocks.AIR);
+            context.setBlock(TUB, ModBlocks.INFUSER);
+            rightClick(context, player, new ItemStack(Items.SNOWBALL));
+            context.assertTrue(player.getMainHandItem().isEmpty(), "the last milk left " + player.getMainHandItem());
+
+            with.removeIf(recipe -> recipe == own);
+            recipes.replaceRecipes(with);
+            context.assertTrue(InfusingRecipe.of(context.getLevel()) == first,
+                    "without the mod's own recipe the first by id should run the tub");
+        } finally {
+            recipes.replaceRecipes(shipped);
+        }
+        context.succeed();
+    }
+
+    private static InfusingRecipe infusing(String id, Item milk) {
+        return new InfusingRecipe(new ResourceLocation(id), Ingredient.of(milk), Ingredient.of(Items.WHEAT),
+                Ingredient.of(Items.CARROT), Optional.empty(), new ItemStack(Items.DIAMOND));
     }
 
     /**

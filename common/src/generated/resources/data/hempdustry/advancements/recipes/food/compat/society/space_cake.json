@@ -1,0 +1,49 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "society"
+      ]
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "society"
+    }
+  ],
+  "criteria": {
+    "has_cannabutter": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hempdustry:cannabutter"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hempdustry:compat/society/space_cake"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cannabutter"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hempdustry:compat/society/space_cake"
+    ]
+  },
+  "sends_telemetry_event": true
+}

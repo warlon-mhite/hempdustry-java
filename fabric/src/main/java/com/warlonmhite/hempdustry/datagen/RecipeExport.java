@@ -158,6 +158,66 @@ final class RecipeExport {
         exporter.accept(new Finished(id, type, body, null, null));
     }
 
+    /**
+     * The same recipes, loaded only beside the mod {@code mod}: the condition of each loader, under the key only
+     * that loader reads, on the recipe and on the advancement that unlocks it.
+     */
+    static Consumer<FinishedRecipe> onlyWith(String mod, Consumer<FinishedRecipe> exporter) {
+        return recipe -> exporter.accept(new Conditional(recipe, mod));
+    }
+
+    private record Conditional(FinishedRecipe recipe, String mod) implements FinishedRecipe {
+        private void conditions(JsonObject json) {
+            JsonObject forge = new JsonObject();
+            forge.addProperty("type", "forge:mod_loaded");
+            forge.addProperty("modid", mod);
+            JsonArray onForge = new JsonArray();
+            onForge.add(forge);
+            json.add("conditions", onForge);
+            JsonArray mods = new JsonArray();
+            mods.add(mod);
+            JsonObject fabric = new JsonObject();
+            fabric.addProperty("condition", "fabric:all_mods_loaded");
+            fabric.add("values", mods);
+            JsonArray onFabric = new JsonArray();
+            onFabric.add(fabric);
+            json.add("fabric:load_conditions", onFabric);
+        }
+
+        @Override
+        public void serializeRecipeData(JsonObject json) {
+            conditions(json);
+            recipe.serializeRecipeData(json);
+        }
+
+        @Override
+        public ResourceLocation getId() {
+            return recipe.getId();
+        }
+
+        @Override
+        public RecipeSerializer<?> getType() {
+            return recipe.getType();
+        }
+
+        @Override
+        public @Nullable JsonObject serializeAdvancement() {
+            JsonObject advancement = recipe.serializeAdvancement();
+            if (advancement == null) {
+                return null;
+            }
+            JsonObject json = new JsonObject();
+            conditions(json);
+            advancement.entrySet().forEach(entry -> json.add(entry.getKey(), entry.getValue()));
+            return json;
+        }
+
+        @Override
+        public @Nullable ResourceLocation getAdvancementId() {
+            return recipe.getAdvancementId();
+        }
+    }
+
     static JsonObject ingredient(Ingredient ingredient) {
         return ingredient.toJson().getAsJsonObject();
     }

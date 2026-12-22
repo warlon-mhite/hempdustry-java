@@ -32,6 +32,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -607,6 +609,71 @@ public final class OtherModsGameTest {
         Sweep.atLeast(context, "recipes for other mods' machines", seen, 1);
         Sweep.report(context, "every recipe for another mod's machine loads only with that mod", findings, Map.of());
         context.succeed();
+    }
+
+    /**
+     * The Society modpack takes the milk bucket away and deletes the recipes that name one, and its own milk is in
+     * no tag of ours. Cannabutter, Space Cake and bhang each have a second recipe for that milk: read only beside the
+     * mod {@code society} on both loaders, its unlock with it, making what the usual recipe makes, and with no
+     * ingredient a milk bucket matches, or the pack would delete it too. Bhang's asks for the empty bucket the
+     * pack's milk does not bring. The usual three still take every milk bucket.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void theSocietyPacksMilkHasRecipesOfItsOwn(GameTestHelper context) {
+        Map<String, Path> files = Sweep.modFiles();
+        RecipeManager loaded = context.getLevel().getRecipeManager();
+        Map<String, String> findings = new TreeMap<>();
+        for (String name : List.of("infusing", "space_cake", "bhang_bucket")) {
+            Recipe<?> usual = loaded.byKey(new ResourceLocation(Hempdustry.MOD_ID, name)).orElseThrow();
+            for (Item milk : List.of(Items.MILK_BUCKET, ModItems.HEMP_MILK_BUCKET)) {
+                if (!takes(usual, milk)) {
+                    findings.put(name, "the usual recipe no longer takes " + milk);
+                }
+            }
+            ResourceLocation id = new ResourceLocation(Hempdustry.MOD_ID, "compat/society/" + name);
+            JsonObject json = Sweep.json(files.get("data/hempdustry/recipes/" + id.getPath() + ".json")).getAsJsonObject();
+            Recipe<?> recipe = RecipeManager.fromJson(id, json);
+            for (Item item : BuiltInRegistries.ITEM) {
+                boolean milk = item == Items.MILK_BUCKET || item.builtInRegistryHolder().is(ModTags.Items.MILK_BUCKETS);
+                if (milk && item != ModItems.HEMP_MILK_BUCKET && takes(recipe, item)) {
+                    findings.put(id + " " + item, "takes a milk bucket, so the pack deletes it");
+                }
+            }
+            if (!json.toString().contains("{\"tag\":\"society:large_milk\"}")) {
+                findings.put(id + " milk", "does not take the pack's own milk");
+            }
+            if (takes(recipe, Items.BUCKET) != name.equals("bhang_bucket")) {
+                findings.put(id + " bucket", "only bhang keeps a bucket, and the pack's milk brings none");
+            }
+            if (name.equals("bhang_bucket") && takes(recipe, ModItems.HEMP_MILK_BUCKET)) {
+                findings.put(id + " hemp milk", "would take hemp milk's bucket and an empty one for a single bucket back");
+            }
+            if (!ItemStack.matches(usual.getResultItem(context.getLevel().registryAccess()),
+                    recipe.getResultItem(context.getLevel().registryAccess()))) {
+                findings.put(id + " result", "does not make what the usual recipe makes");
+            }
+        }
+        int seen = 0;
+        for (Map.Entry<String, Path> file : files.entrySet()) {
+            if (!file.getKey().startsWith("data/hempdustry/") || !file.getKey().contains("/compat/society/")) {
+                continue;
+            }
+            seen++;
+            JsonObject json = Sweep.json(file.getValue()).getAsJsonObject();
+            if (!waitsOnForge(json.get("conditions"), "society")
+                    || !waitsOnFabric(json.get("fabric:load_conditions"), "society")) {
+                findings.put(file.getKey(), "does not wait for society on both loaders");
+            }
+        }
+        loaded.getRecipeIds().filter(id -> id.getPath().startsWith("compat/society/"))
+                .forEach(id -> findings.put(id + " loaded", "read without the mod society"));
+        Sweep.atLeast(context, "files for the Society pack", seen, 5);
+        Sweep.report(context, "the Society pack's milk has recipes of its own", findings, Map.of());
+        context.succeed();
+    }
+
+    private static boolean takes(Recipe<?> recipe, Item item) {
+        return recipe.getIngredients().stream().anyMatch(ingredient -> ingredient.test(new ItemStack(item)));
     }
 
     /**

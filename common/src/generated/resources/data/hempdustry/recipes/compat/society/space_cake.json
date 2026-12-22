@@ -1,0 +1,49 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "society"
+      ]
+    }
+  ],
+  "type": "hempdustry:infused_shaped",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "society"
+    }
+  ],
+  "key": {
+    "B": {
+      "item": "hempdustry:cannabutter"
+    },
+    "E": {
+      "item": "minecraft:egg"
+    },
+    "F": {
+      "item": "hempdustry:hemp_flour"
+    },
+    "M": [
+      {
+        "item": "hempdustry:hemp_milk_bucket"
+      },
+      {
+        "tag": "society:large_milk"
+      }
+    ],
+    "S": {
+      "item": "minecraft:sugar"
+    }
+  },
+  "offset": 0,
+  "pattern": [
+    "MBM",
+    "SES",
+    "FFF"
+  ],
+  "result": {
+    "item": "hempdustry:space_cake"
+  }
+}

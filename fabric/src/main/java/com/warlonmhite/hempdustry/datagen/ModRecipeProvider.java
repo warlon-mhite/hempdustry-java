@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.datagen;
 
 import net.minecraft.advancements.CriterionTriggerInstance;
 import java.util.LinkedHashMap;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.strain.Chemotype;
@@ -694,11 +695,10 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         // are measurements of the simmer, not of a recipe — but which items play each part is data.
         RecipeExport.machine(exporter, ModRecipes.INFUSING, id("infusing"), json -> {
             json.add("container", RecipeExport.ingredient(Ingredient.of(ModTags.Items.MILK_BUCKETS)));
-            json.add("hemp", RecipeExport.ingredient(Ingredient.of(ModItems.DECARBOXYLATED_HEMP)));
-            json.add("washed_hemp", RecipeExport.ingredient(Ingredient.of(ModItems.WASHED_DECARBOXYLATED_HEMP)));
-            json.add("scorched_hemp", RecipeExport.ingredient(Ingredient.of(ModItems.SCORCHED_HEMP)));
-            json.add("result", RecipeJson.toJson(new ItemStack(ModItems.CANNABUTTER)));
+            infusingHemp(json);
         });
+
+        offerSocietyMilk(exporter);
 
         // The Hemp Press. THE MOD'S OWN MACHINE GRAMMAR IS "a vanilla utility block wrapped in a
         // ring of hempdustry material" -- the Decarboxylator is 8 hemp bricks round a copper ingot,
@@ -1483,6 +1483,53 @@ public class ModRecipeProvider extends FabricRecipeProvider {
         ModComponents.POTENCY.set(stack, potency);
         ModComponents.QUALITY.set(stack, quality);
         return stack;
+    }
+
+    /**
+     * The three milk recipes once more for the Society modpack, known by its own mod {@code society}. It empties
+     * every milk bucket a player holds, takes the bucket out of every tag and deletes the recipes that name one, and
+     * milks its animals into items of its own, which {@code #hempdustry:milk_buckets} does not hold. Its large milk
+     * is what it puts in a milk bucket's place in other recipes (four Farmer's Delight milk bottles make one), so one
+     * large milk counts as one bucket here too. None of the three names an ingredient a milk bucket matches.
+     *
+     * <p>That milk comes in no container, and the cake and the tub keep none. Bhang does: it is a bucket, handed
+     * back when drunk, so its version asks for the empty bucket beside the milk. It leaves hemp milk to the usual
+     * recipe, which carries hemp milk's own bucket through; asking for a second one here would lose it.
+     */
+    private static void offerSocietyMilk(Consumer<FinishedRecipe> exporter) {
+        Consumer<FinishedRecipe> beside = RecipeExport.onlyWith("society", exporter);
+        JsonObject largeMilk = new JsonObject();
+        largeMilk.addProperty("tag", "society:large_milk");
+        JsonArray milks = new JsonArray();
+        milks.add(Ingredient.of(ModItems.HEMP_MILK_BUCKET).toJson());
+        milks.add(largeMilk);
+
+        RecipeExport.machine(beside, ModRecipes.INFUSING, id("compat/society/infusing"), json -> {
+            json.add("container", milks);
+            infusingHemp(json);
+        });
+        offerInfusedShaped(beside, id("compat/society/space_cake"), ModBlocks.SPACE_CAKE, 1,
+                Map.of('M', Ingredient.fromJson(milks),
+                       'S', Ingredient.of(Items.SUGAR),
+                       'E', Ingredient.of(Items.EGG),
+                       'B', Ingredient.of(ModItems.CANNABUTTER),
+                       'F', Ingredient.of(ModItems.HEMP_FLOUR)),
+                "MBM", "SES", "FFF");
+        offerContainerCarried(beside, id("compat/society/bhang_bucket"), dosed(ModItems.BHANG_BUCKET, 1, Quality.ROUGH),
+                ModItems.DECARBOXYLATED_HEMP,
+                List.of(Ingredient.of(ModItems.DECARBOXYLATED_HEMP),
+                        Ingredient.of(ModItems.DECARBOXYLATED_HEMP),
+                        Ingredient.fromJson(largeMilk),
+                        Ingredient.of(Items.BUCKET),
+                        Ingredient.of(Items.SUGAR)));
+    }
+
+    /** Everything of the tub's conversion but its milk. */
+    private static void infusingHemp(JsonObject json) {
+        json.add("hemp", RecipeExport.ingredient(Ingredient.of(ModItems.DECARBOXYLATED_HEMP)));
+        json.add("washed_hemp", RecipeExport.ingredient(Ingredient.of(ModItems.WASHED_DECARBOXYLATED_HEMP)));
+        json.add("scorched_hemp", RecipeExport.ingredient(Ingredient.of(ModItems.SCORCHED_HEMP)));
+        json.add("result", RecipeJson.toJson(new ItemStack(ModItems.CANNABUTTER)));
     }
 
     private static void offerContainerCarried(Consumer<FinishedRecipe> exporter, ResourceLocation recipeId,
