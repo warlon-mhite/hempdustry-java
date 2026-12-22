@@ -24,7 +24,7 @@ version, `2.2.0+26.3` for example, and the loader is the one the jar is built fo
 |---|---|---|---|---|
 | 26.3 | Fabric, NeoForge | `26.3` | **Active** | `v2.2.0+26.3` |
 | 1.21.11 | Fabric, NeoForge | `1.21.11` | **Active** | `v2.2.0` |
-| 1.21.1 | Fabric, NeoForge | `1.21.1` | **Active** | `v2.2.0+1.21.1` |
+| 1.21.1 | Fabric, NeoForge | `1.21.1` | **Active** | `v2.2.1+1.21.1` (NeoForge), `v2.2.1+1.21.1-fabric` (Fabric) |
 | 1.20.1 | Forge | `1.20.1-2.1` | **Maintained** | `v2.1.2+1.20.1` |
 | 26.2 | Fabric, NeoForge | `26.2-2.1` | End of life | `v2.1.2+26.2` |
 | 26.1.2 | Fabric, NeoForge | `26.1.2-2.1` | End of life | `v2.1.2+26.1.2` |
@@ -35,7 +35,8 @@ version, `2.2.0+26.3` for example, and the loader is the one the jar is built fo
 | 1.21.1 (2.0.3) | Fabric | `1.21.1-2.0` | End of life | `v2.0.3+1.21.1` |
 
 The 1.21.11 release of 2.2.0 is tagged `v2.2.0`, and the 2.2.0 jars of all three Active lines are on
-that GitHub release; the other lines also have their own `v<version>+<minecraft>` tag. The lines below
+that GitHub release; the other lines also have their own `v<version>+<minecraft>` tag. 1.21.1 is on 2.2.1, a
+patch for modpacks: both its jars are on the `v2.2.1+1.21.1` release. The lines below
 the Active ones stay on 2.1: their last jars are on the `v2.1.2` or `v2.1.0` release.
 
 1.20.1 on Forge is maintained: it gets fixes for crashes, world loss and world imports.
