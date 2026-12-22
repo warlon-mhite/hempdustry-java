@@ -3,6 +3,8 @@ package com.warlonmhite.hempdustry.block.entity.custom;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.mojang.serialization.Codec;
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
+import com.warlonmhite.hempdustry.block.custom.WaterUnits;
 import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
@@ -107,7 +109,7 @@ import java.util.Map;
  * the player micromanaging which slot held what.
  */
 public class InfuserBlockEntity extends NamedMachineBlockEntity
-        implements MenuProvider, ImplementedInventory {
+        implements MenuProvider, ImplementedInventory, PipeFill.Held {
 
     /**
      * <b>Retired in 2.0.1.</b> Milk used to go in through a slot here and its empty come back out
@@ -289,6 +291,8 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * the batch is collected. Set by {@link #fill}, cleared by {@link #onPreviewTaken}.
      */
     private boolean haveMilk;
+    // The milk pipes have paid toward the next bucket.
+    private final PipedPart milkPart = new PipedPart();
     /**
      * Hemp already drawn into the running batch, by type and, within each, by chemotype (indexed by
      * {@link Chemotype#ordinal()}). Together capped at {@link #BATCH_CAP}. The THC and CBD sums, and
@@ -543,6 +547,18 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      */
     public boolean takesMilk() {
         return !haveMilk && this.level != null && !this.level.isClientSide() && recipe(this.level) != null;
+    }
+
+    @Override
+    public long held(WaterUnits units) {
+        return milkPart.in(units);
+    }
+
+    @Override
+    public void hold(long amount, WaterUnits units) {
+        if (milkPart.set(amount, units)) {
+            setChanged();
+        }
     }
 
     /** Pours one milk into the tub if it {@link #takesMilk takes one}, from a bucket or a pipe alike. */
@@ -1206,6 +1222,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ContainerHelper.saveAllItems(view, inventory);
         view.putInt("Progress", progress);
         view.putBoolean("HaveMilk", haveMilk);
+        milkPart.save(view);
         saveBatch(view, "BatchUnwashed", batchUnwashed);
         saveBatch(view, "BatchWashed", batchWashed);
         saveBatch(view, "BatchScorched", batchScorched);
@@ -1220,6 +1237,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ContainerHelper.loadAllItems(view, inventory);
         progress = view.getIntOr("Progress", 0);
         haveMilk = view.getBooleanOr("HaveMilk", false);
+        milkPart.load(view);
         loadBatch(view, "BatchUnwashed", batchUnwashed);
         loadBatch(view, "BatchWashed", batchWashed);
         // Absent in every world written before scorched hemp existed, and none is what those held.

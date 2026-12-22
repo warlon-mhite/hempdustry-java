@@ -141,6 +141,7 @@ public final class HempdustryGameTests {
         register("light_and_pot_change_the_harvest", IndoorGrowGameTest::lightAndPotChangeTheHarvest);
         register("a_pipe_fills_a_hydro_tray", IndoorGrowGameTest::aPipeFillsAHydroTray);
         register("a_pipe_waters_a_grow_pot", IndoorGrowGameTest::aPipeWatersAGrowPot);
+        register("a_bed_keeps_what_a_pipe_paid", IndoorGrowGameTest::aBedKeepsWhatAPipePaid);
         register("a_pipe_laid_first_finds_a_tray_and_a_pot", IndoorGrowGameTest::aPipeLaidFirstFindsATrayAndAPot);
         register("stress_has_more_causes_than_light", PlantStressGameTest::stressHasMoreCausesThanLight);
         register("the_stress_and_bone_meal_odds_are_data", PlantStressGameTest::theStressAndBoneMealOddsAreData);

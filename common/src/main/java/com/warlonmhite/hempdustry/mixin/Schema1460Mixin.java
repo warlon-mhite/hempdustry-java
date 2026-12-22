@@ -88,6 +88,8 @@ public class Schema1460Mixin {
         schema.registerSimple(blockEntities, "hempdustry:sifting_box");
         // A Dehumidifier's condensate short of a level, the same.
         schema.registerSimple(blockEntities, "hempdustry:dehumidifier");
+        // What a pipe has paid toward a tray's or a pot's next measure, the same.
+        schema.registerSimple(blockEntities, "hempdustry:grow_medium");
         // A placed Stash Jar keeps its stash as a list of entries under contents, each naming its item
         // as a stack under item, typed so the item fixes reach every bud inside it on a Minecraft update.
         schema.register(blockEntities, "hempdustry:stash_jar",

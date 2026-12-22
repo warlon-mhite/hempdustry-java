@@ -172,8 +172,8 @@ public final class InfuserPourGameTest {
     }
 
     /**
-     * A pipe pours milk into an empty tub a bucket at a time, on either loader, and refuses a full one, so one milk
-     * still buys one cannabutter. Water is no milk, and nothing short of a bucket goes in.
+     * A pipe pours milk into an empty tub, on either loader, all at once or a little at a time: the tub fills once a
+     * whole bucket is in and refuses more, so one milk still buys one cannabutter. Water is no milk.
      */
     public static void aPipePoursMilkIntoAnEmptyTub(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -182,13 +182,22 @@ public final class InfuserPourGameTest {
         TestPlatform pipe = TestPlatform.INSTANCE;
         context.assertTrue(pipe.insertFluid(world, at, Direction.UP, false, true, 1, false) == 0 && !filled(context),
                 "a pipe of water filled the tub");
-        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, false, 1, false) == 0 && !filled(context),
-                "a pipe offering a bottle of milk filled the tub");
         int milk = pipe.insertFluid(world, at, Direction.WEST, true, true, 2, false);
         context.assertTrue(milk == 1 && filled(context), "two lookups offering a bucket of milk each took " + milk
                 + " and left the tub filled: " + filled(context));
         context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, true, 1, false) == 0,
                 "a full tub took a second milk");
+        context.setBlock(TUB, Blocks.AIR);
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        // A bottle is a third of a bucket on Fabric and a quarter on NeoForge.
+        int bottles = pipe.loaderName().equals("fabric") ? 3 : 4;
+        for (int bottle = 1; bottle <= bottles; bottle++) {
+            int took = pipe.insertFluid(world, at, Direction.UP, true, false, 1, false);
+            context.assertTrue(took == 1 && filled(context) == (bottle == bottles), "bottle " + bottle + " of " + bottles
+                    + " of milk by a slow pipe: took " + took + ", the tub filled: " + filled(context));
+        }
+        context.assertTrue(pipe.insertFluid(world, at, Direction.UP, true, false, 1, false) == 0,
+                "a tub a slow pipe filled took more milk");
         context.succeed();
     }
 }

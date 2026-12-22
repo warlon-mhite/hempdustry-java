@@ -71,11 +71,6 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public void invalidateCapabilities(Level level, BlockPos pos) {
-        // BlockApiCache reads the block state on each find and picks the provider again when it has changed.
-    }
-
-    @Override
     public int fluidTemperature(FluidState fluid) {
         // A variant is made of the still fluid; flowing lava is as hot as its source.
         return fluid.isEmpty() ? FluidConstants.WATER_TEMPERATURE : FluidVariantAttributes.getTemperature(FluidVariant.of(fluid.getType()));

@@ -12,15 +12,14 @@ beta be told when the release lands.
 ### Added
 
 - **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water, a level for each third of a
-  bucket, as a bucket by hand fills its three, and never into a full one: it takes whatever a pipe hands over, a
-  slow pipe's trickle included, and rises a level each time a third is in. A pipe can water a Grow Pot (a bottle at
-  a time, and never a pot that is still wet, so a drip line left running cannot overwater it) and pour milk into an
-  empty Infuser (a bucket, refused while the tub is full, so one milk still makes one cannabutter); those two take
-  their bottle or their bucket all at once, so the pipe must hand over that much in one go (Pipez needs an improved
-  upgrade for a pot and an advanced one for the Infuser). Pipes only put in; nothing comes back out but the Dehumidifier's
-  water, which can now be piped straight back into the trays. A pipe laid before the tray or the pot finds it the
-  moment it is set down, without waiting for the chunk to reload. Create's pumps are the exception: they only see
-  blocks that keep data of their own, so they empty a Dehumidifier but pass a tray and a pot by.
+  bucket, as a bucket by hand fills its three, and never into a full one; water a Grow Pot once a bottle is in, and
+  never a pot that is still wet, so a drip line left running cannot overwater it; and fill an empty Infuser once a
+  bucket of milk is in, refused while the tub is full, so one milk still makes one cannabutter. Each takes whatever a
+  pipe hands over, a slow pipe's or a Create pump's trickle included, and keeps what is paid until the measure is
+  whole, through a restart too. Pipes only put in; nothing comes back out but the Dehumidifier's water, which can now
+  be piped straight back into the trays. A pipe laid before the tray or the pot finds it the moment it is set down,
+  without waiting for the chunk to reload. For this a tray and a pot keep data of their own, so a piston no longer moves
+  them, as it moves no machine.
 - **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
   and so do these while they burn: Create's blaze burners (with a blaze in them), Crafts & Additions' liquid blaze
   burner, Diesel Generators' burner, Power Grid's basin heater and Alloyed's forge; Farmer's Delight's stove, My
