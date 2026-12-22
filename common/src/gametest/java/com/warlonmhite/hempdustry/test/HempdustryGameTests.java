@@ -252,6 +252,7 @@ public final class HempdustryGameTests {
         register("a_reload_says_when_the_viewers_go_stale", CommandGameTest::aReloadSaysWhenTheViewersGoStale);
         register("config_tells_a_game_rule_that_turns_a_switch_off", CommandGameTest::configTellsAGameRuleThatTurnsASwitchOff);
         register("the_game_rules_are_registered", GameRuleGameTest::theGameRulesAreRegistered);
+        register("an_older_world_keeps_its_game_rules", GameRuleGameTest::anOlderWorldKeepsItsGameRules);
         register("the_config_and_the_game_rule_both_decide", GameRuleGameTest::theConfigAndTheGameRuleBothDecide);
         register("the_servers_timings_reach_what_a_client_shows", ServerSettingsGameTest::theServersTimingsReachWhatAClientShows);
         register("the_timings_pass_over_players_without_the_channel",

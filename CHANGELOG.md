@@ -166,6 +166,9 @@ still incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
   bucket hands one back.
 - **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
   as on the French Dry Sifting page. Long notes now take a second line.
+- **A world from Minecraft 1.21.1 keeps the mod's game rules.** One that had switched mildew, green-outs or another of the
+  mod's five off with `/gamerule` came up on this version with them on again. A world that already moved has to set
+  them once more.
 
 ## [2.2.0+26.3] — 2026-12-17
 
