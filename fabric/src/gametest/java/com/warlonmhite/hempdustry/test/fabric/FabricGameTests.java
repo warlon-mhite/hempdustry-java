@@ -21,7 +21,8 @@ public class FabricGameTests implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        HempdustryGameTests.register(SemVerGameTest.class);
+        HempdustryGameTests.register(SemVerGameTest.class, OtherModsPoolsGameTest.class);
+        OtherModsPoolsGameTest.standInForAnotherMod();
     }
 
     /** A still fluid with no block and no bucket: enough for a transfer API to carry it. */
