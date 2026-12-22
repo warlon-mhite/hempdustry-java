@@ -6,6 +6,9 @@
     { "id": "terralith:forested_highlands", "required": false },
     { "id": "terralith:shield", "required": false },
     { "id": "terralith:shield_clearing", "required": false },
-    { "id": "terralith:yellowstone", "required": false }
+    { "id": "terralith:yellowstone", "required": false },
+    { "id": "biomesoplenty:coniferous_forest", "required": false },
+    { "id": "biomesoplenty:fir_clearing", "required": false },
+    { "id": "biomesoplenty:tundra", "required": false }
   ]
 }

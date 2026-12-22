@@ -7,6 +7,7 @@
     { "id": "#c:is_plains", "required": false },
     { "id": "biomesoplenty:prairie", "required": false },
     { "id": "biomesoplenty:field", "required": false },
-    { "id": "regions_unexplored:prairie", "required": false }
+    { "id": "regions_unexplored:prairie", "required": false },
+    { "id": "biomesoplenty:forested_field", "required": false }
   ]
 }
