@@ -69,11 +69,22 @@ public final class ModCrops {
         public boolean regionBound() {
             return this != SHARED && this != GROVE;
         }
+
+        /**
+         * Ground a seasons mod calls barren: the Nether and the Deep Dark. Serene Seasons holds every crop it knows
+         * back in a biome of its {@code infertile_biomes}, whatever its seasons, unless greenhouse glass stands over it:
+         * a sixth of the pace in its default setting, no growth at all in the stricter ones. A crop whose only home is
+         * such a place has to stay unknown to it.
+         */
+        public boolean barren() {
+            return this == NETHER || this == STABLE || this == CITY;
+        }
     }
 
     /**
      * When a crop grows in a year that has seasons: Serene Seasons' crop tags, which the tag provider writes from
-     * this. Hemp is an annual, sown after the last frost and dead by winter, so a crop rests in winter, as the
+     * this. A crop from {@linkplain Home#barren() barren ground} has only its seeds listed, so their tooltip names
+     * its seasons while nothing holds the plant to them. Hemp is an annual, sown after the last frost and dead by winter, so a crop rests in winter, as the
      * vanilla crops beside it do, unless a reason named here says it does not.
      */
     public enum Seasons {

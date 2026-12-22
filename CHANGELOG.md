@@ -99,6 +99,10 @@ beta be told when the release lands.
 - **Wild hemp keeps to the biomes that suit it in Biomes O' Plenty's worlds.** Purple Kush no longer grows in the cold
   Bog, Moor and Muskeg, which are filed with the swamps, nor Ditchweed in the Highland, the Tundra, the two
   Shrublands, the Lush Savanna, the Lavender Field and the Subtropics, filed with the plains. New chunks only.
+- **Warped Kush, Crimson Weed and Echo OG no longer follow Serene Seasons' seasons.** Serene Seasons slows every crop
+  it knows in a biome called infertile, all year, or stops it in its stricter settings, and a modpack that calls the
+  Nether and the Deep Dark that left the three with no good place to grow. They now grow there by their own rules, and Echo OG no longer rests in winter. Their seeds'
+  tooltips still name their seasons.
 
 ### Fixed
 
