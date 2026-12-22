@@ -9,6 +9,9 @@
     { "id": "terralith:yellowstone", "required": false },
     { "id": "biomesoplenty:coniferous_forest", "required": false },
     { "id": "biomesoplenty:fir_clearing", "required": false },
-    { "id": "biomesoplenty:tundra", "required": false }
+    { "id": "biomesoplenty:tundra", "required": false },
+    { "id": "wilderwild:birch_taiga", "required": false },
+    { "id": "wilderwild:old_growth_birch_taiga", "required": false },
+    { "id": "wilderwild:dark_taiga", "required": false }
   ]
 }

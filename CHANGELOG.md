@@ -48,6 +48,9 @@ beta be told when the release lands.
   Wine in the Snowblossom Grove, and Ender Haze in the End Wilds, on algal end stone, where it can be planted too.
   Purple Kush also grows in the Tropics, Lemon Haze in the Lavender Field and more sparsely in the Shrubland and the
   Rocky Shrubland, and Ditchweed in the Forested Field.
+- **Wild hemp in Wilder Wild's biomes.** Ditchweed grows in the Flower Field, Lemon Haze sparsely in the Arid Forest and
+  the Parched Forest, and Ruderalis in the Birch Taiga, the Old Growth Birch Taiga and the Dark Taiga, and twice as
+  often in the Snowy Old Growth Pine Taiga.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed

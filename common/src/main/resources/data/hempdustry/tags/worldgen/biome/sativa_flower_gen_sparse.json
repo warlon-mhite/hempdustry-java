@@ -7,6 +7,8 @@
     { "id": "terralith:bryce_canyon", "required": false },
     { "id": "regions_unexplored:mesa_spires", "required": false },
     { "id": "biomesoplenty:shrubland", "required": false },
-    { "id": "biomesoplenty:rocky_shrubland", "required": false }
+    { "id": "biomesoplenty:rocky_shrubland", "required": false },
+    { "id": "wilderwild:arid_forest", "required": false },
+    { "id": "wilderwild:parched_forest", "required": false }
   ]
 }
