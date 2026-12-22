@@ -252,6 +252,8 @@ they load.
   spilling the lot when broken.
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
+- **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
+  as on the French Dry Sifting page. Long notes now take a second line.
 
 ## [2.1.2+1.20.1] — 2026-11-22
 
