@@ -314,6 +314,7 @@ public class ModLootTableModifiers {
             "ctov:chests/village/village_dark_forest_house",
             "takesapillage:chests/bastille/farm",
             "nova_structures:chests/village/village_birch_house",
+            "nova_structures:chests/village/village_dappled_house",
             "nova_structures:chests/witch_villa/gardening");
 
     /**
@@ -346,6 +347,12 @@ public class ModLootTableModifiers {
     private static final Set<ResourceKey<LootTable>> NETHER_VILLAGE_HOUSES = tables(
             "repurposed_structures:chests/villages/crimson_house",
             "repurposed_structures:chests/villages/warped_house");
+
+    /**
+     * Repurposed Structures' pale garden village house: White Widow's seeds, the strain of the pale garden's mansions
+     * and camps, at a village house's chance.
+     */
+    private static final ResourceKey<LootTable> PALE_GARDEN_HOUSE = table("repurposed_structures:chests/villages/pale_garden_house");
 
     /**
      * Dungeons and Taverns' woodland mansion keeps its rooms' chests in tables of its own, never vanilla's mansion
@@ -604,6 +611,8 @@ public class ModLootTableModifiers {
         } else if (REGION_HOUSES.containsKey(key) && loot.chestSeeds()) {
             Item region = REGION_HOUSES.get(key);
             table.addPool("region_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, seeds -> seeds == region));
+        } else if (key.equals(PALE_GARDEN_HOUSE) && loot.chestSeeds()) {
+            table.addPool("pale_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, from(ModCrops.Home.PALE)));
         } else if (NETHER_VILLAGE_HOUSES.contains(key) && loot.chestSeeds()) {
             table.addPool("nether_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, from(ModCrops.Home.NETHER)));
         } else if (key.equals(BuiltInLootTables.DESERT_PYRAMID) && loot.chestSeeds()) {
