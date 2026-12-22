@@ -73,6 +73,7 @@ beta be told when the release lands.
   not implemented.
 - **More small hooks into other mods.** Hemp flour is in `c:flours` too, the name the newer mods read. Toasted hemp
   seed is a bait for Starcatcher, as quick to bite as a worm. A Thief village guards its hemp bales as it does its hay.
+  Hemp seed makes cooking oil in a pot with Rustic Delight, six seeds to two bottles.
 
 ### Changed
 

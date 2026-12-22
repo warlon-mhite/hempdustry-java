@@ -278,6 +278,8 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         }
         // Toasted hemp seed is the coarse angler's bait the fisher's chest already holds: on Starcatcher's hook too.
         valueLookupBuilder(ModTags.OtherMods.STARCATCHER_BAITS).add(ModItems.TOASTED_HEMP_SEEDS);
+        // Raw hemp seed gives oil in Rustic Delight's cooking pot, as cotton and pumpkin seed do.
+        valueLookupBuilder(ModTags.OtherMods.COOKING_OIL_INGREDIENTS).addOptionalTag(ModTags.Items.HEMP_SEEDS);
         // The carried bags that let the smell of buds out (StashSmell); everything else that holds items holds it in.
         // Vanilla's bundles, and the backpack mods of Minecraft 26.3 that keep their contents on the stack or behind
         // the loader's item API, each optional: Sophisticated Backpacks by id, Traveler's Backpack and Nemo's
