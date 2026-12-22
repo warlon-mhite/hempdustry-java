@@ -90,6 +90,8 @@ public final class HempdustryGameTests {
                 InfuserPourGameTest::dispenserPoursMilkAndKeepsTheBucket);
         register("retired_slots_hand_back_their_items", InfuserPourGameTest::retiredSlotsHandBackTheirItems);
         register("a_pipe_pours_milk_into_an_empty_tub", InfuserPourGameTest::aPipePoursMilkIntoAnEmptyTub);
+        register("another_recipes_milk_is_poured_with_no_bucket_back",
+                InfuserPourGameTest::anotherRecipesMilkIsPouredWithNoBucketBack);
         register("every_coloured_bong_is_a_bong", GlassBongGameTest::everyColouredBongIsABong);
         register("every_packing_row_is_a_real_craft", ViewerGameTest::everyPackingRowIsARealCraft);
         register("a_removed_special_recipe_takes_its_rows", ViewerGameTest::aRemovedSpecialRecipeTakesItsRows);

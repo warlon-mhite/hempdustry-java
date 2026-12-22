@@ -4,7 +4,12 @@ import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
 import com.warlonmhite.hempdustry.screen.custom.InfuserScreenHandler;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -16,6 +21,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
@@ -94,6 +100,61 @@ public final class InfuserPourGameTest {
         context.assertTrue(player.getMainHandItem().is(Items.BUCKET),
                 "hemp milk's empty did not come back: holding " + player.getMainHandItem());
 
+        context.succeed();
+    }
+
+    /**
+     * A second conversion adds its milk to the tub and changes nothing else: what comes out stays the mod's own
+     * recipe's, whatever order the game holds them in, or the first by id where a pack took the mod's away. And a
+     * milk with no container, which only such a recipe names, hands back nothing: a bucket for it would be free iron.
+     * The two extra recipes are the tests' own data.
+     */
+    public static void anotherRecipesMilkIsPouredWithNoBucketBack(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Map<String, String> findings = new TreeMap<>();
+        Map<String, RecipeHolder<InfusingRecipe>> loaded = new TreeMap<>();
+        ModRecipes.allOfType(world, ModRecipes.INFUSING_TYPE).forEach(recipe -> loaded.put(recipe.id().identifier().toString(), recipe));
+        RecipeHolder<InfusingRecipe> own = loaded.get("hempdustry:infusing");
+        RecipeHolder<InfusingRecipe> first = loaded.get("hempdustry-gametest:infusing/a_snowball");
+        RecipeHolder<InfusingRecipe> last = loaded.get("hempdustry-gametest:infusing/z_slime_ball");
+        context.assertTrue(own != null && first != null && last != null, "the three conversions are not loaded: " + loaded.keySet());
+        if (InfusingRecipe.of(world) != own.value()
+                || InfusingRecipe.choose(List.of(last, first, own)) != own.value()
+                || InfusingRecipe.choose(List.of(own, first, last)) != own.value()) {
+            findings.put("the mod's own recipe", "another one took its place");
+        }
+        if (InfusingRecipe.choose(List.of(last, first)) != first.value()
+                || InfusingRecipe.choose(List.of(first, last)) != first.value()) {
+            findings.put("without the mod's own recipe", "the first by id does not run the tub");
+        }
+        if (InfusingRecipe.choose(List.of()) != null) {
+            findings.put("no recipe at all", "the tub still runs one");
+        }
+        for (Item milk : List.of(Items.SNOWBALL, Items.SLIME_BALL, Items.MILK_BUCKET, ModItems.HEMP_MILK_BUCKET)) {
+            if (!InfuserBlockEntity.isMilk(world, new ItemStack(milk))) {
+                findings.put(milk + " as a milk", "is none, though a recipe loaded names it");
+            }
+        }
+        for (Item milk : List.of(Items.SNOWBALL, Items.SLIME_BALL)) {
+            if (!InfuserBlockEntity.emptiedContainer(new ItemStack(milk)).isEmpty()) {
+                findings.put(milk + "'s empty", "is " + InfuserBlockEntity.emptiedContainer(new ItemStack(milk)));
+            }
+        }
+        Sweep.report(context, "Another recipe's milk goes into the tub and changes nothing else", findings, Map.of());
+
+        // And by a player's click: one of two taken and no bucket back, then the last one leaves an empty hand.
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        ServerPlayer player = survivalPlayer(context);
+        rightClick(context, player, new ItemStack(Items.SNOWBALL, 2));
+        context.assertTrue(filled(context), "a milk with no container was not poured in");
+        context.assertValueEqual(player.getMainHandItem().getCount(), 1, "the milks left after one pour of two");
+        context.assertValueEqual(player.getInventory().countItem(Items.BUCKET), 0, "the buckets a milk with none gave back");
+        context.setBlock(TUB, Blocks.AIR);
+        context.setBlock(TUB, ModBlocks.INFUSER);
+        rightClick(context, player, new ItemStack(Items.SNOWBALL));
+        context.assertTrue(filled(context) && player.getMainHandItem().isEmpty(),
+                "the last milk poured left " + player.getMainHandItem());
+        context.assertValueEqual(count(context, Items.BUCKET), 0, "the buckets dropped beside the tub");
         context.succeed();
     }
 
