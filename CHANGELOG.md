@@ -51,6 +51,7 @@ beta be told when the release lands.
 - **Wild hemp in Wilder Wild's biomes.** Ditchweed grows in the Flower Field, Lemon Haze sparsely in the Arid Forest and
   the Parched Forest, and Ruderalis in the Birch Taiga, the Old Growth Birch Taiga and the Dark Taiga, and twice as
   often in the Snowy Old Growth Pine Taiga.
+- **Warped Kush in Incendium's Inverted Forest**, on its warped nylium.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed
