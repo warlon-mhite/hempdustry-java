@@ -28,6 +28,14 @@
     {
       "id": "biomesoplenty:end_wilds",
       "required": false
+    },
+    {
+      "id": "enderscape:celestial_grove",
+      "required": false
+    },
+    {
+      "id": "enderscape:veiled_woodlands",
+      "required": false
     }
   ]
 }
