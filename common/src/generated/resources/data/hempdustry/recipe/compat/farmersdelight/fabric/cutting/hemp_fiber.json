@@ -34,15 +34,6 @@
     }
   ],
   "tool": {
-    "fabric:type": "fabric:any",
-    "ingredients": [
-      {
-        "fabric:type": "farmersdelight:item_ability",
-        "action": "knife_dig"
-      },
-      {
-        "tag": "c:tools/knife"
-      }
-    ]
+    "tag": "c:tools/knife"
   }
 }

@@ -303,9 +303,8 @@ public class ModCompatProvider implements DataProvider {
     /**
      * A stalk on Farmer's Delight's cutting board, cut with a knife into {@code fiber} fibre and, at one in four,
      * a stick. One file per loader, because the two Farmer's Delights read the knife differently: NeoForge's
-     * takes a list of ingredients, the Fabric one (Refabricated) a {@code fabric:any} ingredient, and neither
-     * reads the other's form. The NeoForge file keeps the recipe's id; the Fabric twin sits under
-     * {@code fabric/}.
+     * takes a list of ingredients, the Fabric one (Refabricated) a single ingredient, and neither reads the
+     * other's form. The NeoForge file keeps the recipe's id; the Fabric twin sits under {@code fabric/}.
      */
     private void cutting(String name, ItemLike stalk, int fiber) {
         for (boolean fabric : new boolean[]{false, true}) {
@@ -331,18 +330,13 @@ public class ModCompatProvider implements DataProvider {
         return tool;
     }
 
-    /** The same knife as Farmer's Delight Refabricated writes it, on Fabric. */
+    /**
+     * A knife on Fabric: a {@code c:} knife. Farmer's Delight Refabricated has a knife-dig ingredient only from
+     * 3.3 on, and 3.2 refuses the whole recipe over it, so the Fabric file asks for the tag alone, which every
+     * version reads and every knife it makes carries.
+     */
     private static JsonObject knifeFabric() {
-        JsonArray any = new JsonArray();
-        JsonObject ability = new JsonObject();
-        ability.addProperty("fabric:type", "farmersdelight:item_ability");
-        ability.addProperty("action", "knife_dig");
-        any.add(ability);
-        any.add(tag("c:tools/knife"));
-        JsonObject tool = new JsonObject();
-        tool.addProperty("fabric:type", "fabric:any");
-        tool.add("ingredients", any);
-        return tool;
+        return tag("c:tools/knife");
     }
 
     private static JsonObject farmersDelightResult(Object item, int count, float chance) {
