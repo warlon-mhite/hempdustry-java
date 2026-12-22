@@ -19,6 +19,8 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   it knows in a biome called infertile, all year, or stops it in its stricter settings, and a modpack that calls the
   Nether and the Deep Dark that left the three with no good place to grow. They now grow there by their own rules, and
   Echo OG no longer rests in winter. Their seeds' tooltips still name their seasons.
+- **The Infuser takes the milk of every infusing recipe a data pack adds**, where it read only one of them and which
+  one was up to the game. What comes out stays the mod's own recipe's, or the first by id if a pack took that one away.
 
 ### Fixed
 
@@ -37,6 +39,8 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
 - **A Stash Jar carried in a Minecraft 1.20.1 world comes over with its buds as they were.** Opened here, a jar in an
   inventory or a chest kept how many buds it held and lost their tier and potency band. A placed jar and loose buds
   were whole already.
+- **A milk that comes in no container no longer gives a free bucket** when it is poured into the Infuser: only a milk
+  bucket hands one back.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 

@@ -1,0 +1,15 @@
+{
+  "type": "hempdustry:infusing",
+  "container": {
+    "item": "minecraft:slime_ball"
+  },
+  "hemp": {
+    "item": "minecraft:wheat"
+  },
+  "result": {
+    "id": "minecraft:diamond"
+  },
+  "washed_hemp": {
+    "item": "minecraft:carrot"
+  }
+}
