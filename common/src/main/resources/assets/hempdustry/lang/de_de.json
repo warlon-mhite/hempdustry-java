@@ -342,6 +342,7 @@
   "hempdustry.info.stash_jar": "Fasst Blüten und billiges Gras, per Hand, Trichter oder Rohr eingefüllt, und hält ihren Geruch drin, solange es geschlossen ist: Einen Vorrat im Stashglas riecht kein Creeper. Nimmst du Blüten heraus – aus dem Glas oder aus einer Truhe, einem Fass oder einem anderen Behälter –, entweicht der Geruch zwei Minuten lang, und die Creeper kommen. Ein Bündel oder ein Rucksack hält den Geruch nie zurück.",
   "tag.entity_type.hempdustry.drawn_to_hemp": "Von Hanf angelockt",
   "tag.entity_type.hempdustry.drawn_to_stash": "Vom Grasgeruch angelockt",
+  "tag.item.create.pulpifiable": "Ziehbar",
   "tag.item.c.crops.hemp": "Hanfpflanzen",
   "tag.item.c.bricks.hemp": "Hanfziegel",
   "tag.item.c.storage_blocks.hemp": "Hanf-Lagerblöcke",

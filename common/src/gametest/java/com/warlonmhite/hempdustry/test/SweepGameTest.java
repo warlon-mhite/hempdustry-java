@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.warlonmhite.hempdustry.recipe.CrafterRecipes;
+import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -575,6 +577,37 @@ public final class SweepGameTest {
                 path.removeLast();
             }
         }
+    }
+
+    /**
+     * Create asks {@code #create:automation_ignore} for its mixer, its press and its Mechanical Crafter alike. The
+     * mixer and press copy a written result, so every craft of ours that makes what its inputs carry is in that
+     * tag; the crafter assembles the grid it holds, so every crafting recipe of ours in it is let through to the
+     * crafter ({@link CrafterRecipes}), and no recipe of another mod is.
+     */
+    public static void theMechanicalCrafterMakesTheCraftsCreateIsToldToLeave(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        TagKey<RecipeSerializer<?>> ignored = TagKey.create(Registries.RECIPE_SERIALIZER,
+                Identifier.fromNamespaceAndPath("create", "automation_ignore"));
+        Map<String, String> findings = new TreeMap<>();
+        int ours = 0;
+        for (RecipeHolder<?> holder : world.getServer().getRecipeManager().getRecipes()) {
+            if (!(holder.value() instanceof CraftingRecipe recipe)) continue;
+            boolean leftAlone = BuiltInRegistries.RECIPE_SERIALIZER.wrapAsHolder(recipe.getSerializer()).is(ignored);
+            if (holder.id().identifier().getNamespace().equals(Hempdustry.MOD_ID)) {
+                if (!leftAlone) continue;
+                ours++;
+                if (!CrafterRecipes.letThrough(recipe)) {
+                    findings.put(holder.id().identifier().toString(), "Create's machines leave it alone, and so does the crafter");
+                }
+            } else if (CrafterRecipes.letThrough(recipe)) {
+                findings.put(holder.id().identifier().toString(), "another mod's recipe is let through to the crafter");
+            }
+        }
+        Sweep.atLeast(context, "crafts of ours Create's machines leave alone", ours, 60);
+        Sweep.report(context, "The Mechanical Crafter makes every craft of ours Create's mixer and press leave",
+                findings, Map.of());
+        context.succeed();
     }
 
     /**

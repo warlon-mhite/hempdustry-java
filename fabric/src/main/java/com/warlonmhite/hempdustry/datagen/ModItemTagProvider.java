@@ -278,6 +278,10 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         }
         // Toasted hemp seed is the coarse angler's bait the fisher's chest already holds: on Starcatcher's hook too.
         valueLookupBuilder(ModTags.OtherMods.STARCATCHER_BAITS).add(ModItems.TOASTED_HEMP_SEEDS);
+        // Retted stalks into Create's pulp, as hurds go into paperboard. The retted one, not the raw: Create's
+        // mixer prefers the recipe with more ingredients, so raw stems there would turn a basin loaded for
+        // hempcrete (two stems, limestone, water) into pulp the moment it held four.
+        valueLookupBuilder(ModTags.OtherMods.CREATE_PULPIFIABLE).add(ModItems.RETTED_HEMP_STEM);
         // Raw hemp seed gives oil in Rustic Delight's cooking pot, as cotton and pumpkin seed do.
         valueLookupBuilder(ModTags.OtherMods.COOKING_OIL_INGREDIENTS).addOptionalTag(ModTags.Items.HEMP_SEEDS);
         // The carried bags that let the smell of buds out (StashSmell); everything else that holds items holds it in.

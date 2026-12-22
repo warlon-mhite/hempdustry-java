@@ -315,6 +315,8 @@ public class ModTags {
 
         /** Starcatcher's baits: what its rod takes on the hook. */
         public static final TagKey<Item> STARCATCHER_BAITS = item("starcatcher", "baits");
+        /** What Create's mixer beats into pulp for cardboard: bamboo, sugar cane, saplings. */
+        public static final TagKey<Item> CREATE_PULPIFIABLE = item("create", "pulpifiable");
         /**
          * The seeds Rustic Delight's cooking pot presses for cooking oil, six to two bottles: cotton and pumpkin seed.
          * About a third of a hemp seed is oil.

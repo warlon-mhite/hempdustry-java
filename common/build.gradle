@@ -28,6 +28,8 @@ dependencies {
 	// The mixins target vanilla, so they live here; both loaders ship Mixin and MixinExtras.
 	compileOnly "org.spongepowered:mixin:${mixin_version}"
 	compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+	// A mixin config plugin names ASM's tree classes; Mixin brings them on every loader at run time.
+	compileOnly "org.ow2.asm:asm-tree:${asm_version}"
 	// @Nullable and friends; each loader's Minecraft brings them at run time.
 	compileOnly "org.jetbrains:annotations:${jetbrains_annotations_version}"
 

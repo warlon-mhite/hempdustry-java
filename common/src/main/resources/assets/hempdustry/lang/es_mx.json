@@ -342,6 +342,7 @@
   "hempdustry.info.stash_jar": "Guarda cogollos y panteoneras, puestos a mano, tolva o tubería, y retiene su olor mientras está cerrado: una reserva llevada en un frasco es algo que ningún creeper huele. Sacar cogollos de él, o de cualquier cofre, barril u otro almacenamiento, deja salir el olor durante dos minutos, y los creepers vienen por él. Un saco o una mochila nunca retienen el olor.",
   "tag.entity_type.hempdustry.drawn_to_hemp": "Atraídos por el cáñamo",
   "tag.entity_type.hempdustry.drawn_to_stash": "Atraídos por una reserva",
+  "tag.item.create.pulpifiable": "Convertible en pulpa",
   "tag.item.c.crops.hemp": "Cultivos de cáñamo",
   "tag.item.c.bricks.hemp": "Ladrillos de cáñamo",
   "tag.item.c.storage_blocks.hemp": "Bloques de almacenamiento de cáñamo",

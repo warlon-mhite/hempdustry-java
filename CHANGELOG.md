@@ -54,6 +54,12 @@ beta be told when the release lands.
 - **Warped Kush in Incendium's Inverted Forest**, on its warped nylium.
 - **Ender Haze in Enderscape's Celestial Grove and Veiled Woodlands**, on celestial overgrowth and veiled end stone,
   where it can be planted too.
+- **Create's machines work hemp**, with Create Fly on Fabric. The mixer makes hempcrete as it is really made, 2 stems,
+  1 limestone and 250 mB of water for 2 hempcrete; the fan rets stems and washes Decarboxylated Hemp, each chemotype
+  as itself; the crushing wheels break a retted stem into its fibre, the millstone grinds seed to hemp flour, a
+  quarter more than by hand, and a retted stem goes into cardboard pulp. The saw strips a stem into 4 fibre, where Create
+  took it for a log and sawed it into six hemp planks, which cost twelve stems each. The Mechanical Crafter makes the
+  crafts that keep what goes into them, a block of CBD leaves or an edible.
 - **Birds eat hemp seed.** Every hemp seed is food for Naturalist's birds, ostriches and turkeys, and tames and
   breeds Alex's Mobs' crows.
 - **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed

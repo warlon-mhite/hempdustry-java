@@ -5,8 +5,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.SharedConstants;
@@ -27,24 +31,26 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Recipes for other mods' machines, each loaded only when that mod is: Farmer's Delight's cutting board and
- * its rope from hemp fibre; a bait for Starcatcher; and Create's list of recipe serializers its machines leave
- * alone.
+ * Recipes for other mods' machines, each loaded only when that mod is: Create's machines, and its list of recipe
+ * serializers they leave alone; Farmer's Delight's cutting board and its rope from hemp fibre; and a bait for
+ * Starcatcher.
  *
- * <p>On Minecraft 26.3 Farmer's Delight is there as Refabricated, on Fabric, and Starcatcher on NeoForge. Create's mixer and saw on
- * NeoForge, Mekanism's crusher, MoreMachine, Botany Pots, Immersive Engineering and Silent Gear have no build
- * for this Minecraft, so their recipes stay on the 1.21.1 line, where
- * those mods are. Every file is written in this Minecraft's recipe format (ingredients as plain ids and tags),
+ * <p>On Minecraft 26.3 Create is there as Create Fly and Farmer's Delight as Refabricated, both on Fabric, and
+ * Starcatcher on NeoForge. Mekanism's crusher, MoreMachine, Botany Pots, Immersive Engineering and Silent Gear have
+ * no build for this Minecraft, so their recipes stay on the 1.21.1 line, where those mods are. Every file is written in this Minecraft's recipe format (ingredients as plain ids and tags),
  * the one the partner's own 26.3 jar uses.
  *
  * <p>Every file carries both loaders' conditions, {@code neoforge:conditions} and {@code fabric:load_conditions};
  * each loader reads its own key and passes over the other's, so one file serves both jars, and without the
- * other mod the recipe is never parsed at all (its recipe type would not exist).
+ * other mod the recipe is never parsed at all (its recipe type would not exist). Create's are for Fabric alone:
+ * Create Fly writes its recipes its own way (one {@code ingredient}, fluids apart and in droplets), which a Create
+ * for NeoForge could not read.
  *
  * <p>A machine route is a trade, never better on every count than our own chain, and nothing here activates
  * anything: heat does that, in the Decarboxylator.
  */
 public class ModCompatProvider implements DataProvider {
+    private static final String CREATE = "create";
     private static final String FARMERS_DELIGHT = "farmersdelight";
     private static final String STARCATCHER = "starcatcher";
     /** The built-in pack, under {@code resourcepacks/}, that NeoForge adds only when Starcatcher is loaded. */
@@ -75,6 +81,119 @@ public class ModCompatProvider implements DataProvider {
 
     // ----- Create -----
 
+    /** A quarter of a bucket in Fabric's droplets, the measure Create Fly's recipes use. */
+    private static final int QUARTER_BUCKET = 20250;
+
+    private void create() {
+        // The saw strips the stalk into its fibre, as many as by hand. Create would take the stem for a log and
+        // saw it into planks; CreateSawMixin keeps it from that.
+        JsonObject saw = createRecipe("cutting", id(ModItems.HEMP_STEM), result(ModItems.HEMP_FIBER, 4));
+        saw.addProperty("processing_time", 50);
+        write(CREATE, "cutting/hemp_fiber", saw);
+
+        // Hempcrete is hemp hurd, a lime binder and water, mixed cold. The hand recipe leaves the binder out;
+        // the mixer adds it (limestone standing in for lime, which Create has none of), so the same stems go
+        // twice as far -- the step Create's own andesite alloy takes from grid to mixer.
+        JsonObject mix = onFabric(CREATE, "create:mixing");
+        JsonArray stems = new JsonArray();
+        stems.add(id(ModItems.HEMP_STEM));
+        stems.add(id(ModItems.HEMP_STEM));
+        stems.add("create:limestone");
+        mix.add("ingredients", stems);
+        JsonObject water = new JsonObject();
+        water.addProperty("type", "fluid_stack");
+        water.addProperty("amount", QUARTER_BUCKET);
+        water.addProperty("fluid", "minecraft:water");
+        JsonArray fluids = new JsonArray();
+        fluids.add(water);
+        mix.add("fluid_ingredients", fluids);
+        mix.add("results", results(result(ModItems.HEMPCRETE, 2)));
+        write(CREATE, "mixing/hempcrete", mix);
+
+        // Water retting, by the fan: what a cauldron does, one stalk for one.
+        write(CREATE, "splashing/retted_hemp_stem",
+                createRecipe("splashing", id(ModItems.HEMP_STEM), result(ModItems.RETTED_HEMP_STEM, 1)));
+        // The wash between the Decarboxylator and the Infuser, by the fan, as the cauldron does it. The fan
+        // gives the result as the file writes it, so one recipe could only give one chemotype: a CBD batch
+        // would come out THC. One recipe per chemotype instead, each taking only its own and writing its own, as
+        // the furnace recipes do. THC-dominant has the plain id.
+        for (Chemotype chemotype : Chemotype.values()) {
+            String name = chemotype == Chemotype.THC_DOMINANT ? "" : "_" + chemotype.getSerializedName();
+            JsonObject wash = onFabric(CREATE, "create:splashing");
+            wash.add("ingredient", ofChemotype(ModItems.DECARBOXYLATED_HEMP, chemotype));
+            wash.add("results", results(stamped(result(ModItems.WASHED_DECARBOXYLATED_HEMP, 1), chemotype)));
+            write(CREATE, "splashing/washed_decarboxylated_hemp" + name, wash);
+        }
+
+        // Breaking and scutching a retted stalk: six fibre as by hand, and a half chance of a seventh; the
+        // Hemp Press's eight stay the best there is.
+        JsonObject crush = createRecipe("crushing", id(ModItems.RETTED_HEMP_STEM),
+                result(ModItems.HEMP_FIBER, 6), chance(result(ModItems.HEMP_FIBER, 1), 0.5F));
+        crush.addProperty("processing_time", 100);
+        write(CREATE, "crushing/hemp_fiber", crush);
+
+        // Seed to flour, a quarter more than by hand, as Create's millstone does for wheat.
+        JsonObject mill = createRecipe("milling", "#" + ModTags.Items.HEMP_SEEDS.location(),
+                result(ModItems.HEMP_FLOUR, 1), chance(result(ModItems.HEMP_FLOUR, 1), 0.25F));
+        mill.addProperty("processing_time", 100);
+        write(CREATE, "milling/hemp_flour", mill);
+
+        leftAloneByCreate();
+    }
+
+    /** A recipe of Create Fly's that takes one ingredient, an id or a {@code #tag}. */
+    private static JsonObject createRecipe(String type, String ingredient, JsonObject... results) {
+        JsonObject recipe = onFabric(CREATE, "create:" + type);
+        recipe.addProperty("ingredient", ingredient);
+        recipe.add("results", results(results));
+        return recipe;
+    }
+
+    /**
+     * {@code item}, taken only of {@code chemotype} ({@link ChemotypeIngredient}), written as Fabric API reads a
+     * custom ingredient.
+     */
+    private static JsonObject ofChemotype(ItemLike item, Chemotype chemotype) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("fabric:type", ChemotypeIngredient.ID.toString());
+        entry.addProperty("items", id(item));
+        entry.addProperty("chemotype", chemotype.getSerializedName());
+        return entry;
+    }
+
+    /** {@code result} stamped with {@code chemotype}; THC-dominant writes nothing, as {@link Chemotypes#stamp} does. */
+    private static JsonObject stamped(JsonObject result, Chemotype chemotype) {
+        if (chemotype != Chemotype.THC_DOMINANT) {
+            JsonObject components = new JsonObject();
+            components.addProperty(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(ModComponents.CHEMOTYPE).toString(),
+                    chemotype.getSerializedName());
+            result.add("components", components);
+        }
+        return result;
+    }
+
+    private static JsonObject result(ItemLike item, int count) {
+        JsonObject result = new JsonObject();
+        if (count > 1) {
+            result.addProperty("count", count);
+        }
+        result.addProperty("id", id(item));
+        return result;
+    }
+
+    private static JsonObject chance(JsonObject result, float chance) {
+        result.addProperty("chance", chance);
+        return result;
+    }
+
+    private static JsonArray results(JsonObject... results) {
+        JsonArray array = new JsonArray();
+        for (JsonObject result : results) {
+            array.add(result);
+        }
+        return array;
+    }
+
     /**
      * Create's mixer and press turn grid recipes into recipes of their own (a shapeless recipe into a
      * mix, a block of nine into a compacting) and give the result as the recipe file writes it, never
@@ -82,10 +201,12 @@ public class ModCompatProvider implements DataProvider {
      * averaged tier, a spliff's stamps; and so is an edible's or bhang's strength and chemotype, from its
      * butter or hemp. Written once, it can only be one of those, so Create is told to leave these
      * serializers alone ({@code #create:automation_ignore}). Its Mechanical Crafter reads the same tag,
-     * so it leaves them too; a vanilla Crafter assembles them and stays right.
+     * and is let through to them ({@link com.warlonmhite.hempdustry.recipe.CrafterRecipes}), as it assembles its grid.
      * The furnace route needs none of this: its recipes are written once per chemotype.
+     *
+     * <p>A tag cannot wait for Create as a recipe does; with no Create it is a tag nothing reads.
      */
-    private void create() {
+    private void leftAloneByCreate() {
         JsonArray values = new JsonArray();
         for (RecipeSerializer<?> serializer : List.of(ModRecipes.STAMPED_SHAPED, ModRecipes.STAMPED_SHAPELESS,
                 ModRecipes.INFUSED_SHAPED, ModRecipes.INFUSED_SHAPELESS, ModRecipes.CONTAINER_CARRIED)) {
@@ -196,6 +317,17 @@ public class ModCompatProvider implements DataProvider {
         recipe.add("neoforge:conditions", neoForgeWaitsFor(modId));
         recipe.add("fabric:load_conditions", fabricWaitsFor(modId));
         recipe.addProperty("type", type);
+        return recipe;
+    }
+
+    /** A recipe of {@code type}, loaded only with {@code modId}, on Fabric alone. */
+    private static JsonObject onFabric(String modId, String type) {
+        JsonObject never = new JsonObject();
+        never.addProperty("type", "neoforge:never");
+        JsonArray neo = new JsonArray();
+        neo.add(never);
+        JsonObject recipe = conditioned(modId, type);
+        recipe.add("neoforge:conditions", neo);
         return recipe;
     }
 

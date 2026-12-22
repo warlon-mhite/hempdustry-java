@@ -41,10 +41,17 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.RegistryOps;
+import com.mojang.serialization.JsonOps;
+import com.warlonmhite.hempdustry.item.custom.StampedItem;
+import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -61,6 +68,9 @@ import java.util.TreeSet;
 public final class OtherModsGameTest {
     private static final BlockPos SOIL = new BlockPos(1, 1, 1);
     private static final BlockPos CROP = SOIL.above();
+
+    /** Partners whose recipes only Fabric can read: Create is there on Minecraft 26.3 as Create Fly alone. */
+    private static final Set<String> ON_FABRIC_ONLY = Set.of("create");
 
     /** A random that lands every roll, so one random tick certainly grows the plant. */
     private static final RandomSource HIT = new SingleThreadedRandomSource(0L) {
@@ -198,16 +208,18 @@ public final class OtherModsGameTest {
      * Every recipe we ship for another mod's machine names that mod in each loader's conditions, so without it
      * the file is never parsed (its recipe type would not exist, and the log gate would fail on the error) --
      * and so a loader never loads it on the other's key alone. A file may instead be turned off for one loader
-     * ({@code neoforge:false}, or Fabric's {@code not} of {@code true}) when the partner writes it differently there, as Farmer's
+     * ({@code neoforge:never}, or Fabric's {@code not} of {@code true}) when the partner writes it differently there, as Farmer's
      * Delight writes its knife; then the other loader must wait for the mod, and a twin with the same type,
      * ingredients and results must load on the loader this one is off for, so no recipe exists on one loader
-     * only by accident. A file both loaders turn off is dead data.
+     * only by accident. A file both loaders turn off is dead data. A partner with a build on Fabric alone
+     * ({@link #ON_FABRIC_ONLY}) needs no twin.
      */
     public static void everyRecipeForAnotherModWaitsForIt(GameTestHelper context) {
         Map<String, String> findings = new TreeMap<>();
         // What a loader-only file needs a twin of: the recipe without its conditions and its loader's own form.
         Map<String, Set<String>> loadedOnNeoForgeOnly = new TreeMap<>();
         Map<String, Set<String>> loadedOnFabricOnly = new TreeMap<>();
+        Set<String> fabricPartner = new TreeSet<>();
         int seen = 0;
         for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
             String path = file.getKey();
@@ -239,6 +251,9 @@ public final class OtherModsGameTest {
             } else if (neo == Gate.OFF && fabric == Gate.OFF) {
                 findings.put(path, "both loaders turn it off: dead data");
             } else if (neo == Gate.OFF) {
+                if (ON_FABRIC_ONLY.contains(mod)) {
+                    fabricPartner.add(path);
+                }
                 loadedOnFabricOnly.computeIfAbsent(twinKey(recipe), k -> new TreeSet<>()).add(path);
             } else if (fabric == Gate.OFF) {
                 loadedOnNeoForgeOnly.computeIfAbsent(twinKey(recipe), k -> new TreeSet<>()).add(path);
@@ -255,13 +270,13 @@ public final class OtherModsGameTest {
         }
         for (Map.Entry<String, Set<String>> fabricOnly : loadedOnFabricOnly.entrySet()) {
             if (!loadedOnNeoForgeOnly.containsKey(fabricOnly.getKey())) {
-                fabricOnly.getValue().forEach(path -> findings.put(path, "loads on Fabric only, and no file "
+                fabricOnly.getValue().stream().filter(path -> !fabricPartner.contains(path)).forEach(path -> findings.put(path, "loads on Fabric only, and no file "
                         + "loading on NeoForge only has its type, ingredients and results"));
             }
         }
-        // On Minecraft 1.21.11 the partners with recipes are Farmer's Delight (Refabricated) alone, and it
-        // writes its knife the same way on every loader it has, so no file here is written once per loader.
-        Sweep.atLeast(context, "recipes for other mods' machines", seen, 2);
+        // On Minecraft 26.3 the partners with recipes are Farmer's Delight (Refabricated), which writes its knife the
+        // same way on every loader it has, and Create Fly, so no file here is written once per loader.
+        Sweep.atLeast(context, "recipes for other mods' machines", seen, 13);
         Sweep.report(context, "every recipe for another mod's machine loads only with that mod", findings, Map.of());
         context.succeed();
     }
@@ -279,6 +294,9 @@ public final class OtherModsGameTest {
         }
         if (!ModItems.TOASTED_HEMP_SEEDS.builtInRegistryHolder().is(ModTags.OtherMods.STARCATCHER_BAITS)) {
             findings.put("starcatcher:baits", "has no toasted hemp seeds");
+        }
+        if (!ModItems.RETTED_HEMP_STEM.builtInRegistryHolder().is(ModTags.OtherMods.CREATE_PULPIFIABLE)) {
+            findings.put("create:pulpifiable", "has no retted hemp stem");
         }
         if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
             findings.put("thief:break_protected/light", "has no hemp bale");
@@ -353,7 +371,7 @@ public final class OtherModsGameTest {
             if (type.equals("neoforge:mod_loaded") && c.has("modid") && c.get("modid").getAsString().equals(mod)) {
                 return Gate.WAITS;
             }
-            if (type.equals("neoforge:false")) {
+            if (type.equals("neoforge:never")) {
                 return Gate.OFF;
             }
         }
@@ -939,5 +957,134 @@ public final class OtherModsGameTest {
                     + " End from generating: " + cycle.getMessage().split(":")[0]);
         }
         context.succeed();
+    }
+
+    /**
+     * Every recipe of ours for another mod's machine that makes stamped matter (decarboxylated, washed or
+     * scorched hemp, schwag, charas, a leaf) takes its stamped input of one chemotype only and writes that one
+     * on what it makes. Another mod's machine gives the result as the file writes it, never assembled, so a
+     * recipe taking every chemotype could only give one: Create's fan washed a CBD batch into THC.
+     */
+    public static void everyRecipeForAnotherModKeepsTheChemotype(GameTestHelper context) {
+        HolderLookup.Provider registries = context.getLevel().registryAccess();
+        RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+        String chemotypeType = ChemotypeIngredient.ID.toString();
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
+            String path = file.getKey();
+            if (!path.startsWith("data/") || !path.contains("/recipe/") || !path.endsWith(".json")) {
+                continue;
+            }
+            JsonObject recipe = Sweep.json(file.getValue()).getAsJsonObject();
+            String type = recipe.has("type") ? recipe.get("type").getAsString() : "";
+            String mod = type.contains(":") ? type.substring(0, type.indexOf(':')) : "minecraft";
+            if (mod.equals("minecraft") || mod.equals(Hempdustry.MOD_ID)) {
+                continue;
+            }
+            List<JsonObject> stamped = new ArrayList<>();
+            for (JsonObject written : stacksOf(recipe)) {
+                Identifier id = Identifier.tryParse(written.get("id").getAsString());
+                if (id != null && BuiltInRegistries.ITEM.getValue(id) instanceof StampedItem) {
+                    stamped.add(written);
+                }
+            }
+            if (stamped.isEmpty()) {
+                continue;
+            }
+            seen++;
+            Set<Chemotype> taken = new TreeSet<>();
+            boolean takesAny = false;
+            for (JsonObject ingredient : ingredientsIn(recipe)) {
+                boolean names = false;
+                if (ingredient.has("item")) {
+                    names = BuiltInRegistries.ITEM.getValue(Identifier.parse(ingredient.get("item").getAsString()))
+                            instanceof StampedItem;
+                } else if (ingredient.has("items")) {
+                    JsonElement items = ingredient.get("items");
+                    for (JsonElement item : items.isJsonArray() ? items.getAsJsonArray().asList() : List.of(items)) {
+                        names |= BuiltInRegistries.ITEM.getValue(Identifier.parse(item.getAsString())) instanceof StampedItem;
+                    }
+                }
+                if (!names) {
+                    continue;
+                }
+                String kind = ingredient.has("fabric:type") ? ingredient.get("fabric:type").getAsString()
+                        : ingredient.has("type") ? ingredient.get("type").getAsString() : "";
+                if (kind.equals(chemotypeType) && ingredient.has("chemotype")) {
+                    taken.add(Chemotype.CODEC.parse(JsonOps.INSTANCE, ingredient.get("chemotype")).getOrThrow());
+                } else {
+                    takesAny = true;
+                }
+            }
+            if (takesAny || taken.size() != 1) {
+                findings.put(path, takesAny ? "takes stamped matter of every chemotype, so it can give only one"
+                        : "takes no stamped matter of one chemotype, yet makes some: " + taken);
+                continue;
+            }
+            Chemotype only = taken.iterator().next();
+            for (JsonObject written : stamped) {
+                Optional<ItemStack> made = ItemStack.CODEC.parse(ops, written).result();
+                if (made.isEmpty()) {
+                    findings.put(path, "the result does not read as an item stack: " + written);
+                } else if (Chemotype.of(made.get()) != only) {
+                    findings.put(path, "takes " + only.getSerializedName() + " and makes "
+                            + Chemotype.of(made.get()).getSerializedName() + " " + written.get("id").getAsString());
+                }
+            }
+        }
+        Sweep.atLeast(context, "recipes for other mods' machines making stamped matter", seen, 5);
+        Sweep.report(context, "every recipe for another mod keeps the chemotype", findings, Map.of());
+        context.succeed();
+    }
+
+    /** The results a recipe writes: every item stack in it but its ingredients. */
+    private static List<JsonObject> stacksOf(JsonObject recipe) {
+        List<JsonObject> stacks = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> entry : recipe.entrySet()) {
+            if (!entry.getKey().contains("ingredient") && !entry.getKey().contains("input")) {
+                stacksIn(entry.getValue(), stacks);
+            }
+        }
+        return stacks;
+    }
+
+    /** Every ingredient object a recipe takes, under any key naming an ingredient or an input. */
+    private static List<JsonObject> ingredientsIn(JsonObject recipe) {
+        List<JsonObject> found = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> entry : recipe.entrySet()) {
+            if (entry.getKey().contains("ingredient") || entry.getKey().contains("input")) {
+                ingredientObjects(entry.getValue(), found);
+            }
+        }
+        return found;
+    }
+
+    private static void ingredientObjects(JsonElement json, List<JsonObject> into) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> ingredientObjects(element, into));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("item") || object.has("items")) {
+                into.add(object);
+            }
+        } else if (json.isJsonPrimitive() && !json.getAsString().startsWith("#")) {
+            JsonObject plain = new JsonObject();
+            plain.add("item", json);
+            into.add(plain);
+        }
+    }
+
+    /** Every object in {@code json} that names an item by {@code id}: how a recipe writes an item stack. */
+    private static void stacksIn(JsonElement json, List<JsonObject> into) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(element -> stacksIn(element, into));
+        } else if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            if (object.has("id") && object.get("id").isJsonPrimitive()) {
+                into.add(object);
+            }
+            object.entrySet().forEach(entry -> stacksIn(entry.getValue(), into));
+        }
     }
 }
