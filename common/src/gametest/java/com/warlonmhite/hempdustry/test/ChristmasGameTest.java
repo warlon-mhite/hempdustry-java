@@ -138,9 +138,9 @@ public final class ChristmasGameTest {
         context.assertTrue(opener.player().getMainHandItem().is(ModItems.RUDERALIS_BUDS), "an empty hand took nothing out");
         List<Packet<?>> eve = opener.sent();
         TerpenePuffOption festive = new TerpenePuffOption(ruderalis, StashNose.SOFT, true);
-        context.assertTrue(puffs(eve).equals(List.of(festive)), "a Mids Ruderalis jar opened on Christmas Eve let off "
-                + puffs(eve) + ", not " + festive);
-        context.assertTrue(chimes(eve) == 1, "a pinene jar opened on Christmas Eve chimed " + chimes(eve) + " time(s)");
+        context.assertTrue(puffs(eve, where).equals(List.of(festive)), "a Mids Ruderalis jar opened on Christmas Eve let off "
+                + puffs(eve, where) + ", not " + festive);
+        context.assertTrue(chimes(eve, where) == 1, "a pinene jar opened on Christmas Eve chimed " + chimes(eve, where) + " time(s)");
 
         context.runAfterDelay(2, () -> {
             // The lid tells the jar's true nose, Christmas or not.
@@ -157,9 +157,9 @@ public final class ChristmasGameTest {
             context.runAfterDelay(2, () -> {
                 List<Packet<?>> after = opener.sent();
                 TerpenePuffOption plain = new TerpenePuffOption(ruderalis, StashNose.SOFT);
-                context.assertTrue(puffs(after).equals(List.of(plain)), "a Mids Ruderalis jar opened on 27 December let off "
-                        + puffs(after) + ", not " + plain);
-                context.assertTrue(chimes(after) == 0, "a Mids jar opened on 27 December chimed");
+                context.assertTrue(puffs(after, where).equals(List.of(plain)), "a Mids Ruderalis jar opened on 27 December let off "
+                        + puffs(after, where) + ", not " + plain);
+                context.assertTrue(chimes(after, where) == 0, "a Mids jar opened on 27 December chimed");
 
                 // Christmas Eve again, a jar of Purple Kush: no pinene, no festive puff, no chime.
                 opener.player().setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -168,9 +168,9 @@ public final class ChristmasGameTest {
                 context.runAfterDelay(2, () -> {
                     List<Packet<?>> kush = opener.sent();
                     TerpenePuffOption decent = new TerpenePuffOption(smoke(context, ModItems.INDICA_BUDS), StashNose.DECENT);
-                    context.assertTrue(puffs(kush).equals(List.of(decent)),
-                            "a Dank Purple Kush jar opened on Christmas Eve let off " + puffs(kush) + ", not " + decent);
-                    context.assertTrue(chimes(kush) == 0, "a jar with no pinene opened on Christmas Eve chimed");
+                    context.assertTrue(puffs(kush, where).equals(List.of(decent)),
+                            "a Dank Purple Kush jar opened on Christmas Eve let off " + puffs(kush, where) + ", not " + decent);
+                    context.assertTrue(chimes(kush, where) == 0, "a jar with no pinene opened on Christmas Eve chimed");
 
                     // Shut again, so the creepers of the tests beside this one are not drawn to it.
                     jar.letSmellOut(context.getLevel().getGameTime());
@@ -243,18 +243,26 @@ public final class ChristmasGameTest {
                 .map(packet -> ((ClientboundBlockEventPacket) packet).getB1()).toList();
     }
 
-    private static long chimes(List<Packet<?>> sent) {
+    /** The chimes {@code sent} from the jar at {@code at}: the tests beside this one open jars of their own. */
+    private static long chimes(List<Packet<?>> sent, BlockPos at) {
         return sent.stream().filter(packet -> packet instanceof ClientboundSoundPacket sound
-                && sound.getSound().value() == SoundEvents.AMETHYST_BLOCK_CHIME).count();
+                && sound.getSound().value() == SoundEvents.AMETHYST_BLOCK_CHIME
+                && from(at, sound.getX(), sound.getY(), sound.getZ())).count();
     }
 
-    private static List<TerpenePuffOption> puffs(List<Packet<?>> sent) {
+    /** The puffs {@code sent} from the jar at {@code at}, and no other test's. */
+    private static List<TerpenePuffOption> puffs(List<Packet<?>> sent, BlockPos at) {
         return sent.stream()
-                .filter(packet -> packet instanceof ClientboundLevelParticlesPacket)
+                .filter(packet -> packet instanceof ClientboundLevelParticlesPacket puff
+                        && from(at, puff.getX(), puff.getY(), puff.getZ()))
                 .map(packet -> ((ClientboundLevelParticlesPacket) packet).getParticle())
                 .filter(particle -> particle instanceof TerpenePuffOption)
                 .map(particle -> (TerpenePuffOption) particle)
                 .toList();
+    }
+
+    private static boolean from(BlockPos at, double x, double y, double z) {
+        return Vec3.atCenterOf(at).closerThan(new Vec3(x, y, z), 2.0);
     }
 
     private static StashContents jar(ItemStack... stacks) {
