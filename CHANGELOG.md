@@ -144,6 +144,9 @@ beta be told when the release lands.
 - **Wild Ender Haze gets on with other mods' End plants.** The game asks every biome of the End to agree on the order of
   its plants, and stops generating the End when two do not. Ender Haze now grows in a step after them, so a mod
   that adds its own plants to the End, in any order, cannot clash with it. New chunks only.
+- **A Stash Jar carried in a Minecraft 1.20.1 world comes over with its buds as they were.** Opened here, a jar in an
+  inventory or a chest would have kept how many buds it held and lost their tier and potency band. No version with the
+  jar is out for Minecraft 1.20.1 yet; its worlds will open whole the day there is one.
 
 ## [2.2.0+26.3] — 2026-12-17
 

@@ -11,6 +11,7 @@
 		"ItemStackComponentizationFixMixin",
 		"LivingEntityVisibilityMixin",
 		"MobGoalsMixin",
+		"OldItemTagSchemaMixin",
 		"EnderManMixin",
 		"ExperienceOrbAccessor",
 		"PlayerAttackMixin",
