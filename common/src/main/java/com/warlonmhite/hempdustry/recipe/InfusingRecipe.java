@@ -2,10 +2,13 @@ package com.warlonmhite.hempdustry.recipe;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.warlonmhite.hempdustry.Hempdustry;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -49,17 +52,43 @@ public record InfusingRecipe(Ingredient container, Ingredient hemp, Ingredient w
                              Optional<Ingredient> scorchedHemp, ItemStackTemplate result)
         implements Recipe<SingleRecipeInput> {
 
+    /** The mod's own conversion, the one a pack overrides. */
+    private static final Identifier OWN = Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "infusing");
+
     /**
-     * The conversion this world is running.
+     * The conversion this world is running: which hemps play each part, and what comes out.
      *
-     * <p>ponytail: first entry wins if a pack ships more than one — the mod ships exactly one, and
-     * per-recipe results would mean persisting the chosen recipe in the block entity's NBT, since the
-     * milk that selected it is spent long before the batch is collected. If a second one is ever
-     * genuinely wanted, that is the work.
+     * <p>One for the whole tub, since the milk that would choose between two is spent long before the batch is
+     * collected. With more than one loaded it is the mod's own, else the first by id, never the order the game
+     * happens to hold them in; the others add their milk ({@link #takesMilk}) and nothing else.
      */
     public static InfusingRecipe of(Level world) {
-        return ModRecipes.allOfType(world, ModRecipes.INFUSING_TYPE)
-                .stream().findFirst().map(RecipeHolder::value).orElse(null);
+        return choose(ModRecipes.allOfType(world, ModRecipes.INFUSING_TYPE));
+    }
+
+    /** The one of {@code loaded} that runs the tub, or null when there is none: see {@link #of}. */
+    public static InfusingRecipe choose(Collection<RecipeHolder<InfusingRecipe>> loaded) {
+        RecipeHolder<InfusingRecipe> chosen = null;
+        for (RecipeHolder<InfusingRecipe> recipe : loaded) {
+            Identifier id = recipe.id().identifier();
+            if (id.equals(OWN)) {
+                return recipe.value();
+            }
+            if (chosen == null || id.compareTo(chosen.id().identifier()) < 0) {
+                chosen = recipe;
+            }
+        }
+        return chosen == null ? null : chosen.value();
+    }
+
+    /** Whether any conversion loaded takes {@code stack} as its milk. */
+    public static boolean takesMilk(Level world, ItemStack stack) {
+        for (RecipeHolder<InfusingRecipe> recipe : ModRecipes.allOfType(world, ModRecipes.INFUSING_TYPE)) {
+            if (recipe.value().container.test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

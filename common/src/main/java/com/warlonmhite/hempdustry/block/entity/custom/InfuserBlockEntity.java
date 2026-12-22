@@ -374,8 +374,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
     }
 
     public static boolean isMilk(@Nullable Level world, ItemStack stack) {
-        InfusingRecipe recipe = recipe(world);
-        return recipe != null && recipe.container().test(stack);
+        return world != null && InfusingRecipe.takesMilk(world, stack);
     }
 
     public static boolean isUnwashedHemp(@Nullable Level world, ItemStack stack) {
@@ -598,8 +597,9 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
     }
 
     /**
-     * What to hand back when a milk is poured in — <b>the item's own recipe remainder</b>, and a
-     * plain bucket only if it hasn't got one.
+     * What to hand back when a milk is poured in — <b>the item's own recipe remainder</b>, a plain
+     * bucket if it hasn't got one and is a milk bucket ({@code #hempdustry:milk_buckets}), and nothing
+     * for a milk that comes in no container.
      *
      * <p>Vanilla's remainder mechanism fires for real crafting recipes and never for a block, so the
      * empty has to be handed back by hand; the question is only what "the empty" is. Reading
@@ -608,12 +608,17 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * <b>the milk that arrives here may belong to a mod this one has never heard of</b> — and if it
      * came in a bottle or a gourd, minting a bucket for it would be free iron, while a hardcoded
      * bucket would also quietly destroy a container worth more than one. Both of vanilla's and this
-     * mod's milks answer {@code BUCKET} here, so nothing changes for either.
+     * mod's milks answer {@code BUCKET} here, so nothing changes for either. A milk outside the tag is
+     * one a recipe names itself, such as a modpack's milk that is a plain item; a bucket for that one
+     * would be free iron.
      */
     public static ItemStack emptiedContainer(ItemStack milk) {
         // getCraftingRemainder is a template since 26.1 — null when there is none.
         ItemStackTemplate remainder = milk.getItem().getCraftingRemainder();
-        return remainder == null ? new ItemStack(Items.BUCKET) : remainder.create();
+        if (remainder != null) {
+            return remainder.create();
+        }
+        return milk.is(ModTags.Items.MILK_BUCKETS) ? new ItemStack(Items.BUCKET) : ItemStack.EMPTY;
     }
 
     /**
