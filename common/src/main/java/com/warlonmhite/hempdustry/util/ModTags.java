@@ -27,6 +27,11 @@ public class ModTags {
          */
         public static final TagKey<Biome> NOT_INDICA_FLOWER_GEN = createTag("not_indica_flower_gen");
         public static final TagKey<Biome> INDICA_FLOWER_GEN_CAVE = createTag("indica_flower_gen_cave");
+        /**
+         * Biomes of {@link #INDICA_FLOWER_GEN_CAVE} that are no cave: surface biomes another mod files under
+         * {@code #c:is_lush}. The surface tag decides whether Purple Kush grows there.
+         */
+        public static final TagKey<Biome> NOT_INDICA_FLOWER_GEN_CAVE = createTag("not_indica_flower_gen_cave");
         // Three disjoint tiers — see the tag JSONs in resources and ModConfiguredFeatures.
         public static final TagKey<Biome> SATIVA_FLOWER_GEN = createTag("sativa_flower_gen");
         public static final TagKey<Biome> SATIVA_FLOWER_GEN_SPARSE = createTag("sativa_flower_gen_sparse");
