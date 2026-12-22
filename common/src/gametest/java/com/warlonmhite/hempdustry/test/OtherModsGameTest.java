@@ -22,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -1201,11 +1202,18 @@ public final class OtherModsGameTest {
      * year-round four are named, so a crop moved between the rules by mistake fails too. Every crop is also one its
      * "break out of season" setting spares, so a plant there waits as in its "never grow" setting instead of going
      * whole, ripe or not. Every entry is optional.
-     * Run without Serene Seasons, so its own {@code year_round_crops} is not yet inside every season's tag.
+     *
+     * <p>Warped Kush, Crimson Weed and Echo OG are listed by their seeds alone: Serene Seasons holds every crop it
+     * knows back in a biome of its {@code infertile_biomes}, or stops it in its stricter settings, and a pack that puts
+     * the Nether and the Deep Dark there left the three with nowhere to grow well. Their blocks are in none of its season tags, nor in {@code #minecraft:crops},
+     * which other mods read as the crops they may hold to rules of their own.
+     *
+     * <p>Run without Serene Seasons, so its own {@code year_round_crops} is not yet inside every season's tag.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void everyCropAndSeedKeepsItsSeasons(GameTestHelper context) {
         Set<String> yearRound = Set.of("ruderalis_crop", "warped_kush_crop", "crimson_crop", "ender_haze_crop");
+        Set<String> barrenHome = Set.of("warped_kush_crop", "crimson_crop", "echo_og_crop");
         ResourceLocation winterId = ResourceLocation.fromNamespaceAndPath("sereneseasons", "winter_crops");
         TagKey<Block> winter = TagKey.create(Registries.BLOCK, winterId);
         TagKey<Item> winterSeeds = TagKey.create(Registries.ITEM, winterId);
@@ -1223,14 +1231,15 @@ public final class OtherModsGameTest {
                 continue;
             }
             boolean allYear = yearRound.contains(id.getPath()) && Sweep.ours(id);
+            boolean seedAlone = barrenHome.contains(id.getPath()) && Sweep.ours(id);
             List<String> wrong = new ArrayList<>();
             for (int i = 0; i < 3; i++) {
                 TagKey<Block> season = ModTags.SereneSeasons.GROWING_SEASON.get(i);
-                if (block.defaultBlockState().is(season) == allYear) wrong.add("#" + season.location());
+                if (block.defaultBlockState().is(season) != (!allYear && !seedAlone)) wrong.add("#" + season.location());
                 TagKey<Item> seeds = ModTags.SereneSeasons.GROWING_SEASON_SEEDS.get(i);
                 if (seed.builtInRegistryHolder().is(seeds) == allYear) wrong.add("item #" + seeds.location());
             }
-            if (block.defaultBlockState().is(ModTags.SereneSeasons.YEAR_ROUND) != allYear) {
+            if (block.defaultBlockState().is(ModTags.SereneSeasons.YEAR_ROUND) != (allYear && !seedAlone)) {
                 wrong.add("#" + ModTags.SereneSeasons.YEAR_ROUND.location());
             }
             if (seed.builtInRegistryHolder().is(ModTags.SereneSeasons.YEAR_ROUND_SEEDS) != allYear) {
@@ -1239,10 +1248,14 @@ public final class OtherModsGameTest {
             if (!block.defaultBlockState().is(ModTags.SereneSeasons.UNBREAKABLE)) {
                 wrong.add("not in #" + ModTags.SereneSeasons.UNBREAKABLE.location());
             }
+            if (seedAlone && block.defaultBlockState().is(BlockTags.CROPS)) {
+                wrong.add("#" + BlockTags.CROPS.location());
+            }
             if (block.defaultBlockState().is(winter)) wrong.add("#" + winterId);
             if (seed.builtInRegistryHolder().is(winterSeeds)) wrong.add("item #" + winterId);
             if (!wrong.isEmpty()) {
-                findings.put(id.toString(), (allYear ? "grows all year" : "rests in winter") + ", wrong in " + wrong);
+                findings.put(id.toString(), (seedAlone ? "listed by its seed alone" : allYear ? "grows all year" : "rests in winter")
+                        + ", wrong in " + wrong);
             }
         }
         // Every entry a pack loads without: Serene Seasons' tags in our jar are written as optional, one by one.

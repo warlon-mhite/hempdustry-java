@@ -277,16 +277,19 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
         // Serene Seasons: every hemp crop grows in spring, summer and autumn and rests in winter, as the vanilla crops
         // beside it do, unless ModCrops names its reason to grow all year (Ruderalis, which flowers by age; the
-        // Nether's and the End's strains, which have no seasons at home). Each entry optional, as the seeds' below.
+        // Nether's and the End's strains, which have no seasons at home). The Nether's two and the Deep Dark's are in no
+        // block tag here, only their seeds are: a listed crop is held back in a biome Serene Seasons or a pack calls
+        // infertile, in any season, and those three have no other home. Each entry optional, as the seeds' are.
         for (TagKey<Block> season : ModTags.SereneSeasons.GROWING_SEASON) {
             var growing = getOrCreateTagBuilder(season);
-            ModCrops.ALL.stream().filter(crop -> !crop.seasons().yearRound()).forEach(crop -> growing.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
+            ModCrops.ALL.stream().filter(crop -> !crop.seasons().yearRound() && !crop.home().barren()).forEach(crop -> growing.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
         }
         var yearRound = getOrCreateTagBuilder(ModTags.SereneSeasons.YEAR_ROUND);
-        ModCrops.ALL.stream().filter(crop -> crop.seasons().yearRound()).forEach(crop -> yearRound.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
+        ModCrops.ALL.stream().filter(crop -> crop.seasons().yearRound() && !crop.home().barren()).forEach(crop -> yearRound.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
         // Its third setting breaks an out-of-season crop with no drops. Only a hemp plant's root random-ticks, at
         // any age, so it would take every plant whole, a ripe one too, where vanilla's ripe crops (which stop
-        // ticking) are spared. Every hemp crop is listed: out of season hemp waits, as in its second setting.
+        // ticking) are spared. Every hemp crop is listed: out of season hemp waits, as in its second setting. The three
+        // in no season's tag never reach the setting; their entries hold if a pack puts them in a season itself.
         var unbreakable = getOrCreateTagBuilder(ModTags.SereneSeasons.UNBREAKABLE);
         ModCrops.ALL.forEach(crop -> unbreakable.addOptional(BuiltInRegistries.BLOCK.getKey(crop.crop())));
 

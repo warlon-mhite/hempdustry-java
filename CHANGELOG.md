@@ -15,6 +15,10 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
 
 - **A piston no longer moves a Hydro Tray or a Grow Pot**, as it moves no machine: both now keep data of their own,
   what a pipe has paid toward the next level or bottle.
+- **Warped Kush, Crimson Weed and Echo OG no longer follow Serene Seasons' seasons.** Serene Seasons slows every crop
+  it knows in a biome called infertile, all year, or stops it in its stricter settings, and a modpack that calls the
+  Nether and the Deep Dark that left the three with no good place to grow. They now grow there by their own rules, and
+  Echo OG no longer rests in winter. Their seeds' tooltips still name their seasons.
 
 ### Fixed
 

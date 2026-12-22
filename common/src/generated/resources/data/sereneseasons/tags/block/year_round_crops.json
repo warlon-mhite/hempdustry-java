@@ -1,15 +1,7 @@
 {
   "values": [
     {
-      "id": "hempdustry:warped_kush_crop",
-      "required": false
-    },
-    {
       "id": "hempdustry:ruderalis_crop",
-      "required": false
-    },
-    {
-      "id": "hempdustry:crimson_crop",
       "required": false
     },
     {
