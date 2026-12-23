@@ -20,7 +20,9 @@ public final class HempdustryMixinPlugin implements IMixinConfigPlugin {
 
     private static final List<Optional> OPTIONAL = List.of(
             new Optional("CreateCrafterMixin",
-                    "com/simibubi/create/content/kinetics/crafter/RecipeGridHandler.class"));
+                    "com/simibubi/create/content/kinetics/crafter/RecipeGridHandler.class"),
+            new Optional("FunctionalStorageCompactingMixin",
+                    "com/buuz135/functionalstorage/util/CompactingUtil.class"));
 
     @Override
     public void onLoad(String mixinPackage) {

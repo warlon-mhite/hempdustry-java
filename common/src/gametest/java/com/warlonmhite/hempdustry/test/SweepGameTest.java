@@ -32,6 +32,7 @@ import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
+import com.warlonmhite.hempdustry.recipe.CompactingTiers;
 import com.warlonmhite.hempdustry.recipe.CrafterRecipes;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
@@ -39,7 +40,10 @@ import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.recipe.Stamping;
+import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.strain.PotencyBand;
+import com.warlonmhite.hempdustry.strain.internal.Bands;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.util.ModTags;
 
@@ -116,6 +120,8 @@ import net.minecraft.world.phys.AABB;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.TreeSet;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -685,6 +691,52 @@ public final class SweepGameTest {
         Sweep.atLeast(context, "crafts of ours Create's machines leave alone", ours, 60);
         Sweep.report(context, "The Mechanical Crafter makes every craft of ours Create's mixer and press leave",
                 findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * A compacting drawer of another mod finds what a block is packed from on the block's recipe, where the piece is a
+     * plain item, and trades the two from then on. So wherever a craft of ours packs four or nine of one stamped
+     * item into a block, the piece {@link CompactingTiers} hands the drawer is the very one that went in, for every
+     * chemotype, tier and mark: a CBD block that gave plain leaves back turned them into THC.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aCompactingDrawerHandsBackThePiecesABlockWasPackedFrom(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Map<String, String> findings = new TreeMap<>();
+        Set<String> blocks = new TreeSet<>();
+        int checked = 0;
+        for (CraftingRecipe recipe : world.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+            int size = recipe.getIngredients().size();
+            if (!Sweep.ours(recipe.getId()) || (size != 4 && size != 9)) continue;
+            ItemStack[] options = recipe.getIngredients().get(0).getItems();
+            if (options.length == 0 || Stamping.stampOf(options[0]).isEmpty()
+                    || !recipe.getIngredients().stream().allMatch(ingredient -> ingredient.test(options[0]))) continue;
+            ItemStack plain = options[0].copyWithCount(1);
+            for (Chemotype chemotype : Chemotype.values()) {
+                for (BudTier tier : BudTier.values()) {
+                    for (PotencyBand mark : List.of(PotencyBand.MID, PotencyBand.HIGH)) {
+                        ItemStack piece = Stamping.applyTier(Stamping.apply(plain.copy(), chemotype), tier);
+                        if (Stamping.markOf(piece).isPresent()) Bands.stamp(piece, mark);
+                        int side = size == 9 ? 3 : 2;
+                        CraftingInput grid = CraftingInput.of(side, side, Collections.nCopies(size, piece));
+                        if (!matches(recipe, grid, world)) continue;
+                        ItemStack block = craft(recipe, grid, world);
+                        ItemStack back = CompactingTiers.pieceOf(block, plain);
+                        checked++;
+                        blocks.add(BuiltInRegistries.ITEM.getKey(block.getItem()).getPath());
+                        if (!ItemStack.matches(back, piece)) {
+                            findings.putIfAbsent(recipe.getId().toString(), describe(block) + " was packed from "
+                                    + describe(piece) + " and gives " + describe(back) + " back");
+                        }
+                    }
+                }
+            }
+        }
+        context.assertTrue(blocks.containsAll(Set.of("hemp_leaves", "charas_ball", "hashish_bar", "filtered_hashish_bar")),
+                "the sweep saw only " + blocks);
+        Sweep.atLeast(context, "blocks packed from stamped matter", checked, 100);
+        Sweep.report(context, "A compacting drawer hands back what a block was packed from", findings, Map.of());
         context.succeed();
     }
 
