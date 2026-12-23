@@ -9,6 +9,10 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Nothing yet — everything below shipped in 2.2.1+26.3.
+
+## [2.2.1+26.3] — 2026-12-23
+
 Better support for other mods, for modpacks. Pipes and Create's pumps water the grow room, other mods' burners heat
 the machines, their villages and chests keep hemp seeds, and wild hemp has homes in the biomes of Terralith, Biomes O'
 Plenty, Wilder Wild, BetterEnd, BetterNether, Incendium, Enderscape and Climate Rivers. On Fabric, Create Fly's
@@ -1322,7 +1326,8 @@ major version and it will say so here.
   dependencies { modImplementation "maven.modrinth:hempdustry:2.0.0-beta+1.21.1" }
   ```
 
-[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.0%2B26.3...HEAD
+[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B26.3...HEAD
+[2.2.1+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.1%2B26.3
 [2.2.0+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.0
 [2.1.2+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.2
 [2.1.1+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.1
