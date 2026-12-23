@@ -21,7 +21,8 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: stalks on Farmer's Delight's cutting board,
- * and its rope made from hemp fibre on the crafting table; bio fuel from Mekanism's crusher.
+ * and its rope made from hemp fibre on the crafting table; bio fuel from Mekanism's crusher; Supplementaries' rope and
+ * sack.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
  * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
@@ -37,6 +38,7 @@ import java.util.concurrent.CompletableFuture;
 public class ModCompatProvider implements DataProvider {
     private static final String FARMERS_DELIGHT = "farmersdelight";
     private static final String MEKANISM = "mekanism";
+    private static final String SUPPLEMENTARIES = "supplementaries";
 
     private final PackOutput output;
     private final List<CompletableFuture<?>> writes = new ArrayList<>();
@@ -52,6 +54,7 @@ public class ModCompatProvider implements DataProvider {
         this.writes.clear();
         farmersDelight();
         mekanism();
+        supplementaries();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -133,6 +136,24 @@ public class ModCompatProvider implements DataProvider {
         recipe.add("input", input);
         recipe.add("output", result("mekanism:bio_fuel", fuel));
         return recipe;
+    }
+
+    // ----- Supplementaries -----
+
+    private void supplementaries() {
+        // Supplementaries twists three flax in a column into three rope, the rope its pulleys, rope arrows
+        // and climbing take; hemp fibre makes it at the same rate. Its own feature flags are not asked: their
+        // condition type exists only with Supplementaries loaded, and the loaders parse every condition of a
+        // file before testing any, so naming one would fail the file in every pack without it.
+        write(SUPPLEMENTARIES, "rope", shaped(SUPPLEMENTARIES, new String[]{"#", "#", "#"}, fiber(),
+                "supplementaries:rope", 3));
+        // Its sack, from seven fibre and a string tie, as from flax. Hemp sacking is the old thing: jute's
+        // burlap took its place only in the nineteenth century.
+        JsonObject sack = shaped(SUPPLEMENTARIES, new String[]{"#S#", "# #", "###"}, fiber(),
+                "supplementaries:sack", 1);
+        // Vanilla's string by name, since no Fabric mod need fill forge:string, and any string where it is filled.
+        sack.getAsJsonObject("key").add("S", entries(item("minecraft:string"), tag("forge:string")));
+        write(SUPPLEMENTARIES, "sack", sack);
     }
 
     // ----- the JSON -----

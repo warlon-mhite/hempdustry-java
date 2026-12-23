@@ -377,6 +377,9 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         getOrCreateTagBuilder(ModTags.Conventional.NUTS)
                 .addOptionalTag(ModTags.Conventional.HEMP_SEED_NUTS);
 
+        // The stalk is hemp straw, and shiv bound with clay or lime is a real daub: Supplementaries' daub
+        // takes it beside wheat and flax.
+        getOrCreateTagBuilder(ModTags.OtherMods.SUPPLEMENTARIES_STRAW).add(ModItems.HEMP_STEM);
         // Hemp seed (chènevis) has been bird food for as long as canaries and finches were kept: the seed-eating
         // birds of other mods eat it, come to it, and Alex's Mobs' crows take it to be tamed and bred, as they
         // take pumpkin seeds.

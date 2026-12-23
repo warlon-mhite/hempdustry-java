@@ -1064,6 +1064,9 @@ public final class OtherModsGameTest {
         if (!ModItems.TOASTED_HEMP_SEEDS.builtInRegistryHolder().is(ModTags.OtherMods.STARCATCHER_BAITS)) {
             findings.put("starcatcher:baits", "has no toasted hemp seeds");
         }
+        if (!ModItems.HEMP_STEM.builtInRegistryHolder().is(ModTags.OtherMods.SUPPLEMENTARIES_STRAW)) {
+            findings.put("supplementaries:straw", "has no hemp stem");
+        }
         if (!ModBlocks.HEMP_BALE.defaultBlockState().is(ModTags.OtherMods.THIEF_PROTECTED)) {
             findings.put("thief:break_protected/light", "has no hemp bale");
         }

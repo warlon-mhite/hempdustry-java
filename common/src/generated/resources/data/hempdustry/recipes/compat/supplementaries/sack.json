@@ -1,0 +1,39 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "supplementaries"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "supplementaries"
+    }
+  ],
+  "key": {
+    "#": {
+      "tag": "forge:fiber_hemp"
+    },
+    "S": [
+      {
+        "item": "minecraft:string"
+      },
+      {
+        "tag": "forge:string"
+      }
+    ]
+  },
+  "pattern": [
+    "#S#",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "item": "supplementaries:sack"
+  }
+}

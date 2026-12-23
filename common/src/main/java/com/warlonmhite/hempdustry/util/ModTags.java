@@ -281,6 +281,8 @@ public class ModTags {
      */
     public static class OtherMods {
 
+        /** What Supplementaries' daub is made of, with clay: wheat, flax and Farmer's Delight's straw. */
+        public static final TagKey<Item> SUPPLEMENTARIES_STRAW = item("supplementaries", "straw");
         /**
          * What the seed-eating birds of other mods eat, are tempted, tamed or bred with: hemp seed is a bird food of
          * old. Mods reading {@code #forge:seeds} or {@code #c:seeds}, vanilla's plantable seeds or chicken food take
