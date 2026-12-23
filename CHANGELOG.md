@@ -9,6 +9,10 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Nothing yet — everything below shipped in 2.2.1+1.20.1.
+
+## [2.2.1+1.20.1] — 2026-12-23
+
 The strains update. Eleven new plants to find and grow, each with its own soil, light and place in the world, and
 genetics under every plant: what it makes (THC, CBD, CBG or nothing), how strong and how resinous it is, how well it
 copes, and a tier for every bud it gives. Buds go into a Stash Jar, grow rooms get a climate to manage with a Grow Fan,
@@ -1181,7 +1185,8 @@ major version and it will say so here.
   dependencies { modImplementation "maven.modrinth:hempdustry:2.0.0-beta+1.21.1" }
   ```
 
-[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.1.2%2B1.20.1...HEAD
+[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B1.20.1...HEAD
+[2.2.1+1.20.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.1%2B1.20.1
 [2.1.2+1.20.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.2
 [2.1.1+1.20.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.1
 [2.1.0]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.0
