@@ -77,7 +77,7 @@ public final class TallPlantBreakGameTest {
         everyTop(context, "cut by a harvester", (world, at) -> {
             BlockState cut = world.getBlockState(at);
             List<ItemStack> collected = Block.getDrops(cut, world, at, null, null, ItemStack.EMPTY);
-            cut.spawnAfterBreak(world, at, ItemStack.EMPTY, false);
+            cut.spawnAfterBreak(world, at, ItemStack.EMPTY, false, null);
             world.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
             BlockState replant = cut.setValue(BlockStateProperties.AGE_7, 0);
             world.setBlockAndUpdate(at, replant.canSurvive(world, at) ? replant : Blocks.AIR.defaultBlockState());

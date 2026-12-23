@@ -267,10 +267,10 @@ public class ModPlacedFeatures {
                         BlockPredicate.matchesBlocks(new Vec3i(0, 1, 0), List.of(Blocks.AIR)),
                         BlockPredicate.matchesTag(new Vec3i(0, -1, 0), ModTags.Blocks.BELDIA_SOIL),
                         BlockPredicate.anyOf(
-                                BlockPredicate.matchesFluids(new Vec3i(1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(-1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER, Fluids.FLOWING_WATER))))),
+                                BlockPredicate.matchesFluids(new Vec3i(1, -1, 0), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE),
+                                BlockPredicate.matchesFluids(new Vec3i(-1, -1, 0), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE),
+                                BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE),
+                                BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE)))),
                 ModPlacementModifiers.InBeldiaBiomePlacementModifier.INSTANCE);
 
         // Ditchweed, twice. Along water: one attempt per 12 chunks, growing only where there is water
@@ -286,10 +286,10 @@ public class ModPlacedFeatures {
                         BlockPredicate.ONLY_IN_AIR_PREDICATE,
                         BlockPredicate.wouldSurvive(ModBlocks.DITCHWEED),
                         BlockPredicate.anyOf(
-                                BlockPredicate.matchesFluids(new Vec3i(1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(-1, -1, 0), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), List.of(Fluids.WATER, Fluids.FLOWING_WATER)),
-                                BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER, Fluids.FLOWING_WATER)))))};
+                                BlockPredicate.matchesFluids(new Vec3i(1, -1, 0), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE),
+                                BlockPredicate.matchesFluids(new Vec3i(-1, -1, 0), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE),
+                                BlockPredicate.matchesFluids(new Vec3i(0, -1, 1), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE),
+                                BlockPredicate.matchesFluids(new Vec3i(0, -1, -1), List.of(Fluids.WATER), BlockPredicate.ANY_FLUID_STATE))))};
         PlacementModifier[] inTheOpen = {
                 CountPlacement.of(DITCHWEED_FIELD_TRIES),
                 OffsetPlacement.ofTriangle(DITCHWEED_FIELD_SPREAD, 1),
@@ -428,13 +428,13 @@ public class ModPlacedFeatures {
     static BlockPredicate shallows() {
         BlockPredicate[] surface = new BlockPredicate[MAUI_WOWIE_MAX_DEPTH - MAUI_WOWIE_MIN_DEPTH + 1];
         for (int depth = MAUI_WOWIE_MIN_DEPTH; depth <= MAUI_WOWIE_MAX_DEPTH; depth++) {
-            surface[depth - MAUI_WOWIE_MIN_DEPTH] = BlockPredicate.not(BlockPredicate.matchesFluids(new Vec3i(0, depth, 0), List.of(Fluids.WATER)));
+            surface[depth - MAUI_WOWIE_MIN_DEPTH] = BlockPredicate.not(BlockPredicate.matchesFluids(new Vec3i(0, depth, 0), List.of(Fluids.WATER), BlockPredicate.FLUID_SOURCE_BLOCK));
         }
         BlockPredicate[] column = new BlockPredicate[MAUI_WOWIE_MIN_DEPTH + 3];
         column[0] = BlockPredicate.matchesTag(new Vec3i(0, -1, 0), ModTags.Blocks.MAUI_WOWIE_SOIL);
         column[1] = BlockPredicate.matchesBlocks(Blocks.WATER);
         for (int height = 0; height < MAUI_WOWIE_MIN_DEPTH; height++) {
-            column[height + 2] = BlockPredicate.matchesFluids(new Vec3i(0, height, 0), List.of(Fluids.WATER));
+            column[height + 2] = BlockPredicate.matchesFluids(new Vec3i(0, height, 0), List.of(Fluids.WATER), BlockPredicate.FLUID_SOURCE_BLOCK);
         }
         column[MAUI_WOWIE_MIN_DEPTH + 2] = BlockPredicate.anyOf(surface);
         return BlockPredicate.allOf(column);

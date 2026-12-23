@@ -1,6 +1,6 @@
 // Declared once, here, so both loaders' plugins load in one classloader; each project applies its
 // own. Versions are literals because a plugins block cannot read gradle.properties.
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.19.3' apply false
-	id 'net.neoforged.moddev' version '2.0.148' apply false
+	id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
+	id 'net.neoforged.moddev' version '2.0.151' apply false
 }

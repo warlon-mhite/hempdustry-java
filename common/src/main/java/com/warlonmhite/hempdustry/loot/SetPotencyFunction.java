@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * a loot table rolled by a command) gives mid, which is what every bud 2.1 made reads as. The function
  * never draws on the loot table's random: the plant rolled its band when it was planted.
  */
-public final class SetPotencyFunction extends LootItemConditionalFunction {
+public final class SetPotencyFunction extends LootItemConditionalFunction.ContextUser {
 
     public static final MapCodec<SetPotencyFunction> CODEC = RecordCodecBuilder.mapCodec(instance ->
             commonFields(instance).apply(instance, SetPotencyFunction::new));
@@ -48,7 +48,7 @@ public final class SetPotencyFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getRequiredParams() {
         return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN);
     }
 

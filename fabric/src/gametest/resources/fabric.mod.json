@@ -14,8 +14,8 @@
 		"hempdustry_gametest.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"fabricloader": ">=0.20.0",
+		"minecraft": "~26.4.1",
 		"hempdustry": "*",
 		"fabric-gametest-api-v1": "*"
 	}

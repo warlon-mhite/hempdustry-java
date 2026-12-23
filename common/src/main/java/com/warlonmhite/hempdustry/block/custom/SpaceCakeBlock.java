@@ -3,7 +3,6 @@ package com.warlonmhite.hempdustry.block.custom;
 import com.warlonmhite.hempdustry.item.custom.EdibleEffects;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -78,8 +77,8 @@ public class SpaceCakeBlock extends CakeBlock {
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         ItemStack stack = ctx.getItemInHand();
         return defaultBlockState()
-                .setValue(POTENCY, Mth.clamp(EdibleEffects.potencyOf(stack), 0, EdibleEffects.MAX_TIER))
-                .setValue(CBD_POTENCY, Mth.clamp(EdibleEffects.cbdPotencyOf(stack), 0, EdibleEffects.MAX_TIER))
+                .setValue(POTENCY, Math.clamp(EdibleEffects.potencyOf(stack), 0, EdibleEffects.MAX_TIER))
+                .setValue(CBD_POTENCY, Math.clamp(EdibleEffects.cbdPotencyOf(stack), 0, EdibleEffects.MAX_TIER))
                 .setValue(QUALITY, EdibleEffects.qualityOf(stack));
     }
 

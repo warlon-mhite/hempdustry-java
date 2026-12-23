@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.item;
 
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import com.warlonmhite.hempdustry.strain.PotencyBand;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
@@ -262,14 +263,14 @@ public class ModItems {
      */
     public static final Item HEMP_HARNESS = registerItem("hemp_harness", settings -> new Item(settings
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.BODY)
+            .dispensed(DispenseBehaviorIds.EQUIPMENT)
+            .delayedComponent(DataComponents.EQUIPPABLE, context -> Equippable.builder(EquipmentSlot.BODY)
                     .setEquipSound(SoundEvents.HARNESS_EQUIP)
                     .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "hemp_harness")))
-                    .setAllowedEntities(BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE)
-                            .getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
+                    .setAllowedEntities(context.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
                     .setEquipOnInteract(true)
                     .setCanBeSheared(true)
-                    .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HARNESS_UNEQUIP))
+                    .setShearingSound(SoundEvents.HARNESS_UNEQUIP)
                     .build())));
 
     public static final Item HEMP_FLOUR = registerItem("hemp_flour", settings -> new Item(settings));

@@ -3,7 +3,7 @@ package com.warlonmhite.hempdustry.screen.custom;
 import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -39,21 +39,21 @@ public class HempPressScreen extends AbstractContainerScreen<HempPressScreenHand
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
-        context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0,
+        context.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0,
                 this.imageWidth, this.imageHeight, 256, 256);
 
         int filled = Math.round(this.menu.getProgress() * ARROW_W);
         if (filled > 0) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + ARROW_X, y + ARROW_Y,
+            context.blit(GuiPipeline.TEXTURED, TEXTURE, x + ARROW_X, y + ARROW_Y,
                     ARROW_U, ARROW_V, filled, ARROW_H, 256, 256);
         }
 
         if (this.menu.isHeated()) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + FLAME_X, y + FLAME_Y,
+            context.blit(GuiPipeline.TEXTURED, TEXTURE, x + FLAME_X, y + FLAME_Y,
                     FLAME_U, FLAME_V, FLAME_W, FLAME_H, 256, 256);
         }
     }

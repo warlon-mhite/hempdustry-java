@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
+import net.minecraft.core.HolderGetter;
 import com.warlonmhite.hempdustry.block.custom.stash.StashFill;
 import com.warlonmhite.hempdustry.block.custom.stash.StashJarBlock;
 import com.warlonmhite.hempdustry.block.custom.stash.StashPieces;
@@ -8,7 +9,6 @@ import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.component.StashContents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -305,7 +305,7 @@ public class StashJarBlockEntity extends BlockEntity {
 
     /** The pieces' colours and the count, every time (empty too, so a client never keeps a stash that left). */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         StashPieces.Colours pieces = pieceColours();
         shownPieces = pieces;
         shownCount = contents.count();

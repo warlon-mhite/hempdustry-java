@@ -99,14 +99,14 @@ public class StashJarBlock extends BaseEntityBlock implements SimpleWaterloggedB
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         StashContents contents = context.getItemInHand().getOrDefault(ModComponents.STASH_CONTENTS, StashContents.EMPTY);
         BlockState state = defaultBlockState().setValue(StashFill.PROPERTY, StashFill.of(contents.count(), capacity))
-                .setValue(BlockStateProperties.WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
+                .setValue(BlockStateProperties.WATERLOGGED, context.getClickedFluidState().isSourceOfType(Fluids.WATER));
         return canStandOn(context.getLevel(), context.getClickedPos().below()) ? state : null;
     }
 
     // Waterlogging, as vanilla's lantern does it.
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

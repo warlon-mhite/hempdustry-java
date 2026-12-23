@@ -5,7 +5,6 @@ import com.warlonmhite.hempdustry.util.ModTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -186,7 +185,7 @@ public final class EffectPolicy {
     /** An edible's onset delay, scaled and kept inside the window the design guarantees. */
     public static int onset(int ticks, int min, int max) {
         double scaled = ticks * HempdustryConfig.get().effects().onsetMultiplier();
-        return Mth.clamp((int) Math.round(scaled),
+        return Math.clamp((int) Math.round(scaled),
                 Math.max(1, (int) Math.round(min * HempdustryConfig.get().effects().onsetMultiplier())),
                 Math.max(1, (int) Math.round(max * HempdustryConfig.get().effects().onsetMultiplier())));
     }

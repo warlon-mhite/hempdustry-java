@@ -5,7 +5,6 @@ import com.warlonmhite.hempdustry.item.ModFuelAndCompost;
 import com.warlonmhite.hempdustry.platform.Registration;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
@@ -18,8 +17,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
@@ -65,21 +62,6 @@ public final class NeoForgeRegistration implements Registration {
     @Override
     public void addValidBlocks(BlockEntityType<?> type, Block... blocks) {
         validBlocks.add(event -> event.modify(type, blocks));
-    }
-
-    @Override
-    public BlockSetType registerBlockSetType(Identifier id, BlockSetType template) {
-        return BlockSetType.register(new BlockSetType(id.toString(), template.canOpenByHand(),
-                template.canOpenByWindCharge(), template.canButtonBeActivatedByArrows(),
-                template.pressurePlateSensitivity(), template.soundType(), template.doorClose(), template.doorOpen(),
-                template.trapdoorClose(), template.trapdoorOpen(), template.pressurePlateClickOff(),
-                template.pressurePlateClickOn(), template.buttonClickOff(), template.buttonClickOn()));
-    }
-
-    @Override
-    public WoodType registerWoodType(Identifier id, WoodType template, BlockSetType setType) {
-        return WoodType.register(new WoodType(id.toString(), setType, template.soundType(),
-                template.hangingSignSoundType(), template.fenceGateClose(), template.fenceGateOpen()));
     }
 
     @Override

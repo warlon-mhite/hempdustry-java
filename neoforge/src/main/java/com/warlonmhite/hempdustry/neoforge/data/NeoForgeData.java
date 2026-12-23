@@ -27,7 +27,7 @@ public final class NeoForgeData {
 
     public static void gather(GatherDataEvent.Client event) {
         NeoForgeRegistration registration = (NeoForgeRegistration) Services.REGISTRATION;
-        event.createProvider(output -> new BiomeModifiers(output, registration));
+        event.addProvider(output -> new BiomeModifiers(output, registration));
     }
 
     /** One {@code neoforge:add_features} file per feature, named after it. */

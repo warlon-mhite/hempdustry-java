@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.item.custom;
 
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import com.warlonmhite.hempdustry.strain.internal.Dosing;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -37,7 +38,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -163,9 +163,9 @@ public class SmokingDeviceItem extends Item {
         if (player instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, pos, stack);
         }
-        SoundType sounds = state.getSoundType();
-        world.playSound(player, pos, sounds.getPlaceSound(), SoundSource.BLOCKS,
-                (sounds.getVolume() + 1f) / 2f, sounds.getPitch() * 0.8f);
+        BlockSoundSet sounds = state.getSounds(world);
+        sounds.placeSound().ifPresent(place -> world.playSound(player, pos, place.value(), SoundSource.BLOCKS,
+                (sounds.volume() + 1f) / 2f, sounds.pitch() * 0.8f));
         world.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, state));
         stack.consume(1, player);
         return InteractionResult.SUCCESS;

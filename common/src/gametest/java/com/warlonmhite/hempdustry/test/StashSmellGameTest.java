@@ -76,12 +76,12 @@ public final class StashSmellGameTest {
 
         // Putting a bud in is no opening.
         ItemStack bud = new ItemStack(ModItems.INDICA_BUDS, 1);
-        ((StashJarItem) jar.getItem()).overrideOtherStackedOnMe(jar, bud, new Slot(player.getInventory(), 0, 0, 0),
+        ((StashJarItem) jar.getItem()).overrideOtherStackedOnMe(jar, bud, new Slot(player.getInventory(), 0, 0, 0, Slot.Section.INVENTORY),
                 ClickAction.PRIMARY, player, net.minecraft.world.entity.SlotAccess.of(() -> ItemStack.EMPTY, stack -> { }));
         expect(context, player, "a jar a bud was put into", 1.0);
 
         // Taking the last strain's buds out onto an empty slot opens it: its 63 count with the two that came out.
-        ((StashJarItem) jar.getItem()).overrideStackedOnOther(jar, new Slot(player.getInventory(), 1, 0, 0),
+        ((StashJarItem) jar.getItem()).overrideStackedOnOther(jar, new Slot(player.getInventory(), 1, 0, 0, Slot.Section.INVENTORY),
                 ClickAction.SECONDARY, player);
         context.assertTrue(player.getInventory().getItem(1).getCount() == 2, "the take-out took "
                 + player.getInventory().getItem(1));
@@ -152,7 +152,7 @@ public final class StashSmellGameTest {
         StashJarItem.setContents(carried, inside.toImmutable());
         give(player, carried);
         ItemStack inTheChest = carried.copy();
-        Slot chestSlot = new Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0);
+        Slot chestSlot = new Slot(new net.minecraft.world.SimpleContainer(1), 0, 0, 0, Slot.Section.INVENTORY);
         chestSlot.set(inTheChest);
         ItemStack[] cursor = {ItemStack.EMPTY};
         ((StashJarItem) inTheChest.getItem()).overrideOtherStackedOnMe(inTheChest, ItemStack.EMPTY, chestSlot,
@@ -162,7 +162,7 @@ public final class StashSmellGameTest {
                 "taking buds out of a jar in a chest opened the jar the player carries");
         cursor[0] = ItemStack.EMPTY;
         ((StashJarItem) carried.getItem()).overrideOtherStackedOnMe(carried, ItemStack.EMPTY,
-                new Slot(player.getInventory(), 0, 0, 0), ClickAction.SECONDARY, player,
+                new Slot(player.getInventory(), 0, 0, 0, Slot.Section.INVENTORY), ClickAction.SECONDARY, player,
                 net.minecraft.world.entity.SlotAccess.of(() -> cursor[0], stack -> cursor[0] = stack));
         context.assertTrue(StashSmell.carriedJarOpen(player), "taking buds out of a carried jar did not open it");
         context.succeed();

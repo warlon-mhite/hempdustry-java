@@ -83,7 +83,7 @@ public final class BodyPoses {
             if (hold == null) {
                 return null;
             }
-            return new Drawing(hold, arm, Mth.clamp(state.ticksUsingItem / Draw.length(stack), 0.0F, 1.0F));
+            return new Drawing(hold, arm, Math.clamp(state.ticksUsingItem / Draw.length(stack), 0.0F, 1.0F));
         }
     }
 
@@ -148,7 +148,7 @@ public final class BodyPoses {
         }
         if (style == Style.FRESH && drawing != null && weight >= 1.0F) {
             // ...and takes the pose up over as many ticks at the start.
-            weight = smooth(Mth.clamp(drawing.progress() * Draw.length(state.getUseItemStackForArm(drawing.arm())) / LET_GO_TICKS, 0.0F, 1.0F));
+            weight = smooth(Math.clamp(drawing.progress() * Draw.length(state.getUseItemStackForArm(drawing.arm())) / LET_GO_TICKS, 0.0F, 1.0F));
         }
         return new Claims.Claim(posed, weight);
     }
@@ -184,12 +184,12 @@ public final class BodyPoses {
         HumanoidArm side = drawing.arm();
         if (drawing.hold() == Hold.BONG) {
             // The head goes down to the bong's mouthpiece as the draw starts.
-            model.head.xRot += BONG_DIP * smooth(Mth.clamp(drawing.progress() * 6.0F, 0.0F, 1.0F));
+            model.head.xRot += BONG_DIP * smooth(Math.clamp(drawing.progress() * 6.0F, 0.0F, 1.0F));
             posed.add(model.head);
         }
         if (style == Style.FRESH && drawing.hold() != Hold.BONG) {
             // Fresh's touch on top: the chin lifts as a pull ends.
-            model.head.xRot -= CHIN_LIFT * smooth(Mth.clamp((drawing.progress() - 0.7F) / 0.3F, 0.0F, 1.0F));
+            model.head.xRot -= CHIN_LIFT * smooth(Math.clamp((drawing.progress() - 0.7F) / 0.3F, 0.0F, 1.0F));
             posed.add(model.head);
         }
         // The item sits at the mouth, carried by the head (MouthHold); each hand goes where it holds it.
@@ -224,9 +224,9 @@ public final class BodyPoses {
         HumanoidArm free = emptyHand(state, state.mainArm.getOpposite()) ? state.mainArm.getOpposite()
                 : emptyHand(state, state.mainArm) ? state.mainArm : null;
         if (free != null && (drawing == null || drawing.arm() != free)) {
-            float in = smooth(Mth.clamp(Math.min(t, Gestures.COUGH_TICKS - t) / 2.0F, 0.0F, 1.0F));
+            float in = smooth(Math.clamp(Math.min(t, Gestures.COUGH_TICKS - t) / 2.0F, 0.0F, 1.0F));
             ModelPart arm = model.getArm(free);
-            float headX = Mth.clamp(model.head.xRot, -1.2F, 1.2F);
+            float headX = Math.clamp(model.head.xRot, -1.2F, 1.2F);
             float side = free == HumanoidArm.RIGHT ? 1.0F : -1.0F;
             arm.xRot = Mth.lerp(in, arm.xRot, headX - HAND_TO_MOUTH_LIFT);
             arm.yRot = Mth.lerp(in, arm.yRot, model.head.yRot - side * HAND_TO_MOUTH_IN);
@@ -247,7 +247,7 @@ public final class BodyPoses {
 
     /** Vanilla's swing curve for a short move; eased at both ends where the body around it eases. */
     private static float curve(Style style, float u) {
-        float clamped = Mth.clamp(u, 0.0F, 1.0F);
+        float clamped = Math.clamp(u, 0.0F, 1.0F);
         float sin = Mth.sin(clamped * Mth.PI);
         return style == Style.VANILLA ? sin : sin * sin;
     }

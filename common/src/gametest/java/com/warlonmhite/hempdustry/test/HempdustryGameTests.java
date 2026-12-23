@@ -321,6 +321,7 @@ public final class HempdustryGameTests {
                 SweepGameTest::everyTagWeNameHasSomethingInIt);
         register("every_enchantable_item_takes_an_enchantment",
                 SweepGameTest::everyEnchantableItemTakesAnEnchantment);
+        register("every_wearable_goes_on_from_a_dispenser", SweepGameTest::everyWearableGoesOnFromADispenser);
         register("every_building_piece_holds_like_vanillas", SweepGameTest::everyBuildingPieceHoldsLikeVanillas);
         register("every_building_piece_is_tagged_like_vanillas", SweepGameTest::everyBuildingPieceIsTaggedLikeVanillas);
         register("every_solid_block_is_a_roof", SweepGameTest::everySolidBlockIsARoof);

@@ -452,11 +452,11 @@ public final class PotencyGameTest {
 
         BlockPos pos = context.absolutePos(ROOT);
         world.setBlock(pos, ModBlocks.HEMP_LEAVES.defaultBlockState().setValue(HempLeavesBlock.HIGH_POTENCY, true), Block.UPDATE_CLIENTS);
-        List<ItemStack> marked = Block.getDrops(world.getBlockState(pos), world, pos, null);
+        List<ItemStack> marked = Block.getDrops(world.getBlockState(pos), world, pos, null, null, ItemStack.EMPTY);
         context.assertTrue(marked.size() == 1 && HempLeavesBlock.markOfBlockItem(marked.getFirst()) == PotencyBand.HIGH,
                 "a placed marked block broke into " + marked);
         world.setBlock(pos, ModBlocks.HEMP_LEAVES.defaultBlockState(), Block.UPDATE_CLIENTS);
-        List<ItemStack> plain = Block.getDrops(world.getBlockState(pos), world, pos, null);
+        List<ItemStack> plain = Block.getDrops(world.getBlockState(pos), world, pos, null, null, ItemStack.EMPTY);
         context.assertTrue(plain.size() == 1 && ItemStack.isSameItemSameComponents(plain.getFirst(), new ItemStack(ModBlocks.HEMP_LEAVES)),
                 "a placed plain block broke into " + plain + ", which no longer stacks with 2.1's");
         context.assertTrue(Bands.stamp(new ItemStack(ModItems.INDICA_BUDS), PotencyBand.MID).getComponentsPatch().isEmpty()

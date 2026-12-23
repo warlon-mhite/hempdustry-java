@@ -3,7 +3,6 @@ package com.warlonmhite.hempdustry.screen.custom;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
 import com.warlonmhite.hempdustry.screen.ModScreenHandlers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -49,14 +48,14 @@ public class HempPressScreenHandler extends AbstractContainerMenu {
         this.world = playerInventory.player.level();
         inventory.startOpen(playerInventory.player);
 
-        this.addSlot(new Slot(inventory, HempPressBlockEntity.INPUT_SLOT, INPUT_X, INPUT_Y) {
+        this.addSlot(new Slot(inventory, HempPressBlockEntity.INPUT_SLOT, INPUT_X, INPUT_Y, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return HempPressBlockEntity.isInput(playerInventory.player.level(), stack);
             }
         });
 
-        this.addSlot(new Slot(inventory, HempPressBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y) {
+        this.addSlot(new Slot(inventory, HempPressBlockEntity.OUTPUT_SLOT, OUTPUT_X, OUTPUT_Y, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -77,11 +76,11 @@ public class HempPressScreenHandler extends AbstractContainerMenu {
     private void addPlayerSlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -91,7 +90,7 @@ public class HempPressScreenHandler extends AbstractContainerMenu {
     public float getProgress() {
         int value = this.propertyDelegate.get(HempPressBlockEntity.PROPERTY_PROGRESS);
         int pressTime = Math.max(1, this.propertyDelegate.get(HempPressBlockEntity.PROPERTY_PRESS_TIME));
-        return Mth.clamp(value / (float) pressTime, 0.0F, 1.0F);
+        return Math.clamp(value / (float) pressTime, 0.0F, 1.0F);
     }
 
     public boolean isHeated() {

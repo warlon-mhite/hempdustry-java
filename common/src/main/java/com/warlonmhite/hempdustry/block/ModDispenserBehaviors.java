@@ -1,34 +1,29 @@
 package com.warlonmhite.hempdustry.block;
 
-import net.minecraft.world.level.gameevent.GameEvent;
+import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
 import com.warlonmhite.hempdustry.block.custom.HydroTrayBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
-import com.warlonmhite.hempdustry.item.ModItems;
-import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.util.ModTags;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
-import net.minecraft.world.item.Item;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Set;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
  * A dispenser pours milk into an Infuser in front of it, and keeps the empty bucket — and, below, fills
- * a Hydro Tray and waters a Grow Pot the same way.
+ * a Hydro Tray, waters a Grow Pot and trims hemp the same way.
  *
  * <p>This is the Infuser's milk automation. Milk used to go in through a slot a hopper could feed;
  * it is poured by hand now, and the vanilla way to automate "use this item on that block" is a
@@ -36,169 +31,130 @@ import java.util.Set;
  * fluid into buckets it then keeps. A comparator behind the tub reads 0 once a batch is collected,
  * so a dispenser can refill it on its own.
  *
- * <p><b>Refusing keeps the bucket.</b> A full tub, or milk with no recipe to go into, fails with
- * the dispenser's failure click and the milk stays put — spitting it out in front of a busy tub
- * would be the worse outcome.
+ * <p><b>Tried first, and never in place of anything.</b> Since 26.4 what a dispenser does with an item is a list of
+ * behaviours the item names in its {@code dispense_behavior} component, tried in order until one does not answer
+ * {@code failure}. Ours go in front of whatever list the stack has ({@link #before}, called by
+ * {@code DispenserBlockMixin}) and answer {@code failure} unless the block in front is one of ours, so the item's own
+ * list, a data pack's or another mod's, does everything else as before. The component itself is left alone: it holds
+ * one list, and naming ours there would undo any other mod's change to the same bucket.
  *
- * <p><b>Registered per item, so only vanilla's milk and hemp milk get it.</b> The tub accepts all of
- * {@code #hempdustry:milk_buckets} by hand, but dispenser behaviours are keyed by item and a tag's
- * contents are not known at startup. Anything not facing an Infuser falls through to whatever the
- * item did before, so another mod's milk behaviour is wrapped rather than replaced.
+ * <p><b>Refusing keeps the bucket.</b> A full tub, or milk with no recipe to go into, answers
+ * {@code stoppingFailure}: the dispenser's failure click, and the milk stays put — spitting it out in front of a
+ * busy tub would be the worse outcome.
  */
 public final class ModDispenserBehaviors {
-    private static final OptionalDispenseItemBehavior POUR_INTO_INFUSER = new OptionalDispenseItemBehavior() {
-        @Override
-        protected ItemStack execute(BlockSource pointer, ItemStack stack) {
-            InfuserBlockEntity infuser = infuserInFront(pointer);
-            ItemStack empty = InfuserBlockEntity.emptiedContainer(stack);
-            this.setSuccess(infuser != null && infuser.fill(stack, null));
-            return this.isSuccess() ? this.consumeWithRemainder(pointer, stack, empty) : stack;
+    private static final Behavior POUR_INTO_INFUSER = (source, front, stack) -> {
+        if (!(source.level().getBlockEntity(front) instanceof InfuserBlockEntity infuser)) {
+            return DispenseBehavior.DispenseResult.failure();
         }
+        ItemStack empty = InfuserBlockEntity.emptiedContainer(stack);
+        return infuser.fill(stack, null)
+                ? DispenseBehavior.consumeWithRemainder(source, stack, empty)
+                : DispenseBehavior.DispenseResult.stoppingFailure();
     };
 
     /**
      * A dispenser fills a Hydro Tray in front of it and keeps the empty bucket — the tray's own
-     * refill, automated the vanilla way, exactly as the Infuser's milk is above.
-     *
-     * <p>It wraps vanilla's water-bucket behaviour rather than replacing it: anything that is not a
-     * fillable tray still places water as it always did.
+     * refill, automated the vanilla way, exactly as the Infuser's milk is above. Only a tray with room takes the
+     * pour; in front of anything else the bucket places its water as it always did.
      */
-    private static final OptionalDispenseItemBehavior FILL_HYDRO_TRAY = new OptionalDispenseItemBehavior() {
-        @Override
-        protected ItemStack execute(BlockSource pointer, ItemStack stack) {
-            BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
-            Level world = pointer.level();
-            this.setSuccess(HydroTrayBlock.fill(world, front, world.getBlockState(front)));
-            return this.isSuccess()
-                    ? this.consumeWithRemainder(pointer, stack, new ItemStack(Items.BUCKET))
-                    : stack;
+    private static final Behavior FILL_HYDRO_TRAY = (source, front, stack) -> {
+        Level world = source.level();
+        BlockState state = world.getBlockState(front);
+        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(HydroTrayBlock.LEVEL) >= HydroTrayBlock.MAX_LEVEL) {
+            return DispenseBehavior.DispenseResult.failure();
         }
+        return HydroTrayBlock.fill(world, front, state)
+                ? DispenseBehavior.consumeWithRemainder(source, stack, new ItemStack(Items.BUCKET))
+                : DispenseBehavior.DispenseResult.stoppingFailure();
     };
 
     /**
      * A dispenser pours a water bottle into a Grow Pot in front of it and keeps the glass bottle — the
      * pot's drip line. It waters a wet pot too, exactly as a hand does, so a line that fires on a timer
-     * overwaters. Vanilla's own bottle behaviour (mud) is wrapped, so anything else in front still gets it.
+     * overwaters. Anything else in front still gets vanilla's own bottle behaviour (mud).
      */
-    private static final OptionalDispenseItemBehavior WATER_GROW_POT = new OptionalDispenseItemBehavior() {
-        @Override
-        protected ItemStack execute(BlockSource pointer, ItemStack stack) {
-            BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
-            Level world = pointer.level();
-            GrowPotBlock.water(world, front, world.getBlockState(front), world.getRandom());
-            this.setSuccess(true);
-            return this.consumeWithRemainder(pointer, stack, new ItemStack(Items.GLASS_BOTTLE));
+    private static final Behavior WATER_GROW_POT = (source, front, stack) -> {
+        Level world = source.level();
+        BlockState state = world.getBlockState(front);
+        if (!GrowPotBlock.isWaterBottle(stack) || !GrowPotBlock.isPot(state)) {
+            return DispenseBehavior.DispenseResult.failure();
         }
+        GrowPotBlock.water(world, front, state, world.getRandom());
+        return DispenseBehavior.consumeWithRemainder(source, stack, new ItemStack(Items.GLASS_BOTTLE));
+    };
+
+    /**
+     * A trim, as a player's shears give it: the dispenser's click, and a shearing for the sculk to hear. Only a hemp
+     * plant in a trim window it has not used is ours; everything else is sheared as before (vanilla's shears shear
+     * sheep, harvest beehives and cut leashes).
+     */
+    private static final Behavior TRIM_HEMP = (source, front, stack) -> {
+        if (!Defoliation.dispenserCanTrim(source.level(), front)) {
+            return DispenseBehavior.DispenseResult.failure();
+        }
+        if (!Defoliation.trimByDispenser(source.level(), front, stack)) {
+            return DispenseBehavior.DispenseResult.stoppingFailure();
+        }
+        source.level().gameEvent(null, GameEvent.SHEAR, front);
+        return DispenseBehavior.DispenseResult.success(stack);
     };
 
     private ModDispenserBehaviors() {
     }
 
-    public static void registerDispenserBehaviors() {
-        pourIntoInfusers(Items.MILK_BUCKET);
-        pourIntoInfusers(ModItems.HEMP_MILK_BUCKET);
-        fillHydroTrays();
-        waterGrowPots();
-        trimHemp();
+    /** What a dispenser tries with {@code stack}: ours for that item, then {@code own}, the list it would have tried. */
+    public static List<DispenseBehavior> before(ItemStack stack, List<DispenseBehavior> own) {
+        Behavior ours = of(stack);
+        if (ours == null) {
+            return own;
+        }
+        List<DispenseBehavior> behaviors = new ArrayList<>(own.size() + 1);
+        behaviors.add(ours);
+        behaviors.addAll(own);
+        return behaviors;
     }
 
-    private static void trimHemp() {
-        trimWith(Items.SHEARS);
-        // A hand trims with anything in #c:tools/shear, so another mod's shears work too. A dispenser's behaviours
-        // are keyed by item, and the tag is known only once a world's data is loaded, after every mod has
-        // registered its own: so each pair in the tag that a dispenser already uses is wrapped then. A pair a
-        // dispenser only throws out shears no sheep in vanilla either, and is left as it is. Vanilla's shears are
-        // asked again too: a mod that registered its own behaviour for them after this one replaced the wrapper,
-        // and it is wrapped again over theirs. A pair a /reload adds to the tag is wrapped at the next start.
-        Services.EVENTS.onServerStarted(server -> BuiltInRegistries.ITEM.getTagOrEmpty(ModTags.Conventional.SHEAR_TOOLS)
-                .forEach(shears -> {
-                    if (DispenserBlock.DISPENSER_REGISTRY.containsKey(shears.value())) {
-                        trimWith(shears.value());
-                    }
-                }));
+    private static Behavior of(ItemStack stack) {
+        if (stack.is(ModTags.Items.MILK_BUCKETS)) {
+            return POUR_INTO_INFUSER;
+        }
+        if (stack.is(Items.WATER_BUCKET)) {
+            return FILL_HYDRO_TRAY;
+        }
+        if (stack.is(Items.POTION)) {
+            return WATER_GROW_POT;
+        }
+        return trimsWith(stack) ? TRIM_HEMP : null;
     }
 
     /**
-     * Wraps the dispenser behaviour of {@code shears} (vanilla's shears sheep, harvests beehives and cuts leashes),
-     * so only a hemp plant in a trim window it has not used is ours, and everything else is sheared as before.
-     * Once: a behaviour that is already one of these wrappers is left alone, so asking twice never wraps twice.
+     * Whether a dispenser holding {@code shears} trims hemp. A hand trims with anything in {@code #c:tools/shear}, so
+     * another mod's shears do too — if a dispenser uses them at all: a pair it only throws out (the default list)
+     * shears no sheep either, and is thrown out as before.
      */
-    private static void trimWith(Item shears) {
-        if (trimsWith(shears)) {
-            return;
+    public static boolean trimsWith(ItemStack shears) {
+        if (!shears.is(ModTags.Conventional.SHEAR_TOOLS)) {
+            return false;
         }
-        DispenseItemBehavior previous = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(shears, new DefaultDispenseItemBehavior());
-        DispenseItemBehavior wrapper = (pointer, stack) -> stack.is(ModTags.Conventional.SHEAR_TOOLS)
-                && Defoliation.dispenserCanTrim(pointer.level(), pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING)))
-                ? TRIM_HEMP.dispense(pointer, stack)
-                : previous.dispense(pointer, stack);
-        WRAPPERS.add(wrapper);
-        DispenserBlock.registerBehavior(shears, wrapper);
+        Holder<List<DispenseBehavior>> own = shears.get(DataComponents.DISPENSE_BEHAVIOR);
+        return own != null && !own.is(DispenseBehaviorIds.DEFAULT);
     }
 
-    /** Whether a dispenser holding {@code shears} trims hemp: a pair whose behaviour now is one of the wrappers. */
-    public static boolean trimsWith(Item shears) {
-        DispenseItemBehavior now = DispenserBlock.DISPENSER_REGISTRY.get(shears);
-        return now != null && WRAPPERS.contains(now);
-    }
+    /** One of ours, told the block in front of the dispenser. */
+    @FunctionalInterface
+    private interface Behavior extends DispenseBehavior {
+        DispenseResult use(BlockSource source, BlockPos front, ItemStack stack);
 
-    /** Every wrapper made, by identity: the behaviour a pair has now is asked whether it is one of them. */
-    private static final Set<DispenseItemBehavior> WRAPPERS = Collections.newSetFromMap(new IdentityHashMap<>());
-
-    /** A trim, as a player's shears give it: the dispenser's click, and a shearing for the sculk to hear. */
-    private static final OptionalDispenseItemBehavior TRIM_HEMP = new OptionalDispenseItemBehavior() {
         @Override
-        protected ItemStack execute(BlockSource pointer, ItemStack stack) {
-            BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
-            boolean trimmed = Defoliation.trimByDispenser(pointer.level(), front, stack);
-            this.setSuccess(trimmed);
-            if (trimmed) {
-                pointer.level().gameEvent(null, GameEvent.SHEAR, front);
-            }
-            return stack;
+        default DispenseResult execute(BlockSource source, ItemStack stack) {
+            return use(source, source.pos().relative(source.state().getValue(DispenserBlock.FACING)), stack);
         }
-    };
 
-    private static void pourIntoInfusers(Item milk) {
-        // Nobody registers anything for milk in vanilla, so this is normally the plain "drop it"
-        // behaviour. Spelled out rather than trusting the map's own default: 1.21.1's map has one,
-        // 1.21.11's does not and answers null.
-        DispenseItemBehavior previous = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(milk, new DefaultDispenseItemBehavior());
-        DispenserBlock.registerBehavior(milk, (pointer, stack) -> infuserInFront(pointer) != null
-                ? POUR_INTO_INFUSER.dispense(pointer, stack)
-                : previous.dispense(pointer, stack));
-    }
-
-    private static void fillHydroTrays() {
-        // Vanilla does register a behaviour for a water bucket (it places the fluid), so this wraps
-        // that one: only a tray with room takes the pour, and everything else behaves as before.
-        DispenseItemBehavior previous =
-                DispenserBlock.DISPENSER_REGISTRY.getOrDefault(Items.WATER_BUCKET, new DefaultDispenseItemBehavior());
-        DispenserBlock.registerBehavior(Items.WATER_BUCKET, (pointer, stack) -> fillableTrayInFront(pointer)
-                ? FILL_HYDRO_TRAY.dispense(pointer, stack)
-                : previous.dispense(pointer, stack));
-    }
-
-    private static void waterGrowPots() {
-        // Vanilla registers the potion's behaviour (a water bottle turns dirt to mud); wrap it.
-        DispenseItemBehavior previous = DispenserBlock.DISPENSER_REGISTRY.getOrDefault(Items.POTION, new DefaultDispenseItemBehavior());
-        DispenserBlock.registerBehavior(Items.POTION, (pointer, stack) -> GrowPotBlock.isWaterBottle(stack)
-                && GrowPotBlock.isPot(pointer.level().getBlockState(
-                        pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING))))
-                ? WATER_GROW_POT.dispense(pointer, stack)
-                : previous.dispense(pointer, stack));
-    }
-
-    private static boolean fillableTrayInFront(BlockSource pointer) {
-        BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
-        BlockState state = pointer.level().getBlockState(front);
-        return state.getBlock() instanceof HydroTrayBlock
-                && state.getValue(HydroTrayBlock.LEVEL) < HydroTrayBlock.MAX_LEVEL;
-    }
-
-    @Nullable
-    private static InfuserBlockEntity infuserInFront(BlockSource pointer) {
-        BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
-        return pointer.level().getBlockEntity(front) instanceof InfuserBlockEntity infuser ? infuser : null;
+        /** Never registered and never written: these are only ever added to the list a dispenser is about to try. */
+        @Override
+        default MapCodec<? extends DispenseBehavior> codec() {
+            throw new UnsupportedOperationException("a dispenser behaviour of the mod's, never written");
+        }
     }
 }

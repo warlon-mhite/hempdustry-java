@@ -16,7 +16,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
@@ -88,7 +87,7 @@ public class MauiWowieCropBlock extends SativaCropBlock implements LiquidBlockCo
     /** Every block of it is a block of water. */
     @Override
     protected FluidState getFluidState(BlockState state) {
-        return Fluids.WATER.getSource(false);
+        return Fluids.WATER.getSource();
     }
 
     /** As seagrass: the water it holds still flows into its neighbours. */
@@ -103,7 +102,7 @@ public class MauiWowieCropBlock extends SativaCropBlock implements LiquidBlockCo
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter world, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter world, BlockPos pos, BlockState state, FluidState fluid) {
         return false;
     }
 

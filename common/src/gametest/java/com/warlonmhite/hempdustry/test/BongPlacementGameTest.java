@@ -68,7 +68,7 @@ public final class BongPlacementGameTest {
         context.assertTrue(reloaded != null && reloaded.components().has(DataComponents.ENCHANTMENTS),
                 "the placed bong's components did not survive a save");
 
-        List<ItemStack> drops = Block.getDrops(state, world, stood, reloaded);
+        List<ItemStack> drops = Block.getDrops(state, world, stood, reloaded, null, ItemStack.EMPTY);
         context.assertTrue(drops.size() == 1, "a broken bong dropped " + drops.size() + " stacks, not itself");
         ItemStack back = drops.getFirst();
         context.assertTrue(ItemStack.isSameItemSameComponents(back, expected),
@@ -107,7 +107,7 @@ public final class BongPlacementGameTest {
         BlockState shownState = world.getBlockState(shown);
         context.assertTrue(shownState.getBlock() instanceof BongBlock, "sneaking did not set a packed bong down");
         context.assertTrue(shownState.getValue(BongBlock.PACKED), "a packed bong stood as an empty one");
-        List<ItemStack> shownDrops = Block.getDrops(shownState, world, shown, world.getBlockEntity(shown));
+        List<ItemStack> shownDrops = Block.getDrops(shownState, world, shown, world.getBlockEntity(shown), null, ItemStack.EMPTY);
         context.assertTrue(shownDrops.size() == 1
                         && ItemStack.isSameItemSameComponents(shownDrops.getFirst(), loadedBefore),
                 "a packed bong did not come back with its bowl: " + shownDrops);

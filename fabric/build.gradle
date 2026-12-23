@@ -65,7 +65,11 @@ dependencies {
 	// ...which on 26.x it no longer is on Fabric: REI's Fabric api lists its dependencies for the
 	// runtime only, so the compile names the two the plugins see -- architectury (the FluidStack in
 	// EntryIngredients) and cloth's basic-math (me.shedaniel.math), at the versions REI depends on.
-	compileOnly "dev.architectury:architectury-fabric:${architectury_version}"
+	compileOnly("dev.architectury:architectury-fabric:${architectury_version}") {
+		// Its POM asks for a newer Fabric API than this mod does, and Gradle would compile the mod against that one:
+		// a call the oldest Fabric API we support lacks has to fail here.
+		exclude group: "net.fabricmc.fabric-api"
+	}
 	compileOnly "me.shedaniel.cloth:basic-math:${basic_math_version}"
 	// The accessory slots a worn backpack is read from, for common's entity/ai/compat (compile-only).
 	compileOnly "maven.modrinth:trinkets-updated:${trinkets_updated_version}"
@@ -241,7 +245,7 @@ tasks.named('processResources', ProcessResources) {
 // Modrinth page is public (it is still in review, so this resolves nowhere yet):
 //
 //   repositories { maven { url = "https://api.modrinth.com/maven" } }
-//   dependencies { implementation "maven.modrinth:hempdustry:2.2.1+26.3" }
+//   dependencies { implementation "maven.modrinth:hempdustry:2.2.1+26.4.1" }
 //
 // Until then: build this repository with `./gradlew publishToMavenLocal`, add mavenLocal() to the
 // addon's repositories and depend on com.warlonmhite.hempdustry:hempdustry-fabric:<version>

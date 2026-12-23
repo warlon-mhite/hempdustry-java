@@ -3,7 +3,6 @@ package com.warlonmhite.hempdustry.screen.custom;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
 import com.warlonmhite.hempdustry.screen.ModScreenHandlers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -74,7 +73,7 @@ public class DecarboxylatorScreenHandler extends AbstractContainerMenu {
 
         // Fuel: only things that actually burn — coal, a lava bucket, the mod's own hemp stem,
         // anything in the fuel registry.
-        this.addSlot(new Slot(inventory, DecarboxylatorBlockEntity.FUEL_SLOT, FUEL_X, FUEL_Y) {
+        this.addSlot(new Slot(inventory, DecarboxylatorBlockEntity.FUEL_SLOT, FUEL_X, FUEL_Y, Slot.Section.FUEL) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return DecarboxylatorBlockEntity.isFuel(playerInventory.player.level(), stack);
@@ -84,7 +83,7 @@ public class DecarboxylatorScreenHandler extends AbstractContainerMenu {
         // The three trays. What one accepts is a recipe lookup, so it is not a fixed set of items.
         for (int tray = 0; tray < DecarboxylatorBlockEntity.TRAY_COUNT; tray++) {
             this.addSlot(new Slot(inventory, DecarboxylatorBlockEntity.FIRST_TRAY_SLOT + tray,
-                    TRAY_X, TRAY_Y + tray * TRAY_SPACING) {
+                    TRAY_X, TRAY_Y + tray * TRAY_SPACING, Slot.Section.INPUT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return DecarboxylatorBlockEntity.isTrayInput(playerInventory.player.level(), stack);
@@ -95,7 +94,7 @@ public class DecarboxylatorScreenHandler extends AbstractContainerMenu {
         // Collection slots, one per tray and level with it: take-only.
         for (int tray = 0; tray < DecarboxylatorBlockEntity.TRAY_COUNT; tray++) {
             this.addSlot(new Slot(inventory, DecarboxylatorBlockEntity.outputSlot(tray),
-                    OUTPUT_X, TRAY_Y + tray * TRAY_SPACING) {
+                    OUTPUT_X, TRAY_Y + tray * TRAY_SPACING, Slot.Section.RESULT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -117,11 +116,11 @@ public class DecarboxylatorScreenHandler extends AbstractContainerMenu {
     private void addPlayerSlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
@@ -133,7 +132,7 @@ public class DecarboxylatorScreenHandler extends AbstractContainerMenu {
         // The cook time comes off the delegate rather than the constant, so a server that has
         // sped its ovens up still draws an arrow that fills exactly as the tray finishes.
         int cookTime = Math.max(1, this.propertyDelegate.get(DecarboxylatorBlockEntity.PROPERTY_COOK_TIME));
-        return Mth.clamp(value / (float) cookTime, 0.0F, 1.0F);
+        return Math.clamp(value / (float) cookTime, 0.0F, 1.0F);
     }
 
     /** Remaining fuel as a 0..1 fraction of what the current fuel item was worth. */
@@ -143,7 +142,7 @@ public class DecarboxylatorScreenHandler extends AbstractContainerMenu {
             return 0.0F;
         }
         int burnTime = this.propertyDelegate.get(DecarboxylatorBlockEntity.PROPERTY_BURN_TIME);
-        return Mth.clamp(burnTime / (float) fuelTime, 0.0F, 1.0F);
+        return Math.clamp(burnTime / (float) fuelTime, 0.0F, 1.0F);
     }
 
     public boolean isBurning() {

@@ -188,8 +188,9 @@ public class EchoOgCropBlock extends IndicaCropBlock {
      * Silk Touch, which vanilla's experience drop refuses.
      */
     @Override
-    protected void spawnAfterBreak(BlockState state, ServerLevel world, BlockPos pos, ItemStack tool, boolean dropExperience) {
-        super.spawnAfterBreak(state, world, pos, tool, dropExperience);
+    protected void spawnAfterBreak(BlockState state, ServerLevel world, BlockPos pos, ItemStack tool, boolean dropExperience,
+                                   @Nullable Entity breaker) {
+        super.spawnAfterBreak(state, world, pos, tool, dropExperience, breaker);
         if (dropExperience && this.isRoot(state) && this.isMaxAge(state)) {
             this.tryDropExperience(world, pos, tool, HARVEST_EXPERIENCE);
         }

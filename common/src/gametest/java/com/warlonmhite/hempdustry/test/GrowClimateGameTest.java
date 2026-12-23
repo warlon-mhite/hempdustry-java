@@ -1011,7 +1011,7 @@ public final class GrowClimateGameTest {
         context.runAtTickTime(30, () -> {
             context.assertTrue(context.getBlockState(CROP).getValue(Defoliation.TRIMMED_LATE),
                     "a dispenser's shears left a plant in its late window untrimmed");
-            context.assertTrue(ModDispenserBehaviors.trimsWith(Items.FLINT_AND_STEEL),
+            context.assertTrue(ModDispenserBehaviors.trimsWith(new ItemStack(Items.FLINT_AND_STEEL)),
                     "a dispenser does not trim with flint and steel, though the test pack puts it in #c:tools/shear");
             dispenser.setItem(0, new ItemStack(Items.FLINT_AND_STEEL));
             sow(context, ModBlocks.INDICA_CROP, 3);

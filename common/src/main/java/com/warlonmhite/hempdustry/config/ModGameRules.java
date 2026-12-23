@@ -1,6 +1,6 @@
 package com.warlonmhite.hempdustry.config;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.serialization.Codec;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.platform.Services;
@@ -121,7 +121,7 @@ public final class ModGameRules {
 
     private static GameRule<Boolean> register(String name) {
         return Registry.register(BuiltInRegistries.GAME_RULE, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name),
-                new GameRule<>(CATEGORY, GameRuleType.BOOL, BoolArgumentType.bool(), GameRuleTypeVisitor::visitBoolean,
+                new GameRule<>(CATEGORY, GameRuleType.BOOL, BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean,
                         STORED, on -> on ? 1 : 0, true, FeatureFlagSet.of()));
     }
 

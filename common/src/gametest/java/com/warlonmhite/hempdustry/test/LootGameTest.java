@@ -193,7 +193,7 @@ public final class LootGameTest {
         assertDrops(context, ready.setValue(SiftingBoxBlock.CONTENT, SiftingBoxBlock.Content.KIEF),
                 ModItems.FILTERED_KIEF, "a ready re-sift");
         List<ItemStack> filling = Block.getDrops(
-                ready.setValue(SiftingBoxBlock.LEVEL, SiftingBoxBlock.FULL_LEVEL), context.getLevel(), context.absolutePos(AT), null);
+                ready.setValue(SiftingBoxBlock.LEVEL, SiftingBoxBlock.FULL_LEVEL), context.getLevel(), context.absolutePos(AT), null, null, ItemStack.EMPTY);
         context.assertTrue(filling.size() == 1 && filling.getFirst().is(ModBlocks.SIFTING_BOX.asItem()),
                 "a box still filling dropped " + filling + " instead of only itself");
         context.succeed();
@@ -219,7 +219,7 @@ public final class LootGameTest {
         context.assertTrue(reloaded instanceof DecarboxylatorBlockEntity loaded
                         && loaded.getDisplayName().getString().equals("The Oven"),
                 "the Decarboxylator's name did not survive a save and a load");
-        List<ItemStack> drops = Block.getDrops(machine.getBlockState(), world, pos, machine);
+        List<ItemStack> drops = Block.getDrops(machine.getBlockState(), world, pos, machine, null, ItemStack.EMPTY);
         context.assertTrue(drops.size() == 1 && Component.literal("The Oven").equals(drops.getFirst().get(DataComponents.CUSTOM_NAME)),
                 "a broken renamed Decarboxylator dropped " + drops + " without its name");
         context.succeed();
@@ -380,7 +380,7 @@ public final class LootGameTest {
     }
 
     private static void assertDrops(GameTestHelper context, BlockState state, Item batch, String description) {
-        List<ItemStack> drops = Block.getDrops(state, context.getLevel(), context.absolutePos(AT), null);
+        List<ItemStack> drops = Block.getDrops(state, context.getLevel(), context.absolutePos(AT), null, null, ItemStack.EMPTY);
         boolean box = drops.stream().anyMatch(s -> s.is(ModBlocks.SIFTING_BOX.asItem()));
         int pieces = drops.stream().filter(s -> s.is(batch)).mapToInt(ItemStack::getCount).sum();
         context.assertTrue(box && pieces == SiftingBoxBlock.YIELD && drops.size() == 2,

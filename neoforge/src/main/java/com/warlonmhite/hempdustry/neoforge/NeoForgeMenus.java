@@ -35,8 +35,7 @@ public final class NeoForgeMenus implements Menus {
     @Override
     public <D> void open(ServerPlayer player, MenuProvider provider, D data) {
         if (player.connection.hasChannel(AdvancedOpenScreenPayload.TYPE)) {
-            player.openMenu(new WithData<>(provider, data), buffer -> {
-            });
+            player.openMenu(new WithData<>(provider, data));
         } else {
             // A connection that never agreed NeoForge's channels -- a game test's mock player, another
             // mod's fake player -- has no NeoForge client at the far end to build the screen from the

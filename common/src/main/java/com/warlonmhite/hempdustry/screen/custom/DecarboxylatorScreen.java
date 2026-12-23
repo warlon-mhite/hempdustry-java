@@ -4,7 +4,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -43,17 +43,17 @@ public class DecarboxylatorScreen extends AbstractContainerScreen<Decarboxylator
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
-        context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         // Fire: revealed from the bottom up, the way a furnace's flame burns down.
         if (this.menu.isBurning()) {
             int lit = Math.round(this.menu.getBurnProgress() * FLAME_H);
             if (lit > 0) {
-                context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + FLAME_X, y + FLAME_Y + FLAME_H - lit, FLAME_U, FLAME_V + FLAME_H - lit, FLAME_W, lit, 256, 256);
+                context.blit(GuiPipeline.TEXTURED, TEXTURE, x + FLAME_X, y + FLAME_Y + FLAME_H - lit, FLAME_U, FLAME_V + FLAME_H - lit, FLAME_W, lit, 256, 256);
             }
         }
 
@@ -63,7 +63,7 @@ public class DecarboxylatorScreen extends AbstractContainerScreen<Decarboxylator
             if (filled > 0) {
                 int arrowY = y + DecarboxylatorScreenHandler.TRAY_Y
                         + tray * DecarboxylatorScreenHandler.TRAY_SPACING;
-                context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + ARROW_X, arrowY, ARROW_U, ARROW_V, filled, ARROW_H, 256, 256);
+                context.blit(GuiPipeline.TEXTURED, TEXTURE, x + ARROW_X, arrowY, ARROW_U, ARROW_V, filled, ARROW_H, 256, 256);
             }
         }
     }

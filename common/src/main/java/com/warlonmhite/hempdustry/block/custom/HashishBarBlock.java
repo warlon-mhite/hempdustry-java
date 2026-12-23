@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.sound.ModSounds;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.strain.internal.Tiers;
 import com.mojang.serialization.MapCodec;
@@ -10,7 +11,6 @@ import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -250,7 +250,7 @@ public class HashishBarBlock extends Block {
         }
         // Honey's break sound at a high pitch: sticky and soft, which is what parting a slab of
         // resin sounds like, and it is a sound event that already exists.
-        world.playSound(player, pos, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.BLOCKS,
+        world.playSound(player, pos, ModSounds.RESIN, SoundSource.BLOCKS,
                 0.8F, 1.4F + world.getRandom().nextFloat() * 0.2F);
         return InteractionResult.SUCCESS;
     }

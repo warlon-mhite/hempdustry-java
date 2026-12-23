@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
+import net.minecraft.core.HolderGetter;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.mojang.serialization.Codec;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
@@ -7,7 +8,6 @@ import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.strain.BudTier;
 import com.warlonmhite.hempdustry.strain.Chemotype;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -133,7 +133,7 @@ public class SiftingBoxBlockEntity extends BlockEntity {
      * forgets a batch that was collected.
      */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = saveCustomOnly(registries);
         tag.putInt(TIER_SUM, tierSum);
         return tag;

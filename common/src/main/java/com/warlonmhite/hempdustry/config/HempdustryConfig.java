@@ -10,7 +10,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.platform.Services;
-import net.minecraft.util.Mth;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -446,7 +445,7 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
             }
             return fallback;
         }
-        double clamped = Mth.clamp(value, min, max);
+        double clamped = Math.clamp(value, min, max);
         if (warn && clamped != value) {
             Hempdustry.LOGGER.warn("Config {} was {}, clamped to {}", name, value, clamped);
         }
@@ -454,7 +453,7 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
     }
 
     private static int clampInt(String name, int value, int min, int max) {
-        int clamped = Mth.clamp(value, min, max);
+        int clamped = Math.clamp(value, min, max);
         if (clamped != value) {
             Hempdustry.LOGGER.warn("Config {} was {}, clamped to {}", name, value, clamped);
         }

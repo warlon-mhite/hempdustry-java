@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -134,13 +134,13 @@ public final class StashJarTooltip implements ClientTooltipComponent {
         boolean highlighted = index == contents.selected();
         StashContents.Entry entry = shown.get(index);
         ItemStack item = entry.icon();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, highlighted ? SLOT_HIGHLIGHT_BACK : SLOT_BACKGROUND,
+        graphics.blitSprite(GuiPipeline.TEXTURED, highlighted ? SLOT_HIGHLIGHT_BACK : SLOT_BACKGROUND,
                 drawX, drawY, SLOT_SIZE, SLOT_SIZE);
         graphics.item(item, drawX + 4, drawY + 4, slot);
         // The icon carries the whole strain's count, which may pass a stack.
         graphics.itemDecorations(font, item, drawX + 4, drawY + 4);
         if (highlighted) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SLOT_HIGHLIGHT_FRONT, drawX, drawY, SLOT_SIZE, SLOT_SIZE);
         }
     }
 
@@ -155,15 +155,15 @@ public final class StashJarTooltip implements ClientTooltipComponent {
         int centre = x + w / 2 - 12;
         graphics.tooltip(font, List.of(ClientTooltipComponent.create(name.getVisualOrderText())),
                 centre - textWidth / 2, y - 15, DefaultTooltipPositioner.INSTANCE,
-                stack.get(DataComponents.TOOLTIP_STYLE), false);
+                stack.get(DataComponents.TOOLTIP_STYLE), 0);
     }
 
     private void progressBar(int x, int y, Font font, GuiGraphicsExtractor graphics) {
         float fullness = contents.fullness(capacity);
         boolean full = contents.count() >= capacity;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, full ? PROGRESSBAR_FULL : PROGRESSBAR_FILL, x + 1, y,
-                Mth.clamp((int) (fullness * PROGRESSBAR_FILL_MAX), 0, PROGRESSBAR_FILL_MAX), PROGRESSBAR_HEIGHT);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESSBAR_BORDER, x, y, GRID_WIDTH, PROGRESSBAR_HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, full ? PROGRESSBAR_FULL : PROGRESSBAR_FILL, x + 1, y,
+                Math.clamp((int) (fullness * PROGRESSBAR_FILL_MAX), 0, PROGRESSBAR_FILL_MAX), PROGRESSBAR_HEIGHT);
+        graphics.blitSprite(GuiPipeline.TEXTURED, PROGRESSBAR_BORDER, x, y, GRID_WIDTH, PROGRESSBAR_HEIGHT);
         @Nullable Component text = contents.isEmpty() ? EMPTY : full ? FULL : null;
         if (text != null) {
             graphics.centeredText(font, text, x + GRID_WIDTH / 2, y + 3, -1);

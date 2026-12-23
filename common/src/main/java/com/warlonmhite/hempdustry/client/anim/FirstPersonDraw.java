@@ -47,8 +47,8 @@ public final class FirstPersonDraw {
         if (duration <= 0) {
             return;
         }
-        float drawn = 1.0F - Mth.clamp(remaining / duration, 0.0F, 1.0F);
-        float up = smooth(Mth.clamp((duration - remaining) / RISE_TICKS, 0.0F, 1.0F));
+        float drawn = 1.0F - Math.clamp(remaining / duration, 0.0F, 1.0F);
+        float up = smooth(Math.clamp((duration - remaining) / RISE_TICKS, 0.0F, 1.0F));
         float s = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         float[] p = switch (hold) {
             case SPLIFF -> SPLIFF;

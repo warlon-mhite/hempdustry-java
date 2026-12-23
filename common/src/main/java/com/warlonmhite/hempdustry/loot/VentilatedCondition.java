@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import java.util.Set;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  *
  * <pre>{ "condition": "hempdustry:ventilated" }</pre>
  */
-public final class VentilatedCondition implements LootItemCondition {
+public final class VentilatedCondition implements LootItemCondition.ContextUser {
     private static final VentilatedCondition INSTANCE = new VentilatedCondition();
 
     public static final MapCodec<VentilatedCondition> CODEC = MapCodec.unit(INSTANCE);
@@ -31,8 +32,13 @@ public final class VentilatedCondition implements LootItemCondition {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> requiredContextParams() {
         return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN);
+    }
+
+    /** Its context is checked by {@link #constantValue}: a table that hands no block can never pass it. */
+    @Override
+    public void validate(ValidationContext context) {
     }
 
     @Override

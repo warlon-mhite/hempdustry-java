@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.neoforge;
 
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
+import net.neoforged.neoforge.registries.datamaps.builtin.FluidTemperature;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.neoforge.compat.CuriosSlots;
 import com.warlonmhite.hempdustry.platform.ModReader;
@@ -76,7 +78,9 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public int fluidTemperature(FluidState fluid) {
-        return fluid.getFluidType().getTemperature();
+        // Data since 26.4, NeoForge's own map: a fluid nobody gave a temperature is as warm as water.
+        FluidTemperature temperature = fluid.getType().builtInRegistryHolder().getData(NeoForgeDataMaps.FLUID_TEMPERATURES);
+        return temperature == null ? FluidTemperature.WATER_TEMPERATURE : temperature.kelvin();
     }
 
     @Override

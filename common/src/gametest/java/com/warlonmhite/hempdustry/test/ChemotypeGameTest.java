@@ -143,7 +143,7 @@ public final class ChemotypeGameTest {
         BlockPos pos = context.absolutePos(BOX);
         world.setBlockAndUpdate(pos, ModBlocks.HEMP_LEAVES.defaultBlockState()
                 .setValue(ChemotypeBlocks.CHEMOTYPE, Chemotype.CBD_DOMINANT));
-        List<ItemStack> drops = Block.getDrops(world.getBlockState(pos), world, pos, null);
+        List<ItemStack> drops = Block.getDrops(world.getBlockState(pos), world, pos, null, null, ItemStack.EMPTY);
         context.assertTrue(drops.size() == 1 && ChemotypeBlocks.ofBlockItem(drops.getFirst()) == Chemotype.CBD_DOMINANT,
                 "a placed CBD block broke into " + drops);
         // THC-dominant is never written, so the block item 2.1 made and the one made now are one stack.

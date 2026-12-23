@@ -54,7 +54,7 @@ public enum PipeFill {
 
     /** Whether this block takes {@code fluid} at all: water, or milk by {@code #c:milk}. */
     public boolean takes(Fluid fluid) {
-        return milk ? fluid.is(ModTags.Conventional.MILK_FLUIDS) : Fluids.WATER.isSame(fluid);
+        return milk ? fluid.builtInRegistryHolder().is(ModTags.Conventional.MILK_FLUIDS) : fluid == Fluids.WATER;
     }
 
     /** How many whole measures the block at {@code pos} would take now: a tray's empty levels, else one or none. */

@@ -774,7 +774,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      */
     public int timePercent() {
         int span = fullTime() - minTime();
-        return Mth.clamp((progress - minTime()) * 100 / span, 0, 100);
+        return Math.clamp((progress - minTime()) * 100 / span, 0, 100);
     }
 
     private boolean hasBatch() {

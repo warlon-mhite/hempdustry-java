@@ -30,6 +30,10 @@ public class FabricGameTests implements ModInitializer {
 
     /** A still fluid with no block and no bucket: enough for a transfer API to carry it. */
     private static final class StandInMilk extends EmptyFluid {
+        StandInMilk() {
+            super(Fluid.Properties.of());
+        }
+
         @Override
         public boolean isSource(FluidState state) {
             return true;

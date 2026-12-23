@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.compat.ali;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.loot.ModLootEntryTypes.SpoilingEntry;
 import com.yanny.aci.api.NumberExpr;
@@ -79,6 +80,10 @@ final class AliSpoilingPages {
         @Override
         public MapCodec<Spoils> codec() {
             return CODEC;
+        }
+
+        @Override
+        public void validate(ValidationContext context) {
         }
 
         @Override

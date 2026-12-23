@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Nullable;
 
@@ -125,8 +124,8 @@ public enum Quality implements StringRepresentable {
      *                      when nothing unwashed or scorched went in
      */
     public static Quality of(int timePercent, int purityPercent) {
-        int time = Mth.clamp(timePercent, 0, 100);
-        int purity = Mth.clamp(purityPercent, MIN_PURITY, 100);
+        int time = Math.clamp(timePercent, 0, 100);
+        int purity = Math.clamp(purityPercent, MIN_PURITY, 100);
         // Both dials maxed, checked before the score so Perfect can never be approximated into.
         if (time >= 100 && purity >= 100) {
             return PERFECT;
@@ -147,7 +146,7 @@ public enum Quality implements StringRepresentable {
      * always "the full timer"; now it moves with the washed ratio, so it has to be shown.
      */
     public static int timeNeededFor(Quality target, int purityPercent) {
-        int purity = Mth.clamp(purityPercent, MIN_PURITY, 100);
+        int purity = Math.clamp(purityPercent, MIN_PURITY, 100);
         int needed = switch (target) {
             case ROUGH -> 0;
             case STANDARD -> STANDARD_SCORE - purity;

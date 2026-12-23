@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.loot;
 
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.strain.internal.Rolls;
 import com.warlonmhite.hempdustry.strain.internal.Resins;
@@ -42,6 +43,11 @@ public final class RollGeneticsFunction extends LootItemConditionalFunction {
     @Override
     public MapCodec<RollGeneticsFunction> codec() {
         return ModLootEntryTypes.ROLL_GENETICS;
+    }
+
+    /** Needs nothing but the stack, so any table may use it. */
+    @Override
+    protected void validateCustom(ValidationContext context) {
     }
 
     @Override

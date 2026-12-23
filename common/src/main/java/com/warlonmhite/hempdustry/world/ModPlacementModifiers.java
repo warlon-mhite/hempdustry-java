@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.world;
 
+import net.minecraft.util.InclusiveRange;
 import java.util.function.Consumer;
 import java.util.List;
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -55,9 +55,8 @@ public class ModPlacementModifiers {
      * which is the one place Beldía is kept off. A desert that runs straight into the sea is a desert,
      * and grows it on the shore (Warlon Mhite's call, 2026-09-17).
      *
-     * <p>The biome is read from the exact 4×4×4 cell, <b>not through {@code getBiome}</b>, which applies
-     * vanilla's zoom jitter and can answer for a neighbouring cell — a border is exactly where that
-     * lies.
+     * <p>The biome is the one the chunk keeps for the plant's own block (since 26.4 it keeps one for each), the
+     * same the surface under it was laid by.
      */
     public static final class InBeldiaBiomePlacementModifier implements PlacementFilter {
         public static final InBeldiaBiomePlacementModifier INSTANCE = new InBeldiaBiomePlacementModifier();
@@ -68,8 +67,7 @@ public class ModPlacementModifiers {
 
         @Override
         public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-            return context.getLevel().getNoiseBiome(QuartPos.fromBlock(pos.getX()),
-                    QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ())).is(ModTags.Biomes.BELDIA_GEN);
+            return context.level().getBiome(pos).is(ModTags.Biomes.BELDIA_GEN);
         }
 
         @Override
@@ -103,12 +101,12 @@ public class ModPlacementModifiers {
 
         @Override
         public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-            WorldGenLevel level = context.getLevel();
+            WorldGenLevel level = context.level();
             if (level instanceof WorldGenRegion region && !region.getCenter().equals(ChunkPos.containing(pos))) {
                 return false;
             }
             StructureManager manager = structureManager(level);
-            return manager != null && manager.getStructureWithPieceAt(pos, structures).isValid();
+            return manager != null && manager.getStructureWithPieceAt(pos, structures) != null;
         }
 
         private static StructureManager structureManager(WorldGenLevel level) {
@@ -151,7 +149,7 @@ public class ModPlacementModifiers {
 
         @Override
         public void modify(PlacementContext context, RandomSource random, BlockPos origin, Consumer<BlockPos> output) {
-            WorldGenLevel level = context.getLevel();
+            WorldGenLevel level = context.level();
             if (isBank(level, origin)) {
                 output.accept(origin);
                 return;
@@ -174,6 +172,12 @@ public class ModPlacementModifiers {
                     return;
                 }
             }
+        }
+
+        /** A patch moves at most {@code radius} blocks. */
+        @Override
+        public InclusiveRange<Integer> modifyXzDomain(InclusiveRange<Integer> domain) {
+            return new InclusiveRange<>(domain.minInclusive() - radius, domain.maxInclusive() + radius);
         }
 
         /**

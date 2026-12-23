@@ -24,7 +24,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.Nullable;
@@ -280,7 +279,7 @@ public final class StashContents {
 
     /** How full a jar of {@code capacity} items is, 0 to 1. */
     public float fullness(int capacity) {
-        return capacity <= 0 ? 1.0F : Mth.clamp((float) count / capacity, 0.0F, 1.0F);
+        return capacity <= 0 ? 1.0F : Math.clamp((float) count / capacity, 0.0F, 1.0F);
     }
 
     /** These contents with entry {@code index} selected, or the selection cleared if it already was or is out of range. */
@@ -410,12 +409,12 @@ public final class StashContents {
         // An entry read from data may count past any jar until its stash cuts it (held), so the count times a step
         // is worked out in long. Held between two ints, the answer is one again.
         private static int times(int count, int step) {
-            return (int) Mth.clamp((long) count * step, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            return Math.clamp((long) count * step, Integer.MIN_VALUE, Integer.MAX_VALUE);
         }
 
         // sum held between count times low and count times high: an int sum held between two bounds stays an int
         private static int between(int sum, int count, int low, int high) {
-            return (int) Mth.clamp((long) sum, (long) count * low, (long) count * high);
+            return (int) Math.clamp((long) sum, (long) count * low, (long) count * high);
         }
 
         /** Whether an entry of {@code item} blends: it carries no component but a chemotype. */

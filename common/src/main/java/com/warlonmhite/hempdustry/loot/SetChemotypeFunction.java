@@ -43,7 +43,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * <p>Only stamped matter takes it (a leaf, schwag, hash, a block of them): a plant's buds and seeds
  * are their strain and stay unstamped, so the function can sit on a whole crop table.
  */
-public final class SetChemotypeFunction extends LootItemConditionalFunction {
+public final class SetChemotypeFunction extends LootItemConditionalFunction.ContextUser {
 
     public static final MapCodec<SetChemotypeFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> commonFields(instance)
             .and(instance.group(
@@ -70,7 +70,7 @@ public final class SetChemotypeFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getRequiredParams() {
         return fromBlock ? Set.of(LootContextParams.BLOCK_STATE) : Set.of();
     }
 

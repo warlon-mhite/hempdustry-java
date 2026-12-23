@@ -396,7 +396,7 @@ public class TerpenePuffParticle extends NoRenderParticle {
             setSprite(puff.sprite(firstSprite, frames, age, lifetime));
             float in = fadeIn <= 0 ? 1.0F : (float) age / fadeIn;
             float out = (lifetime - age) / (MAX_FADE_OUT * lifetime);
-            float a = maxAlpha * Mth.clamp(Math.min(in, out), 0.0F, 1.0F);
+            float a = maxAlpha * Math.clamp(Math.min(in, out), 0.0F, 1.0F);
             if (twinkle) {
                 a *= 0.55F + 0.45F * Mth.sin(age * 1.7F + swayPhase);
             }

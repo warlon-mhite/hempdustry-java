@@ -10,7 +10,6 @@ import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.balance.ModBalance;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.ModCauldronBehaviors;
-import com.warlonmhite.hempdustry.block.ModDispenserBehaviors;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
@@ -38,7 +37,6 @@ import com.warlonmhite.hempdustry.sound.ModSounds;
 import com.warlonmhite.hempdustry.particle.ModParticles;
 import com.warlonmhite.hempdustry.world.ModPlacementModifiers;
 import com.warlonmhite.hempdustry.world.gen.ModWorldGeneration;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
@@ -96,7 +94,6 @@ public class Hempdustry {
 		ModBlockEntities.registerBlockEntities();
 		ModScreenHandlers.registerScreenHandlers();
 		ModCauldronBehaviors.registerCauldronBehaviors();
-		ModDispenserBehaviors.registerDispenserBehaviors();
 		ModEntities.registerModEntities();
 		ModSounds.registerSounds();
 		ModParticles.registerParticles();
@@ -181,7 +178,7 @@ public class Hempdustry {
 
 		// A villager's home is any bed head, the way vanilla lists its own sixteen.
 		PointOfInterestTypesAccessor.hempdustry$registerStates(
-				BuiltInRegistries.POINT_OF_INTEREST_TYPE.getOrThrow(PoiTypes.HOME),
+				PoiTypes.HOME,
 				ModBlocks.HEMP_BED.getStateDefinition().getPossibleStates().stream()
 						.filter(state -> state.getValue(BedBlock.PART) == BedPart.HEAD)
 						.collect(Collectors.toUnmodifiableSet()));

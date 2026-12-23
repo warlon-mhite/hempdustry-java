@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import com.warlonmhite.hempdustry.recipe.CrafterRecipes;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
@@ -349,7 +350,7 @@ public final class SweepGameTest {
             } else if (!saved.equals(loaded.saveWithFullMetadata(registries))) {
                 findings.put(id, "saved " + saved + " and, loaded, saves " + loaded.saveWithFullMetadata(registries));
             } else if (entity instanceof Container && Sweep.ours(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entity.getType()))
-                    && Block.getDrops(state, world, pos, loaded).stream().noneMatch(
+                    && Block.getDrops(state, world, pos, loaded, null, ItemStack.EMPTY).stream().noneMatch(
                             drop -> drop.is(block.asItem()) && Component.literal("Swept").equals(drop.get(DataComponents.CUSTOM_NAME)))) {
                 findings.put(id, "loses its anvil name through a save and a break");
             }
@@ -728,6 +729,29 @@ public final class SweepGameTest {
                 "#hempdustry:ditchweed_wide_river_gen", "names only Climate Rivers' rivers, optionally: empty without it",
                 "#hempdustry:mildew_resistant", "empty on purpose: which named strain resists mildew is folklore, "
                         + "so no crop of ours claims it; the tag is for a datapack or an addon crop"));
+        context.succeed();
+    }
+
+    /**
+     * Every item of ours that is worn goes on from a dispenser. Up to 26.3 a dispenser dressed whoever stood in front of
+     * it with any stack that had an {@code equippable} component; since 26.4 the item names what a dispenser does with
+     * it, and one that says nothing is thrown out on the ground, with no word from the game.
+     */
+    public static void everyWearableGoesOnFromADispenser(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int worn = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            ItemStack stack = new ItemStack(item);
+            if (!Sweep.ours(id) || !stack.has(DataComponents.EQUIPPABLE)) continue;
+            worn++;
+            var behaviors = stack.get(DataComponents.DISPENSE_BEHAVIOR);
+            if (behaviors == null || !behaviors.is(DispenseBehaviorIds.EQUIPMENT)) {
+                findings.put(id.toString(), "a dispenser does " + (behaviors == null ? "nothing" : behaviors.getRegisteredName()) + " with it");
+            }
+        }
+        Sweep.atLeast(context, "items that are worn", worn, 6);
+        Sweep.report(context, "Every item of ours that is worn goes on from a dispenser", findings, Map.of());
         context.succeed();
     }
 

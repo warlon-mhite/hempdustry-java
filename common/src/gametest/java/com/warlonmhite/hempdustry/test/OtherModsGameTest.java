@@ -622,8 +622,8 @@ public final class OtherModsGameTest {
                             .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL,
                                     ItemStack.EMPTY)));
             asks.put("the machine's own block entity, as Ender IO's Farming Station asks", () -> Block.getDrops(root, world,
-                    pos, new net.minecraft.world.level.block.entity.FurnaceBlockEntity(pos.east(), Blocks.FURNACE.defaultBlockState())));
-            asks.put("vanilla's dropResources without a block entity", () -> Block.getDrops(root, world, pos, null));
+                    pos, new net.minecraft.world.level.block.entity.FurnaceBlockEntity(pos.east(), Blocks.FURNACE.defaultBlockState()), null, ItemStack.EMPTY));
+            asks.put("vanilla's dropResources without a block entity", () -> Block.getDrops(root, world, pos, null, null, ItemStack.EMPTY));
             for (Map.Entry<String, java.util.function.Supplier<List<ItemStack>>> ask : asks.entrySet()) {
                 int buds = 0;
                 for (int harvest = 0; harvest < 6 && buds == 0; harvest++) {

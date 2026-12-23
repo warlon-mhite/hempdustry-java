@@ -18,7 +18,6 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -514,7 +513,7 @@ public class ModLootTableModifiers {
 
     /** A shipped chance after {@code loot.chanceMultiplier}, kept inside 0..1 whatever is configured. */
     private static float chance(float base) {
-        return Mth.clamp((float) (base * HempdustryConfig.get().loot().chanceMultiplier()), 0.0F, 1.0F);
+        return Math.clamp((float) (base * HempdustryConfig.get().loot().chanceMultiplier()), 0.0F, 1.0F);
     }
 
     /** The loot settings the tables last loaded with: at start and at every {@code /reload}, never by a test's call. */

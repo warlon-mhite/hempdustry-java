@@ -4,7 +4,6 @@ import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.screen.ModScreenHandlers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -89,18 +88,18 @@ public class InfuserScreenHandler extends AbstractContainerMenu {
     private void addPlayerSlots(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18, Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142, Slot.Section.HOTBAR));
         }
     }
 
     /** An input slot that defers to the block entity for what it will accept. */
     private static class InputSlot extends Slot {
         InputSlot(Container inventory, int index, int x, int y) {
-            super(inventory, index, x, y);
+            super(inventory, index, x, y, Slot.Section.INPUT);
         }
 
         @Override
@@ -119,7 +118,7 @@ public class InfuserScreenHandler extends AbstractContainerMenu {
      */
     private static class PreviewSlot extends Slot {
         PreviewSlot(Container inventory, int index, int x, int y) {
-            super(inventory, index, x, y);
+            super(inventory, index, x, y, Slot.Section.RESULT);
         }
 
         @Override
@@ -169,7 +168,7 @@ public class InfuserScreenHandler extends AbstractContainerMenu {
     /** How far through this batch's job the simmer is, 0..1. Reaches 1 exactly when it is done. */
     public float getProgress() {
         int progress = this.propertyDelegate.get(InfuserBlockEntity.PROPERTY_PROGRESS);
-        return Mth.clamp(progress / (float) finishProgress(), 0.0F, 1.0F);
+        return Math.clamp(progress / (float) finishProgress(), 0.0F, 1.0F);
     }
 
     /**
@@ -182,7 +181,7 @@ public class InfuserScreenHandler extends AbstractContainerMenu {
      * the mandatory part.
      */
     public float getMinimumMark() {
-        return Mth.clamp(minTime() / (float) finishProgress(), 0.0F, 1.0F);
+        return Math.clamp(minTime() / (float) finishProgress(), 0.0F, 1.0F);
     }
 
     /**
@@ -208,7 +207,7 @@ public class InfuserScreenHandler extends AbstractContainerMenu {
                 // Scaled against the job, like everything else on the bar — so the *last* upgrade's
                 // mark lands exactly on the bar's end, and the fill arriving there is the batch
                 // finishing. Intermediate upgrades still fall part-way along.
-                return Mth.clamp(
+                return Math.clamp(
                         (minTime() + needed / 100.0F * span) / finishProgress(),
                         0.0F, 1.0F);
             }
@@ -229,7 +228,7 @@ public class InfuserScreenHandler extends AbstractContainerMenu {
     private int timePercent() {
         int progress = this.propertyDelegate.get(InfuserBlockEntity.PROPERTY_PROGRESS);
         int span = fullTime() - minTime();
-        return Mth.clamp((progress - minTime()) * 100 / span, 0, 100);
+        return Math.clamp((progress - minTime()) * 100 / span, 0, 100);
     }
 
     public boolean isHeated() {

@@ -50,7 +50,7 @@ public final class HarvestingGround {
                 || !(neighbor.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(neighbor)) {
             return;
         }
-        taken.addAll(Block.getDrops(neighbor, server, neighborPos, null));
+        taken.addAll(Block.getDrops(neighbor, server, neighborPos, null, null, ItemStack.EMPTY));
         server.destroyBlock(neighborPos, false);
         server.setBlockAndUpdate(neighborPos, crop.defaultBlockState());
     }

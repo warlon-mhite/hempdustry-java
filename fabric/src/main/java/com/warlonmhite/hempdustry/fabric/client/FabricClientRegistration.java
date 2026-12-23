@@ -1,5 +1,9 @@
 package com.warlonmhite.hempdustry.fabric.client;
 
+import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
@@ -8,11 +12,9 @@ import com.warlonmhite.hempdustry.platform.client.ClientRegistration;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -24,7 +26,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -42,6 +43,11 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class FabricClientRegistration implements ClientRegistration {
+    /** The registry as vanilla's own {@code register} methods take it: every built-in registry is one that is written to. */
+    private static <T> WritableRegistry<T> writable(Registry<T> registry) {
+        return (WritableRegistry<T>) registry;
+    }
+
     @Override
     public void modelLayer(ModelLayerLocation layer, Supplier<LayerDefinition> definition) {
         ModelLayerRegistry.registerModelLayer(layer, definition::get);
@@ -49,19 +55,19 @@ public final class FabricClientRegistration implements ClientRegistration {
 
     @Override
     public <T extends Entity> void entityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> renderer) {
-        EntityRendererRegistry.register(type, renderer);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, type, renderer);
     }
 
     @Override
     public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
             BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> renderer) {
-        BlockEntityRenderers.register(type, renderer);
+        BlockEntityRenderers.register(writable(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER), type, renderer);
     }
 
     @Override
     public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void menuScreen(
             MenuType<? extends M> type, ScreenFactory<M, U> screen) {
-        MenuScreens.register(type, screen::create);
+        MenuScreens.<M, U>register(writable(BuiltInClientRegistries.MENU_SCREEN), type, screen::create);
     }
 
     @Override
@@ -77,12 +83,12 @@ public final class FabricClientRegistration implements ClientRegistration {
 
     @Override
     public void rangeSelectProperty(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec) {
-        RangeSelectItemModelProperties.ID_MAPPER.put(id, codec);
+        Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, codec);
     }
 
     @Override
     public void itemTintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
-        ItemTintSources.ID_MAPPER.put(id, codec);
+        Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, id, codec);
     }
 
     @Override

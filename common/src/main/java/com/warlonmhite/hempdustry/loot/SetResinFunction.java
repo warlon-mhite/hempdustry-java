@@ -25,7 +25,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * function never draws on the loot table's random. A break with no record to read (a loot table rolled by a
  * command, a harvester that passes none) writes nothing: the buds sieve as every bud did before resin.
  */
-public final class SetResinFunction extends LootItemConditionalFunction {
+public final class SetResinFunction extends LootItemConditionalFunction.ContextUser {
 
     public static final MapCodec<SetResinFunction> CODEC = RecordCodecBuilder.mapCodec(instance ->
             commonFields(instance).apply(instance, SetResinFunction::new));
@@ -40,7 +40,7 @@ public final class SetResinFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getRequiredParams() {
         return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN);
     }
 

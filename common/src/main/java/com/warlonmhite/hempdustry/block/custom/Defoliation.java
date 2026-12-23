@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.sound.ModSounds;
 import com.warlonmhite.hempdustry.balance.Genetics;
 import com.warlonmhite.hempdustry.strain.internal.Resins;
 import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
@@ -376,7 +377,7 @@ public final class Defoliation {
                     Block.popResource(world, lowerPos, Chemotypes.stamp(new ItemStack(ModItems.CHARAS), chemotype));
                 }
                 world.playSound(null, lowerPos,
-                        gotCharas ? SoundEvents.HONEY_BLOCK_BREAK
+                        gotCharas ? ModSounds.RESIN
                                 : SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES,
                         SoundSource.BLOCKS, gotCharas ? 0.8F : 1.0F,
                         (gotCharas ? 0.7F : 0.6F) + world.getRandom().nextFloat() * 0.2F);

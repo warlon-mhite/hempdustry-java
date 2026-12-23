@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.commands.ParseContext;
 import com.warlonmhite.hempdustry.block.custom.PlantInspection;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
@@ -385,11 +386,17 @@ public final class CommandGameTest {
         context.succeed();
     }
 
+    /** Parses {@code command} as the server does for {@code source} and runs it; throws if it is refused or fails. */
+    static void execute(String command, CommandSourceStack source) throws CommandSyntaxException {
+        source.getServer().getCommands().parseBox().parse(command, ParseContext.of(source)).unpack()
+                .executeAll(source, (context, success, result) -> { });
+    }
+
     /** Runs {@code command} from a source of {@code permissions}, and answers each line it was told, flattened. */
     static List<String> run(GameTestHelper context, String command, PermissionSet permissions) {
         List<String> said = new ArrayList<>();
         try {
-            context.getLevel().getServer().getCommands().getDispatcher().execute(command, source(context, said, permissions));
+            execute(command, source(context, said, permissions));
         } catch (CommandSyntaxException e) {
             throw context.assertionException(Component.literal("/" + command + " was refused: " + e.getMessage()));
         }
@@ -401,8 +408,7 @@ public final class CommandGameTest {
         for (PermissionSet permissions : List.of(LevelBasedPermissionSet.MODERATOR, PermissionSet.NO_PERMISSIONS)) {
             List<String> said = new ArrayList<>();
             try {
-                context.getLevel().getServer().getCommands().getDispatcher().execute(command,
-                        source(context, said, permissions));
+                execute(command, source(context, said, permissions));
                 throw context.assertionException(Component.literal("/" + command + " ran below level 2: " + said));
             } catch (CommandSyntaxException refused) {
                 // The dispatcher does not know the command at all below its level, as vanilla's own.

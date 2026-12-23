@@ -114,7 +114,7 @@ public final class SchwagGameTest {
                     .getLootTable(crop.getLootTable().orElseThrow());
             ProblemReporter.Collector errors = new ProblemReporter.Collector();
             table.validate(new ValidationContext(errors, LootContextParamSets.BLOCK));
-            context.assertTrue(errors.isEmpty(), crop.getDescriptionId()
+            context.assertFalse(errors.hasAnyProblems(), crop.getDescriptionId()
                     + "'s loot table does not validate: " + errors.getReport());
         }
         context.succeed();

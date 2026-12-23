@@ -143,7 +143,7 @@ public final class GameRuleGameTest {
     private static void gamerule(GameTestHelper context, String arguments) {
         MinecraftServer server = context.getLevel().getServer();
         try {
-            server.getCommands().getDispatcher().execute("gamerule " + arguments,
+            CommandGameTest.execute("gamerule " + arguments,
                     server.createCommandSourceStack().withSuppressedOutput());
         } catch (CommandSyntaxException e) {
             throw context.assertionException(Component.literal("/gamerule " + arguments + " was refused: " + e.getMessage()));

@@ -6,7 +6,6 @@ import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.QuartPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.StringRepresentable;
@@ -316,12 +315,10 @@ public final class Climate {
 
     /**
      * The biome's own step at {@code pos}: −1 with almost no rain, +1 where it is both rainy and warm, 0 elsewhere.
-     * Read at the biome cell itself, not vanilla's jittered {@code getBiome}, so a plant at a border reads one
-     * biome every time.
+     * A chunk keeps a biome for each block since 26.4, so a plant at a border reads one biome every time.
      */
     public static int biomeSteps(Level world, BlockPos pos, GrowClimate climate) {
-        Biome biome = world.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()),
-                QuartPos.fromBlock(pos.getZ())).value();
+        Biome biome = world.getBiome(pos).value();
         Biome.ClimateSettings settings = Services.PLATFORM.climateOf(biome);
         if (settings.downfall() < climate.biome().dryBelow()) {
             return -1;

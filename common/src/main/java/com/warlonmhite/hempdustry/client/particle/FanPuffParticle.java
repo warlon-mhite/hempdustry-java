@@ -60,7 +60,7 @@ public class FanPuffParticle extends SingleQuadParticle {
             this.setSpriteFromAge(this.sprites);
             float fadeIn = (float) this.age / FADE_IN_TICKS;
             float fadeOut = (float) ((this.path.reach() - this.age * this.speed) / FADE_OUT_BLOCKS);
-            this.alpha = MAX_ALPHA * Mth.clamp(Math.min(fadeIn, fadeOut), 0.0f, 1.0f);
+            this.alpha = MAX_ALPHA * Math.clamp(Math.min(fadeIn, fadeOut), 0.0f, 1.0f);
         }
     }
 

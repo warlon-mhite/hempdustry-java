@@ -75,7 +75,7 @@ public final class Tiers {
     /** The tier of rank {@code rank} ({@link BudTier#rank}), held to the four. */
     public static BudTier ofRank(int rank) {
         BudTier[] tiers = BudTier.values();
-        return tiers[Mth.clamp(rank, 0, tiers.length - 1)];
+        return tiers[Math.clamp(rank, 0, tiers.length - 1)];
     }
 
     /** The weaker of {@code a} and {@code b}. */

@@ -131,7 +131,7 @@ public final class MauiWowieGameTest {
         context.assertTrue(seedling.is(ModTags.Blocks.HEMP_CROPS), "Maui Wowie is not in #hempdustry:hemp_crops");
 
         // It holds the sea, and dims the light by one as a block of water does: that is how depth is light.
-        context.assertTrue(seedling.getFluidState().is(Fluids.WATER) && seedling.getFluidState().isSource(),
+        context.assertTrue(seedling.getFluidState().isSourceOfType(Fluids.WATER),
                 "a Maui Wowie block holds " + seedling.getFluidState());
         context.assertValueEqual(seedling.getLightDampening(), 1, "a Maui Wowie block's light dampening");
         context.assertTrue(!seedling.propagatesSkylightDown(), "sky light passes a Maui Wowie block undimmed");
@@ -160,7 +160,7 @@ public final class MauiWowieGameTest {
             BlockState segment = world.getBlockState(root.above(up));
             context.assertTrue(segment.is(maui) && segment.getValue(SativaCropBlock.AGE) == 6,
                     "a bone-mealed Maui Wowie is not three tall at age 6: " + segment + " at +" + up);
-            context.assertTrue(segment.getFluidState().is(Fluids.WATER), "a grown segment holds no water");
+            context.assertTrue(segment.getFluidState().isSourceOfType(Fluids.WATER), "a grown segment holds no water");
         }
 
         // A player breaking the middle takes the rest of the plant by its own writes: each must leave the sea.
@@ -184,7 +184,7 @@ public final class MauiWowieGameTest {
         ripe(context, ROOT);
         BlockPos flower = new BlockPos(3, 2, 3);
         context.setBlock(flower, ModBlocks.MAUI_WOWIE_FLOWER);
-        context.assertTrue(context.getBlockState(flower).getFluidState().is(Fluids.WATER), "wild Maui Wowie holds no water");
+        context.assertTrue(context.getBlockState(flower).getFluidState().isSourceOfType(Fluids.WATER), "wild Maui Wowie holds no water");
         BlockPos grass = new BlockPos(1, 2, 3);
         context.setBlock(grass, Blocks.SEAGRASS);
 
@@ -472,7 +472,7 @@ public final class MauiWowieGameTest {
         context.assertTrue(onePlant.place(world, generator, random, context.absolutePos(new BlockPos(1, 2, 1))),
                 "wild Maui Wowie did not place in 4 blocks of water on sand");
         BlockState wild = context.getBlockState(new BlockPos(1, 2, 1));
-        context.assertTrue(wild.is(ModBlocks.MAUI_WOWIE_FLOWER) && wild.getFluidState().is(Fluids.WATER),
+        context.assertTrue(wild.is(ModBlocks.MAUI_WOWIE_FLOWER) && wild.getFluidState().isSourceOfType(Fluids.WATER),
                 "the wild plant placed as " + wild);
         context.assertTrue(!onePlant.place(world, generator, random, context.absolutePos(new BlockPos(4, 2, 1))),
                 "wild Maui Wowie placed in 2 blocks of water");
@@ -585,7 +585,7 @@ public final class MauiWowieGameTest {
     private static BlockPlaceContext placing(GameTestHelper context, ServerPlayer player, ItemStack stack, BlockPos targetRel) {
         BlockPos floor = context.absolutePos(targetRel.below());
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        return new BlockPlaceContext(context.getLevel(), player, InteractionHand.MAIN_HAND, stack,
+        return new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack,
                 new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
     }
 

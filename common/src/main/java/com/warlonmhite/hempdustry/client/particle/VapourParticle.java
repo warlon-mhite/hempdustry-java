@@ -7,7 +7,6 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -56,14 +55,14 @@ public class VapourParticle extends SingleQuadParticle {
         if (!this.removed) {
             this.setSpriteFromAge(this.sprites);
             float lived = (float) this.age / this.lifetime;
-            this.alpha = Mth.clamp((1.0f - lived) / (1.0f - FADE_FROM), 0.0f, 1.0f);
+            this.alpha = Math.clamp((1.0f - lived) / (1.0f - FADE_FROM), 0.0f, 1.0f);
         }
     }
 
     @Override
     public float getQuadSize(float tickDelta) {
         // Vanilla's cloud swells to full size over its first thirty-second of life.
-        return this.quadSize * Mth.clamp((this.age + tickDelta) / this.lifetime * 32.0f, 0.0f, 1.0f);
+        return this.quadSize * Math.clamp((this.age + tickDelta) / this.lifetime * 32.0f, 0.0f, 1.0f);
     }
 
     @Override

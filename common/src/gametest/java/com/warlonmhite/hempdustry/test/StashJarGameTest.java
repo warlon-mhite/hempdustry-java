@@ -402,7 +402,7 @@ public final class StashJarGameTest {
         BlockState wetState = level.getBlockState(context.absolutePos(wet));
         context.assertTrue(wetState.is(ModBlocks.STASH_JAR), "no jar was placed in the water: " + wetState);
         context.assertTrue(wetState.getValue(BlockStateProperties.WATERLOGGED), "a jar placed in water is not waterlogged");
-        context.assertTrue(wetState.getFluidState().is(Fluids.WATER), "a waterlogged jar holds no water");
+        context.assertTrue(wetState.getFluidState().isSourceOfType(Fluids.WATER), "a waterlogged jar holds no water");
         BlockState dryState = level.getBlockState(context.absolutePos(dry));
         context.assertTrue(dryState.is(ModBlocks.STASH_JAR) && !dryState.getValue(BlockStateProperties.WATERLOGGED),
                 "a jar placed in air is not a dry jar: " + dryState);
@@ -610,7 +610,7 @@ public final class StashJarGameTest {
 
         // In the inventory: a stack clicked onto the jar goes in, a right-click with nothing carried takes it back out.
         ItemStack held = new ItemStack(ModBlocks.GILDED_STASH_JAR);
-        Slot slot = new Slot(player.getInventory(), 9, 0, 0);
+        Slot slot = new Slot(player.getInventory(), 9, 0, 0, Slot.Section.INVENTORY);
         slot.set(held);
         ItemStack[] carried = {new ItemStack(ModItems.SCHWAG, 7)};
         SlotAccess cursor = SlotAccess.of(() -> carried[0], stack -> carried[0] = stack);
@@ -700,7 +700,7 @@ public final class StashJarGameTest {
         // Taken out onto a slot that refuses it, the stack goes back in, even if the tag no longer takes it.
         ItemStack held = new ItemStack(ModBlocks.STASH_JAR);
         held.set(ModComponents.STASH_CONTENTS, stash(ModItems.INDICA_BUDS, 9));
-        Slot refusing = new Slot(player.getInventory(), 10, 0, 0) {
+        Slot refusing = new Slot(player.getInventory(), 10, 0, 0, Slot.Section.INVENTORY) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -743,7 +743,7 @@ public final class StashJarGameTest {
     public static void aStackOfJarsTakesNoClicks(GameTestHelper context) {
         ServerPlayer player = Players.survival(context);
         ItemStack jars = new ItemStack(ModBlocks.STASH_JAR, 2);
-        Slot slot = new Slot(stackingPastSize(), 0, 0, 0);
+        Slot slot = new Slot(stackingPastSize(), 0, 0, 0, Slot.Section.INVENTORY);
         slot.set(jars);
         ItemStack[] carried = {new ItemStack(ModItems.INDICA_BUDS, 64)};
         SlotAccess cursor = SlotAccess.of(() -> carried[0], stack -> carried[0] = stack);
@@ -759,12 +759,12 @@ public final class StashJarGameTest {
                 "a right-click on a stack of two jars took " + (30 - StashJarItem.contentsOf(jars).count()) + " out");
 
         // The stack carried onto a slot of buds, and onto an empty slot.
-        Slot buds = new Slot(stackingPastSize(), 0, 0, 0);
+        Slot buds = new Slot(stackingPastSize(), 0, 0, 0, Slot.Section.INVENTORY);
         buds.set(new ItemStack(ModItems.SATIVA_BUDS, 10));
         took = jars.getItem().overrideStackedOnOther(jars, buds, ClickAction.PRIMARY, player);
         context.assertTrue(!took && buds.getItem().getCount() == 10 && StashJarItem.contentsOf(jars).count() == 30,
                 "a stack of two jars carried onto ten buds took " + (10 - buds.getItem().getCount()));
-        Slot empty = new Slot(stackingPastSize(), 0, 0, 0);
+        Slot empty = new Slot(stackingPastSize(), 0, 0, 0, Slot.Section.INVENTORY);
         took = jars.getItem().overrideStackedOnOther(jars, empty, ClickAction.SECONDARY, player);
         context.assertTrue(!took && empty.getItem().isEmpty() && StashJarItem.contentsOf(jars).count() == 30,
                 "a stack of two jars right-clicked onto an empty slot put " + empty.getItem() + " there");

@@ -664,7 +664,7 @@ public final class TierGameTest {
         world.setBlock(spare, ModBlocks.SIFTING_BOX.defaultBlockState().setValue(SiftingBoxBlock.LEVEL, SiftingBoxBlock.READY_LEVEL),
                 Block.UPDATE_CLIENTS);
         SiftingBoxBlockEntity.of(world, spare).add(Chemotype.THC_DOMINANT, BudTier.TOP_SHELF, SiftingBoxBlock.FULL_LEVEL);
-        List<ItemStack> fromBox = Block.getDrops(world.getBlockState(spare), world, spare, world.getBlockEntity(spare));
+        List<ItemStack> fromBox = Block.getDrops(world.getBlockState(spare), world, spare, world.getBlockEntity(spare), null, ItemStack.EMPTY);
         context.assertTrue(fromBox.stream().anyMatch(stack -> stack.is(ModItems.KIEF) && BudTier.of(stack) == BudTier.TOP_SHELF)
                         && fromBox.stream().filter(stack -> stack.is(ModBlocks.SIFTING_BOX.asItem()))
                         .allMatch(stack -> stack.getComponentsPatch().isEmpty()),
@@ -706,7 +706,7 @@ public final class TierGameTest {
             BlockPos at = context.absolutePos(BAR);
             world.setBlock(at, ModBlocks.HASHISH_BAR.defaultBlockState().setValue(TierBlocks.TIER, BudTier.TOP_SHELF)
                     .setValue(ChemotypeBlocks.CHEMOTYPE, Chemotype.THC_DOMINANT), Block.UPDATE_CLIENTS);
-            List<ItemStack> broken = Block.getDrops(world.getBlockState(at), world, at, null);
+            List<ItemStack> broken = Block.getDrops(world.getBlockState(at), world, at, null, null, ItemStack.EMPTY);
             context.assertTrue(broken.size() == 1 && TierBlocks.ofBlockItem(broken.getFirst()) == BudTier.TOP_SHELF,
                     "a placed Top Shelf bar broke into " + broken);
             Players.click(context, player, BAR, new ItemStack(Items.IRON_SWORD));
@@ -744,7 +744,7 @@ public final class TierGameTest {
         BlockPos spare = context.absolutePos(BAR.east());
         world.setBlock(spare, ModBlocks.SIFTING_BOX.defaultBlockState().setValue(SiftingBoxBlock.LEVEL, SiftingBoxBlock.READY_LEVEL),
                 Block.UPDATE_CLIENTS);
-        List<ItemStack> fromBox = Block.getDrops(world.getBlockState(spare), world, spare, world.getBlockEntity(spare));
+        List<ItemStack> fromBox = Block.getDrops(world.getBlockState(spare), world, spare, world.getBlockEntity(spare), null, ItemStack.EMPTY);
         context.assertTrue(fromBox.stream().anyMatch(stack -> stack.is(ModItems.KIEF) && stack.getComponentsPatch().isEmpty()),
                 "a ready 2.1 box broke into " + fromBox);
         context.succeed();

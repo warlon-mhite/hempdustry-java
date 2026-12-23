@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * exactly what it did before tiers existed. A break with no record to read (a loot table rolled by a
  * command, a harvester that passes none) rolls nothing: Mids.
  */
-public final class SetTierFunction extends LootItemConditionalFunction {
+public final class SetTierFunction extends LootItemConditionalFunction.ContextUser {
 
     public static final MapCodec<SetTierFunction> CODEC = RecordCodecBuilder.mapCodec(instance ->
             commonFields(instance).apply(instance, SetTierFunction::new));
@@ -41,7 +41,7 @@ public final class SetTierFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getRequiredParams() {
         return Set.of(LootContextParams.BLOCK_ENTITY, LootContextParams.BLOCK_STATE, LootContextParams.ORIGIN, LootContextParams.THIS_ENTITY);
     }
 

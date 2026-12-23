@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.warlonmhite.hempdustry.item.ModFuelAndCompost;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.CreativeModeTab;
@@ -16,8 +15,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.jetbrains.annotations.Nullable;
@@ -36,12 +33,6 @@ public interface Registration {
      * shelf. Without it, placing the block throws, because a block entity type checks its blocks.
      */
     void addValidBlocks(BlockEntityType<?> type, Block... blocks);
-
-    /** Registers a copy of {@code template} named {@code id}. Vanilla's own registration is private. */
-    BlockSetType registerBlockSetType(Identifier id, BlockSetType template);
-
-    /** Registers a copy of {@code template} named {@code id}, made of {@code setType}. */
-    WoodType registerWoodType(Identifier id, WoodType template, BlockSetType setType);
 
     /**
      * A dynamic registry of our own, read from datapacks and sent to every client, so a datapack's

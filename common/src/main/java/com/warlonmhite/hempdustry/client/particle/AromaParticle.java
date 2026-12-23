@@ -69,7 +69,7 @@ public class AromaParticle extends SingleQuadParticle {
             this.setSpriteFromAge(this.sprites);
             float fadeIn = (float) this.age / FADE_IN_TICKS;
             float fadeOut = (this.lifetime - this.age) / (FADE_OUT_FRACTION * this.lifetime);
-            this.alpha = MAX_ALPHA * Mth.clamp(Math.min(fadeIn, fadeOut), 0.0f, 1.0f);
+            this.alpha = MAX_ALPHA * Math.clamp(Math.min(fadeIn, fadeOut), 0.0f, 1.0f);
         }
     }
 

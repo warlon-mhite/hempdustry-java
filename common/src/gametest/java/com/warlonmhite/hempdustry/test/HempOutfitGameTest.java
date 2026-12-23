@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.util.CommonColors;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.item.custom.Smoking;
 import java.util.List;
@@ -69,7 +70,7 @@ public final class HempOutfitGameTest {
             DyedItemColor colour = dyed.get(DataComponents.DYED_COLOR);
             // The dye's colour carries full alpha and the component does not, so compare RGB only.
             context.assertTrue(dyed.is(garment) && colour != null
-                            && (colour.rgb() & 0xFFFFFF) == (DyeColor.GREEN.getTextureDiffuseColor() & 0xFFFFFF),
+                            && (colour.rgb() & 0xFFFFFF) == (CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.GREEN) & 0xFFFFFF),
                     garment + " and green dye made " + dyed + " (" + colour + "), not a green " + garment);
 
             context.setBlock(cauldron, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));

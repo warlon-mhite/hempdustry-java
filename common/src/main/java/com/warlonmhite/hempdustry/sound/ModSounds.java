@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.sound;
 
+import net.minecraft.sounds.SoundEvents;
 import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +38,12 @@ public class ModSounds {
      * subtitles the bundle's.
      */
     public static final SoundEvent STASH_JAR_INSERT_FAIL = registerSoundEvent("stash_jar_insert_fail");
+
+    /**
+     * Honey's break sound, vanilla's own: sticky and soft, played wherever a hand parts or rubs resin. Block sounds
+     * have no constant each since 26.4, only their set's.
+     */
+    public static final SoundEvent RESIN = SoundEvents.HONEY_BLOCK.breakSound().orElseThrow().value();
 
     // Music discs, vanilla-style: the sound event is a normal registry entry, but the *song*
     // (length, comparator output, "Now Playing" label) is a datapack entry in the JUKEBOX_SONG

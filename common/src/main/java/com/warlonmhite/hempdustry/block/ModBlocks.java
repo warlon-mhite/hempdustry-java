@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block;
 
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import com.warlonmhite.hempdustry.block.custom.stash.StashJarBlock;
 import com.warlonmhite.hempdustry.component.StashContents;
 import com.warlonmhite.hempdustry.item.custom.StashJarItem;
@@ -47,7 +48,6 @@ import com.warlonmhite.hempdustry.block.custom.UvcLampBlock;
 import com.warlonmhite.hempdustry.block.custom.WarpedKushCropBlock;
 import com.warlonmhite.hempdustry.block.custom.CrimsonWeedCropBlock;
 import com.warlonmhite.hempdustry.item.custom.EdibleBlockItem;
-import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -83,7 +83,7 @@ import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -128,15 +128,12 @@ public class ModBlocks {
         return state -> state.getValue(BlockStateProperties.LIT) ? light : 0;
     }
 
-    // Oak's sounds and behaviour under hemp's name. Registered through the loader: vanilla keeps
-    // both registrations private.
-    public static final BlockSetType HEMP_BLOCK_SET_TYPE = Services.REGISTRATION.registerBlockSetType(
-            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "hemp"), BlockSetType.OAK);
-    public static final WoodType HEMP_WOOD_TYPE = Services.REGISTRATION.registerWoodType(
-            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "hemp"), WoodType.OAK, HEMP_BLOCK_SET_TYPE);
+    // Oak's sounds and behaviour under hemp's name, which is where a sign's screen finds its texture.
+    public static final WoodType HEMP_WOOD_TYPE = new WoodType(
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "hemp").toString(), BlockSetType.DEFAULT_WOOD);
 
     public static final Block HEMP_BRICKS_BLOCK = registerBlock("hemp_bricks_block", Block::new,
-            BlockBehaviour.Properties.of().strength(2.0F, 10.0F).sound(SoundType.WOOD));
+            BlockBehaviour.Properties.of().strength(2.0F, 10.0F).sound(BlockSoundSets.WOOD));
 
     public static final Block HEMP_BRICKS_STAIRS = registerBlock("hemp_bricks_stairs", settings -> new StairBlock(ModBlocks.HEMP_BRICKS_BLOCK.defaultBlockState(), settings),
             BlockBehaviour.Properties.ofLegacyCopy(HEMP_BRICKS_BLOCK));
@@ -148,16 +145,16 @@ public class ModBlocks {
 
 
     public static final Block HEMP_PLANKS = registerBlock("hemp_planks", Block::new,
-            BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD));
+            BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD));
 
     public static final Block HEMP_PLANKS_STAIRS = registerBlock("hemp_planks_stairs", settings -> new StairBlock(ModBlocks.HEMP_PLANKS.defaultBlockState(), settings),
             BlockBehaviour.Properties.ofLegacyCopy(HEMP_PLANKS));
     public static final Block HEMP_PLANKS_SLAB = registerBlock("hemp_planks_slab", SlabBlock::new,
             BlockBehaviour.Properties.ofLegacyCopy(HEMP_PLANKS));
 
-    public static final Block HEMP_PLANKS_BUTTON = registerBlock("hemp_planks_button", settings -> new ButtonBlock(BlockSetType.OAK, 30, settings),
+    public static final Block HEMP_PLANKS_BUTTON = registerBlock("hemp_planks_button", settings -> new ButtonBlock(BlockSetType.DEFAULT_WOOD, 30, settings),
             BlockBehaviour.Properties.of().noCollision().strength(0.5F).pushReaction(PushReaction.POPPED));
-    public static final Block HEMP_PLANKS_PRESSURE_PLATE = registerBlock("hemp_planks_pressure_plate", settings -> new PressurePlateBlock(BlockSetType.OAK, settings),
+    public static final Block HEMP_PLANKS_PRESSURE_PLATE = registerBlock("hemp_planks_pressure_plate", settings -> new PressurePlateBlock(BlockSetType.DEFAULT_WOOD, settings),
             BlockBehaviour.Properties.of().forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollision().strength(0.5F).pushReaction(PushReaction.POPPED));
 
     public static final Block HEMP_PLANKS_FENCE = registerBlock("hemp_planks_fence", FenceBlock::new,
@@ -166,22 +163,22 @@ public class ModBlocks {
             BlockBehaviour.Properties.of().forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F));
 
 
-    public static final Block HEMP_PLANKS_DOOR = registerBlock("hemp_planks_door", settings -> new DoorBlock(BlockSetType.OAK, settings),
+    public static final Block HEMP_PLANKS_DOOR = registerBlock("hemp_planks_door", settings -> new DoorBlock(BlockSetType.DEFAULT_WOOD, settings),
             BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().pushReaction(PushReaction.POPPED));
-    public static final Block HEMP_PLANKS_TRAPDOOR = registerBlock("hemp_planks_trapdoor", settings -> new TrapDoorBlock(BlockSetType.OAK, settings),
+    public static final Block HEMP_PLANKS_TRAPDOOR = registerBlock("hemp_planks_trapdoor", settings -> new TrapDoorBlock(BlockSetType.DEFAULT_WOOD, settings),
             BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion());
 
     // Signs place their own item specially (SignItem/HangingSignItem reference both the standing and wall
     // block), so these are registered without the usual auto BlockItem.
     public static final Block HEMP_PLANKS_SIGN = registerBlockWithoutItem("hemp_planks_sign", settings -> new StandingSignBlock(HEMP_WOOD_TYPE, settings),
-            BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noCollision());
+            BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.WOOD).noCollision());
     public static final Block HEMP_PLANKS_WALL_SIGN = registerBlockWithoutItem("hemp_planks_wall_sign", settings -> new WallSignBlock(HEMP_WOOD_TYPE, settings),
-            BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noCollision().overrideLootTable(HEMP_PLANKS_SIGN.getLootTable()));
+            BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.WOOD).noCollision().overrideLootTable(HEMP_PLANKS_SIGN.getLootTable()));
 
     public static final Block HEMP_PLANKS_HANGING_SIGN = registerBlockWithoutItem("hemp_planks_hanging_sign", settings -> new CeilingHangingSignBlock(HEMP_WOOD_TYPE, settings),
-            BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.HANGING_SIGN).noCollision());
+            BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.HANGING_SIGN).noCollision());
     public static final Block HEMP_PLANKS_WALL_HANGING_SIGN = registerBlockWithoutItem("hemp_planks_wall_hanging_sign", settings -> new WallHangingSignBlock(HEMP_WOOD_TYPE, settings),
-            BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.HANGING_SIGN).noCollision().overrideLootTable(HEMP_PLANKS_HANGING_SIGN.getLootTable()));
+            BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.HANGING_SIGN).noCollision().overrideLootTable(HEMP_PLANKS_HANGING_SIGN.getLootTable()));
 
     /**
      * The shelf every vanilla wood got in 1.21.9: vanilla's own {@link ShelfBlock}, with vanilla's
@@ -193,7 +190,7 @@ public class ModBlocks {
     public static final Block HEMP_PLANKS_SHELF = registerBlock("hemp_planks_shelf", ShelfBlock::new,
             BlockBehaviour.Properties.of()
                     .instrument(NoteBlockInstrument.BASS)
-                    .sound(SoundType.SHELF)
+                    .sound(BlockSoundSets.SHELF)
                     .strength(2.0F, 3.0F));
 
     /**
@@ -210,13 +207,13 @@ public class ModBlocks {
             BlockBehaviour.Properties.ofFullCopy(HEMP_PARQUET));
 
     public static final Block HEMPCRETE_BLOCK = registerBlock("hempcrete_block", Block::new,
-            BlockBehaviour.Properties.of().strength(1.8F).sound(SoundType.STONE));
+            BlockBehaviour.Properties.of().strength(1.8F).sound(BlockSoundSets.STONE));
     public static final FallingBlock HEMPCRETE_POWDER_BLOCK = (FallingBlock) registerBlock("hempcrete_powder_block", CustomConcreteBlock::new,
-            BlockBehaviour.Properties.of().strength(0.5f).sound(SoundType.SAND));
+            BlockBehaviour.Properties.of().strength(0.5f).sound(BlockSoundSets.SAND));
 
 
     public static final Block HEMP_BALE = registerBlock("hemp_bale", RotatedPillarBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.HAY_BLOCK).strength(0.5f).sound(SoundType.GRASS));
+            BlockBehaviour.Properties.ofFullCopy(Blocks.HAY_BLOCK).strength(0.5f).sound(BlockSoundSets.GRASS));
 
     /**
      * Nine hemp leaves baled into a block, and back again. Vanilla's leaves settings to the pixel —
@@ -244,7 +241,7 @@ public class ModBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.PLANT)
                     .strength(0.2F)
-                    .sound(SoundType.GRASS)
+                    .sound(BlockSoundSets.GRASS)
                     .noOcclusion()
                     .ignitedByLava()
                     .isValidSpawn(ModBlocks::ocelotOrParrot)
@@ -272,7 +269,7 @@ public class ModBlocks {
                     .mapColor(MapColor.TERRACOTTA_WHITE)
                     .instrument(NoteBlockInstrument.GUITAR)
                     .strength(0.8F)
-                    .sound(SoundType.WOOL)
+                    .sound(BlockSoundSets.WOOL)
                     .ignitedByLava());
 
     /**
@@ -292,9 +289,9 @@ public class ModBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.TERRACOTTA_WHITE)
                     .strength(0.1F)
-                    .sound(SoundType.WOOL)
+                    .sound(BlockSoundSets.WOOL)
                     .ignitedByLava(),
-            new Item.Properties().component(DataComponents.EQUIPPABLE,
+            new Item.Properties().dispensed(DispenseBehaviorIds.EQUIPMENT).component(DataComponents.EQUIPPABLE,
                     Equippable.builder(EquipmentSlot.BODY)
                             .setEquipSound(SoundEvents.LLAMA_SWAG)
                             .setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID,
@@ -314,7 +311,7 @@ public class ModBlocks {
             BlockBehaviour.Properties.of()
                     .mapColor(state -> state.getValue(BedBlock.PART) == BedPart.FOOT
                             ? MapColor.TERRACOTTA_WHITE : MapColor.WOOL)
-                    .sound(SoundType.WOOD)
+                    .sound(BlockSoundSets.WOOD)
                     .strength(0.2F)
                     .noOcclusion()
                     .ignitedByLava()
@@ -391,7 +388,7 @@ public class ModBlocks {
     // world generates this very block, ripe, on warped nylium. Never registered as flammable --
     // nothing that grows in the Nether burns.
     public static final Block WARPED_KUSH_CROP = registerBlockWithoutItem("warped_kush_crop", WarpedKushCropBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(SoundType.NETHER_WART));
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(BlockSoundSets.NETHER_WART));
 
     // No block item, for the reason on INDICA_CROP above. Ruderalis has no wild plant at all: its
     // seeds are only ever dug up.
@@ -402,7 +399,7 @@ public class ModBlocks {
     // under the crimson forest's canopy, and it sounds like the weeping vines it hangs beside. Never
     // registered as flammable -- nothing that grows in the Nether burns.
     public static final Block CRIMSON_CROP = registerBlockWithoutItem("crimson_crop", CrimsonWeedCropBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(SoundType.WEEPING_VINES));
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(BlockSoundSets.WEEPING_VINES));
 
     // No block item, for the reason on INDICA_CROP above. It is also Ender Haze's wild plant, ripe on
     // the outer End islands. Never registered as flammable -- nothing off-world burns.
@@ -442,19 +439,19 @@ public class ModBlocks {
     // sculk floors of Ancient Cities. It sounds like the sculk it grows on, and a ripe one gives off a
     // sculk sensor's faint light, 1, on both halves (the tip mirrors the root's age).
     public static final Block ECHO_OG_CROP = registerBlockWithoutItem("echo_og_crop", EchoOgCropBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(SoundType.SCULK)
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(BlockSoundSets.SCULK)
                     .lightLevel(state -> state.getValue(BlockStateProperties.AGE_7) == IndicaCropBlock.MAX_AGE ? 1 : 0));
 
     // No block item, for the reason on INDICA_CROP above. Every block of it holds water, as seagrass does, and
     // sounds like seagrass. Never registered as flammable -- nothing under the sea burns.
     public static final Block MAUI_WOWIE_CROP = registerBlockWithoutItem("maui_wowie_crop", MauiWowieCropBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(SoundType.WET_GRASS));
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT).sound(BlockSoundSets.WET_GRASS));
 
     // Wild Maui Wowie, Purple Kush's kind of wild flower, in the warm shallows: one block holding its own water.
     // Its suspicious-stew effect is as dead as Wild Purple Kush's (see INDICA_FLOWER), and kept meaningful the
     // same way: Water Breathing is what the strain does when smoked. No potted form: no pot holds seagrass.
     public static final Block MAUI_WOWIE_FLOWER = registerBlock("maui_wowie_flower", settings -> new MauiWowieFlowerBlock(MobEffects.WATER_BREATHING, 1, settings),
-            BlockBehaviour.Properties.ofFullCopy(Blocks.ALLIUM).sound(SoundType.WET_GRASS));
+            BlockBehaviour.Properties.ofFullCopy(Blocks.ALLIUM).sound(BlockSoundSets.WET_GRASS));
 
 
     /**
@@ -466,7 +463,7 @@ public class ModBlocks {
             BlockBehaviour.Properties.of()
                     .strength(3.5F, 3.5F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.STONE)
+                    .sound(BlockSoundSets.STONE)
                     .lightLevel(state -> state.getValue(DecarboxylatorBlock.LIT) ? 13 : 0));
 
 
@@ -486,7 +483,7 @@ public class ModBlocks {
                     .strength(3.5F, 3.5F)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
-                    .sound(SoundType.STONE));
+                    .sound(BlockSoundSets.STONE));
 
 
     /**
@@ -507,7 +504,7 @@ public class ModBlocks {
             BlockBehaviour.Properties.of()
                     .strength(0.6F)
                     .noOcclusion()
-                    .sound(SoundType.WOOD));
+                    .sound(BlockSoundSets.WOOD));
 
 
     /**
@@ -519,7 +516,7 @@ public class ModBlocks {
                     .strength(3.5F, 3.5F)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
-                    .sound(SoundType.STONE));
+                    .sound(BlockSoundSets.STONE));
 
     /**
      * The Grow Lamp — an LED panel hung on copper chains; see {@link GrowLampBlock}. Copper-bulb
@@ -533,7 +530,7 @@ public class ModBlocks {
                     .lightLevel(ModBlocks.litBlockEmission(15))
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.COPPER_BULB));
+                    .sound(BlockSoundSets.COPPER_BULB));
 
     /**
      * The Grow Pot — see {@link GrowPotBlock}. {@code noOcclusion()} because the soil sits below the
@@ -544,7 +541,7 @@ public class ModBlocks {
                     .mapColor(MapColor.TERRACOTTA_YELLOW)
                     .strength(1.25F)
                     .noOcclusion()
-                    .sound(SoundType.DECORATED_POT));
+                    .sound(BlockSoundSets.DECORATED_POT));
 
     /**
      * The Hydro Tray — see {@link HydroTrayBlock}. Copper, like the plumbing it is: the mod's
@@ -558,7 +555,7 @@ public class ModBlocks {
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
-                    .sound(SoundType.COPPER));
+                    .sound(BlockSoundSets.COPPER));
 
     /**
      * The Grow Fan — a box fan in a copper housing; see {@link GrowFanBlock}. The Grow Lamp's copper
@@ -571,7 +568,7 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.COPPER));
+                    .sound(BlockSoundSets.COPPER));
 
     /**
      * The Dehumidifier — a grey cabinet with a sight tube; see {@link DehumidifierBlock}. Iron-block hardness for
@@ -582,7 +579,7 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.COPPER));
+                    .sound(BlockSoundSets.COPPER));
 
     /**
      * The Hygrometer — a dial on a wall; see {@link HygrometerBlock}. A lantern's lightness: a dial comes off a
@@ -594,7 +591,7 @@ public class ModBlocks {
                     .noCollision()
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(0.5F)
-                    .sound(SoundType.COPPER));
+                    .sound(BlockSoundSets.COPPER));
 
     /**
      * The UV-C Lamp — a quartz tube under a copper hood, hung on chains; see {@link UvcLampBlock}. The Grow Lamp's
@@ -609,13 +606,13 @@ public class ModBlocks {
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(3.0F, 6.0F)
                     .requiresCorrectToolForDrops()
-                    .sound(SoundType.COPPER_BULB));
+                    .sound(BlockSoundSets.COPPER_BULB));
 
     /**
      * The pressed slab of hashish, and the hash family's storage block. Cut with a blade, nine
      * pieces to a bar — see {@link HashishBarBlock}.
      *
-     * <p>{@code SoundType.HONEY_BLOCK} is the reuse: sticky, soft, resinous, and a sound group that
+     * <p>{@code BlockSoundSets.HONEY_BLOCK} is the reuse: sticky, soft, resinous, and a sound group that
      * already exists. {@code noOcclusion} because the bar is 4 px tall and must not cull whatever it
      * sits next to. {@code PushReaction.POPPED} because a partially-cut bar carries state a
      * piston cannot move, which is what vanilla does to cake for the same reason.
@@ -632,7 +629,7 @@ public class ModBlocks {
     public static final Block HASHISH_BAR = registerBlockWithItem("hashish_bar", HashishBarBlock::new,
             BlockBehaviour.Properties.of()
                     .strength(0.5F)
-                    .sound(SoundType.HONEY_BLOCK)
+                    .sound(BlockSoundSets.HONEY_BLOCK)
                     .noOcclusion()
                     .pushReaction(PushReaction.POPPED),
             StampedBlockItem::new, new Item.Properties());
@@ -646,7 +643,7 @@ public class ModBlocks {
             FilteredHashishBarBlock::new,
             BlockBehaviour.Properties.of()
                     .strength(0.5F)
-                    .sound(SoundType.HONEY_BLOCK)
+                    .sound(BlockSoundSets.HONEY_BLOCK)
                     .noOcclusion()
                     .pushReaction(PushReaction.POPPED),
             StampedBlockItem::new, new Item.Properties());
@@ -669,7 +666,7 @@ public class ModBlocks {
     public static final Block CHARAS_BALL = registerBlockWithItem("charas_ball", CharasBallBlock::new,
             BlockBehaviour.Properties.of()
                     .strength(0.5F)
-                    .sound(SoundType.HONEY_BLOCK)
+                    .sound(BlockSoundSets.HONEY_BLOCK)
                     .noOcclusion()
                     .pushReaction(PushReaction.POPPED),
             StampedBlockItem::new, new Item.Properties());
@@ -713,7 +710,7 @@ public class ModBlocks {
         return registerBlockWithItem(name, settings -> new StashJarBlock(settings, capacity),
                 BlockBehaviour.Properties.of()
                         .strength(0.3F)
-                        .sound(SoundType.GLASS)
+                        .sound(BlockSoundSets.GLASS)
                         .noOcclusion()
                         .pushReaction(PushReaction.POPPED),
                 StashJarItem::new,
@@ -751,7 +748,7 @@ public class ModBlocks {
             blocks.put(name, registerBlockWithoutItem(name, BongBlock::new, BlockBehaviour.Properties.of()
                     .instabreak()
                     .noOcclusion()
-                    .sound(SoundType.GLASS)
+                    .sound(BlockSoundSets.GLASS)
                     .pushReaction(PushReaction.POPPED)
                     .overrideDescription("item." + Hempdustry.MOD_ID + "." + name)));
         }

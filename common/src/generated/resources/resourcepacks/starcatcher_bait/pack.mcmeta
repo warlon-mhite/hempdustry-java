@@ -2,9 +2,9 @@
   "pack": {
     "description": "Hempdustry's toasted hemp seed as a Starcatcher bait",
     "max_format": [
-      121,
+      129,
       0
     ],
-    "min_format": 121
+    "min_format": 129
   }
 }

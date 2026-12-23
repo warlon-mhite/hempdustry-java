@@ -16,7 +16,6 @@ import java.util.random.RandomGenerator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -76,13 +75,13 @@ public final class EdibleEffects {
 
     /** Cannabutter strength (1..24) collapsed to a potency tier (1..4) by even quartiles. */
     public static int tierFromStrength(int strength) {
-        int clamped = Mth.clamp(strength, 1, STRENGTH_CAP);
-        return Mth.clamp((clamped - 1) * MAX_TIER / STRENGTH_CAP + 1, 1, MAX_TIER);
+        int clamped = Math.clamp(strength, 1, STRENGTH_CAP);
+        return Math.clamp((clamped - 1) * MAX_TIER / STRENGTH_CAP + 1, 1, MAX_TIER);
     }
 
     /** A tier with an edible's own offset applied. Clamping is what removes any need for a floor. */
     public static int applyOffset(int tier, int offset) {
-        return Mth.clamp(tier + offset, 1, MAX_TIER);
+        return Math.clamp(tier + offset, 1, MAX_TIER);
     }
 
     /** The potency an edible stack carries, or 0 if it carries none. */
@@ -182,12 +181,12 @@ public final class EdibleEffects {
             int amplifier = -1;
             int length = 0;
             if (tier > 0 && effect.answers(EffectLabel.THC)) {
-                int index = Mth.clamp(tier, 1, MAX_TIER) - 1;
+                int index = Math.clamp(tier, 1, MAX_TIER) - 1;
                 amplifier = effect.amplifier(index, quality);
                 length = lengthAt(data, effect, index, quality);
             }
             if (cbdTier > 0 && effect.answers(EffectLabel.CBD)) {
-                int index = Mth.clamp(cbdTier, 1, MAX_TIER) - 1;
+                int index = Math.clamp(cbdTier, 1, MAX_TIER) - 1;
                 amplifier = Math.max(amplifier, 0);
                 length = Math.max(length, lengthAt(data, effect, index, quality));
             }

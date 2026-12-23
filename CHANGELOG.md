@@ -9,7 +9,17 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.2.1+26.3.
+2.2.1 for Minecraft 26.4.1, on Fabric and NeoForge: everything in [2.2.1+26.3], and the change below. A world from
+2.2.1+26.3 opens on it and keeps everything in it.
+
+It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForge 26.4.1.5-beta or newer: NeoForge for
+26.4.1 is still a beta.
+
+### Changed — on Minecraft 26.4.1
+
+- **A dispenser pours any milk into an Infuser**, every milk the tub takes by hand, another mod's included. Up to 26.3 it
+  poured vanilla's and hemp milk only. Another mod's shears that a datapack adds to `#c:tools/shear` trim hemp from a
+  dispenser at the next `/reload`, with no restart.
 
 ## [2.2.1+26.3] — 2026-12-23
 

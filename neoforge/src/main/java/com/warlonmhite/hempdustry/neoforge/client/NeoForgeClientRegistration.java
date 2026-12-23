@@ -1,5 +1,12 @@
 package com.warlonmhite.hempdustry.neoforge.client;
 
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Registry;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
@@ -34,29 +41,30 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Each of these has an event of its own on NeoForge, fired once while the client starts; the mod's
- * client registers in one pass ({@link HempdustryClient#init}). That pass runs at the first of these
- * events -- after the game's registries are done, so every block and item exists -- and each event
- * then takes what was left for it ({@link Pending}).
+ * Each of these has a moment of its own on NeoForge, once while the client starts: an event, or since 26.4 the
+ * {@link RegisterEvent} of one of the game's client registries ({@link ClientRegistries}). The mod's client registers
+ * in one pass ({@link HempdustryClient#init}), at the first of them -- the client registries come after every other,
+ * so every block and item exists -- and each then takes what was left for it ({@link Pending}).
  */
 public final class NeoForgeClientRegistration implements ClientRegistration {
     private final Pending<EntityRenderersEvent.RegisterLayerDefinitions> modelLayers = new Pending<>("model layers");
-    private final Pending<EntityRenderersEvent.RegisterRenderers> renderers = new Pending<>("renderers");
-    private final Pending<RegisterMenuScreensEvent> screens = new Pending<>("menu screens");
-    private final Pending<RegisterParticleProvidersEvent> particles = new Pending<>("particle providers");
+    private final Map<ResourceKey<? extends Registry<?>>, Pending<RegisterEvent>> registries = Map.of(
+            ClientRegistries.ENTITY_RENDERER, new Pending<>("entity renderers"),
+            ClientRegistries.BLOCK_ENTITY_RENDERER, new Pending<>("block entity renderers"),
+            ClientRegistries.MENU_SCREEN, new Pending<>("menu screens"),
+            ClientRegistries.PARTICLE_PROVIDER, new Pending<>("particle providers"),
+            ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, new Pending<>("item model properties"),
+            ClientRegistries.ITEM_TINT_SOURCE_TYPE, new Pending<>("item tint sources"));
     private final Pending<RegisterColorHandlersEvent.BlockTintSources> blockTints = new Pending<>("block tints");
-    private final Pending<RegisterRangeSelectItemModelPropertyEvent> itemProperties = new Pending<>("item model properties");
-    private final Pending<RegisterColorHandlersEvent.ItemTintSources> tintSources = new Pending<>("item tint sources");
     private final Pending<RegisterClientTooltipComponentFactoriesEvent> tooltips = new Pending<>("tooltip components");
     private boolean registered;
 
@@ -64,12 +72,12 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
     void listen(IEventBus modBus) {
         modBus.addListener(FMLClientSetupEvent.class, event -> init());
         modBus.addListener(EntityRenderersEvent.RegisterLayerDefinitions.class, event -> init().modelLayers.handOver(event));
-        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> init().renderers.handOver(event));
-        modBus.addListener(RegisterMenuScreensEvent.class, event -> init().screens.handOver(event));
-        modBus.addListener(RegisterParticleProvidersEvent.class, event -> init().particles.handOver(event));
+        modBus.addListener(RegisterEvent.class, event -> {
+            if (registries.containsKey(event.getRegistryKey())) {
+                init().registries.get(event.getRegistryKey()).handOver(event);
+            }
+        });
         modBus.addListener(RegisterColorHandlersEvent.BlockTintSources.class, event -> init().blockTints.handOver(event));
-        modBus.addListener(RegisterRangeSelectItemModelPropertyEvent.class, event -> init().itemProperties.handOver(event));
-        modBus.addListener(RegisterColorHandlersEvent.ItemTintSources.class, event -> init().tintSources.handOver(event));
         modBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class, event -> init().tooltips.handOver(event));
     }
 
@@ -81,6 +89,16 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
         return this;
     }
 
+    /** Leaves {@code value} for {@code registry}'s own moment, under {@code id}. */
+    private <T> void register(ResourceKey<Registry<T>> registry, Identifier id, Supplier<T> value) {
+        registries.get(registry).add(event -> event.register(registry, id, value));
+    }
+
+    /** The name of {@code object}, which its renderer, screen or provider is registered under: how the game pairs them. */
+    private static <T> Identifier nameOf(Registry<T> registry, T object) {
+        return Objects.requireNonNull(registry.getKey(object), () -> object + " is not registered");
+    }
+
     @Override
     public void modelLayer(ModelLayerLocation layer, Supplier<LayerDefinition> definition) {
         modelLayers.add(event -> event.registerLayerDefinition(layer, definition));
@@ -88,25 +106,27 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 
     @Override
     public <T extends Entity> void entityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> renderer) {
-        renderers.add(event -> event.registerEntityRenderer(type, renderer));
+        register(ClientRegistries.ENTITY_RENDERER, nameOf(BuiltInRegistries.ENTITY_TYPE, type), () -> renderer);
     }
 
     @Override
     public <T extends BlockEntity, S extends BlockEntityRenderState> void blockEntityRenderer(
             BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> renderer) {
-        renderers.add(event -> event.registerBlockEntityRenderer(type, renderer));
+        register(ClientRegistries.BLOCK_ENTITY_RENDERER, nameOf(BuiltInRegistries.BLOCK_ENTITY_TYPE, type), () -> renderer);
     }
 
     @Override
     public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void menuScreen(
             MenuType<? extends M> type, ScreenFactory<M, U> screen) {
-        screens.add(event -> event.register(type, screen::create));
+        MenuScreens.ScreenConstructor<M, U> constructor = screen::create;
+        register(ClientRegistries.MENU_SCREEN, nameOf(BuiltInRegistries.MENU, type), () -> constructor);
     }
 
     @Override
     public <T extends ParticleOptions> void particleProvider(
             ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> provider) {
-        particles.add(event -> event.registerSpriteSet(type, provider::apply));
+        register(ClientRegistries.PARTICLE_PROVIDER, nameOf(BuiltInRegistries.PARTICLE_TYPE, type),
+                () -> ParticleResources.instantiateSpriteParticleRegistration(type, provider::apply));
     }
 
     @Override
@@ -116,12 +136,12 @@ public final class NeoForgeClientRegistration implements ClientRegistration {
 
     @Override
     public void rangeSelectProperty(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec) {
-        itemProperties.add(event -> event.register(id, codec));
+        register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, () -> codec);
     }
 
     @Override
     public void itemTintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
-        tintSources.add(event -> event.register(id, codec));
+        register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, id, () -> codec);
     }
 
     @Override

@@ -3,10 +3,9 @@ package com.warlonmhite.hempdustry.screen.custom;
 import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 /**
@@ -74,16 +73,16 @@ public class InfuserScreen extends AbstractContainerScreen<InfuserScreenHandler>
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
-        context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        context.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         // Simmer bar, filling left to right.
         int filled = Math.round(this.menu.getProgress() * BAR_W);
         if (filled > 0) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BAR_X, y + BAR_Y, BAR_U, BAR_V, filled, BAR_H, 256, 256);
+            context.blit(GuiPipeline.TEXTURED, TEXTURE, x + BAR_X, y + BAR_Y, BAR_U, BAR_V, filled, BAR_H, 256, 256);
         }
 
         // Both marks are drawn at runtime rather than baked into the panel, because the bar is scaled
@@ -103,19 +102,19 @@ public class InfuserScreen extends AbstractContainerScreen<InfuserScreenHandler>
         }
 
         if (this.menu.isFilled()) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + MILK_X, y + MILK_Y, MILK_U, MILK_V, MILK_W, MILK_H, 256, 256);
+            context.blit(GuiPipeline.TEXTURED, TEXTURE, x + MILK_X, y + MILK_Y, MILK_U, MILK_V, MILK_W, MILK_H, 256, 256);
         }
 
         // Heat indicator. Not a fuel gauge — it reports whether something hot is underneath.
         if (this.menu.isHeated()) {
-            context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + FLAME_X, y + FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, 256, 256);
+            context.blit(GuiPipeline.TEXTURED, TEXTURE, x + FLAME_X, y + FLAME_Y, FLAME_U, FLAME_V, FLAME_W, FLAME_H, 256, 256);
         }
     }
 
     /** Places a mark sprite at {@code fraction} along the bar, clamped so it never overhangs the end. */
     private void drawMark(GuiGraphicsExtractor context, int x, int y, float fraction,
                           int u, int v, int width, int height) {
-        int offset = Mth.clamp(Math.round(fraction * BAR_W) - (width / 2), 0, BAR_W - width);
-        context.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + BAR_X + offset, y + BAR_Y - 1, u, v, width, height, 256, 256);
+        int offset = Math.clamp(Math.round(fraction * BAR_W) - (width / 2), 0, BAR_W - width);
+        context.blit(GuiPipeline.TEXTURED, TEXTURE, x + BAR_X + offset, y + BAR_Y - 1, u, v, width, height, 256, 256);
     }
 }
