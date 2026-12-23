@@ -18,30 +18,26 @@ its own jars for its own loaders.
 ## Which version to use
 
 Pick the row for your Minecraft version. Each release jar is named for its mod version and Minecraft
-version, `2.2.0+26.3` for example, and the loader is the one the jar is built for.
+version, `2.2.1+26.3` for example, and the loader is the one the jar is built for.
 
 | Minecraft | Loaders | Branch | Support | Latest release |
 |---|---|---|---|---|
-| 26.3 | Fabric, NeoForge | `26.3` | **Active** | `v2.2.0+26.3` |
+| 26.3 | Fabric, NeoForge | `26.3` | **Active** | `v2.2.1` |
 | 1.21.11 | Fabric, NeoForge | `1.21.11` | **Active** | `v2.2.0` |
-| 1.21.1 | Fabric, NeoForge | `1.21.1` | **Active** | `v2.2.1+1.21.1` (NeoForge), `v2.2.1+1.21.1-fabric` (Fabric) |
-| 1.20.1 | Forge | `1.20.1-2.1` | **Maintained** | `v2.1.2+1.20.1` |
+| 1.21.1 | Fabric, NeoForge | `1.21.1` | **Active** | `v2.2.1` |
+| 1.20.1 | Fabric, Forge | `strains-1.20.1` | **Active** | `v2.2.1` |
 | 26.2 | Fabric, NeoForge | `26.2-2.1` | End of life | `v2.1.2+26.2` |
 | 26.1.2 | Fabric, NeoForge | `26.1.2-2.1` | End of life | `v2.1.2+26.1.2` |
-| 1.20.1 | Fabric | `1.20.1-2.1` | End of life | `v2.1.2+1.20.1` |
 | 1.18.2 | Forge | `1.18.2-2.1` | End of life | `v2.1.0+1.18.2` |
 | 1.16.5 | Forge | `1.16.5-2.1` | End of life | `v2.1.0+1.16.5` |
 | 1.21.11 (2.0.3) | Fabric | `master` | End of life | `v2.0.3` |
 | 1.21.1 (2.0.3) | Fabric | `1.21.1-2.0` | End of life | `v2.0.3+1.21.1` |
 
-The 1.21.11 release of 2.2.0 is tagged `v2.2.0`, and the 2.2.0 jars of all three Active lines are on
-that GitHub release; the other lines also have their own `v<version>+<minecraft>` tag. 1.21.1 is on 2.2.1, a
-patch for modpacks: both its jars are on the `v2.2.1+1.21.1` release. The lines below
+Each version of the mod has one GitHub release, with the jars of every Minecraft version it is out for:
+2.2.1 for 26.3, 1.21.1 and 1.20.1 is on `v2.2.1`, and 2.2.0 for 1.21.11 on `v2.2.0`. The lines below
 the Active ones stay on 2.1: their last jars are on the `v2.1.2` or `v2.1.0` release.
 
-1.20.1 on Forge is maintained: it gets fixes for crashes, world loss and world imports.
-
-26.2, 26.1.2, 1.20.1 on Fabric, 1.18.2 and 1.16.5 left support with 2.1.1 (the first three took one
+26.2, 26.1.2, 1.18.2 and 1.16.5 left support with 2.1.1 (the first two took one
 last fix release, 2.1.2). Their last jars stay on the releases and keep working, and the 1.16.5 and
 1.18.2 jars are still the way to bring a GanjaCraft or Hemp-Craft world into Hempdustry 2. They get no
 more fixes: move a world up to a supported version to keep getting them.
@@ -65,7 +61,7 @@ current decision.
 ## Branches
 
 - **Naming:** an Active line's branch is named for its Minecraft version alone: `26.3`, `1.21.11`,
-  `1.21.1`. A line that stayed on the 2.1 series is `<minecraft>-2.1`, and the 2.0.3 lines are `master`
+  `1.21.1`; 1.20.1's is still `strains-1.20.1`. A line that stayed on the 2.1 series is `<minecraft>-2.1`, and the 2.0.3 lines are `master`
   (1.21.11) and `1.21.1-2.0`. Until 2.2.0 the Active lines were `26.3-2.1`, `2.1` and `1.21.1-2.1`;
   GitHub still forwards links to those names.
 - **Each branch stands alone.** It has its own Gradle build, its own pinned versions and its own CI.
@@ -75,7 +71,8 @@ current decision.
   (`updates/hempdustry.json`, see [For server owners](#for-server-owners)).
 - **Feature branches** (a modpack integration, a new content set, a rebase) appear and disappear. They
   carry no stability promise; the table above is the only one that matters to a player.
-- **Tags:** `v<version>+<minecraft>` for each release, plus `v<version>` for the 1.21.11 line.
+- **Tags:** `v<version>+<minecraft>` for each line's build, and `v<version>` for the GitHub release that
+  holds every jar of that version.
 
 ## Repository layout
 
