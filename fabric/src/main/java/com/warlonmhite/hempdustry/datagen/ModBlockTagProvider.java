@@ -214,6 +214,27 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 "xycraft_override:magma_dark", "xycraft_override:magma_light", "allthemodium:soul_lava"}) {
             getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES).addOptional(new ResourceLocation(id));
         }
+        // The same, read off the 1.20.1 blocks of All the Mods 9 by hand: furnaces with vanilla's lit state, the stoves
+        // of Farmer's Delight's addons and Caupona, and heaters that say when they run. Machines that only shape cold
+        // things in a furnace's block (the Aether's freezer) stay out.
+        for (String id : new String[] {
+                "quark:deepslate_furnace", "quark:blackstone_furnace", "nethersdelight:blackstone_furnace",
+                "nethersdelight:blackstone_blast_furnace", "nethersdelight:nether_brick_smoker",
+                "nethersdelight:blackstone_stove", "twilightdelight:maze_stove", "ends_delight:end_stove",
+                "endersdelight:endstone_stove", "caupona:mud_kitchen_stove", "caupona:brick_kitchen_stove",
+                "caupona:stone_brick_kitchen_stove", "caupona:opus_incertum_kitchen_stove",
+                "caupona:opus_latericium_kitchen_stove", "cookingforblockheads:oven", "handcrafted:oven",
+                "mysticalagriculture:inferium_furnace", "mysticalagriculture:prudentium_furnace",
+                "mysticalagriculture:tertium_furnace", "mysticalagriculture:imperium_furnace",
+                "mysticalagriculture:supremium_furnace", "mysticalagriculture:awakened_supremium_furnace",
+                "securitycraft:keypad_furnace", "securitycraft:keypad_smoker", "securitycraft:keypad_blast_furnace",
+                "jumbofurnace:jumbo_furnace", "utilitix:crude_furnace", "ad_astra:etrionic_blast_furnace",
+                "blue_skies:horizonite_forge", "thermal:machine_furnace", "mekanism:energized_smelter",
+                "mekanism:fuelwood_heater", "immersiveengineering:furnace_heater", "tconstruct:seared_heater",
+                "create_new_age:heater", "railcraft:solid_fueled_firebox", "railcraft:fluid_fueled_firebox",
+                "theurgy:pyromantic_brazier", "sgjourney:fire_pit"}) {
+            getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES).addOptional(new ResourceLocation(id));
+        }
         // Cooking for Blockheads' ovens, in every colour it and Dyenamics give them: hot while they bake.
         for (DyeColor color : DyeColor.values()) {
             getOrCreateTagBuilder(ModTags.Blocks.HEAT_SOURCES).addOptional(
@@ -322,7 +343,9 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 "dyenamicsandfriends:cookingforblockheads_fluorescent_oven", "iceandfire:dragonforge_fire_core",
                 "mahoutsukai:black_fire", "eternal_starlight:amaramber_fire", "irregular_implements:blaze_fire",
                 "twilightforest:fire_jet", "twilightforest:encased_fire_jet",
-                "allthemodium:soul_lava", "oritech:still_sheol_fire_block", "securitycraft:reinforced_lava_cauldron"}) {
+                "allthemodium:soul_lava", "oritech:still_sheol_fire_block", "securitycraft:reinforced_lava_cauldron",
+                // On 1.20.1, read off All the Mods 9's.
+                "sgjourney:fire_pit", "enderio:cold_fire", "blue_skies:blue_fire", "blue_skies:upsidedown_blue_fire"}) {
             getOrCreateTagBuilder(ModTags.Blocks.NOT_GROW_LIGHTS).addOptional(new ResourceLocation(id));
         }
 

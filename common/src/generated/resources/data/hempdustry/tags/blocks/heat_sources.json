@@ -182,6 +182,162 @@
       "required": false
     },
     {
+      "id": "quark:deepslate_furnace",
+      "required": false
+    },
+    {
+      "id": "quark:blackstone_furnace",
+      "required": false
+    },
+    {
+      "id": "nethersdelight:blackstone_furnace",
+      "required": false
+    },
+    {
+      "id": "nethersdelight:blackstone_blast_furnace",
+      "required": false
+    },
+    {
+      "id": "nethersdelight:nether_brick_smoker",
+      "required": false
+    },
+    {
+      "id": "nethersdelight:blackstone_stove",
+      "required": false
+    },
+    {
+      "id": "twilightdelight:maze_stove",
+      "required": false
+    },
+    {
+      "id": "ends_delight:end_stove",
+      "required": false
+    },
+    {
+      "id": "endersdelight:endstone_stove",
+      "required": false
+    },
+    {
+      "id": "caupona:mud_kitchen_stove",
+      "required": false
+    },
+    {
+      "id": "caupona:brick_kitchen_stove",
+      "required": false
+    },
+    {
+      "id": "caupona:stone_brick_kitchen_stove",
+      "required": false
+    },
+    {
+      "id": "caupona:opus_incertum_kitchen_stove",
+      "required": false
+    },
+    {
+      "id": "caupona:opus_latericium_kitchen_stove",
+      "required": false
+    },
+    {
+      "id": "cookingforblockheads:oven",
+      "required": false
+    },
+    {
+      "id": "handcrafted:oven",
+      "required": false
+    },
+    {
+      "id": "mysticalagriculture:inferium_furnace",
+      "required": false
+    },
+    {
+      "id": "mysticalagriculture:prudentium_furnace",
+      "required": false
+    },
+    {
+      "id": "mysticalagriculture:tertium_furnace",
+      "required": false
+    },
+    {
+      "id": "mysticalagriculture:imperium_furnace",
+      "required": false
+    },
+    {
+      "id": "mysticalagriculture:supremium_furnace",
+      "required": false
+    },
+    {
+      "id": "mysticalagriculture:awakened_supremium_furnace",
+      "required": false
+    },
+    {
+      "id": "securitycraft:keypad_furnace",
+      "required": false
+    },
+    {
+      "id": "securitycraft:keypad_smoker",
+      "required": false
+    },
+    {
+      "id": "securitycraft:keypad_blast_furnace",
+      "required": false
+    },
+    {
+      "id": "jumbofurnace:jumbo_furnace",
+      "required": false
+    },
+    {
+      "id": "utilitix:crude_furnace",
+      "required": false
+    },
+    {
+      "id": "ad_astra:etrionic_blast_furnace",
+      "required": false
+    },
+    {
+      "id": "blue_skies:horizonite_forge",
+      "required": false
+    },
+    {
+      "id": "thermal:machine_furnace",
+      "required": false
+    },
+    {
+      "id": "mekanism:energized_smelter",
+      "required": false
+    },
+    {
+      "id": "mekanism:fuelwood_heater",
+      "required": false
+    },
+    {
+      "id": "immersiveengineering:furnace_heater",
+      "required": false
+    },
+    {
+      "id": "tconstruct:seared_heater",
+      "required": false
+    },
+    {
+      "id": "create_new_age:heater",
+      "required": false
+    },
+    {
+      "id": "railcraft:solid_fueled_firebox",
+      "required": false
+    },
+    {
+      "id": "railcraft:fluid_fueled_firebox",
+      "required": false
+    },
+    {
+      "id": "theurgy:pyromantic_brazier",
+      "required": false
+    },
+    {
+      "id": "sgjourney:fire_pit",
+      "required": false
+    },
+    {
       "id": "cookingforblockheads:white_oven",
       "required": false
     },

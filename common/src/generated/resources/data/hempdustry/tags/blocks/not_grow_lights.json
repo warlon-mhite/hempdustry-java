@@ -140,6 +140,22 @@
     {
       "id": "securitycraft:reinforced_lava_cauldron",
       "required": false
+    },
+    {
+      "id": "sgjourney:fire_pit",
+      "required": false
+    },
+    {
+      "id": "enderio:cold_fire",
+      "required": false
+    },
+    {
+      "id": "blue_skies:blue_fire",
+      "required": false
+    },
+    {
+      "id": "blue_skies:upsidedown_blue_fire",
+      "required": false
     }
   ]
 }
