@@ -1040,6 +1040,31 @@ public final class OtherModsGameTest {
     }
 
     /**
+     * Hemp fibre is a Silent Gear material of its own: a binding and a cord, in the shape its builds for this version
+     * read. Silent Gear hands an item to the first material that takes it, in the order of the files' paths, and its own
+     * string takes all of {@code #forge:string}; so while the fibre is in that tag, our file must sort before
+     * {@code string}, or hemp is only string again.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY)
+    public void hempFibreIsAGearMaterialOfItsOwn(GameTestHelper context) {
+        String folder = "data/hempdustry/silentgear_materials/";
+        List<String> ours = Sweep.modFiles().keySet().stream().filter(name -> name.startsWith(folder)).toList();
+        context.assertTrue(ours.size() == 1, "one gear material of ours, not " + ours);
+        JsonObject material = Sweep.json(Sweep.modFiles().get(ours.get(0))).getAsJsonObject();
+        String fibre = BuiltInRegistries.ITEM.getKey(ModItems.HEMP_FIBER).toString();
+        context.assertTrue(material.get("type").getAsString().equals("silentgear:standard")
+                && material.getAsJsonObject("crafting_items").getAsJsonObject("main").get("item").getAsString().equals(fibre),
+                "the gear material is not made of hemp fibre in this version's shape: " + material);
+        context.assertTrue(material.getAsJsonObject("stats").keySet().equals(Set.of("binding", "cord")),
+                "hemp makes gear parts other than a binding and a cord: " + material.getAsJsonObject("stats").keySet());
+        context.assertTrue(ModItems.HEMP_FIBER.builtInRegistryHolder().is(TagKey.create(Registries.ITEM, new ResourceLocation("forge", "string"))),
+                "hemp fibre is no longer in #forge:string: this test and the file's name can be simpler");
+        context.assertTrue(ours.get(0).substring(folder.length()).compareTo("string.json") < 0,
+                ours.get(0) + " sorts after Silent Gear's string, which takes hemp fibre first");
+        context.succeed();
+    }
+
+    /**
      * The other mods' burners, heaters and hot blocks in our tags: each optional, so a pack without the mod still
      * loads the tag whole, and lava stays in. And ours in theirs, read from the tags as the game loaded them and from the
      * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds, toasted seed as

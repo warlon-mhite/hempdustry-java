@@ -1,0 +1,77 @@
+{
+  "type": "silentgear:standard",
+  "availability": {
+    "can_salvage": true,
+    "categories": [
+      "organic",
+      "fiber"
+    ],
+    "gear_blacklist": [],
+    "tier": 1,
+    "visible": true
+  },
+  "crafting_items": {
+    "main": {
+      "item": "hempdustry:hemp_fiber"
+    }
+  },
+  "model": {
+    "binding/all": [
+      {
+        "color": "#988F77",
+        "texture": "silentgear:binding_generic"
+      }
+    ],
+    "binding/part": [
+      {
+        "color": "#988F77",
+        "texture": "silentgear:binding"
+      }
+    ],
+    "cord/all": [
+      {
+        "color": "#988F77",
+        "texture": "silentgear:bowstring_string"
+      },
+      {
+        "texture": "silentgear:arrow"
+      }
+    ],
+    "cord/part": [
+      {
+        "color": "#988F77",
+        "texture": "silentgear:bowstring"
+      }
+    ],
+    "main/fragment": [
+      {
+        "color": "#988F77",
+        "texture": "silentgear:cloth"
+      }
+    ]
+  },
+  "name": {
+    "translate": "material.hempdustry.hemp"
+  },
+  "simple": true,
+  "stats": {
+    "binding": {
+      "armor_durability": {
+        "mul1": 0.1
+      }
+    },
+    "cord": {
+      "ranged_damage": {
+        "mul1": 0.1
+      }
+    }
+  },
+  "traits": {
+    "binding": [
+      {
+        "level": 2,
+        "name": "silentgear:flexible"
+      }
+    ]
+  }
+}

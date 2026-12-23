@@ -39,8 +39,8 @@ import java.util.concurrent.CompletableFuture;
  * Recipes for other mods' machines, each loaded only when that mod is: Create's saw, mixer, fan, wheels and
  * millstone; stalks on Farmer's Delight's cutting board, and its rope made from hemp fibre on the crafting table; bio
  * fuel from Mekanism's crusher; Supplementaries' rope and sack; seed oil in Hearth and Harvest; fibre from Ender IO's
- * SAG Mill; plants, seed oil and fibre in Botany Pots, Immersive Engineering and MoreMachine. And Create's list of recipe
- * serializers its machines leave alone.
+ * SAG Mill; plants, seed oil and fibre in Botany Pots, Immersive Engineering and MoreMachine; hemp as a Silent Gear
+ * material. And Create's list of recipe serializers its machines leave alone.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
  * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
@@ -129,6 +129,7 @@ public class ModCompatProvider implements DataProvider {
             planting(strain);
         }
         immersiveEngineering();
+        silentGear();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -582,6 +583,78 @@ public class ModCompatProvider implements DataProvider {
         extra.add("output", item(ModItems.HEMP_FIBER));
         crusher.add("secondaries", entries(extra));
         write(IMMERSIVE_ENGINEERING, "crusher/hemp_fiber", crusher);
+    }
+
+    // ----- Silent Gear -----
+
+    private void silentGear() {
+        // Hemp fibre as a gear material, beside Silent Gear's flax, string and sinew. Hemp cord is strong,
+        // stretches little and wears well: as a cord it adds a little power and no draw speed (flax draws
+        // faster and hits softer, sinew hits harder); as a binding it adds durability with less give than
+        // flax. A sidegrade among them, not their better.
+        JsonObject material = new JsonObject();
+        material.addProperty("type", "silentgear:standard");
+        material.addProperty("simple", true);
+        JsonObject availability = new JsonObject();
+        availability.addProperty("tier", 1);
+        JsonArray categories = new JsonArray();
+        categories.add("organic");
+        categories.add("fiber");
+        availability.add("categories", categories);
+        availability.addProperty("visible", true);
+        availability.add("gear_blacklist", new JsonArray());
+        availability.addProperty("can_salvage", true);
+        material.add("availability", availability);
+        JsonObject crafting = new JsonObject();
+        crafting.add("main", item(ModItems.HEMP_FIBER));
+        material.add("crafting_items", crafting);
+        JsonObject name = new JsonObject();
+        name.addProperty("translate", "material.hempdustry.hemp");
+        material.add("name", name);
+        JsonObject binding = new JsonObject();
+        binding.add("armor_durability", times(0.1F));
+        JsonObject cord = new JsonObject();
+        cord.add("ranged_damage", times(0.1F));
+        JsonObject stats = new JsonObject();
+        stats.add("binding", binding);
+        stats.add("cord", cord);
+        material.add("stats", stats);
+        JsonObject flexible = new JsonObject();
+        flexible.addProperty("name", "silentgear:flexible");
+        flexible.addProperty("level", 2);
+        JsonObject traits = new JsonObject();
+        traits.add("binding", entries(flexible));
+        material.add("traits", traits);
+        JsonObject model = new JsonObject();
+        model.add("binding/all", entries(layer("binding_generic", true)));
+        model.add("binding/part", entries(layer("binding", true)));
+        model.add("cord/all", entries(layer("bowstring_string", true), layer("arrow", false)));
+        model.add("cord/part", entries(layer("bowstring", true)));
+        model.add("main/fragment", entries(layer("cloth", true)));
+        material.add("model", model);
+        // The file's name matters. Silent Gear gives an item to the first material that takes it, in the order of
+        // their paths, and its own string takes everything in #forge:string, hemp fibre included: "hemp" comes before
+        // "string". The folder is one only Silent Gear reads, so the file needs no condition.
+        Path file = output.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(Hempdustry.MOD_ID)
+                .resolve("silentgear_materials").resolve("hemp.json");
+        writes.add(DataProvider.saveStable(cache, material, file));
+    }
+
+    /** A Silent Gear stat raised by {@code share} of the gear's own. */
+    private static JsonObject times(float share) {
+        JsonObject modifier = new JsonObject();
+        modifier.addProperty("mul1", share);
+        return modifier;
+    }
+
+    /** One layer of a Silent Gear part's picture, in hemp's colour or as it is drawn. */
+    private static JsonObject layer(String texture, boolean hemp) {
+        JsonObject layer = new JsonObject();
+        layer.addProperty("texture", "silentgear:" + texture);
+        if (hemp) {
+            layer.addProperty("color", "#988F77");
+        }
+        return layer;
     }
 
     // ----- the JSON -----
