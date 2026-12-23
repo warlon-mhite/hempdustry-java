@@ -5,6 +5,9 @@ import com.warlonmhite.hempdustry.util.SemVer;
 import net.minecraft.SharedConstants;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
 
 /**
  * What the update checker asks the loader, held to what each test mod knows on its own: the loader's
@@ -28,6 +31,19 @@ public final class PlatformGameTest {
         String game = SharedConstants.getCurrentVersion().getName();
         context.assertTrue(version.endsWith("+" + game), "the loader's version of the mod, '" + version
                 + "', has lost the build metadata the jar was built with (+" + game + ")");
+        context.succeed();
+    }
+
+    /**
+     * The mod registers everything in one pass, during the block registry's turn, and leaves the other registries as
+     * open as it found them: a mod after it may register into them then too, and one it had closed threw there, so
+     * the game never started beside Applied Energistics 2.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY)
+    public void registeringLeavesEveryRegistryOpenToTheNextMod(GameTestHelper context) {
+        List<ResourceLocation> closed = TestPlatform.INSTANCE.registriesClosedEarly();
+        context.assertTrue(closed.isEmpty(), "registering the mod closed " + closed.size()
+                + " registries to the mods after it: " + closed);
         context.succeed();
     }
 }

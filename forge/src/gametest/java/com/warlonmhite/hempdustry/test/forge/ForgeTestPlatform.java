@@ -53,6 +53,11 @@ public final class ForgeTestPlatform implements TestPlatform {
     }
 
     @Override
+    public List<ResourceLocation> registriesClosedEarly() {
+        return ForgeGameTests.closedEarly();
+    }
+
+    @Override
     public List<RegistryDataLoader.RegistryData<?>> dynamicRegistries() {
         return DataPackRegistriesHooks.getDataPackRegistries();
     }

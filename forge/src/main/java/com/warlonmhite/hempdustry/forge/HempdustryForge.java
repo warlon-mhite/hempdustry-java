@@ -59,10 +59,9 @@ public final class HempdustryForge {
             registration.onNewDatapackRegistries(event);
         });
         // The mod's holders are plain static fields, as on Fabric, registered in one pass in
-        // Hempdustry.init's order, which is first touched from inside the first registry event, the
-        // block registry's. Forge 47 opens each of its registries only during that registry's own
-        // event, so the pass opens them all for its length and closes each again; each still gets its
-        // own event afterwards, and is opened and closed by Forge for it as usual.
+        // Hempdustry.init's order, from inside the block registry's event. The pass needs every
+        // registry open, so it opens those that are not and closes them again; each still gets its own
+        // event afterwards, and is opened and closed by Forge for it as usual.
         modBus.addListener((RegisterEvent event) -> {
             if (event.getRegistryKey().equals(Registries.BLOCK)) {
                 ForgePlayerData.register();
@@ -78,13 +77,22 @@ public final class HempdustryForge {
         MinecraftForge.EVENT_BUS.addListener((FurnaceFuelBurnTimeEvent event) -> registration.burnTime(event));
     }
 
+    /**
+     * Runs {@code work} with every registry open, and leaves each as it was found. Forge 47 closes a registry once its
+     * own event is over, so during the block registry's event most of them are still open, and other mods register into
+     * them there too (Applied Energistics 2 its items, block entities and menus): closing one of those early stops
+     * the game from starting for every mod that comes after this one.
+     */
     private static void withEveryRegistryOpen(Runnable work) {
         List<ForgeRegistry<?>> opened = new ArrayList<>();
         for (ResourceLocation key : BuiltInRegistries.REGISTRY.keySet()) {
             ForgeRegistry<?> registry = RegistryManager.ACTIVE.getRegistry(key);
             if (registry != null && !key.equals(Registries.BLOCK.location())) {
+                if (registry.isLocked()) {
+                    opened.add(registry);
+                }
+                // Also when it is open: the vanilla-facing side of it has a lock of its own.
                 registry.unfreeze();
-                opened.add(registry);
             }
         }
         try {

@@ -254,6 +254,9 @@ they load.
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
 - **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
   as on the French Dry Sifting page. Long notes now take a second line.
+- **The game starts beside Applied Energistics 2 on Forge.** With both mods installed it stopped while loading, in
+  every Hempdustry build for Forge 1.20.1 so far. Any other mod that registers its items as early as that one was
+  stopped the same way.
 
 ## [2.1.2+1.20.1] — 2026-11-22
 

@@ -30,6 +30,14 @@ public interface TestPlatform {
     String loaderName();
 
     /**
+     * The registries this mod's registration left closed that were open before it, as the test mod, loaded after it,
+     * found them while the game started. Only Forge closes its registries one by one.
+     */
+    default List<ResourceLocation> registriesClosedEarly() {
+        return List.of();
+    }
+
+    /**
      * Every datapack registry the game loads. Vanilla's own list leaves out the ones a mod adds, so
      * the strains and the balance files are only in the loader's.
      */
