@@ -1086,6 +1086,7 @@ asset assets/hempdustry/particles/terpene_aroma.json
 asset assets/hempdustry/particles/terpene_puff.json
 asset assets/hempdustry/particles/terpene_smoke.json
 asset assets/hempdustry/particles/terpene_vapour.json
+asset assets/hempdustry/particles/vapour.json
 asset assets/hempdustry/sounds.json
 asset assets/hempdustry/sounds/bonghit.ogg
 asset assets/hempdustry/sounds/butter.ogg
@@ -2261,6 +2262,7 @@ entry minecraft:particle_type hempdustry:terpene_aroma
 entry minecraft:particle_type hempdustry:terpene_puff
 entry minecraft:particle_type hempdustry:terpene_smoke
 entry minecraft:particle_type hempdustry:terpene_vapour
+entry minecraft:particle_type hempdustry:vapour
 entry minecraft:recipe_serializer hempdustry:container_carried
 entry minecraft:recipe_serializer hempdustry:decarboxylating
 entry minecraft:recipe_serializer hempdustry:infused_shaped
@@ -2292,6 +2294,7 @@ entry minecraft:worldgen/configured_feature hempdustry:beldia
 entry minecraft:worldgen/configured_feature hempdustry:cherry_wine
 entry minecraft:worldgen/configured_feature hempdustry:crimson
 entry minecraft:worldgen/configured_feature hempdustry:ditchweed
+entry minecraft:worldgen/configured_feature hempdustry:ditchweed_field
 entry minecraft:worldgen/configured_feature hempdustry:echo_og
 entry minecraft:worldgen/configured_feature hempdustry:ender_haze
 entry minecraft:worldgen/configured_feature hempdustry:indica
@@ -2306,7 +2309,10 @@ entry minecraft:worldgen/configured_feature hempdustry:white_widow
 entry minecraft:worldgen/placed_feature hempdustry:beldia_placed
 entry minecraft:worldgen/placed_feature hempdustry:cherry_wine_placed
 entry minecraft:worldgen/placed_feature hempdustry:crimson_placed
+entry minecraft:worldgen/placed_feature hempdustry:ditchweed_field_placed
 entry minecraft:worldgen/placed_feature hempdustry:ditchweed_placed
+entry minecraft:worldgen/placed_feature hempdustry:ditchweed_wide_river_field_placed
+entry minecraft:worldgen/placed_feature hempdustry:ditchweed_wide_river_placed
 entry minecraft:worldgen/placed_feature hempdustry:echo_og_placed
 entry minecraft:worldgen/placed_feature hempdustry:ender_haze_placed
 entry minecraft:worldgen/placed_feature hempdustry:indica_cave_placed
@@ -2321,6 +2327,7 @@ entry minecraft:worldgen/placed_feature hempdustry:warped_kush_placed
 entry minecraft:worldgen/placed_feature hempdustry:white_widow_placed
 entry minecraft:worldgen/placement_modifier_type hempdustry:in_beldia_biome
 entry minecraft:worldgen/placement_modifier_type hempdustry:in_structure
+entry minecraft:worldgen/placement_modifier_type hempdustry:to_bank
 loot_table hempdustry:blocks/beldia_crop
 loot_table hempdustry:blocks/black_bong
 loot_table hempdustry:blocks/blue_bong
@@ -3546,6 +3553,7 @@ tag minecraft:block #hempdustry:maui_wowie_meadow
 tag minecraft:block #hempdustry:maui_wowie_soil
 tag minecraft:block #hempdustry:mildew_resistant
 tag minecraft:block #hempdustry:not_grow_lights
+tag minecraft:block #hempdustry:ruderalis_soil
 tag minecraft:block #hempdustry:sponge_clears
 tag minecraft:entity_type #hempdustry:drawn_to_hemp
 tag minecraft:entity_type #hempdustry:drawn_to_stash
@@ -3553,6 +3561,7 @@ tag minecraft:game_event #hempdustry:hush_silences
 tag minecraft:item #c:bricks/hemp
 tag minecraft:item #c:crops/hemp
 tag minecraft:item #c:fiber/hemp
+tag minecraft:item #c:flours/hemp
 tag minecraft:item #c:storage_blocks/hemp
 tag minecraft:item #hempdustry:buds
 tag minecraft:item #hempdustry:edibles
@@ -3573,11 +3582,14 @@ tag minecraft:worldgen/biome #hempdustry:beldia_gen
 tag minecraft:worldgen/biome #hempdustry:cherry_wine_gen
 tag minecraft:worldgen/biome #hempdustry:crimson_gen
 tag minecraft:worldgen/biome #hempdustry:ditchweed_gen
+tag minecraft:worldgen/biome #hempdustry:ditchweed_wide_river_gen
 tag minecraft:worldgen/biome #hempdustry:echo_og_gen
 tag minecraft:worldgen/biome #hempdustry:ender_haze_gen
 tag minecraft:worldgen/biome #hempdustry:indica_flower_gen
 tag minecraft:worldgen/biome #hempdustry:indica_flower_gen_cave
 tag minecraft:worldgen/biome #hempdustry:maui_wowie_gen
+tag minecraft:worldgen/biome #hempdustry:not_ditchweed_gen
+tag minecraft:worldgen/biome #hempdustry:not_indica_flower_gen
 tag minecraft:worldgen/biome #hempdustry:ruderalis_gen
 tag minecraft:worldgen/biome #hempdustry:ruderalis_snowy_gen
 tag minecraft:worldgen/biome #hempdustry:sativa_flower_gen
