@@ -1164,4 +1164,40 @@ public final class OtherModsGameTest {
                 + " our small wild flowers are still shaped and stewed as one", findings, Map.of());
         context.succeed();
     }
+
+    /**
+     * Packing Tape boxes a block with its block entity and sets it down elsewhere, one block at a time. Every block
+     * entity of ours that stands for more than its own block is on the tape's list of those it leaves alone: the root of
+     * a plant two or three blocks tall, and the Hemp Bed.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void packingTapeLeavesPlantsAndBedsWhole(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(Hempdustry.MOD_ID)) {
+                continue;
+            }
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                boolean several = state.hasProperty(BlockStateProperties.BED_PART) || block instanceof CropBlock;
+                if (!several || !state.hasBlockEntity()) {
+                    continue;
+                }
+                var entity = ((net.minecraft.world.level.block.EntityBlock) block).newBlockEntity(BlockPos.ZERO, state);
+                if (entity == null) {
+                    // The blocks above a plant's root keep no record, so the tape does not touch them.
+                    continue;
+                }
+                seen++;
+                if (!BuiltInRegistries.BLOCK_ENTITY_TYPE.wrapAsHolder(entity.getType()).is(ModTags.OtherMods.PACKING_TAPE_BLACKLIST)) {
+                    findings.put(id.toString(), "a tape lifts one block of it and leaves the rest");
+                    break;
+                }
+            }
+        }
+        Sweep.atLeast(context, "states of plants and beds with a block entity", seen, 20);
+        Sweep.report(context, "Packing Tape leaves every plant and bed of ours whole", findings, Map.of());
+        context.succeed();
+    }
 }

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
@@ -311,6 +312,10 @@ public class ModTags {
         /** What a Thief villager guards in its village as it does hay and crops: break one and the village knows. */
         public static final TagKey<Block> THIEF_PROTECTED = TagKey.create(Registries.BLOCK,
                 new ResourceLocation("thief", "break_protected/light"));
+
+        /** Block entities Packing Tape never boxes up. */
+        public static final TagKey<BlockEntityType<?>> PACKING_TAPE_BLACKLIST = TagKey.create(Registries.BLOCK_ENTITY_TYPE,
+                new ResourceLocation("packingtape", "te_blacklist"));
 
         private static TagKey<Item> item(String namespace, String path) {
             return TagKey.create(Registries.ITEM, new ResourceLocation(namespace, path));
