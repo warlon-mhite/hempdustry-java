@@ -4,6 +4,8 @@
     "minecraft:warm_ocean",
     "minecraft:lukewarm_ocean",
     "minecraft:deep_lukewarm_ocean",
+    { "id": "#minecraft:has_structure/ocean_ruin_warm", "required": false },
+    { "id": "tectonic:lagoon", "required": false },
     { "id": "regions_unexplored:rocky_reef", "required": false }
   ]
 }

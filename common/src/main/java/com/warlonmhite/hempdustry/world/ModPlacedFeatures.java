@@ -191,7 +191,7 @@ public class ModPlacedFeatures {
         register(context, WHITE_WIDOW_PLACED_KEY,
                 configured.getOrThrow(ModConfiguredFeatures.WHITE_WIDOW_KEY), surfacePatchUnderCanopy(16));
 
-        // Wild Maui Wowie: Purple Kush's patch, on the sea floor of warm and lukewarm oceans, each plant only
+        // Wild Maui Wowie: Purple Kush's patch, tried far more often, on the sea floor of warm seas, each plant only
         // where the water over it is 3 to 6 blocks deep (the patch's own filter, shallows()) -- shelves by the
         // coast and the tops of underwater hills, as the ocean floor itself lies some 18 blocks down. The depth
         // is read off the water column's shape, never a fixed Y and never the light, which worldgen has not
@@ -277,8 +277,12 @@ public class ModPlacedFeatures {
                 configured.getOrThrow(ModConfiguredFeatures.RUDERALIS_KEY), surfacePatch(RUDERALIS_SNOWY_RARITY));
     }
 
-    /** One wild Maui Wowie patch in this many warm or lukewarm ocean chunks: Purple Kush's rarity. */
-    static final int MAUI_WOWIE_RARITY = 48;
+    /**
+     * One attempt per this many chunks of a warm sea for a wild Maui Wowie patch; few land, as most of the floor lies
+     * too deep. Measured round warm oceans in two generated worlds: about one plant per 5 chunks at a rarity of 1, so
+     * about one per 30 at 6, often two or three together. At Purple Kush's 48 it was one in hundreds.
+     */
+    static final int MAUI_WOWIE_RARITY = 6;
     /** The water over a wild Maui Wowie: at least this deep, so its crop has room for its three blocks... */
     static final int MAUI_WOWIE_MIN_DEPTH = 3;
     /** ...and at most this deep, the deepest its crop grows under open sky (light 9). */
