@@ -1020,7 +1020,8 @@ public final class OtherModsGameTest {
      * loads the tag whole, and lava stays in. And ours in theirs, read from the tags as the game loaded them and from the
      * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds, toasted seed as
      * Starcatcher's bait with a worm's bite, the hemp bale guarded in a Thief village, and sixteen hemp seeds pressed for
-     * oil at better than any seed and worse than a peanut.
+     * oil at better than any seed and worse than a peanut, and a retted stalk ground in the SAG Mill to more than a
+     * hand's fibre and less than the Hemp Press's.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
@@ -1080,6 +1081,20 @@ public final class OtherModsGameTest {
         if (perSeed <= 125.0F / 8 || perSeed >= 500.0F / 4 || seeds <= 8) {
             findings.put("hearthandharvest stomping", perSeed + " mB a seed for " + seeds
                     + " seeds, where any eight give 15.6 each and a peanut 125");
+        }
+
+        JsonObject sag = Sweep.json(files.get("data/hempdustry/recipes/compat/enderio/sag_milling/hemp_fiber.json"))
+                .getAsJsonObject();
+        float fibre = 0;
+        for (JsonElement output : sag.getAsJsonArray("outputs")) {
+            JsonObject stack = output.getAsJsonObject().getAsJsonObject("item");
+            fibre += output.getAsJsonObject().get("chance").getAsFloat()
+                    * (stack.has("count") ? stack.get("count").getAsFloat() : 1.0F);
+        }
+        // A hand scutches a retted stalk into 6 fibre, the Hemp Press into 8.
+        if (fibre <= 6 || fibre >= 8 || !sag.get("bonus").getAsString().equals("chance_only")) {
+            findings.put("enderio sag_milling", fibre + " fibre from a retted stalk, with the ball's bonus on "
+                    + sag.get("bonus") + ": expected between a hand's 6 and the Hemp Press's 8, the bonus on the chance only");
         }
 
         // Starcatcher is a Forge mod on this version, and only the Forge jar holds its pack.

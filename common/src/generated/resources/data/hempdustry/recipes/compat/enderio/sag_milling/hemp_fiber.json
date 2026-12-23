@@ -1,0 +1,39 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "enderio"
+      ]
+    }
+  ],
+  "type": "enderio:sag_milling",
+  "bonus": "chance_only",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "enderio"
+    }
+  ],
+  "energy": 2400,
+  "input": {
+    "item": "hempdustry:retted_hemp_stem"
+  },
+  "outputs": [
+    {
+      "chance": 1.0,
+      "item": {
+        "count": 6,
+        "item": "hempdustry:hemp_fiber"
+      },
+      "optional": false
+    },
+    {
+      "chance": 0.5,
+      "item": {
+        "item": "hempdustry:hemp_fiber"
+      },
+      "optional": false
+    }
+  ]
+}

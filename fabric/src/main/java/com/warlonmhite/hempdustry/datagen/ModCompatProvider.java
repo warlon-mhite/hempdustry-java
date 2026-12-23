@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: stalks on Farmer's Delight's cutting board,
  * and its rope made from hemp fibre on the crafting table; bio fuel from Mekanism's crusher; Supplementaries' rope and
- * sack; seed oil in Hearth and Harvest.
+ * sack; seed oil in Hearth and Harvest; fibre from Ender IO's SAG Mill.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
  * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
@@ -40,6 +40,7 @@ public class ModCompatProvider implements DataProvider {
     private static final String MEKANISM = "mekanism";
     private static final String SUPPLEMENTARIES = "supplementaries";
     private static final String HEARTH_AND_HARVEST = "hearthandharvest";
+    private static final String ENDER_IO = "enderio";
 
     /**
      * Cooking oil from hemp seeds in Hearth and Harvest's stomping basin, a bucket for {@link #SEED_COOKING_OIL_SEEDS}.
@@ -73,6 +74,7 @@ public class ModCompatProvider implements DataProvider {
         mekanism();
         supplementaries();
         hearthAndHarvest();
+        enderIo();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -189,6 +191,30 @@ public class ModCompatProvider implements DataProvider {
         oil.addProperty("id", "hearthandharvest:cooking_oil");
         recipe.add("result_fluid", oil);
         write(HEARTH_AND_HARVEST, "stomping/cooking_oil_from_hemp_seeds", recipe);
+    }
+
+    // ----- Ender IO -----
+
+    /**
+     * A retted stalk broken and scutched into fibre in Ender IO's SAG Mill, the early grinder of a tech pack: six fibre
+     * and a half, short of the Hemp Press's eight. A grinding ball's bonus touches only the half, as the mill does for
+     * wool, so it never catches the press up.
+     */
+    private void enderIo() {
+        JsonObject sag = conditioned(ENDER_IO, "enderio:sag_milling");
+        sag.addProperty("bonus", "chance_only");
+        sag.addProperty("energy", 2400);
+        sag.add("input", item(ModItems.RETTED_HEMP_STEM));
+        sag.add("outputs", entries(sagOutput(6, 1.0F), sagOutput(1, 0.5F)));
+        write(ENDER_IO, "sag_milling/hemp_fiber", sag);
+    }
+
+    private static JsonObject sagOutput(int fiber, float chance) {
+        JsonObject output = new JsonObject();
+        output.addProperty("chance", chance);
+        output.add("item", result(ModItems.HEMP_FIBER, fiber));
+        output.addProperty("optional", false);
+        return output;
     }
 
     // ----- the JSON -----
