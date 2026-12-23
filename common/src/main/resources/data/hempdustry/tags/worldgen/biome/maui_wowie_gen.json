@@ -3,6 +3,7 @@
   "values": [
     "minecraft:warm_ocean",
     "minecraft:lukewarm_ocean",
-    "minecraft:deep_lukewarm_ocean"
+    "minecraft:deep_lukewarm_ocean",
+    { "id": "#minecraft:has_structure/ocean_ruin_warm", "required": false }
   ]
 }
