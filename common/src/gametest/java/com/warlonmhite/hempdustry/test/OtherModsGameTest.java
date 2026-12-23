@@ -1067,7 +1067,8 @@ public final class OtherModsGameTest {
     /**
      * The other mods' burners, heaters and hot blocks in our tags: each optional, so a pack without the mod still
      * loads the tag whole, and lava stays in. And ours in theirs, read from the tags as the game loaded them and from the
-     * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds, toasted seed as
+     * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds and kept from doubling on
+     * magical farmland, toasted seed as
      * Starcatcher's bait with a worm's bite, the hemp bale guarded in a Thief village, and sixteen hemp seeds pressed for
      * oil at better than any seed and worse than a peanut, and a retted stalk ground to the same fibre in every other
      * mod's grinder, more than by hand and less than in the Hemp Press.
@@ -1106,6 +1107,10 @@ public final class OtherModsGameTest {
             }
         }
         for (ModCrops.Crop crop : ModCrops.ALL) {
+            if (!crop.seeds().builtInRegistryHolder().is(ModTags.OtherMods.MAGICAL_FARMLAND_BLACKLISTED)) {
+                findings.put("forbidden_arcanus:magical_farmland_blacklisted", "has no " + BuiltInRegistries.ITEM.getKey(crop.seeds())
+                        + ", which magical farmland then doubles, as it does no seed of vanilla's");
+            }
             for (TagKey<Item> food : ModTags.OtherMods.BIRD_FOODS) {
                 if (!crop.seeds().builtInRegistryHolder().is(food)) {
                     findings.put(food.location().toString(), "has no " + BuiltInRegistries.ITEM.getKey(crop.seeds()));

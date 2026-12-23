@@ -384,6 +384,10 @@ public class ModItemTagProvider extends FabricTagProvider.ItemTagProvider {
         // mixer prefers the recipe with more ingredients, so raw stems there would turn a basin loaded for
         // hempcrete (two stems, limestone, water) into pulp the moment it held four.
         getOrCreateTagBuilder(ModTags.OtherMods.CREATE_PULPIFIABLE).add(ModItems.RETTED_HEMP_STEM);
+        // Forbidden Arcanus' magical farmland doubles a ripe crop's drops; it keeps vanilla's seeds out of it,
+        // and ours too, since seeds are what the breeding game is scarce in. The buds still double, as wheat does.
+        getOrCreateTagBuilder(ModTags.OtherMods.MAGICAL_FARMLAND_BLACKLISTED)
+                .addOptionalTag(ModTags.Items.HEMP_SEEDS);
         // Hemp seed (chènevis) has been bird food for as long as canaries and finches were kept: the seed-eating
         // birds of other mods eat it, come to it, and Alex's Mobs' crows take it to be tamed and bred, as they
         // take pumpkin seeds.
