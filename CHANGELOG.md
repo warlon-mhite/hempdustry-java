@@ -16,13 +16,17 @@ a Dehumidifier, a Hygrometer and a UV-C Lamp, and creepers can smell a stash. A 
 every bud, leaf and hash it holds still stacks with what 2.2 makes, and its plants roll their genes the first time
 they load.
 
+On Minecraft 1.20.1 there was no 2.2.0: this release brings 2.2 and its first patch together, on Forge and on Fabric.
+The patch is about other mods. Pipes water the grow room, other mods' machines, pots, farms, burners, villages and
+biomes treat hemp as they should, and the game now starts beside Applied Energistics 2 on Forge.
+
 ### Added
 
 - **Eleven new plants.** Each has its seeds, its buds (Ditchweed gives schwag), its art, its smoke and a page in JEI
   and REI.
   - **Industrial Hemp**, a three-tall fibre crop with no buds: 5 stems a harvest, more with Fortune, and no penalty
-    for packing a field tight. It is never stressed. Schwag is its only flower. **Ditchweed**, its feral form, grows
-    along water in plains and rivers and can be potted.
+    for packing a field tight. It is never stressed. Schwag is its only flower. **Ditchweed**, its feral form, is
+    the commonest wild strain, in small clumps on open plains and along rivers, and can be potted.
   - **Ruderalis**, the wild ancestor: one block tall, on dirt, grass, podzol, moss or mud but never farmland, and
     nothing hurries it. Brushed out of trail ruins, dug up by sniffers, and growing ripe in a few rare stands in taiga,
     more often in snowy taiga. Smoked, Luck and Hunger.
@@ -176,10 +180,8 @@ they load.
     away like a bundle, also worn on the back in a Curios (Forge), Trinkets (Fabric) or Traveler's Backpack slot.
   - **Storage that stacks items past their size** (a barrel or backpack with a stack upgrade): a stack of Stash Jars
     is a plain item there, so the jars never share one stash.
-  - **Pipes**: the Dehumidifier's tank empties a level at a time into pipes on both loaders.
-  - **Carry On** can no longer lift a plant's root out from under it. A Stash Jar can still be carried.
-  - **Terralith**: wild Ruderalis grows in its taigas, and Ditchweed in any plains a biome mod tags `#c:plains` or
-    `#c:is_plains`.
+  - **Carry On** and **Packing Tape** can no longer lift a plant's root out from under it, and Packing Tape leaves the
+    Hemp Bed whole. A Stash Jar can still be carried.
   - **Not Enough Animations** and **Fresh Animations: Player Extension** take up the smoking poses in their own
     style. `client.animations` picks auto, vanilla or off.
   - **Create's deployer** still smokes in one go, with no draw.
@@ -205,8 +207,96 @@ they load.
 - **A new painting, *Gondwana***, by **Geanator**, 2×2: a band portrait in a carved frame between green, gold and red.
   It hangs from any painting, as the seven before it do.
 
+### Added — for modpacks
+
+Each of these needs the mod it names, and nothing changes without it. A mod named with its loader has a build for that
+loader only.
+
+- **Pipes water the grow room.** Any mod's pipe can fill a Hydro Tray with water (a level for each third of a bucket),
+  water a Grow Pot (a bottle; a pot that is still wet refuses, so a drip line left running cannot overwater it) and
+  pour milk into an empty Infuser (a bucket; one milk still makes one cannabutter). They take whatever a pipe hands
+  over, a slow pipe's trickle included, and give nothing back. A Dehumidifier's tank gives a pipe any amount too, so
+  its water can go straight back into the trays: a full tank fills an empty tray to the top.
+- **Create works hemp.** The mixer makes hempcrete from stems, limestone and water at twice the hand's rate; the fan
+  rets stems and washes Decarboxylated Hemp; the crushing wheels break a retted stem into 6 fibre and now and then a
+  seventh (the Hemp Press still gives 8); the millstone grinds a seed into a flour and a quarter; retted stems beat
+  into pulp for cardboard. The Mechanical Crafter makes every craft of the mod, bars, spliffs and edibles included.
+- **What a plant is survives other mods' machines.** CBD, CBG, balanced and cannabinoid-free hemp comes out of
+  Create's fan, Mekanism's smelter and any furnace of another mod as what went in, never as THC. Functional Storage's
+  compacting drawers trade a Block of Hemp Leaves or a Charas Ball for the very leaves or charas it was packed from.
+- **Other mods' harvesters keep a plant's genetics.** Buds gathered by Mystical Agriculture's Harvester, a Harvester
+  Pylon or any machine that asks a ripe plant for its drops carry the plant's potency band, resin and tier, as a
+  harvest by hand does.
+- **Hemp in Botany Pots, Immersive Engineering's Garden Cloche (Forge) and Mekanism: More Machine's Planting Station
+  (Forge).** They grow Purple Kush, Lemon Haze, Beldía, Industrial Hemp (stems, no buds), Cherry Wine, Dud Weed,
+  Warped Kush on warped nylium and Ender Haze on end stone. They give stems and Mids buds, never leaves, and less than
+  a field; a pot now and then gives a seed. White Widow, Crimson Weed, Echo OG, Maui Wowie and Ruderalis stay
+  field-only: what makes each of them is something only a plant in the world can do. A plant in a pot or a cloche is
+  drawn whole, as it stands in a field.
+- **More machines and crafts.**
+  - **Farmer's Delight**: a knife on the cutting board strips a stem into 4 fibre and a retted one into 6, with now
+    and then a stick. Two hemp fibre make four of its rope.
+  - **Supplementaries**: its rope and its sack from hemp fibre, and hemp stems as the straw of its daub.
+  - **Immersive Engineering** (Forge): every hemp seed presses into 120 mB of plant oil in the Squeezer, and the
+    Crusher breaks a retted stem as Create's wheels do.
+  - **Mekanism** (Forge): buds, leaves, stems and seeds crush into bio fuel.
+  - **Ender IO** (Forge): the SAG Mill grinds a retted stem into fibre.
+  - **Hearth and Harvest** (Forge): sixteen hemp seeds stomp into a bucket of cooking oil.
+  - **Silent Gear** (Forge): hemp fibre is a material of its own for bindings and cords. It used to pass for string. A
+    hemp cord hits a little harder than string and draws no faster; a hemp binding makes armour last longer.
+- **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed
+  Structures, Oh The Biomes We've Gone, It Takes a Pillage, Luki's Grand Capitals, Nature's Spirit, Medieval Buildings
+  and Dungeons and Taverns hold a village house's seeds (1 in 10): the common strains in a house of no region, Beldía
+  in a desert house, and the strain that grows wild nearby in a house of its region. Dungeons and Taverns' mansion and
+  fortress and Medieval Buildings' Nether and End builds keep the seeds of the places they stand for. Medieval
+  Buildings' ships hold hemp fibre and canvas, and Pillager Caravans' harvests now and then a hemp bale. All under the
+  existing `loot` switches.
+- **Wild hemp in modded worlds.** Every biome was weighed for each strain, by its climate and its ground. New chunks
+  only.
+  - **Biomes O' Plenty**: Purple Kush in the Tropics; Lemon Haze in the Lavender Field and the shrublands; Ditchweed
+    in the Forested Field; Ruderalis in the Coniferous Forest, the Fir Clearing, their snowy twins and the Tundra;
+    Cherry Wine in the Snowblossom Grove; Ender Haze in the End Wilds. Purple Kush keeps out of its cold wetlands, and
+    Ditchweed out of its dry and cold grasslands.
+  - **Terralith**: Purple Kush in the Highlands, Lemon Haze in the Hot Shrubland, Bryce Canyon and three mesas,
+    Ruderalis in its taigas, the Shield Clearing and Yellowstone. Purple Kush keeps out of its frozen Ice Marsh, and
+    Ditchweed out of its Alpine and Arid Highlands and its Brushland.
+  - **Regions Unexplored**: Purple Kush in the Bamboo Forest, Lemon Haze in the Arid Mountains and the Spires,
+    Ditchweed along three rivers, Maui Wowie on the Rocky Reef, Ruderalis in five taigas, on their peat and silt.
+  - **Oh The Biomes We've Gone**: Cherry Wine in the Sakura Grove, Lemon Haze in its badlands, Ruderalis in the Maple
+    and Frosted Taigas.
+  - **Nature's Spirit**: Purple Kush in the Tropical Woods, Lemon Haze in its savanna, chaparral, shrublands and
+    drylands, Cherry Wine in the Blooming Sugi Forest, Ruderalis in its fir forests and the Boreal Taiga. Beldía
+    stands on its pink sand and sandy soil.
+  - **Climate Rivers**: Ditchweed goes to the banks of its wide rivers.
+  - **Pale Garden Backport**: White Widow grows wild in the Pale Garden.
+  - **BetterEnd and BetterNether** (Fabric): Ender Haze in five of BetterEnd's biomes, Warped Kush in the Old Warped
+    Woods.
+  - **Dynamic Trees** (Forge): Crimson Weed hangs under its crimson fungi.
+  - **Any other mod**: Ditchweed grows in plains tagged `#c:plains` or `#c:is_plains`. The biome tags
+    `#hempdustry:not_indica_flower_gen`, `#hempdustry:not_indica_flower_gen_cave` and `#hempdustry:not_ditchweed_gen`
+    keep those two strains out of a biome.
+- **Other mods' burners heat the Infuser and the Hemp Press** while they burn, and any mod's molten metal does as lava
+  does: Create's blaze burners, the furnaces of Quark, Iron Furnaces, Nether's Delight and Mystical Agriculture, the
+  stoves of Farmer's Delight and several of its addons, Refurbished Furniture and Caupona, Cooking for Blockheads'
+  ovens, Ars Nouveau's and Iron's Spells' braziers, Mekanism's heaters and smelting factories, Tinkers' Construct's
+  seared heater and more, in `#hempdustry:heat_sources`. None of them passes for a light over a plant.
+- **Other mods' creatures know hemp.** Creeper Overhaul's creepers and Alex's Caves' gumbeeper (Forge) come to a hemp
+  field and to an opened jar as vanilla's creeper does. Hemp seed feeds the birds of Naturalist, Fowl Play, Spawn and
+  Environmental and tames and breeds Alex's Mobs' crows, and a nest from Bird Nests sometimes holds one.
+- **Small hooks.** Hemp flour is in `#forge:flour` and `#forge:flours`. Toasted hemp seed is a bait for Starcatcher,
+  as quick as a worm. A Thief village guards its hemp bales as it does its hay. Forbidden & Arcanus' magical farmland
+  doubles hemp's harvest but not its seeds, as with vanilla's crops. Where Ad Astra has no air, hemp dies as wheat
+  does.
+- **Advanced Loot Info** shows the buds and the schwag of a ripe plant, each with its chance at every level of
+  Fortune.
+
 ### Changed
 
+- **Wild hemp is where you would look for it.** Wild Purple Kush and Lemon Haze start on the ground under the trees,
+  not on top of the leaves, where many of their patches grew nothing: about four times as much Purple Kush in a jungle
+  or a mangrove swamp. New chunks only.
+- **A Grow Pot and a Hydro Tray no longer move with a piston**, now that they remember what a pipe has poured into
+  them.
 - **One rosin coats three moon rocks.** Three buds, a rosin and three pinches of coat now make three moon rocks. Each
   rock smokes as one always has; the rosin goes three times as far. When the three buds differ, every rock takes their
   band and tier averaged, rounded down, and its coat the three coats' tier averaged the same way, never above the
@@ -228,8 +318,8 @@ they load.
 - On Forge, the loot pools the mod adds to vanilla's tables are named by what they hold (`hempdustry:seeds`,
   `hempdustry:discs` and so on) instead of `hempdustry:added_0`, `added_1`…, so a script that found a pool by number
   must use the new names.
-- A creeper from another mod is no longer drawn to hemp just by being a creeper: packs list the mobs they want in
-  `#hempdustry:drawn_to_hemp`.
+- A creeper from another mod is no longer drawn to hemp just by being a creeper, except the ones named above: packs list
+  the mobs they want in `#hempdustry:drawn_to_hemp`.
 - A datapack that replaces one of the mod's strains with a file from 2.1 loads, and the log names the 2.2 keys it
   leaves out.
 - **French**: powdery mildew is *moisissure blanche*, the hemp boats take vanilla's names (*Bateau en chanvre*,
@@ -257,6 +347,32 @@ they load.
 - **The game starts beside Applied Energistics 2 on Forge.** With both mods installed it stopped while loading, in
   every Hempdustry build for Forge 1.20.1 so far. Any other mod that registers its items as early as that one was
   stopped the same way.
+- **Hemp seeds and discs keep their own chance in a chest beside mods that add to every pool of it.** Such a mod's items
+  went into the pools hemp adds as well and crowded the seeds out.
+- **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
+  counted as a lamp, except vanilla's lava and fire.
+
+### Known issues
+
+- **A Stash Jar carried in an inventory or a chest loses its buds' tier and potency band when the world later opens on
+  Minecraft 1.21.1 or newer.** It keeps the buds and how many there are, and a jar set down in the world keeps
+  everything. So set your jars down before you move a world up. The next update of the newer versions fixes it.
+- **A tray or a pot half filled by a pipe loses that part of a level** on the same move, with one warning in the log
+  for each; the next update of the newer versions keeps it.
+- **In Refined Storage, leave a hemp pattern's exact mode on**, as it is by default. With it off, a pattern saved with
+  CBD, CBG or cannabinoid-free hemp takes plain THC hemp and makes the THC version. Nothing is lost, but it is not
+  what the pattern shows.
+
+### Not on Minecraft 1.20.1
+
+Some of what 2.2.1 has on Minecraft 1.21.1 needs a mod, or a part of one, that 1.20.1 does not have:
+
+- Actually Additions, Bibliocraft, FTB Stuff's crook and FTB Unearthed's brush have nothing to hook into here.
+- Deep Aether's quail and WilderNature's turkeys and cassowaries do not eat hemp seed.
+- Industrial Foregoing's simulated Hydroponic Bed does not refuse White Widow and Maui Wowie.
+- Friends&Foes' beekeeper hut holds no hemp fibre, and Dungeons and Taverns has no birch village.
+- The Garden Cloche and the Planting Station give no extra seed; the one they were sown with stays in.
+- KubeJS has no recipe schemas for the mod's machines; write their recipes with `event.custom`.
 
 ## [2.1.2+1.20.1] — 2026-11-22
 
