@@ -217,6 +217,7 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         // lit, active, working, or holding a blaze (Heat#heats reads which). Hot fluids need no entry, their
         // temperature says it. Fires stay out, as vanilla's fire does; so do blocks with no state to say when they
         // burn. Only the mods with a build for this Minecraft, their blocks read by hand, each optional.
+        // Silent Gear's alloy forge has a lit state and never sets it, so it heats nothing until the mod does.
         for (String id : new String[] {
                 "create:blaze_burner", "create:lit_blaze_burner", "createaddition:liquid_blaze_burner",
                 "createdieselgenerators:burner", "powergrid:basin_heater", "alloyed:forge",

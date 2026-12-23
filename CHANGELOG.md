@@ -32,8 +32,8 @@ still incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
   Nether's Delight's nether stove and blazier, Cultural Delights' oven and Cooking for Blockheads' ovens; BetterEnd's
   furnaces and smelter, BetterNether's furnaces, forge and fire bowls; The Graveyard's braziers; Brick Furnace's, Pride
   Furnaces' and Heater's; Tech Reborn's, Energized Power's and RFTools Power's furnaces, smelters and fuel generators,
-  Powah's magmators and AgriTech's biomass burner; Silent Gear's alloy forge, SecurityCraft's keypad furnaces, magma and
-  lava cauldron, and Twilight Forest's cinder furnace and fiery blocks.
+  Powah's magmators and AgriTech's biomass burner; SecurityCraft's keypad furnaces, magma and lava cauldron, and
+  Twilight Forest's cinder furnace and fiery blocks.
 - **Wild hemp in Terralith's biomes.** Every Terralith biome was weighed for each wild strain, by its climate and by
   whether its ground lets the plant stand: Purple Kush now also grows in the Highlands, Lemon Haze in the Hot
   Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
