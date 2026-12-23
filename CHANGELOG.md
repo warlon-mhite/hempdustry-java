@@ -96,6 +96,10 @@ still incomplete. A 2.2.0 world opens on 2.2.1 with nothing to do.
   what a pipe has paid toward the next level or bottle.
 - **Ditchweed is now the commonest wild strain.** Besides its riverbanks, it grows in small clumps on the open
   plains, far from any water, as feral hemp does along field edges. New chunks only.
+- **Wild Maui Wowie is easier to find.** It grows only where a warm sea is 3 to 6 blocks deep, and that is so little of
+  the sea floor that hardly any grew. It is now tried eight times as often. It also grows in other mods' warm seas,
+  wherever warm ocean ruins stand, and their chests hold its seeds there too; and in the lagoons of Tectonic's atolls,
+  about the only warm shallows in Tectonic's deep oceans. New chunks only.
 - **Wild hemp keeps to the biomes that suit it in Terralith's worlds.** Purple Kush no longer grows in the frozen
   Ice Marsh, and Ditchweed no longer on the Alpine Highlands, the Arid Highlands or the Brushland, where it found
   hardly any water: other mods file those biomes with the swamps and the plains, which our wild homes still follow

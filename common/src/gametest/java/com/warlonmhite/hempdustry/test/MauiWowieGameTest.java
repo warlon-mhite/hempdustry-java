@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.test;
 
 import com.warlonmhite.hempdustry.strain.internal.Terpenes;
+import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
@@ -22,9 +23,12 @@ import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.strain.Terpene;
 import com.warlonmhite.hempdustry.util.ModTags;
 import com.warlonmhite.hempdustry.world.ModPlacedFeatures;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
@@ -437,6 +441,18 @@ public final class MauiWowieGameTest {
         }
         for (var cold : List.of(Biomes.OCEAN, Biomes.COLD_OCEAN, Biomes.FROZEN_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.BEACH)) {
             context.assertTrue(!tags.getOrThrow(cold).is(ModTags.Biomes.MAUI_WOWIE_GEN), cold.identifier() + " is in #hempdustry:maui_wowie_gen");
+        }
+        // Other mods' warm seas: any that holds warm ocean ruins, and an atoll's lagoon by name, each optional.
+        Path file = Sweep.modFiles().get("data/hempdustry/tags/worldgen/biome/maui_wowie_gen.json");
+        context.assertTrue(file != null, "no data/hempdustry/tags/worldgen/biome/maui_wowie_gen.json in the mod");
+        Set<String> optional = new TreeSet<>();
+        for (JsonElement entry : Sweep.json(file).getAsJsonObject().getAsJsonArray("values")) {
+            if (entry.isJsonObject() && !entry.getAsJsonObject().get("required").getAsBoolean()) {
+                optional.add(entry.getAsJsonObject().get("id").getAsString());
+            }
+        }
+        for (String sea : List.of("#minecraft:has_structure/ocean_ruin_warm", "tectonic:lagoon")) {
+            context.assertTrue(optional.contains(sea), "#hempdustry:maui_wowie_gen does not name " + sea + " as optional: " + optional);
         }
         PlacedFeature placed = world.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
                 .getOrThrow(ModPlacedFeatures.MAUI_WOWIE_PLACED_KEY).value();
