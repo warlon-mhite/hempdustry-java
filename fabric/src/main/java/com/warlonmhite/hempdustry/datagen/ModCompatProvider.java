@@ -1,0 +1,215 @@
+package com.warlonmhite.hempdustry.datagen;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.item.ModItems;
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * Recipes for other mods' machines, each loaded only when that mod is: stalks on Farmer's Delight's cutting board,
+ * and its rope made from hemp fibre on the crafting table.
+ *
+ * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
+ * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
+ * jars, and without the other mod the recipe is never parsed at all (its recipe type would not exist). Where the
+ * partner writes its own ingredient differently per loader, as Farmer's Delight tags its knives, one file cannot
+ * carry both: each loader gets a twin of its own, and the other loader's condition turns it off. A Forge pack that
+ * runs Fabric's API beside Forge reads Fabric's key there too, so a twin for one loader asks in that key which
+ * loader it is on.
+ *
+ * <p>The numbers follow two rules. A machine route is a trade, never better on every count than our own chain, and
+ * nothing here beats the Hemp Press. And nothing here activates anything: heat does that, in the Decarboxylator.
+ */
+public class ModCompatProvider implements DataProvider {
+    private static final String FARMERS_DELIGHT = "farmersdelight";
+
+    private final PackOutput output;
+    private final List<CompletableFuture<?>> writes = new ArrayList<>();
+    private CachedOutput cache;
+
+    public ModCompatProvider(FabricDataOutput output) {
+        this.output = output;
+    }
+
+    @Override
+    public CompletableFuture<?> run(CachedOutput cache) {
+        this.cache = cache;
+        this.writes.clear();
+        farmersDelight();
+        return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+    }
+
+    @Override
+    public String getName() {
+        return "Compat recipes";
+    }
+
+    // ----- Farmer's Delight -----
+
+    private void farmersDelight() {
+        // Stripping a stalk on the cutting board: its fibre, as by hand, and now and then the woody core
+        // that is left, as a stick.
+        cutting("hemp_fiber", ModItems.HEMP_STEM, 4);
+        // A retted stalk on the board is scutching by hand: its 6 fibre, as from the grid, and the
+        // shives -- the woody core the fibre is beaten free of -- now and then as a stick.
+        cutting("hemp_fiber_from_retted_hemp_stem", ModItems.RETTED_HEMP_STEM, 6);
+
+        // Rope is what hemp was grown for. Farmer's Delight twists two straw in a column into four rope; two
+        // hemp fibre give the same, so its rope fence, safety net and climbing rope can be all hemp.
+        write(FARMERS_DELIGHT, "rope", shaped(FARMERS_DELIGHT, new String[]{"#", "#"}, fiber(),
+                "farmersdelight:rope", 4));
+    }
+
+    /** Hemp fibre, ours or Immersive Engineering's, as the mod's own cloth recipes take it; our data fills it on Fabric. */
+    private static JsonObject fiber() {
+        return tag("forge:fiber_hemp");
+    }
+
+    /** A crafting-table recipe for another mod's item: every {@code #} in {@code pattern} is {@code ingredient}. */
+    private static JsonObject shaped(String modId, String[] pattern, JsonObject ingredient, String result, int count) {
+        JsonObject recipe = conditioned(modId, "minecraft:crafting_shaped");
+        recipe.addProperty("category", "misc");
+        JsonObject key = new JsonObject();
+        key.add("#", ingredient);
+        recipe.add("key", key);
+        JsonArray rows = new JsonArray();
+        for (String row : pattern) {
+            rows.add(row);
+        }
+        recipe.add("pattern", rows);
+        recipe.add("result", result(result, count));
+        return recipe;
+    }
+
+    /**
+     * A stalk on Farmer's Delight's cutting board, cut with a knife into {@code fiber} fibre and, at one in four,
+     * a stick. One file per loader, because the two Farmer's Delights tag their knives differently. Each asks for the
+     * tag alone: only the newest versions read a list there, and 1.2, still in many packs, refuses the recipe over
+     * one; every knife is in the tag. The Forge file keeps the recipe's id; the Fabric twin sits under
+     * {@code fabric/}.
+     */
+    private void cutting(String name, ItemLike stalk, int fiber) {
+        for (boolean fabric : new boolean[]{false, true}) {
+            JsonObject recipe = conditionedFor(fabric, FARMERS_DELIGHT, "farmersdelight:cutting");
+            recipe.add("ingredients", entries(item(stalk)));
+            recipe.add("result", entries(result(ModItems.HEMP_FIBER, fiber), chance(result("minecraft:stick", 1), 0.25F)));
+            recipe.add("tool", tag(fabric ? "c:tools/knives" : "forge:tools/knives"));
+            write(FARMERS_DELIGHT, (fabric ? "fabric/" : "") + "cutting/" + name, recipe);
+        }
+    }
+
+    // ----- the JSON -----
+
+    /** A recipe of {@code type}, loaded only with {@code modId}, on either loader. */
+    private static JsonObject conditioned(String modId, String type) {
+        JsonObject recipe = new JsonObject();
+        recipe.add("conditions", entries(forgeLoaded(modId)));
+        recipe.add("fabric:load_conditions", entries(fabricLoaded(modId)));
+        recipe.addProperty("type", type);
+        return recipe;
+    }
+
+    /**
+     * A recipe of {@code type} for one loader only, Fabric's or Forge's, loaded there only with {@code modId}. Forge
+     * turns Fabric's file off outright; Fabric's key asks for a mod {@code forge} (or none), which is right on Fabric
+     * and on a Forge that runs Fabric's API and reads that key instead of its own.
+     */
+    private static JsonObject conditionedFor(boolean fabric, String modId, String type) {
+        JsonObject recipe = new JsonObject();
+        if (fabric) {
+            JsonObject off = new JsonObject();
+            off.addProperty("type", "forge:false");
+            JsonObject notForge = new JsonObject();
+            notForge.addProperty("condition", "fabric:not");
+            notForge.add("value", fabricLoaded("forge"));
+            recipe.add("conditions", entries(off));
+            recipe.add("fabric:load_conditions", entries(fabricLoaded(modId), notForge));
+        } else {
+            recipe.add("conditions", entries(forgeLoaded(modId)));
+            recipe.add("fabric:load_conditions", entries(fabricLoaded(modId), fabricLoaded("forge")));
+        }
+        recipe.addProperty("type", type);
+        return recipe;
+    }
+
+    private static JsonObject forgeLoaded(String modId) {
+        JsonObject loaded = new JsonObject();
+        loaded.addProperty("type", "forge:mod_loaded");
+        loaded.addProperty("modid", modId);
+        return loaded;
+    }
+
+    private static JsonObject fabricLoaded(String modId) {
+        JsonObject loaded = new JsonObject();
+        loaded.addProperty("condition", "fabric:all_mods_loaded");
+        JsonArray values = new JsonArray();
+        values.add(modId);
+        loaded.add("values", values);
+        return loaded;
+    }
+
+    private static JsonArray entries(JsonObject... entries) {
+        JsonArray array = new JsonArray();
+        for (JsonObject entry : entries) {
+            array.add(entry);
+        }
+        return array;
+    }
+
+    private static JsonObject item(Object item) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("item", id(item));
+        return entry;
+    }
+
+    private static JsonObject tag(String tag) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("tag", tag);
+        return entry;
+    }
+
+    /** An item stack as this version's recipes write one: the item, and its count when it is more than one. */
+    private static JsonObject result(Object item, int count) {
+        JsonObject entry = new JsonObject();
+        if (count != 1) {
+            entry.addProperty("count", count);
+        }
+        entry.addProperty("item", id(item));
+        return entry;
+    }
+
+    private static JsonObject chance(JsonObject result, float chance) {
+        result.addProperty("chance", chance);
+        return result;
+    }
+
+    private static String id(Object item) {
+        if (item instanceof String id) {
+            return id;
+        }
+        if (item instanceof Block block) {
+            return BuiltInRegistries.BLOCK.getKey(block).toString();
+        }
+        return BuiltInRegistries.ITEM.getKey(((ItemLike) item).asItem()).toString();
+    }
+
+    /** Writes {@code recipe} as {@code hempdustry:compat/<mod>/<path>}. */
+    private void write(String modId, String path, JsonElement recipe) {
+        Path file = output.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(Hempdustry.MOD_ID).resolve("recipes")
+                .resolve("compat").resolve(modId).resolve(path + ".json");
+        writes.add(DataProvider.saveStable(cache, recipe, file));
+    }
+}

@@ -29,6 +29,7 @@ public class HempdustryDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider(ModLootTableProvider::new);
 		pack.addProvider(ModModelProvider::new);
 		pack.addProvider(ModRecipeProvider::new);
+		pack.addProvider(ModCompatProvider::new);
 		pack.addProvider(ModWorldGenerator::new);
 		pack.addProvider(ModStrainProvider::new);
 		pack.addProvider(ModBalanceProvider::new);

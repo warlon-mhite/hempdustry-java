@@ -56,6 +56,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -670,20 +671,29 @@ public final class OtherModsGameTest {
      * Every recipe we ship for another mod's machine (or that makes another mod's item) names that mod in each
      * loader's conditions -- Forge's {@code conditions} and Fabric's {@code fabric:load_conditions} -- so without
      * it the file is never parsed (its recipe type would not exist, and the log gate would fail on the error),
-     * and a loader never loads it on the other's key alone.
+     * and a loader never loads it on the other's key alone. A file may instead be for one loader when the partner
+     * writes it differently there, as Farmer's Delight tags its knives; then the other loader turns it off, and a
+     * twin with the same type, ingredients and results must load on the loader this one is off for, so no recipe
+     * exists on one loader only by accident. A file both loaders turn off is dead data.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everyRecipeForAnotherModWaitsForIt(GameTestHelper context) {
         Map<String, String> findings = new TreeMap<>();
+        // What a loader-only file needs a twin of: the recipe without its conditions and its loader's own form.
+        Map<String, Set<String>> loadedOnForgeOnly = new TreeMap<>();
+        Map<String, Set<String>> loadedOnFabricOnly = new TreeMap<>();
         int seen = 0;
         for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
             String path = file.getKey();
-            if (!path.startsWith("data/") || !path.contains("/recipes/") || !path.endsWith(".json")) {
+            if (!path.startsWith("data/") || !path.contains("/recipes/") || path.contains("/advancements/")
+                    || !path.endsWith(".json")) {
                 continue;
             }
             JsonObject recipe = Sweep.json(file.getValue()).getAsJsonObject();
             String type = recipe.has("type") ? recipe.get("type").getAsString() : "";
             String mod = type.contains(":") ? type.substring(0, type.indexOf(':')) : "minecraft";
+            // A crafting-table recipe for another mod's item (its rope, its sack) waits for that mod too: without
+            // it the result names an item that does not exist.
             if (mod.equals("minecraft") && recipe.has("result") && recipe.get("result").isJsonObject()
                     && recipe.getAsJsonObject("result").has("item")) {
                 String result = recipe.getAsJsonObject("result").get("item").getAsString();
@@ -693,16 +703,40 @@ public final class OtherModsGameTest {
                 continue;
             }
             seen++;
-            if (!waitsOnForge(recipe.get("conditions"), mod)) {
-                findings.put(path + " (Forge)", "conditions do not wait for " + mod + ": " + recipe.get("conditions"));
-            }
-            if (!waitsOnFabric(recipe.get("fabric:load_conditions"), mod)) {
-                findings.put(path + " (Fabric)", "fabric:load_conditions do not wait for " + mod + ": "
+            Gate forge = forgeGate(recipe.get("conditions"), mod);
+            Gate fabric = fabricGate(recipe.get("fabric:load_conditions"), mod);
+            if (forge == Gate.OTHER) {
+                findings.put(path, "conditions neither wait for " + mod + " nor turn the file off: "
+                        + recipe.get("conditions"));
+            } else if (fabric == Gate.OTHER) {
+                findings.put(path, "fabric:load_conditions neither wait for " + mod + " nor turn the file off: "
                         + recipe.get("fabric:load_conditions"));
+            } else if (forge == Gate.OFF && fabric == Gate.OFF) {
+                findings.put(path, "both loaders turn it off: dead data");
+            } else if (forge == Gate.OFF) {
+                loadedOnFabricOnly.computeIfAbsent(twinKey(recipe), k -> new TreeSet<>()).add(path);
+            } else if (fabric == Gate.OFF) {
+                loadedOnForgeOnly.computeIfAbsent(twinKey(recipe), k -> new TreeSet<>()).add(path);
             }
         }
-        Sweep.atLeast(context, "recipes for other mods' machines", seen, 1);
+        int twins = 0;
+        for (Map.Entry<String, Set<String>> forgeOnly : loadedOnForgeOnly.entrySet()) {
+            if (loadedOnFabricOnly.containsKey(forgeOnly.getKey())) {
+                twins++;
+            } else {
+                forgeOnly.getValue().forEach(path -> findings.put(path, "loads on Forge only, and no file "
+                        + "loading on Fabric only has its type, ingredients and results"));
+            }
+        }
+        for (Map.Entry<String, Set<String>> fabricOnly : loadedOnFabricOnly.entrySet()) {
+            if (!loadedOnForgeOnly.containsKey(fabricOnly.getKey())) {
+                fabricOnly.getValue().forEach(path -> findings.put(path, "loads on Fabric only, and no file "
+                        + "loading on Forge only has its type, ingredients and results"));
+            }
+        }
+        Sweep.atLeast(context, "recipes for other mods' machines", seen, 5);
         Sweep.report(context, "every recipe for another mod's machine loads only with that mod", findings, Map.of());
+        Sweep.atLeast(context, "recipes for another mod written once per loader", twins, 2);
         context.succeed();
     }
 
@@ -826,6 +860,38 @@ public final class OtherModsGameTest {
         Sweep.atLeast(context, "crops of ours", seen, 13);
         Sweep.report(context, "every hemp crop, and nothing else, grows by its own rules on daily farmland", findings, Map.of());
         context.succeed();
+    }
+
+    /** What one loader's conditions do with a file: wait for the mod, turn it off, or something else. */
+    private enum Gate { WAITS, OFF, OTHER }
+
+    private static Gate forgeGate(JsonElement conditions, String mod) {
+        if (conditions != null && conditions.isJsonArray()) {
+            for (JsonElement condition : conditions.getAsJsonArray()) {
+                JsonObject c = condition.getAsJsonObject();
+                if (c.has("type") && c.get("type").getAsString().equals("forge:false")) {
+                    return Gate.OFF;
+                }
+            }
+        }
+        return waitsOnForge(conditions, mod) ? Gate.WAITS : Gate.OTHER;
+    }
+
+    /** Fabric's key: a file for Forge alone asks it for a mod {@code forge}, which no Fabric game has. */
+    private static Gate fabricGate(JsonElement conditions, String mod) {
+        if (!waitsOnFabric(conditions, mod)) {
+            return Gate.OTHER;
+        }
+        return waitsOnFabric(conditions, "forge") ? Gate.OFF : Gate.WAITS;
+    }
+
+    /** A recipe's type, ingredients and results: what a file written once per loader must share with its twin. */
+    private static String twinKey(JsonObject recipe) {
+        StringBuilder key = new StringBuilder();
+        for (String field : List.of("type", "ingredients", "ingredient", "result", "results")) {
+            key.append(field).append('=').append(recipe.get(field)).append(';');
+        }
+        return key.toString();
     }
 
     private static boolean waitsOnForge(JsonElement conditions, String mod) {

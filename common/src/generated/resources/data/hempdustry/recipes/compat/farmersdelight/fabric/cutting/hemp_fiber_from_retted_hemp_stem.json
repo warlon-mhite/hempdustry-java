@@ -1,0 +1,43 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "farmersdelight"
+      ]
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "forge"
+        ]
+      }
+    }
+  ],
+  "type": "farmersdelight:cutting",
+  "conditions": [
+    {
+      "type": "forge:false"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "hempdustry:retted_hemp_stem"
+    }
+  ],
+  "result": [
+    {
+      "count": 6,
+      "item": "hempdustry:hemp_fiber"
+    },
+    {
+      "chance": 0.25,
+      "item": "minecraft:stick"
+    }
+  ],
+  "tool": {
+    "tag": "c:tools/knives"
+  }
+}
