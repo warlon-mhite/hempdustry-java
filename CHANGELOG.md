@@ -21,6 +21,9 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   Echo OG no longer rests in winter. Their seeds' tooltips still name their seasons.
 - **The Infuser takes the milk of every infusing recipe a data pack adds**, where it read only one of them and which
   one was up to the game. What comes out stays the mod's own recipe's, or the first by id if a pack took that one away.
+- **Wild Maui Wowie is easier to find.** It grows only where a warm sea is 3 to 6 blocks deep, and that is so little of
+  the sea floor that hardly any grew. It is now tried eight times as often. It also grows in other mods' warm seas,
+  wherever warm ocean ruins stand, and their chests hold its seeds there too. New chunks only.
 
 ### Fixed
 
