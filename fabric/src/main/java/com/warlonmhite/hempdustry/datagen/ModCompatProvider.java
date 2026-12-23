@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.util.ModTags;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
@@ -20,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: stalks on Farmer's Delight's cutting board,
- * and its rope made from hemp fibre on the crafting table.
+ * and its rope made from hemp fibre on the crafting table; bio fuel from Mekanism's crusher.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
  * {@code fabric:load_conditions}; each loader reads its own key and passes over the other's, so one file serves both
@@ -35,6 +36,7 @@ import java.util.concurrent.CompletableFuture;
  */
 public class ModCompatProvider implements DataProvider {
     private static final String FARMERS_DELIGHT = "farmersdelight";
+    private static final String MEKANISM = "mekanism";
 
     private final PackOutput output;
     private final List<CompletableFuture<?>> writes = new ArrayList<>();
@@ -49,6 +51,7 @@ public class ModCompatProvider implements DataProvider {
         this.cache = cache;
         this.writes.clear();
         farmersDelight();
+        mekanism();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -109,6 +112,27 @@ public class ModCompatProvider implements DataProvider {
             recipe.add("tool", tag(fabric ? "c:tools/knives" : "forge:tools/knives"));
             write(FARMERS_DELIGHT, (fabric ? "fabric/" : "") + "cutting/" + name, recipe);
         }
+    }
+
+    // ----- Mekanism -----
+
+    private void mekanism() {
+        // Plant matter into bio fuel, at Mekanism's own rates on this version: 5 for a crop, 4 for a stalk (its sugar
+        // cane), 2 for a seed. It names every seed one by one here, so ours have a recipe too. Bio fuel is all it ever
+        // makes: no crusher of another mod makes kief.
+        write(MEKANISM, "crushing/bio_fuel_from_hemp", mekanismCrushing(tag("forge:crops/hemp"), 5));
+        write(MEKANISM, "crushing/bio_fuel_from_hemp_stem", mekanismCrushing(item(ModItems.HEMP_STEM), 4));
+        write(MEKANISM, "crushing/bio_fuel_from_hemp_seeds",
+                mekanismCrushing(tag(ModTags.Items.HEMP_SEEDS.location().toString()), 2));
+    }
+
+    private static JsonObject mekanismCrushing(JsonObject ingredient, int fuel) {
+        JsonObject input = new JsonObject();
+        input.add("ingredient", ingredient);
+        JsonObject recipe = conditioned(MEKANISM, "mekanism:crushing");
+        recipe.add("input", input);
+        recipe.add("output", result("mekanism:bio_fuel", fuel));
+        return recipe;
     }
 
     // ----- the JSON -----
