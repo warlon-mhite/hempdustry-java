@@ -757,7 +757,7 @@ public final class OtherModsGameTest {
                         + "loading on Forge only has its type, ingredients and results"));
             }
         }
-        Sweep.atLeast(context, "recipes for other mods' machines", seen, 40);
+        Sweep.atLeast(context, "recipes for other mods' machines", seen, 60);
         Sweep.report(context, "every recipe for another mod's machine loads only with that mod", findings, Map.of());
         Sweep.atLeast(context, "recipes for another mod written once per loader", twins, 2);
         context.succeed();
@@ -1044,8 +1044,8 @@ public final class OtherModsGameTest {
      * loads the tag whole, and lava stays in. And ours in theirs, read from the tags as the game loaded them and from the
      * files we ship: hemp flour under both flour tags Forge's mods read, every hemp seed for the birds, toasted seed as
      * Starcatcher's bait with a worm's bite, the hemp bale guarded in a Thief village, and sixteen hemp seeds pressed for
-     * oil at better than any seed and worse than a peanut, and a retted stalk ground in the SAG Mill to more than a
-     * hand's fibre and less than the Hemp Press's.
+     * oil at better than any seed and worse than a peanut, and a retted stalk ground to the same fibre in every other
+     * mod's grinder, more than by hand and less than in the Hemp Press.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
@@ -1111,18 +1111,27 @@ public final class OtherModsGameTest {
                     + " seeds, where any eight give 15.6 each and a peanut 125");
         }
 
-        JsonObject sag = Sweep.json(files.get("data/hempdustry/recipes/compat/enderio/sag_milling/hemp_fiber.json"))
-                .getAsJsonObject();
-        float fibre = 0;
-        for (JsonElement output : sag.getAsJsonArray("outputs")) {
-            JsonObject stack = output.getAsJsonObject().getAsJsonObject("item");
-            fibre += output.getAsJsonObject().get("chance").getAsFloat()
-                    * (stack.has("count") ? stack.get("count").getAsFloat() : 1.0F);
+        // A hand scutches a retted stalk into 6 fibre, the Hemp Press into 8; every other mod's grinder gives 6 and a half.
+        Map<String, String[]> grinders = Map.of("enderio/sag_milling", new String[] {"outputs", "item"},
+                "immersiveengineering/crusher", new String[] {"secondaries", "output"}, "create/crushing", new String[] {"results", ""});
+        for (Map.Entry<String, String[]> grinder : grinders.entrySet()) {
+            JsonObject recipe = Sweep.json(files.get("data/hempdustry/recipes/compat/" + grinder.getKey() + "/hemp_fiber.json"))
+                    .getAsJsonObject();
+            // Immersive Engineering writes its certain result apart from the chanced ones.
+            float fibre = recipe.has("result") ? recipe.getAsJsonObject("result").get("count").getAsFloat() : 0;
+            for (JsonElement output : recipe.getAsJsonArray(grinder.getValue()[0])) {
+                JsonObject entry = output.getAsJsonObject();
+                JsonObject stack = grinder.getValue()[1].isEmpty() ? entry : entry.getAsJsonObject(grinder.getValue()[1]);
+                fibre += (entry.has("chance") ? entry.get("chance").getAsFloat() : 1.0F)
+                        * (stack.has("count") ? stack.get("count").getAsFloat() : 1.0F);
+            }
+            if (fibre != 6.5F) {
+                findings.put(grinder.getKey(), fibre + " fibre from a retted stalk, not 6 and a half");
+            }
         }
-        // A hand scutches a retted stalk into 6 fibre, the Hemp Press into 8.
-        if (fibre <= 6 || fibre >= 8 || !sag.get("bonus").getAsString().equals("chance_only")) {
-            findings.put("enderio sag_milling", fibre + " fibre from a retted stalk, with the ball's bonus on "
-                    + sag.get("bonus") + ": expected between a hand's 6 and the Hemp Press's 8, the bonus on the chance only");
+        if (!Sweep.json(files.get("data/hempdustry/recipes/compat/enderio/sag_milling/hemp_fiber.json")).getAsJsonObject()
+                .get("bonus").getAsString().equals("chance_only")) {
+            findings.put("enderio sag_milling", "a grinding ball's bonus touches more than the half");
         }
 
         // Starcatcher is a Forge mod on this version, and only the Forge jar holds its pack.

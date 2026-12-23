@@ -1,0 +1,33 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "immersiveengineering"
+      ]
+    }
+  ],
+  "type": "immersiveengineering:crusher",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "energy": 1600,
+  "input": {
+    "item": "hempdustry:retted_hemp_stem"
+  },
+  "result": {
+    "count": 6,
+    "item": "hempdustry:hemp_fiber"
+  },
+  "secondaries": [
+    {
+      "chance": 0.5,
+      "output": {
+        "item": "hempdustry:hemp_fiber"
+      }
+    }
+  ]
+}

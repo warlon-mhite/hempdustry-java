@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.custom.TallHemp;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
@@ -38,7 +39,7 @@ import java.util.concurrent.CompletableFuture;
  * Recipes for other mods' machines, each loaded only when that mod is: Create's saw, mixer, fan, wheels and
  * millstone; stalks on Farmer's Delight's cutting board, and its rope made from hemp fibre on the crafting table; bio
  * fuel from Mekanism's crusher; Supplementaries' rope and sack; seed oil in Hearth and Harvest; fibre from Ender IO's
- * SAG Mill; plants in Botany Pots, Immersive Engineering's cloche and MoreMachine's planter. And Create's list of recipe
+ * SAG Mill; plants, seed oil and fibre in Botany Pots, Immersive Engineering and MoreMachine. And Create's list of recipe
  * serializers its machines leave alone.
  *
  * <p>Every file carries both loaders' conditions, Forge's {@code conditions} and Fabric's
@@ -85,6 +86,8 @@ public class ModCompatProvider implements DataProvider {
     private static final int CLOCHE_FIBER_TICKS = 1600;
     /** The cloche render a plant of ours is drawn by (forge's compat/ClocheStanding). */
     private static final String CLOCHE_STANDING = Hempdustry.MOD_ID + ":standing";
+    /** Plant oil from a hemp seed, as Immersive Engineering pays its own (wheat seeds give 80). */
+    private static final int SEED_OIL_MB = 120;
 
     /**
      * Cooking oil from hemp seeds in Hearth and Harvest's stomping basin, a bucket for {@link #SEED_COOKING_OIL_SEEDS}.
@@ -125,6 +128,7 @@ public class ModCompatProvider implements DataProvider {
             cloche(strain);
             planting(strain);
         }
+        immersiveEngineering();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -549,6 +553,35 @@ public class ModCompatProvider implements DataProvider {
      */
     private static JsonObject bud(ItemLike buds) {
         return RecipeJson.toJson(Tiers.stamp(new ItemStack(buds), BudTier.MIDS));
+    }
+
+    // ----- Immersive Engineering -----
+
+    private void immersiveEngineering() {
+        // The Squeezer: hemp seed oil, as much as IE pays its own hemp seed. A hemp kernel is about half fat,
+        // which is why it beats wheat's 80; every strain's seed is a hemp seed, so every one gives it.
+        for (ModCrops.Crop crop : ModCrops.ALL) {
+            JsonObject recipe = conditioned(IMMERSIVE_ENGINEERING, "immersiveengineering:squeezer");
+            recipe.addProperty("energy", 6400);
+            JsonObject fluid = new JsonObject();
+            fluid.addProperty("amount", SEED_OIL_MB);
+            fluid.addProperty("fluid", "immersiveengineering:plantoil");
+            recipe.add("fluid", fluid);
+            recipe.add("input", item(crop.seeds()));
+            write(IMMERSIVE_ENGINEERING, "squeezer/" + BuiltInRegistries.ITEM.getKey(crop.seeds()).getPath(), recipe);
+        }
+
+        // The Crusher breaks and scutches a retted stalk as Create's crushing wheels do: 6 fibre and a half
+        // chance of a seventh, short of the Hemp Press's 8. So a pack with IE and no Create has its fibre line.
+        JsonObject crusher = conditioned(IMMERSIVE_ENGINEERING, "immersiveengineering:crusher");
+        crusher.addProperty("energy", 1600);
+        crusher.add("input", item(ModItems.RETTED_HEMP_STEM));
+        crusher.add("result", result(ModItems.HEMP_FIBER, 6));
+        JsonObject extra = new JsonObject();
+        extra.addProperty("chance", 0.5F);
+        extra.add("output", item(ModItems.HEMP_FIBER));
+        crusher.add("secondaries", entries(extra));
+        write(IMMERSIVE_ENGINEERING, "crusher/hemp_fiber", crusher);
     }
 
     // ----- the JSON -----
