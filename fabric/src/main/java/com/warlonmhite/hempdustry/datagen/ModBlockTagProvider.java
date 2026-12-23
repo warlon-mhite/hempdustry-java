@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.datagen;
 
+import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.util.ModTags;
@@ -16,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
@@ -282,6 +284,14 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
         // c:crops and c:bricks are item-only, since both describe a harvest or a crafting material
         // rather than something placed.
         getOrCreateTagBuilder(ModTags.Conventional.HEMP_STORAGE_BLOCKS_BLOCK).add(ModBlocks.HEMP_BALE);
+        // Every living plant of ours is one to Ad Astra, which breaks vanilla's crops and flowers where there is no air
+        // (and the temperature is bearable: it checks the cold and the heat first). Seven of the crops were in its tag
+        // through #minecraft:crops; the others and the wild plants are in no vanilla flower or crop tag.
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (block instanceof BushBlock && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Hempdustry.MOD_ID)) {
+                getOrCreateTagBuilder(ModTags.OtherMods.DESTROYED_IN_SPACE).add(block);
+            }
+        }
         // A Thief village guards its hay and its crops; a hemp bale is the same store of the harvest.
         getOrCreateTagBuilder(ModTags.OtherMods.THIEF_PROTECTED).add(ModBlocks.HEMP_BALE);
         getOrCreateTagBuilder(ConventionalBlockTags.STORAGE_BLOCKS)

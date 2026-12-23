@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "hempdustry:indica_crop",
+    "hempdustry:indica_flower",
+    "hempdustry:sativa_crop",
+    "hempdustry:sativa_flower",
+    "hempdustry:beldia_crop",
+    "hempdustry:industrial_hemp_crop",
+    "hempdustry:ditchweed",
+    "hempdustry:warped_kush_crop",
+    "hempdustry:ruderalis_crop",
+    "hempdustry:crimson_crop",
+    "hempdustry:ender_haze_crop",
+    "hempdustry:cherry_wine_crop",
+    "hempdustry:cherry_wine_flower",
+    "hempdustry:white_widow_crop",
+    "hempdustry:white_widow_flower",
+    "hempdustry:dud_weed_crop",
+    "hempdustry:echo_og_crop",
+    "hempdustry:maui_wowie_crop",
+    "hempdustry:maui_wowie_flower"
+  ]
+}

@@ -313,6 +313,9 @@ public class ModTags {
         public static final TagKey<Block> THIEF_PROTECTED = TagKey.create(Registries.BLOCK,
                 new ResourceLocation("thief", "break_protected/light"));
 
+        /** What Ad Astra breaks where there is no air: vanilla's crops, flowers, saplings and leaves. */
+        public static final TagKey<Block> DESTROYED_IN_SPACE = TagKey.create(Registries.BLOCK,
+                new ResourceLocation("ad_astra", "destroyed_in_space"));
         /** Block entities Packing Tape never boxes up. */
         public static final TagKey<BlockEntityType<?>> PACKING_TAPE_BLACKLIST = TagKey.create(Registries.BLOCK_ENTITY_TYPE,
                 new ResourceLocation("packingtape", "te_blacklist"));

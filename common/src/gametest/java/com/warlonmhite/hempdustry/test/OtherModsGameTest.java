@@ -1200,4 +1200,25 @@ public final class OtherModsGameTest {
         Sweep.report(context, "Packing Tape leaves every plant and bed of ours whole", findings, Map.of());
         context.succeed();
     }
+
+    /** Every living plant of ours, sown or wild, breaks where Ad Astra breaks vanilla's crops and flowers for want of air. */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void everyPlantDiesWithoutAir(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(Hempdustry.MOD_ID)) {
+                continue;
+            }
+            boolean plant = block instanceof net.minecraft.world.level.block.BushBlock;
+            seen += plant ? 1 : 0;
+            if (plant != block.defaultBlockState().is(ModTags.OtherMods.DESTROYED_IN_SPACE)) {
+                findings.put(id.toString(), plant ? "stands in a vacuum where wheat breaks" : "is no plant, and is destroyed in space");
+            }
+        }
+        Sweep.atLeast(context, "plants of ours", seen, 15);
+        Sweep.report(context, "every plant of ours dies without air", findings, Map.of());
+        context.succeed();
+    }
 }
