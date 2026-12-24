@@ -294,7 +294,8 @@ public class ModLootTableModifiers {
 
     /**
      * Other mods' village houses and farms of no region: the strains found everywhere. Dungeons and Taverns' witch villa
-     * counts its garden room's chest among them, a gardener's seeds beside its pumpkin and beetroot seeds.
+     * counts its garden room's chest among them, a gardener's seeds beside its pumpkin and beetroot seeds. So does
+     * Structory's farmer, whose chests stand in its barns, camps and farm ruins (a farm ruin's own table draws from it).
      */
     private static final Set<ResourceKey<LootTable>> OTHER_VILLAGE_HOUSES = tables(
             "ctov:chests/village/village_farm",
@@ -309,7 +310,10 @@ public class ModLootTableModifiers {
             "medieval_buildings:chests/town_outside_chests",
             "medieval_buildings:chests/medium_shack_hay_bale",
             "nova_structures:chests/village/village_birch_house",
-            "nova_structures:chests/witch_villa/gardening");
+            "nova_structures:chests/witch_villa/gardening",
+            "mmv:village_dark_oak_house",
+            "mmv:village_dark_oak_farm",
+            "structory:mood/farmer");
 
     /** Luki's Grand Capitals' desert houses, which keep the desert's strains as vanilla's desert house does. */
     private static final ResourceKey<LootTable> CAPITALS_DESERT_HOUSE = table("revampedvillages:desert_common");
@@ -333,6 +337,8 @@ public class ModLootTableModifiers {
             Map.entry(table("repurposed_structures:chests/villages/badlands_house"), ModItems.SATIVA_SEEDS),
             Map.entry(table("repurposed_structures:chests/villages/cherry_house"), ModItems.CHERRY_WINE_SEEDS),
             Map.entry(table("repurposed_structures:chests/villages/mountains_house"), ModItems.RUDERALIS_SEEDS),
+            Map.entry(table("mmv:village_jungle_house"), ModItems.INDICA_SEEDS),
+            Map.entry(table("mmv:village_swamp_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("kaisyn:village/village_jungle_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("kaisyn:village/village_swamp_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("kaisyn:village/village_badlands_house"), ModItems.SATIVA_SEEDS),
