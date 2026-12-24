@@ -21,6 +21,10 @@ It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForg
   brittle ice as fast as plain ice. No lamp melts brittle ice, but it breaks if you walk on it, and the wash stops with
   it. Slabs, stairs and walls of packed ice bricks, icicles and ice crystals don't count. The recipe pages show the new
   blocks in turn with packed and plain ice.
+- **Wild hemp in Terralith 3.0's biomes.** Terralith 3.0 dropped some of the biomes wild hemp grew in, both sakura
+  biomes and the wintry forests among them. Ruderalis now grows in its new Tundra, and twice as often in its new Old
+  Growth Snowy Taiga, and Cherry Wine in the Blooming Valley. Of the biomes 2.2.1+26.3 names, the Hot Shrubland and the
+  White Mesa are gone from its worlds; Lemon Haze keeps its others. New chunks only.
 
 ### Changed — on Minecraft 26.4.1
 
