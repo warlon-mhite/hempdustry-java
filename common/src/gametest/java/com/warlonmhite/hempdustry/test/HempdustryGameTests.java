@@ -55,6 +55,9 @@ public final class HempdustryGameTests {
         register("rubbing_does_not_grant_the_trim_advancement",
                 CharasGameTest::rubbingDoesNotGrantTheTrimAdvancement);
         register("ice_wash_needs_its_jacket", SiftingBoxGameTest::iceWashNeedsItsJacket);
+        register("each_ice_cools_at_its_rate", SiftingBoxGameTest::eachIceCoolsAtItsRate);
+        register("the_weakest_side_sets_a_mixed_jacket", SiftingBoxGameTest::theWeakestSideSetsAMixedJacket);
+        register("every_ice_minecraft_has_cools_a_wash", SiftingBoxGameTest::everyIceMinecraftHasCoolsAWash);
         register("screen_refuses_a_mixed_load", SiftingBoxGameTest::screenRefusesAMixedLoad);
         register("a_refused_bucket_is_not_poured", SiftingBoxGameTest::aRefusedBucketIsNotPoured);
         register("a_full_box_settles_however_it_arrived", SiftingBoxGameTest::aFullBoxSettlesHoweverItArrived);

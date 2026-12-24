@@ -9,11 +9,18 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-2.2.1 for Minecraft 26.4.1, on Fabric and NeoForge: everything in [2.2.1+26.3], and the change below. A world from
-2.2.1+26.3 opens on it and keeps everything in it.
+2.2.1 for Minecraft 26.4.1, on Fabric and NeoForge: everything in [2.2.1+26.3], and the changes below. A world
+from 2.2.1+26.3 opens on it and keeps everything in it.
 
 It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForge 26.4.1.5-beta or newer: NeoForge for
 26.4.1 is still a beta.
+
+### Added — on Minecraft 26.4.1
+
+- **The new ice cools an Ice-o-lator.** Packed ice bricks and chiseled packed ice wash as fast as packed ice, and
+  brittle ice as fast as plain ice. No lamp melts brittle ice, but it breaks if you walk on it, and the wash stops with
+  it. Slabs, stairs and walls of packed ice bricks, icicles and ice crystals don't count. The recipe pages show the new
+  blocks in turn with packed and plain ice.
 
 ### Changed — on Minecraft 26.4.1
 

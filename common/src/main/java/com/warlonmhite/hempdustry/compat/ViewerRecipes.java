@@ -224,8 +224,14 @@ public final class ViewerRecipes {
         return out;
     }
 
-    /** The three jackets a wash page shows, best first, at the rates the box runs them. */
-    private static final List<Item> JACKETS = List.of(Items.BLUE_ICE, Items.PACKED_ICE, Items.ICE);
+    /**
+     * The three jackets a wash page shows, best first, at the rates the box runs them: each the blocks of one rate, which
+     * the page shows in turn. The first names the row's id.
+     */
+    private static final List<List<Item>> JACKETS = List.of(
+            List.of(Items.BLUE_ICE),
+            List.of(Items.PACKED_ICE, Items.PACKED_ICE_BRICKS, Items.CHISELED_PACKED_ICE),
+            List.of(Items.ICE, Items.BRITTLE_ICE));
 
     /**
      * The ice-water wash — the same block with a bucket of water in it and ice on all four sides.
@@ -245,14 +251,14 @@ public final class ViewerRecipes {
             }
             Identifier id = holder.id().identifier();
             String name = id.getPath().startsWith("sifting/") ? id.getPath().substring("sifting/".length()) : id.getPath();
-            for (Item jacket : JACKETS) {
-                float rate = SiftingBoxBlock.iceRate(Block.byItem(jacket).defaultBlockState());
+            for (List<Item> jacket : JACKETS) {
+                float rate = SiftingBoxBlock.iceRate(Block.byItem(jacket.getFirst()).defaultBlockState());
                 List<Component> notes = new ArrayList<>();
                 notes.add(Component.translatable("hempdustry.category.ice_o_lator.jacket").withStyle(ChatFormatting.DARK_GRAY));
                 notes.addAll(rates(recipe, genetics, rate));
                 out.add(new Entry(Identifier.fromNamespaceAndPath(id.getNamespace(),
-                                "ice_o_lator/" + name + "/" + BuiltInRegistries.ITEM.getKey(jacket).getPath()),
-                        List.of(recipe.ingredient(), Ingredient.of(Items.WATER_BUCKET), Ingredient.of(jacket)),
+                                "ice_o_lator/" + name + "/" + BuiltInRegistries.ITEM.getKey(jacket.getFirst()).getPath()),
+                        List.of(recipe.ingredient(), Ingredient.of(Items.WATER_BUCKET), Ingredient.of(jacket.stream())),
                         new ItemStack(SiftingBoxBlock.yieldOf(recipe.screen(), true), SiftingBoxBlock.YIELD), notes, true));
             }
         }

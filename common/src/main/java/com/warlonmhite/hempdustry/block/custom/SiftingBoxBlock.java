@@ -95,9 +95,13 @@ import org.jetbrains.annotations.Nullable;
  *   <caption>What a jacket costs and what it is worth</caption>
  *   <tr><th>Jacket</th><th>Cost</th><th>Melts?</th><th>Rate</th><th>Buds per batch</th></tr>
  *   <tr><td>Blue ice</td><td>81 ice each</td><td>no</td><td>{@value #BLUE_ICE_RATE}</td><td><b>7</b>, equal to dry</td></tr>
- *   <tr><td>Packed ice</td><td>9 ice each</td><td>no</td><td>{@value #PACKED_ICE_RATE}</td><td>~9</td></tr>
+ *   <tr><td>Packed ice, packed ice bricks, chiseled packed ice</td><td>9 ice each</td><td>no</td><td>{@value #PACKED_ICE_RATE}</td><td>~9</td></tr>
  *   <tr><td>Ice</td><td>free in a snowy biome, or Silk Touch</td><td><b>yes</b>, above light 11</td><td>{@value #ICE_RATE}</td><td>~14</td></tr>
+ *   <tr><td>Brittle ice</td><td>Silk Touch in an ice cave, or water beside blue ice</td><td>no, but it breaks underfoot</td><td>{@value #ICE_RATE}</td><td>~14</td></tr>
  * </table>
+ *
+ * <p>The same matter at the same rate, whatever its cut: the full blocks of vanilla's {@code #minecraft:ice} and
+ * no others, so brick slabs, stairs and walls, icicles and ice crystals are not a side of a jacket.
  *
  * <p><b>Even at its best the wash only matches dry sifting, and never beats it</b> — which is what
  * the trade says too: ice-water runs 3–8% off flower against dry sift's 5–10%. What it buys is
@@ -236,9 +240,9 @@ public class SiftingBoxBlock extends Block implements EntityBlock {
 
     /** Blue ice: parity with dry sifting. 7 buds a batch, ~47 leaves. */
     public static final float BLUE_ICE_RATE = 1.0F;
-    /** Packed ice: ~9 buds a batch. Nine ice a block, and it never melts. */
+    /** Packed ice, its bricks and its chiseled block: ~9 buds a batch. Nine ice a block, and none of them melts. */
     public static final float PACKED_ICE_RATE = 0.75F;
-    /** Plain ice: ~14 buds a batch — and it melts the moment the room is lit. */
+    /** Plain ice: ~14 buds a batch — and it melts the moment the room is lit. Brittle ice: the same, and it breaks underfoot. */
     public static final float ICE_RATE = 0.5F;
 
     /**
@@ -490,17 +494,20 @@ public class SiftingBoxBlock extends Block implements EntityBlock {
         return worst;
     }
 
-    /** The rate one side of {@code state} gives a jacket: blue ice, packed ice, ice (and frosted ice), else 0. */
+    /**
+     * The rate one side of {@code state} gives a jacket: blue ice, packed ice (its bricks and its chiseled block too),
+     * ice (brittle and frosted ice too), else 0. Every block of vanilla's {@code #minecraft:ice} has one.
+     */
     public static float iceRate(BlockState state) {
         if (state.is(Blocks.BLUE_ICE)) {
             return BLUE_ICE_RATE;
         }
-        if (state.is(Blocks.PACKED_ICE)) {
+        if (state.is(Blocks.PACKED_ICE) || state.is(Blocks.PACKED_ICE_BRICKS) || state.is(Blocks.CHISELED_PACKED_ICE)) {
             return PACKED_ICE_RATE;
         }
         // Frosted ice counts, and is a joke worth leaving in: Frost Walker boots keep a jacket alive
         // for exactly as long as you stand there and no longer.
-        return state.is(Blocks.ICE) || state.is(Blocks.FROSTED_ICE) ? ICE_RATE : 0.0F;
+        return state.is(Blocks.ICE) || state.is(Blocks.BRITTLE_ICE) || state.is(Blocks.FROSTED_ICE) ? ICE_RATE : 0.0F;
     }
 
     /**

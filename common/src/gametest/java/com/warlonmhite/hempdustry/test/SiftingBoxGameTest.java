@@ -26,17 +26,23 @@ import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -208,6 +214,111 @@ public final class SiftingBoxGameTest {
                 context.succeed();
             });
         });
+    }
+
+    /** Every ice of a jacket and the rate the box runs at in it; {@link #everyIceMinecraftHasCoolsAWash} holds it whole. */
+    private static final Map<Block, Float> ICES = Map.of(
+            Blocks.BLUE_ICE, 1.0F,
+            Blocks.PACKED_ICE, 0.75F, Blocks.PACKED_ICE_BRICKS, 0.75F, Blocks.CHISELED_PACKED_ICE, 0.75F,
+            Blocks.ICE, 0.5F, Blocks.BRITTLE_ICE, 0.5F, Blocks.FROSTED_ICE, 0.5F);
+
+    private static void jacket(GameTestHelper context, BlockState north, BlockState east, BlockState south, BlockState west) {
+        context.setBlock(BOX.north(), north);
+        context.setBlock(BOX.east(), east);
+        context.setBlock(BOX.south(), south);
+        context.setBlock(BOX.west(), west);
+    }
+
+    /**
+     * A jacket of one ice runs at that ice's rate, at every state it has: packed ice bricks and chiseled packed ice as
+     * packed ice, brittle ice as plain ice, cracked or whole. What is cut from packed ice (slab, stairs, wall) and what
+     * grows in an ice cave (icicle, ice crystal) is no side of a jacket. The wash pages show each ice once a recipe, among
+     * the alternatives of the row that runs at its rate, and stay three rows a recipe.
+     */
+    public static void eachIceCoolsAtItsRate(GameTestHelper context) {
+        context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState().setValue(SiftingBoxBlock.FILLED, true));
+        ServerLevel world = context.getLevel();
+        BlockPos box = context.absolutePos(BOX);
+        ICES.forEach((ice, rate) -> {
+            for (BlockState state : ice.getStateDefinition().getPossibleStates()) {
+                jacket(context, state, state, state, state);
+                context.assertValueEqual(SiftingBoxBlock.rate(world, box, world.getBlockState(box)), rate, "a wash jacketed in " + state);
+            }
+        });
+        for (Block cut : List.of(Blocks.PACKED_ICE_BRICK_SLAB, Blocks.PACKED_ICE_BRICK_STAIRS, Blocks.PACKED_ICE_BRICK_WALL,
+                Blocks.ICICLE, Blocks.ICE_CRYSTAL)) {
+            context.assertValueEqual(SiftingBoxBlock.iceRate(cut.defaultBlockState()), 0.0F, "a side of " + cut);
+        }
+
+        List<ViewerRecipes.Entry> wet = ViewerRecipes.iceOLator(world).stream().filter(row -> Sweep.ours(row.id())).toList();
+        context.assertValueEqual(wet.stream().map(row -> row.id().getPath()).toList(), List.of(
+                "ice_o_lator/flower/blue_ice", "ice_o_lator/flower/packed_ice", "ice_o_lator/flower/ice",
+                "ice_o_lator/resinous/blue_ice", "ice_o_lator/resinous/packed_ice", "ice_o_lator/resinous/ice",
+                "ice_o_lator/trim/blue_ice", "ice_o_lator/trim/packed_ice", "ice_o_lator/trim/ice"), "the wash rows");
+        Map<String, List<Item>> shown = Map.of(
+                "blue_ice", List.of(Items.BLUE_ICE),
+                "packed_ice", List.of(Items.PACKED_ICE, Items.PACKED_ICE_BRICKS, Items.CHISELED_PACKED_ICE),
+                "ice", List.of(Items.ICE, Items.BRITTLE_ICE));
+        for (ViewerRecipes.Entry row : wet) {
+            String name = row.id().getPath().substring(row.id().getPath().lastIndexOf('/') + 1);
+            context.assertValueEqual(row.inputs().getLast().items().map(Holder::value).toList(), shown.get(name),
+                    row.id() + "'s jackets");
+        }
+        context.succeed();
+    }
+
+    /**
+     * The weakest side sets a mixed jacket's rate, whichever side it is on: packed ice with its bricks and its chiseled
+     * block is a packed jacket, one brittle side makes it a plain one, and one brick slab or a brittle side gone to air
+     * stops the wash, which then keeps the player's bud.
+     */
+    public static void theWeakestSideSetsAMixedJacket(GameTestHelper context) {
+        context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState().setValue(SiftingBoxBlock.FILLED, true));
+        ServerLevel world = context.getLevel();
+        BlockPos box = context.absolutePos(BOX);
+        BlockState blue = Blocks.BLUE_ICE.defaultBlockState();
+        BlockState bricks = Blocks.PACKED_ICE_BRICKS.defaultBlockState();
+        BlockState chiseled = Blocks.CHISELED_PACKED_ICE.defaultBlockState();
+        Map<BlockState, Float> weakest = Map.of(blue, 0.75F, Blocks.BRITTLE_ICE.defaultBlockState(), 0.5F,
+                Blocks.PACKED_ICE_BRICK_SLAB.defaultBlockState(), 0.0F, Blocks.AIR.defaultBlockState(), 0.0F);
+        weakest.forEach((odd, rate) -> {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                jacket(context, bricks, blue, chiseled, Blocks.PACKED_ICE.defaultBlockState());
+                context.assertValueEqual(SiftingBoxBlock.jacketRate(world, box), 0.75F, "blue ice, packed ice, its bricks and its chiseled block");
+                context.setBlock(BOX.relative(side), odd);
+                context.assertValueEqual(SiftingBoxBlock.jacketRate(world, box), rate, "the same jacket with " + odd + " to the " + side);
+            }
+        });
+
+        jacket(context, bricks, blue, chiseled, Blocks.AIR.defaultBlockState());
+        ItemStack buds = new ItemStack(ModItems.INDICA_BUDS, 4);
+        rightClick(context, buds);
+        context.assertTrue(buds.getCount() == 4 && context.getBlockState(BOX).getValue(SiftingBoxBlock.LEVEL) == 0,
+                "a wash with a side gone took a bud");
+        context.succeed();
+    }
+
+    /**
+     * Every block Minecraft calls ice ({@code #minecraft:ice}) cools a wash, so an ice a later version adds is given a rate
+     * on purpose, or refused on purpose, and never left out unseen.
+     */
+    public static void everyIceMinecraftHasCoolsAWash(GameTestHelper context) {
+        Map<String, String> findings = new TreeMap<>();
+        int seen = 0;
+        for (Holder<Block> ice : BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.ICE)) {
+            seen++;
+            for (BlockState state : ice.value().getStateDefinition().getPossibleStates()) {
+                if (SiftingBoxBlock.iceRate(state) <= 0.0F) {
+                    findings.put(BuiltInRegistries.BLOCK.getKey(ice.value()).toString(), "in #minecraft:ice, and no side of a jacket");
+                }
+            }
+            if (!ICES.containsKey(ice.value())) {
+                findings.putIfAbsent(BuiltInRegistries.BLOCK.getKey(ice.value()).toString(), "its rate is in no test");
+            }
+        }
+        Sweep.atLeast(context, "blocks in #minecraft:ice", seen, 7);
+        Sweep.report(context, "Every ice of Minecraft's cools a wash", findings, Map.of());
+        context.succeed();
     }
 
     /**
