@@ -49,6 +49,10 @@
       "required": false
     },
     {
+      "id": "kaleidoscope_cookery:stove",
+      "required": false
+    },
+    {
       "id": "graveyard:fire_brazier",
       "required": false
     },

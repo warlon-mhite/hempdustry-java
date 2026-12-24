@@ -28,6 +28,7 @@ It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForg
 - **Hemp seeds in Moog's Missing Villages and Structory.** Moog's houses keep a village house's seeds (1 in 10):
   Purple Kush in the jungle and the swamp, the strains found everywhere in the dark oak village's houses and farm. So
   do the farmer's chests in Structory's barns, camps and farm ruins. Under the existing `loot.chestSeeds` switch.
+- **Kaleidoscope Cookery's stove heats the Infuser and the Hemp Press** while it is lit, on Fabric.
 
 ### Changed — on Minecraft 26.4.1
 

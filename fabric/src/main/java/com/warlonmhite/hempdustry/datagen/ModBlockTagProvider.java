@@ -222,7 +222,7 @@ public class ModBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
                 "create:blaze_burner", "create:lit_blaze_burner", "createaddition:liquid_blaze_burner",
                 "createdieselgenerators:burner", "powergrid:basin_heater", "alloyed:forge",
                 "farmersdelight:stove", "mynethersdelight:nether_stove", "mynethersdelight:blazier_block",
-                "culturaldelights:oven", "graveyard:fire_brazier", "graveyard:soul_fire_brazier",
+                "culturaldelights:oven", "kaleidoscope_cookery:stove", "graveyard:fire_brazier", "graveyard:soul_fire_brazier",
                 "betternether:netherrack_furnace", "betternether:basalt_furnace", "betternether:blackstone_furnace",
                 "betternether:cincinnasite_forge", "betternether:bricks_fire_bowl", "betternether:bricks_fire_bowl_soul",
                 "betternether:cincinnasite_fire_bowl", "betternether:cincinnasite_fire_bowl_soul",
