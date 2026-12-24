@@ -398,7 +398,7 @@ public final class LootGameTest {
     /**
      * Other mods' villages and mansion keep what their place calls for, and only that: a house of no region the
      * strains found everywhere, a region's house its own strain, a Nether house or a Dungeons and Taverns
-     * fortress room the Nether's; a beekeeper's barrel fibre. A mushroom, ocean or beach house, a library and a tavern
+     * fortress room the Nether's; a beekeeper's barrel fibre. A mushroom, ocean or beach house, a library, a manor and a tavern
      * hold nothing of ours; nor do Repurposed Structures' oak, birch, dark forest and giant
      * taiga houses, which copy a vanilla house's seeds themselves. Run through the injection itself, as the tables
      * load with their mod, every chance raised tenfold, 200 rolls from a seeded {@link Random}.
@@ -415,6 +415,13 @@ public final class LootGameTest {
                 new OtherChest("nova_structures:chests/village/village_birch_house", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("nova_structures:chests/village/village_dappled_house", PLAIN_SEEDS, "the shared seeds"),
                 new OtherChest("nova_structures:chests/witch_villa/gardening", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("mmv:village_dark_oak_house", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("mmv:village_dark_oak_farm", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("mmv:village_jungle_house", kush, "Purple Kush"),
+                new OtherChest("mmv:village_swamp_house", kush, "Purple Kush"),
+                new OtherChest("mmv:village_dark_oak_librarian", s -> false, "nothing"),
+                new OtherChest("structory:mood/farmer", PLAIN_SEEDS, "the shared seeds"),
+                new OtherChest("structory:harvest/manor2/loot", s -> false, "nothing"),
                 new OtherChest("repurposed_structures:chests/villages/pale_garden_house",
                         s -> s.is(ModItems.WHITE_WIDOW_SEEDS), "White Widow"),
                 new OtherChest("minecraft:chests/village/village_jungle_house", kush, "Purple Kush"),
