@@ -9,7 +9,12 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.2.1+26.3.
+Three fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
+
+### Fixed
+
+- **A server could crash while new land generated** ("Exception ticking world"), when the game saved a chunk holding a
+  wild hemp plant at the moment the chunk was made. Rare.
 
 ## [2.2.1+26.3] — 2026-12-23
 
