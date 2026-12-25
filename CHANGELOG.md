@@ -15,6 +15,9 @@ Three fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing 
 
 - **A server could crash while new land generated** ("Exception ticking world"), when the game saved a chunk holding a
   wild hemp plant at the moment the chunk was made. Rare.
+- **Wild hemp of two or more blocks stands whole under a low ceiling.** In a gap exactly as high as the plant only its
+  root grew, and it often vanished as the chunk loaded: about one wild Echo OG in a hundred. Beldía, Warped Kush,
+  Crimson Weed and Ender Haze grow the same way. New chunks only.
 
 ## [2.2.1+26.3] — 2026-12-23
 
