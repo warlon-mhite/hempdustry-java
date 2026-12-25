@@ -1051,6 +1051,26 @@ public final class OtherModsGameTest {
         context.succeed();
     }
 
+    /**
+     * Hemp fibre is a Silent Gear material of its own: a binding and a cord, in the shape its builds for this version
+     * read (the ingredient a plain item id, armour worn by its {@code equippable}). Silent Gear alone reads the file and
+     * a game without it says nothing, so a wrong shape would only show as hemp missing from its blueprints.
+     */
+    public static void hempFibreIsAGearMaterialOfItsOwn(GameTestHelper context) {
+        String folder = "data/hempdustry/silentgear_materials/";
+        List<String> ours = Sweep.modFiles().keySet().stream().filter(name -> name.startsWith(folder)).toList();
+        context.assertTrue(ours.size() == 1, "one gear material of ours, not " + ours);
+        JsonObject material = Sweep.json(Sweep.modFiles().get(ours.getFirst())).getAsJsonObject();
+        JsonElement ingredient = material.getAsJsonObject("crafting").get("ingredient");
+        context.assertTrue(material.get("type").getAsString().equals("silentgear:simple") && ingredient.isJsonPrimitive()
+                        && ingredient.getAsString().equals(BuiltInRegistries.ITEM.getKey(ModItems.HEMP_FIBER).toString()),
+                "the gear material is not made of hemp fibre in this version's shape: " + material);
+        context.assertTrue(material.getAsJsonObject("properties").keySet().equals(Set.of("silentgear:binding", "silentgear:cord")),
+                "hemp makes gear parts other than a binding and a cord: " + material.getAsJsonObject("properties").keySet());
+        context.assertTrue(material.getAsJsonObject("display").has("equippable"), "hemp on armour has no layer to draw: " + material);
+        context.succeed();
+    }
+
     /** The results a recipe writes: every item stack in it but its ingredients. */
     private static List<JsonObject> stacksOf(JsonObject recipe) {
         List<JsonObject> stacks = new ArrayList<>();

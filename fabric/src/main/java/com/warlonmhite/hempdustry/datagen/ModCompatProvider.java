@@ -32,17 +32,18 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: Create's machines, and its list of recipe
- * serializers they leave alone; Farmer's Delight's cutting board and its rope from hemp fibre; and a bait for
- * Starcatcher.
+ * serializers they leave alone; Farmer's Delight's cutting board and its rope from hemp fibre; a bait for
+ * Starcatcher; and hemp as a Silent Gear material.
  *
  * <p>On Minecraft 26.3 Create is there as Create Fly and Farmer's Delight as Refabricated, both on Fabric, and
- * Starcatcher on NeoForge. Mekanism's crusher, MoreMachine, Botany Pots, Immersive Engineering and Silent Gear have
- * no build for this Minecraft, so their recipes stay on the 1.21.1 line, where those mods are. Every file is written in this Minecraft's recipe format (ingredients as plain ids and tags),
- * the one the partner's own 26.3 jar uses.
+ * Starcatcher and Silent Gear on NeoForge. Mekanism's crusher, MoreMachine, Botany Pots and Immersive Engineering have
+ * no build for this Minecraft, so their recipes stay on the 1.21.1 line, where those mods are. Every file is written in
+ * this Minecraft's recipe format (ingredients as plain ids and tags), the one the partner's own jar uses.
  *
  * <p>Every file carries both loaders' conditions, {@code neoforge:conditions} and {@code fabric:load_conditions};
  * each loader reads its own key and passes over the other's, so one file serves both jars, and without the
- * other mod the recipe is never parsed at all (its recipe type would not exist). Create's are for Fabric alone:
+ * other mod the recipe is never parsed at all (its recipe type would not exist). Silent Gear's material needs none: it
+ * lies in a folder only Silent Gear reads. Create's are for Fabric alone:
  * Create Fly writes its recipes its own way (one {@code ingredient}, fluids apart and in droplets), which a Create
  * for NeoForge could not read.
  *
@@ -71,6 +72,7 @@ public class ModCompatProvider implements DataProvider {
         farmersDelight();
         create();
         starcatcher();
+        silentGear();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
@@ -307,6 +309,73 @@ public class ModCompatProvider implements DataProvider {
             entry.addProperty("chance", chance);
         }
         return entry;
+    }
+
+    // ----- Silent Gear -----
+
+    private void silentGear() {
+        // Hemp fibre as a gear material, beside Silent Gear's flax, string and sinew. Hemp cord is strong,
+        // stretches little and wears well: as a cord it adds a little power and no draw speed (flax draws
+        // faster and hits softer, sinew hits harder); as a binding it adds durability with less give than
+        // flax. A sidegrade among them, not their better.
+        JsonObject material = new JsonObject();
+        material.addProperty("type", "silentgear:simple");
+        material.addProperty("parent", "silentgear:empty");
+        JsonObject crafting = new JsonObject();
+        crafting.addProperty("can_salvage", true);
+        JsonArray categories = new JsonArray();
+        categories.add("organic");
+        categories.add("fiber");
+        categories.add("basic");
+        crafting.add("categories", categories);
+        crafting.add("gear_type_blacklist", new JsonArray());
+        crafting.addProperty("ingredient", id(ModItems.HEMP_FIBER));
+        crafting.add("part_substitutes", new JsonObject());
+        material.add("crafting", crafting);
+        JsonObject display = new JsonObject();
+        display.addProperty("color", "#FF988F77");
+        // Worn on armour as Silent Gear's own fibre materials are: its flat generic layer, tinted.
+        JsonObject equippable = new JsonObject();
+        equippable.addProperty("always_use_tint", true);
+        equippable.addProperty("asset_id", "silentgear:generic_flat");
+        equippable.addProperty("compound_asset_id", "silentgear:generic_flat");
+        equippable.addProperty("equip_sound", "minecraft:item.armor.equip_generic");
+        display.add("equippable", equippable);
+        display.addProperty("main_texture_type", "LOW_CONTRAST");
+        JsonObject name = new JsonObject();
+        name.addProperty("translate", "material.hempdustry.hemp");
+        display.add("name", name);
+        display.addProperty("name_prefix", "");
+        material.add("display", display);
+        JsonObject binding = new JsonObject();
+        binding.add("armor_durability", silentGearModifier(0.1F));
+        binding.add("traits", flexible(2));
+        JsonObject cord = new JsonObject();
+        cord.add("ranged_damage", silentGearModifier(0.1F));
+        JsonObject properties = new JsonObject();
+        properties.add("silentgear:binding", binding);
+        properties.add("silentgear:cord", cord);
+        material.add("properties", properties);
+        Path file = output.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(Hempdustry.MOD_ID)
+                .resolve("silentgear_materials").resolve("hemp.json");
+        writes.add(DataProvider.saveStable(cache, material, file));
+    }
+
+    private static JsonObject silentGearModifier(float value) {
+        JsonObject modifier = new JsonObject();
+        modifier.addProperty("operation", "MULTIPLY_BASE");
+        modifier.addProperty("value", value);
+        return modifier;
+    }
+
+    private static JsonArray flexible(int level) {
+        JsonObject trait = new JsonObject();
+        trait.add("conditions", new JsonArray());
+        trait.addProperty("level", level);
+        trait.addProperty("trait", "silentgear:flexible");
+        JsonArray traits = new JsonArray();
+        traits.add(trait);
+        return traits;
     }
 
     // ----- the JSON -----

@@ -176,7 +176,7 @@ public final class FrozenSurfaceGameTest {
             if (sameGame) sameGameReleases++;
             for (Map.Entry<String, JsonElement> data : sameGame ? old.getAsJsonObject("data").entrySet()
                     : Set.<Map.Entry<String, JsonElement>>of()) {
-                if (loadsOnlyWhereItsConditionsHold(data.getValue())) continue;
+                if (readOnlyBesideAnotherMod(data.getKey(), data.getValue())) continue;
                 files++;
                 Codec<?> codec = codecFor(data.getKey());
                 if (codec == null) {
@@ -501,13 +501,17 @@ public final class FrozenSurfaceGameTest {
     }
 
     /**
-     * Whether a released data file carries a loader's load conditions. Such a file loads only where they
-     * hold, which for ours means beside another mod: a recipe for that mod's machine, written in its
-     * format. A game without that mod neither reads nor can decode it, so this test leaves it alone.
+     * Whether a released data file is read only beside another mod: it carries a loader's load conditions (a
+     * recipe for that mod's machine), or it lies in a folder only that mod reads (a Silent Gear material).
+     * Either way it is written in that mod's format, and a game without that mod neither reads nor can decode
+     * it, so this test leaves it alone.
      */
-    private static boolean loadsOnlyWhereItsConditionsHold(JsonElement file) {
+    private static boolean readOnlyBesideAnotherMod(String path, JsonElement file) {
+        String inside = path.substring(path.indexOf('/', "data/".length()) + 1);
+        if (OTHER_MODS_FOLDERS.stream().anyMatch(inside::startsWith)) return true;
         return file.isJsonObject() && LOAD_CONDITIONS.stream().anyMatch(file.getAsJsonObject()::has);
     }
 
     private static final List<String> LOAD_CONDITIONS = List.of("fabric:load_conditions", "neoforge:conditions", "forge:conditions");
+    private static final List<String> OTHER_MODS_FOLDERS = List.of("silentgear_materials/");
 }

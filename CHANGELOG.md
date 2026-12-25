@@ -29,6 +29,8 @@ It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForg
   Purple Kush in the jungle and the swamp, the strains found everywhere in the dark oak village's houses and farm. So
   do the farmer's chests in Structory's barns, camps and farm ruins. Under the existing `loot.chestSeeds` switch.
 - **Kaleidoscope Cookery's stove heats the Infuser and the Hemp Press** while it is lit, on Fabric.
+- **Hemp fibre is a Silent Gear material**, on NeoForge, with the values Minecraft 1.21.1 has. As a binding it gives a
+  tenth more armour durability and Flexible II; as a cord, a tenth more ranged damage and no draw speed.
 
 ### Changed — on Minecraft 26.4.1
 
