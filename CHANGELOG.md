@@ -9,6 +9,10 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Nothing yet — everything below shipped in 2.2.1+26.4.1.
+
+## [2.2.1+26.4.1] — 2026-12-25
+
 2.2.1 for Minecraft 26.4.1, on Fabric and NeoForge: everything in [2.2.1+26.3], and the changes below. A world
 from 2.2.1+26.3 opens on it and keeps everything in it.
 
@@ -1368,7 +1372,8 @@ major version and it will say so here.
   dependencies { modImplementation "maven.modrinth:hempdustry:2.0.0-beta+1.21.1" }
   ```
 
-[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B26.3...HEAD
+[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B26.4.1...HEAD
+[2.2.1+26.4.1]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.1%2B26.4.1
 [2.2.1+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.1%2B26.3
 [2.2.0+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.0
 [2.1.2+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.2
