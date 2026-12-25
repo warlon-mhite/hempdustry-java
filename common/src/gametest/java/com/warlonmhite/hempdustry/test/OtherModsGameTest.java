@@ -334,7 +334,7 @@ public final class OtherModsGameTest {
             if (!lava) {
                 findings.put(tag, "has lost minecraft:lava");
             }
-            int named = tag.equals("heat_sources") ? 101 : 27;
+            int named = tag.equals("heat_sources") ? 111 : 34;
             if (others < named) {
                 findings.put(tag, "holds " + others + " other mods' blocks, fewer than the " + named + " named");
             }
@@ -1048,6 +1048,32 @@ public final class OtherModsGameTest {
         }
         Sweep.atLeast(context, "recipes for other mods' machines making stamped matter", seen, 5);
         Sweep.report(context, "every recipe for another mod keeps the chemotype", findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * Mekanism's crusher makes two bio fuel of a hemp bud, a leaf or a stem, as it does of its own crops, in the shape
+     * its builds for this version read: a count beside a plain ingredient. Its seeds already go through {@code c:seeds}.
+     */
+    public static void aCrusherMakesBioFuelOfHemp(GameTestHelper context) {
+        String folder = "data/hempdustry/recipe/compat/mekanism/crushing/";
+        Set<String> crushed = new TreeSet<>();
+        for (Map.Entry<String, Path> file : Sweep.modFiles().entrySet()) {
+            if (!file.getKey().startsWith(folder)) {
+                continue;
+            }
+            JsonObject recipe = Sweep.json(file.getValue()).getAsJsonObject();
+            JsonObject input = recipe.getAsJsonObject("input");
+            JsonObject output = recipe.getAsJsonObject("output");
+            context.assertTrue(recipe.get("type").getAsString().equals("mekanism:crushing") && input.get("count").getAsInt() == 1
+                            && output.get("id").getAsString().equals("mekanism:bio_fuel") && output.get("count").getAsInt() == 2,
+                    file.getKey() + " is not one hemp into two bio fuel: " + recipe);
+            crushed.add(input.get("ingredient").getAsString());
+        }
+        context.assertTrue(crushed.equals(Set.of("#c:crops/hemp", "hempdustry:hemp_stem")), "the crusher takes " + crushed);
+        TagKey<Item> crops = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "crops/hemp"));
+        context.assertTrue(ModItems.INDICA_BUDS.builtInRegistryHolder().is(crops) && ModItems.HEMP_LEAF.builtInRegistryHolder().is(crops),
+                "#c:crops/hemp has lost the buds or the leaf");
         context.succeed();
     }
 

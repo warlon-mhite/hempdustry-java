@@ -479,6 +479,7 @@ public final class HempdustryGameTests {
                 OtherModsGameTest::everySeedAVillagerPlantsStandsOnFarmland);
         register("every_recipe_for_another_mod_keeps_the_chemotype", OtherModsGameTest::everyRecipeForAnotherModKeepsTheChemotype);
         register("every_small_hook_for_another_mod_holds_ours", OtherModsGameTest::everySmallHookForAnotherModHoldsOurs);
+        register("a_crusher_makes_bio_fuel_of_hemp", OtherModsGameTest::aCrusherMakesBioFuelOfHemp);
         register("hemp_fibre_is_a_gear_material_of_its_own", OtherModsGameTest::hempFibreIsAGearMaterialOfItsOwn);
         register("a_harvester_that_asks_for_drops_keeps_the_plants_genetics", OtherModsGameTest::aHarvesterThatAsksForDropsKeepsThePlantsGenetics);
         register("only_purple_kush_and_cherry_wine_are_flowers_to_other_mods", OtherModsGameTest::onlyPurpleKushAndCherryWineAreFlowersToOtherMods);

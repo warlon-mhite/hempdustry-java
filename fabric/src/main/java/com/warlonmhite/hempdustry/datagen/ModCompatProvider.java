@@ -32,11 +32,11 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Recipes for other mods' machines, each loaded only when that mod is: Create's machines, and its list of recipe
- * serializers they leave alone; Farmer's Delight's cutting board and its rope from hemp fibre; a bait for
+ * serializers they leave alone; Mekanism's crusher; Farmer's Delight's cutting board and its rope from hemp fibre; a bait for
  * Starcatcher; and hemp as a Silent Gear material.
  *
  * <p>On Minecraft 26.3 Create is there as Create Fly and Farmer's Delight as Refabricated, both on Fabric, and
- * Starcatcher and Silent Gear on NeoForge. Mekanism's crusher, MoreMachine, Botany Pots and Immersive Engineering have
+ * Starcatcher and Silent Gear on NeoForge, with Mekanism since 26.4.1. MoreMachine, Botany Pots and Immersive Engineering have
  * no build for this Minecraft, so their recipes stay on the 1.21.1 line, where those mods are. Every file is written in
  * this Minecraft's recipe format (ingredients as plain ids and tags), the one the partner's own jar uses.
  *
@@ -53,6 +53,7 @@ import java.util.concurrent.CompletableFuture;
 public class ModCompatProvider implements DataProvider {
     private static final String CREATE = "create";
     private static final String FARMERS_DELIGHT = "farmersdelight";
+    private static final String MEKANISM = "mekanism";
     private static final String STARCATCHER = "starcatcher";
     /** The built-in pack, under {@code resourcepacks/}, that NeoForge adds only when Starcatcher is loaded. */
     private static final String STARCATCHER_PACK = "starcatcher_bait";
@@ -71,6 +72,7 @@ public class ModCompatProvider implements DataProvider {
         this.writes.clear();
         farmersDelight();
         create();
+        mekanism();
         starcatcher();
         silentGear();
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
@@ -309,6 +311,30 @@ public class ModCompatProvider implements DataProvider {
             entry.addProperty("chance", chance);
         }
         return entry;
+    }
+
+    // ----- Mekanism -----
+
+    private void mekanism() {
+        // Plant matter into bio fuel, at Mekanism's own rate for a crop and a stalk, and its experience. The seeds
+        // already go through c:seeds. Bio fuel is all it ever makes: no crusher of another mod makes kief.
+        write(MEKANISM, "crushing/bio_fuel_from_hemp", crushedToBioFuel("#c:crops/hemp"));
+        write(MEKANISM, "crushing/bio_fuel_from_hemp_stem", crushedToBioFuel(id(ModItems.HEMP_STEM)));
+    }
+
+    private static JsonObject crushedToBioFuel(String ingredient) {
+        JsonObject input = new JsonObject();
+        input.addProperty("count", 1);
+        input.addProperty("ingredient", ingredient);
+        JsonObject output = new JsonObject();
+        output.addProperty("count", 2);
+        output.addProperty("id", "mekanism:bio_fuel");
+        JsonObject recipe = conditioned(MEKANISM, "mekanism:crushing");
+        recipe.addProperty("experience", 0.15F);
+        recipe.addProperty("group", "mekanism:bio_fuel");
+        recipe.add("input", input);
+        recipe.add("output", output);
+        return recipe;
     }
 
     // ----- Silent Gear -----
