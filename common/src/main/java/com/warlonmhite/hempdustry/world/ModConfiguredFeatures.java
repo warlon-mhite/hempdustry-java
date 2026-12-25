@@ -52,6 +52,13 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<Feature> WHITE_WIDOW_KEY = registerKey("white_widow");
     public static final ResourceKey<Feature> MAUI_WOWIE_KEY = registerKey("maui_wowie");
 
+    /**
+     * What a wild column asks of its room: nothing, since its placed feature has asked for air for every block of it.
+     * Vanilla's column reads one block further than it is tall, and cuts itself short when that one is taken, so
+     * asking for air here too left a lone root in a gap exactly as high as the plant.
+     */
+    private static final BlockPredicate COLUMN_ROOM = BlockPredicate.alwaysTrue();
+
     public static ResourceKey<Feature> registerKey(String name) {
         return ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, name));
     }
@@ -88,7 +95,7 @@ public class ModConfiguredFeatures {
                         BlockStateProvider.of(ripe.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
                 BlockColumnFeature.layer(ConstantInt.of(1),
                         BlockStateProvider.of(ripe.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
-                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+                Direction.UP, COLUMN_ROOM, false));
 
         // Wild Cherry Wine: a flower of its own, as Wild Purple Kush is.
         register(context, CHERRY_WINE_KEY, flower(ModBlocks.CHERRY_WINE_FLOWER));
@@ -117,7 +124,7 @@ public class ModConfiguredFeatures {
                         BlockStateProvider.of(ripeWarped.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
                 BlockColumnFeature.layer(ConstantInt.of(1),
                         BlockStateProvider.of(ripeWarped.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
-                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+                Direction.UP, COLUMN_ROOM, false));
 
         // Ruderalis grows wild as its own crop, RIPE, so one find is a bud and the four seeds that
         // start a patch. One block tall, so a simple block does it. Where it may stand — vanilla's own
@@ -135,7 +142,7 @@ public class ModConfiguredFeatures {
                         BlockStateProvider.of(ripeCrimson.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER))),
                 BlockColumnFeature.layer(ConstantInt.of(1),
                         BlockStateProvider.of(ripeCrimson.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER)))),
-                Direction.DOWN, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+                Direction.DOWN, COLUMN_ROOM, false));
 
         // Ender Haze grows wild as its own crop, RIPE, on the outer End islands: a block column of all
         // five segments, root first. Where it may stand is the placed feature's to say.
@@ -145,7 +152,7 @@ public class ModConfiguredFeatures {
             enderHazeLayers.add(BlockColumnFeature.layer(ConstantInt.of(1),
                     BlockStateProvider.of(ripeEnderHaze.setValue(EnderHazeCropBlock.SEGMENT, segment))));
         }
-        register(context, ENDER_HAZE_KEY, new BlockColumnFeature(enderHazeLayers, Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+        register(context, ENDER_HAZE_KEY, new BlockColumnFeature(enderHazeLayers, Direction.UP, COLUMN_ROOM, false));
 
         // Echo OG grows wild as its own crop, RIPE, on the Ancient Cities' sculk: Warped Kush's two-layer
         // block column. Where it may stand -- sculk under it, air for both halves, inside a city -- is the
@@ -156,7 +163,7 @@ public class ModConfiguredFeatures {
                         BlockStateProvider.of(ripeEcho.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
                 BlockColumnFeature.layer(ConstantInt.of(1),
                         BlockStateProvider.of(ripeEcho.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
-                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false));
+                Direction.UP, COLUMN_ROOM, false));
 
         register(context, RUDERALIS_KEY, new SimpleBlockFeature(BlockStateProvider.of(
                 ModBlocks.RUDERALIS_CROP.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE))));
