@@ -43,6 +43,8 @@ It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForg
 - **Wild hemp of two or more blocks stands whole under a low ceiling.** In a gap exactly as high as the plant only its
   root grew, and it often vanished as the chunk loaded: about one wild Echo OG in a hundred. Beldía, Warped Kush,
   Crimson Weed and Ender Haze grow the same way. New chunks only.
+- **Cooking for Blockheads' ovens heat the Infuser and the Hemp Press while they burn**, as 2.2.1 already promised. An
+  oven never shows its fire in its block state, the only place we looked, so it stayed cold to both.
 
 ## [2.2.1+26.3] — 2026-12-23
 
