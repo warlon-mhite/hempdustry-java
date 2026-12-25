@@ -24,6 +24,8 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
 - **Wild Maui Wowie is easier to find.** It grows only where a warm sea is 3 to 6 blocks deep, and that is so little of
   the sea floor that hardly any grew. It is now tried eight times as often. It also grows in other mods' warm seas,
   wherever warm ocean ruins stand, and their chests hold its seeds there too. New chunks only.
+- **A wild plant no longer touches its chunk while the game is saving it.** A precaution: on newer versions of Minecraft
+  that could crash a server while new land generated. It was never seen to on Minecraft 1.21.1.
 
 ### Fixed
 

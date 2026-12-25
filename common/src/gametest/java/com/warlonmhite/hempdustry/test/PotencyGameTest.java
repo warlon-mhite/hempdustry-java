@@ -248,6 +248,39 @@ public final class PotencyGameTest {
     }
 
     /**
+     * A generated plant's record is made when something first asks for it, and that can be the save of its chunk: the
+     * game saves chunks as it goes, those just generated and not yet ticked among them. The record rolls there and is saved
+     * with what it rolled, but must not touch the chunk: marking it asks the level for the chunk, and the chunk system may
+     * serve other chunks' tasks while it answers, in the middle of the game's walk over the chunks to save. Newer
+     * versions of the game crash on that; this one walks a copy.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 600)
+    public static void aRecordMadeByAChunksSaveLeavesTheChunkAlone(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        BlockPos pos = context.absolutePos(new BlockPos(1, 2, 1));
+        LevelChunk chunk = world.getChunkAt(pos);
+        CropBlock ruderalis = (CropBlock) ModBlocks.RUDERALIS_CROP;
+        world.setBlock(pos.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+        world.setBlock(pos, ruderalis.getStateForAge(ruderalis.getMaxAge()), Block.UPDATE_CLIENTS);
+        // As chunk generation leaves a plant's root: a placeholder, and no block entity yet.
+        chunk.removeBlockEntity(pos);
+        CompoundTag placeholder = new CompoundTag();
+        placeholder.putInt("x", pos.getX());
+        placeholder.putInt("y", pos.getY());
+        placeholder.putInt("z", pos.getZ());
+        placeholder.putString("id", "DUMMY");
+        chunk.setBlockEntityNbt(placeholder);
+        // As the game saves a chunk: it is no longer marked, then its block entities are written.
+        chunk.setUnsaved(false);
+        CompoundTag saved = chunk.getBlockEntityNbtForSaving(pos, world.registryAccess());
+        boolean marked = chunk.isUnsaved();
+        context.assertTrue(saved != null && saved.contains("potency_band"),
+                "a generated plant saved with its chunk was saved as " + saved + ", without what it rolled");
+        context.assertTrue(!marked, "a plant's record made by its chunk's save marked that chunk from inside the save");
+        context.succeed();
+    }
+
+    /**
      * A record that joins the server's level away from any live chunk (built into a chunk by hand, or moved by
      * another mod) looks for its chunk a few times, then lets go. Looking for as long as the chunk was not live
      * starves the chunk system for good, since the server serves its own tasks first: no chunk leaves memory, no
