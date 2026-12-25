@@ -9,6 +9,10 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Nothing yet — everything below shipped in 2.2.2+26.3.
+
+## [2.2.2+26.3] — 2026-12-25
+
 Three fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
 
 ### Fixed
@@ -1338,7 +1342,8 @@ major version and it will say so here.
   dependencies { modImplementation "maven.modrinth:hempdustry:2.0.0-beta+1.21.1" }
   ```
 
-[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.1%2B26.3...HEAD
+[Unreleased]: https://github.com/warlon-mhite/hempdustry-java/compare/v2.2.2%2B26.3...HEAD
+[2.2.2+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.2%2B26.3
 [2.2.1+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.1%2B26.3
 [2.2.0+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.2.0
 [2.1.2+26.3]: https://github.com/warlon-mhite/hempdustry-java/releases/tag/v2.1.2
