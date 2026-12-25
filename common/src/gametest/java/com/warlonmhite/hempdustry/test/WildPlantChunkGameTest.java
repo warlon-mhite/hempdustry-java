@@ -29,6 +29,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.BlockColumnFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -118,6 +119,48 @@ public final class WildPlantChunkGameTest {
                         + checked);
         context.assertTrue(warnings.isEmpty(), "a wild plant generated with its chunk warns when the chunk loads ("
                 + warnings.size() + " lines), first: " + (warnings.isEmpty() ? "" : warnings.get(0)));
+        context.succeed();
+    }
+
+    /**
+     * A wild plant of several blocks stands whole in a gap exactly as high as it is. Vanilla's block column looks one
+     * block past its own end before it places, and cuts the column short when that block is taken: under a low ceiling a
+     * plant generated as a lone root, which broke at its first shape update, often as the chunk loaded, and left
+     * its record's placeholder on the air. The filter of its patch has already asked for air for every block of it.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aWildPlantFitsAGapOfItsOwnHeight(GameTestHelper context) {
+        ServerLevel nether = context.getLevel().getServer().getLevel(Level.NETHER);
+        context.assertTrue(nether != null, "this server has no Nether, so this proves nothing");
+        List<String> cut = new ArrayList<>();
+        int checked = 0;
+        for (var feature : nether.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).listElements().toList()) {
+            if (!feature.key().location().getNamespace().equals(Hempdustry.MOD_ID)
+                    || !(feature.value().config() instanceof RandomPatchConfiguration patch)) {
+                continue;
+            }
+            ConfiguredFeature<?, ?> plant = patch.feature().value().feature().value();
+            if (!(plant.config() instanceof BlockColumnConfiguration column)) {
+                continue;
+            }
+            ProtoChunk proto = protoChunk(nether, new ChunkPos(20000 + 2 * checked++, 20100));
+            BlockPos origin = proto.getPos().getMiddleBlockPosition(100);
+            int height = column.layers().size();
+            BlockPos past = origin.relative(column.direction(), height);
+            proto.setBlockState(past, Blocks.STONE.defaultBlockState(), false);
+            WorldGenRegion region = regionOf(nether, proto);
+            plant.place(region, nether.getChunkSource().getGenerator(), region.getRandom(), origin);
+            int stands = 0;
+            while (stands < height && !proto.getBlockState(origin.relative(column.direction(), stands)).isAir()) {
+                stands++;
+            }
+            if (stands < height || !proto.getBlockState(past).is(Blocks.STONE)) {
+                cut.add(feature.key().location().getPath() + ": " + stands + " of " + height + " blocks, then "
+                        + proto.getBlockState(past));
+            }
+        }
+        context.assertTrue(checked >= 5, "only " + checked + " wild plants are block columns, so this test misses some");
+        context.assertTrue(cut.isEmpty(), "wild plants cut short in a gap of their own height: " + cut);
         context.succeed();
     }
 

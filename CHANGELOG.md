@@ -48,6 +48,9 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   bucket hands one back.
 - **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
   as on the French Dry Sifting page. Long notes now take a second line.
+- **Wild hemp of two or more blocks stands whole under a low ceiling.** In a gap exactly as high as the plant only its
+  root grew, and it often vanished as the chunk loaded: about one wild Echo OG in a hundred. Beldía, Warped Kush,
+  Crimson Weed and Ender Haze grow the same way. New chunks only.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 
