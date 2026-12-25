@@ -53,6 +53,8 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   Crimson Weed and Ender Haze grow the same way. New chunks only.
 - **Cooking for Blockheads' ovens heat the Infuser and the Hemp Press while they burn**, as 2.2.1 already promised. An
   oven never shows its fire in its block state, the only place we looked, so it stayed cold to both.
+- **French**: the recipe viewer's pages for the Grow Fan, the Dehumidifier, the UV-C Lamp and the Grow Lamp fit without
+  scrolling.
 
 ## [2.2.1+1.21.1] — 2026-12-22
 
