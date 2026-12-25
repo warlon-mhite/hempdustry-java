@@ -46,6 +46,13 @@ public class ModConfiguredFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> SATIVA_RARE_KEY = registerKey("sativa_rare");
     public static final ResourceKey<ConfiguredFeature<?, ?>> BELDIA_KEY = registerKey("beldia");
 
+    /**
+     * What a wild column asks of its room: nothing, since the filter of its patch has asked for air for every block of
+     * it. Vanilla's column reads one block further than it is tall, and cuts itself short when that one is taken, so
+     * asking for air here too left a lone root in a gap exactly as high as the plant.
+     */
+    private static final BlockPredicate COLUMN_ROOM = BlockPredicate.alwaysTrue();
+
     /** Vanilla sugar cane's patch shape: 20 tries within 4 blocks, all on the centre's level. */
     private static final int BELDIA_TRIES = 20;
     /** A wild Echo OG patch round one city floor: tries within 2 blocks, on its level. */
@@ -143,7 +150,7 @@ public class ModConfiguredFeatures {
                                         BlockStateProvider.simple(ripe.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
                                 BlockColumnConfiguration.layer(ConstantInt.of(1),
                                         BlockStateProvider.simple(ripe.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
-                                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false),
+                                Direction.UP, COLUMN_ROOM, false),
                         BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
                                 BlockPredicate.matchesBlocks(new Vec3i(0, 1, 0), Blocks.AIR),
@@ -195,7 +202,7 @@ public class ModConfiguredFeatures {
                                         BlockStateProvider.simple(ripeWarped.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
                                 BlockColumnConfiguration.layer(ConstantInt.of(1),
                                         BlockStateProvider.simple(ripeWarped.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
-                                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false),
+                                Direction.UP, COLUMN_ROOM, false),
                         BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
                                 BlockPredicate.matchesBlocks(new Vec3i(0, 1, 0), Blocks.AIR),
@@ -234,7 +241,7 @@ public class ModConfiguredFeatures {
                                         BlockStateProvider.simple(ripeCrimson.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER))),
                                 BlockColumnConfiguration.layer(ConstantInt.of(1),
                                         BlockStateProvider.simple(ripeCrimson.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER)))),
-                                Direction.DOWN, BlockPredicate.ONLY_IN_AIR_PREDICATE, false),
+                                Direction.DOWN, COLUMN_ROOM, false),
                         BlockPredicateFilter.forPredicate(BlockPredicate.allOf(
                                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
                                 BlockPredicate.matchesBlocks(new Vec3i(0, -1, 0), Blocks.AIR),
@@ -258,7 +265,7 @@ public class ModConfiguredFeatures {
         }
         register(context, ENDER_HAZE_KEY, Feature.RANDOM_PATCH, new RandomPatchConfiguration(ENDER_HAZE_TRIES, 3, 1,
                 PlacementUtils.inlinePlaced(Feature.BLOCK_COLUMN,
-                        new BlockColumnConfiguration(enderHazeLayers, Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false),
+                        new BlockColumnConfiguration(enderHazeLayers, Direction.UP, COLUMN_ROOM, false),
                         BlockPredicateFilter.forPredicate(BlockPredicate.allOf(enderHazeRoom)))));
 
         // Echo OG grows wild as its own crop, RIPE, on the Ancient Cities' sculk: Warped Kush's two-layer
@@ -273,7 +280,7 @@ public class ModConfiguredFeatures {
                                         BlockStateProvider.simple(ripeEcho.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.LOWER))),
                                 BlockColumnConfiguration.layer(ConstantInt.of(1),
                                         BlockStateProvider.simple(ripeEcho.setValue(IndicaCropBlock.HALF, DoubleBlockHalf.UPPER)))),
-                                Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, false),
+                                Direction.UP, COLUMN_ROOM, false),
                         BlockPredicateFilter.forPredicate(ECHO_OG_ROOM),
                         ModPlacementModifiers.InStructurePlacementFilter.of(ModTags.Structures.ECHO_OG_STRUCTURES))));
     }
