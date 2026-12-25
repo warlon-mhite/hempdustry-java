@@ -22,6 +22,7 @@ version, `2.2.1+26.3` for example, and the loader is the one the jar is built fo
 
 | Minecraft | Loaders | Branch | Support | Latest release |
 |---|---|---|---|---|
+| 26.4.1 | Fabric, NeoForge (beta) | `26.4.1` | **Active** | `v2.2.1` |
 | 26.3 | Fabric, NeoForge | `26.3` | **Active** | `v2.2.1` |
 | 1.21.11 | Fabric, NeoForge | `1.21.11` | **Active** | `v2.2.0` |
 | 1.21.1 | Fabric, NeoForge | `1.21.1` | **Active** | `v2.2.1` |
@@ -34,7 +35,7 @@ version, `2.2.1+26.3` for example, and the loader is the one the jar is built fo
 | 1.21.1 (2.0.3) | Fabric | `1.21.1-2.0` | End of life | `v2.0.3+1.21.1` |
 
 Each version of the mod has one GitHub release, with the jars of every Minecraft version it is out for:
-2.2.1 for 26.3, 1.21.1 and 1.20.1 is on `v2.2.1`, and 2.2.0 for 1.21.11 on `v2.2.0`. The lines below
+2.2.1 for 26.4.1, 26.3, 1.21.1 and 1.20.1 is on `v2.2.1`, and 2.2.0 for 1.21.11 on `v2.2.0`. The lines below
 the Active ones stay on 2.1: their last jars are on the `v2.1.2` or `v2.1.0` release.
 
 26.2, 26.1.2, 1.18.2 and 1.16.5 left support with 2.1.1 (the first two took one
@@ -42,7 +43,7 @@ last fix release, 2.1.2). Their last jars stay on the releases and keep working,
 1.18.2 jars are still the way to bring a GanjaCraft or Hemp-Craft world into Hempdustry 2. They get no
 more fixes: move a world up to a supported version to keep getting them.
 
-Minecraft 26.4 is not ported yet. It gets its own branch once Fabric and NeoForge both build for it.
+NeoForge itself is still a beta on Minecraft 26.4.1, so back up a world before you open it there.
 
 ### Support levels
 
@@ -60,7 +61,7 @@ current decision.
 
 ## Branches
 
-- **Naming:** an Active line's branch is named for its Minecraft version alone: `26.3`, `1.21.11`,
+- **Naming:** an Active line's branch is named for its Minecraft version alone: `26.4.1`, `26.3`, `1.21.11`,
   `1.21.1`; 1.20.1's is still `strains-1.20.1`. A line that stayed on the 2.1 series is `<minecraft>-2.1`, and the 2.0.3 lines are `master`
   (1.21.11) and `1.21.1-2.0`. Until 2.2.0 the Active lines were `26.3-2.1`, `2.1` and `1.21.1-2.1`;
   GitHub still forwards links to those names.
@@ -108,7 +109,7 @@ What differs by line:
 | Lines | Java to build with |
 |---|---|
 | `1.21.11`, `1.21.1`, `1.20.1-2.1` | 21 (1.20.1 targets bytecode 17) |
-| `26.3`, `26.1.2-2.1`, `26.2-2.1` | 25 |
+| `26.4.1`, `26.3`, `26.1.2-2.1`, `26.2-2.1` | 25 |
 | `1.18.2-2.1` | 17 |
 | `1.16.5-2.1` | 17 toolchain, Java 8 bytecode through Jabel |
 
