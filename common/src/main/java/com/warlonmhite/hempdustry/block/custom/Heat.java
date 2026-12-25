@@ -2,11 +2,20 @@ package com.warlonmhite.hempdustry.block.custom;
 
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.util.ModTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * What is hot, for the rules that ask: a hot block heats the Infuser and the Hemp Press sitting on it, and is no light
@@ -22,6 +31,8 @@ import java.util.List;
  * mods' burners say it the same way, or with a flag of their own ({@link #BURNS}: {@code active} on an oven or a
  * machine, {@code working}, {@code burning}, {@code fire} on a fire bowl) or a blaze level (a blaze burner,
  * {@code none} while it holds no blaze). Read by name, so a mod's own property of that name counts as vanilla's does.
+ * A burner whose state never changes is asked itself: Cooking for Blockheads' ovens keep {@code active=false} for good,
+ * and only their block entity's {@code isBurning()} tells ({@link #heats(BlockGetter, BlockPos)}).
  */
 public final class Heat {
     /** Water boils at 373 K: a fluid hotter than that is hot enough to burn and to cook. */
@@ -29,6 +40,20 @@ public final class Heat {
 
     /** The names a burner's own state goes by, {@code false} while it is out. */
     private static final List<String> BURNS = List.of("lit", "active", "working", "burning", "fire");
+
+    /** A block entity class's own {@code public boolean isBurning()}, looked up once, or nothing. */
+    private static final ClassValue<Optional<MethodHandle>> IS_BURNING = new ClassValue<>() {
+        @Override
+        protected Optional<MethodHandle> computeValue(Class<?> type) {
+            try {
+                return Optional.of(MethodHandles.publicLookup()
+                        .findVirtual(type, "isBurning", MethodType.methodType(boolean.class))
+                        .asType(MethodType.methodType(boolean.class, BlockEntity.class)));
+            } catch (ReflectiveOperationException | LinkageError e) {
+                return Optional.empty();
+            }
+        }
+    };
 
     private Heat() {
     }
@@ -49,6 +74,29 @@ public final class Heat {
         }
         return state.is(ModTags.Blocks.HEAT_SOURCES)
                 && BURNS.stream().noneMatch(flag -> says(state, flag, "false")) && !says(state, "blaze", "none");
+    }
+
+    /**
+     * Whether the block at {@code pos} gives heat to the block above: by its state ({@link #heats(BlockState)}), or, for
+     * a heat source whose state says it is out, because its block entity says it burns.
+     */
+    public static boolean heats(BlockGetter world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        return heats(state) || state.is(ModTags.Blocks.HEAT_SOURCES) && saysItBurns(world.getBlockEntity(pos));
+    }
+
+    private static boolean saysItBurns(@Nullable BlockEntity burner) {
+        MethodHandle isBurning = burner == null ? null : IS_BURNING.get(burner.getClass()).orElse(null);
+        if (isBurning == null) {
+            return false;
+        }
+        try {
+            return (boolean) isBurning.invokeExact(burner);
+        } catch (RuntimeException | Error e) {
+            throw e;
+        } catch (Throwable e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static boolean says(BlockState state, String name, String value) {
