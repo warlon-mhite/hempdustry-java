@@ -410,7 +410,8 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * property it has to actually be lit — which is what makes a campfire (permanently lit, cheap)
      * a very different proposition from a furnace (only lit while it is itself busy smelting).
      * Another mod's heater counts while it runs, and any fluid hotter than boiling water heats, as
-     * lava does ({@link Heat#heats}).
+     * lava does ({@link Heat#heats(BlockState)}). By the state alone: the tub itself also asks a burner whose state
+     * never says it burns ({@link Heat#heats(net.minecraft.world.level.BlockGetter, BlockPos)}).
      */
     public static boolean isHeatedFrom(BlockState below) {
         return Heat.heats(below);
@@ -419,7 +420,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
     // ----- ticking -----
 
     public void tick(Level world, BlockPos pos, BlockState state) {
-        heated = isHeatedFrom(world.getBlockState(pos.below()));
+        heated = Heat.heats(world, pos.below());
 
         boolean dirty = false;
 

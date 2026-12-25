@@ -4,6 +4,7 @@ import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.block.custom.Heat;
+import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.platform.Services;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
@@ -109,6 +111,56 @@ public final class TagBackedBehaviourGameTest {
         context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false)),
                 "a put-out campfire heats the Infuser");
         context.succeed();
+    }
+
+    /** A burner whose block state always says it is out, and which answers {@code isBurning} itself: an oven of another mod. */
+    public static final class SilentBurner extends FurnaceBlockEntity {
+        private boolean burning;
+
+        public SilentBurner(BlockPos pos, BlockState state) {
+            super(pos, state);
+        }
+
+        public boolean isBurning() {
+            return burning;
+        }
+    }
+
+    /**
+     * A heat source whose block state never changes while it burns heats all the same, once its block entity says it
+     * burns, and stops when it says it is out: Cooking for Blockheads' ovens keep {@code active=false} for good.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aBurnerIsAskedWhetherItBurns(GameTestHelper context) {
+        BlockPos underTub = new BlockPos(2, 1, 2);
+        BlockPos underPress = new BlockPos(5, 1, 5);
+        List<SilentBurner> burners = new ArrayList<>();
+        for (BlockPos pos : List.of(underTub, underPress)) {
+            context.setBlock(pos, Blocks.FURNACE);
+            SilentBurner burner = new SilentBurner(context.absolutePos(pos), context.getBlockState(pos));
+            context.getLevel().setBlockEntity(burner);
+            burners.add(burner);
+        }
+        context.setBlock(underTub.above(), ModBlocks.INFUSER);
+        context.setBlock(underPress.above(), ModBlocks.HEMP_PRESS);
+        InfuserBlockEntity tub = context.getBlockEntity(underTub.above());
+        HempPressBlockEntity press = context.getBlockEntity(underPress.above());
+
+        context.runAfterDelay(3, () -> {
+            context.assertFalse(tub.isHeated() || press.isHeated(), "a burner that is out heats: Infuser " + tub.isHeated()
+                    + ", Hemp Press " + press.isHeated());
+            burners.forEach(burner -> burner.burning = true);
+        });
+        context.runAfterDelay(6, () -> {
+            context.assertTrue(tub.isHeated() && press.isHeated(), "a burner that says it burns does not heat: Infuser "
+                    + tub.isHeated() + ", Hemp Press " + press.isHeated());
+            burners.forEach(burner -> burner.burning = false);
+        });
+        context.runAfterDelay(9, () -> {
+            context.assertFalse(tub.isHeated() || press.isHeated(), "a burner that went out still heats: Infuser "
+                    + tub.isHeated() + ", Hemp Press " + press.isHeated());
+            context.succeed();
+        });
     }
 
     /**

@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
+import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.custom.HempPressBlock;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
@@ -52,8 +53,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <h2>Heated from below, and it invents nothing</h2>
  *
- * {@link InfuserBlockEntity#isHeatedFrom(BlockState)} already exists, already handles the {@code LIT}
- * check, and already reads {@code pos.down()}. This calls it. That is right on the chemistry too:
+ * {@link Heat#heats(net.minecraft.world.level.BlockGetter, BlockPos)} is the Infuser's own question to the block
+ * below, asked here too. That is right on the chemistry too:
  * hash rosin is pressed at 160–180 °F, which is <em>low</em>, so a campfire under a press is
  * period-correct and thermally correct at once.
  *
@@ -189,7 +190,7 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
 
     public void tick(Level world, BlockPos pos, BlockState state) {
         boolean wasHeated = heated;
-        heated = InfuserBlockEntity.isHeatedFrom(world.getBlockState(pos.below()));
+        heated = Heat.heats(world, pos.below());
         boolean dirty = wasHeated != heated;
 
         boolean pressing = heated && canPress(world);
