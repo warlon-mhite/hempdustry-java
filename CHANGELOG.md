@@ -36,6 +36,11 @@ It asks for Fabric Loader 0.20.0 and Fabric API 0.169.5 or newer, or for NeoForg
   poured vanilla's and hemp milk only. Another mod's shears that a datapack adds to `#c:tools/shear` trim hemp from a
   dispenser at the next `/reload`, with no restart.
 
+### Fixed — on Minecraft 26.4.1
+
+- **A server could crash while new land generated** ("Exception ticking world"), when the game saved a chunk holding a
+  wild hemp plant at the moment the chunk was made. Rare, and not new: 2.2.1+26.3 can do it too.
+
 ## [2.2.1+26.3] — 2026-12-23
 
 Better support for other mods, for modpacks. Pipes and Create's pumps water the grow room, other mods' burners heat

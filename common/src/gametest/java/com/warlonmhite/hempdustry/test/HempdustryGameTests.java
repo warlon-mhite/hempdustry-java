@@ -402,6 +402,7 @@ public final class HempdustryGameTests {
         register("the_smoke_takes_the_terpenes_colour", TerpeneGameTest::theSmokeTakesTheTerpenesColour);
         register("a_plant_keeps_its_record_on_its_root", PotencyGameTest::aPlantKeepsItsRecordOnItsRoot);
         register("a_record_rolls_what_its_save_lacked_as_its_chunk_loads", PotencyGameTest::aRecordRollsWhatItsSaveLackedAsItsChunkLoads);
+        register("a_record_made_by_a_chunks_save_leaves_the_chunk_alone", PotencyGameTest::aRecordMadeByAChunksSaveLeavesTheChunkAlone);
         register("a_record_away_from_any_live_chunk_lets_the_chunks_go", PotencyGameTest::aRecordAwayFromAnyLiveChunkLetsTheChunksGo);
         register("a_plant_rolls_its_band_from_its_strains_odds", PotencyGameTest::aPlantRollsItsBandFromItsStrainsOdds);
         register("the_harvest_carries_the_plants_band", PotencyGameTest::theHarvestCarriesThePlantsBand);

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:a_record_made_by_a_chunks_save_leaves_the_chunk_alone",
+  "structure": "hempdustry-gametest:empty",
+  "max_ticks": 600,
+  "setup_ticks": 0,
+  "required": true
+}
