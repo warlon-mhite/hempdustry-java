@@ -144,10 +144,11 @@ Hemp is a fibre crop first, and the mod treats it that way.
 
 Eight paintings, a cannabis-leaf banner pattern, two music discs with original tracks by **Nefuß**,
 forty-two advancements, **recipe pages in both JEI and REI** (including the cauldron steps, which
-are not recipes and which nothing else can show you), and translations in nineteen locales (five
+are not recipes and which nothing else can show you), and translations in twenty-one locales (five
 English variants and three French, with regional vocabulary rather than copy-paste — Quebec gets
-*gougounes* and its own slang — plus Russian, translated by **MargoxaTheGamer**, German and Swiss German, translated by **Gülps'sch420**, and Spanish for Spain, Chile,
-Argentina, Mexico and Uruguay, translated by **Geanator**; the Russian is still catching up
+*gougounes* and its own slang — plus Russian, translated by **MargoxaTheGamer**, German and Swiss German, translated by **Gülps'sch420**, Spanish for Spain, Chile,
+Argentina, Mexico and Uruguay, translated by **Geanator**, and Portuguese for Brazil and Portugal, translated by
+**Kim.fudendo**; the Russian is still catching up
 with what 2.1 adds).
 
 ---
@@ -202,6 +203,9 @@ English.
 
 The Spanish translation is **Geanator**'s — Spanish for Spain, Chile, Argentina, Mexico and Uruguay,
 translated by hand from English and adapted to each country.
+
+The Portuguese translation is **Kim.fudendo**'s — Portuguese for Brazil and Portugal, translated from
+English.
 
 American English and French are Warlon Mhite's. The other regional locales (British, Canadian,
 Australian and New Zealand English, Canadian and Swiss French, Austrian German, and Ecuadorian

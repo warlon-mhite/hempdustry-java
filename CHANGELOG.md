@@ -9,6 +9,11 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+### Added
+
+- **A Portuguese translation**, by **Kim.fudendo**: Portuguese for Brazil and for Portugal, each with
+  the names Minecraft itself uses in that language. Twenty-one locales now ship.
+
 ### Fixed
 
 - **On NeoForge, a growth step from bone meal in a player's hand counts once.** The plant could take the step it had just
