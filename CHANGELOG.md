@@ -53,6 +53,10 @@ Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
   Crimson Weed and Ender Haze grow the same way. New chunks only.
 - **Cooking for Blockheads' ovens heat the Infuser and the Hemp Press while they burn**, as 2.2.1 already promised. An
   oven never shows its fire in its block state, the only place we looked, so it stayed cold to both.
+- **On NeoForge, a growth step from bone meal in a player's hand counts once.** The plant could take the step it had just
+  made for another mod's and go through it again: every risk of stress was rolled twice, so a very resistant plant that
+  lost its lamp was stressed nearly as often as a merely resistant one, and ripening on bone meal used up two charges
+  of the Grow Pot or the Hydro Tray instead of one. Plants that grow by themselves and dispensers were not affected.
 - **French**: the recipe viewer's pages for the Grow Fan, the Dehumidifier, the UV-C Lamp and the Grow Lamp fit without
   scrolling.
 

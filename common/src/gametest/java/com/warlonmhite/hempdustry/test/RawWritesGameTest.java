@@ -14,6 +14,7 @@ import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowLight;
 import com.warlonmhite.hempdustry.block.custom.Mildew;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
+import com.warlonmhite.hempdustry.block.custom.HydroTrayBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.IndustrialHempCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 
@@ -449,6 +451,43 @@ public final class RawWritesGameTest {
             int fertility = context.getBlockState(SOIL).getValue(GrowPotBlock.FERTILITY);
             context.assertTrue(fertility == 2, name + " ripened by bone meal in a pot fed 3 left it at " + fertility
                     + ": its own step was counted again as a raw one");
+        }
+        context.succeed();
+    }
+
+    /**
+     * The same, with the bone meal in a player's hand: a loader may hold a block's {@code onPlace} back until the item
+     * has been used (NeoForge does, for its place events), and a step it tells the plant of only then is still one step.
+     * Six plants of each body, since one that ripens stressed looks like no raw write and would prove nothing.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void ourOwnStepByHandIsNotTakenForARawOne(GameTestHelper context) {
+        ServerPlayer player = Players.survival(context);
+        for (Block crop : List.of(ModBlocks.INDICA_CROP, ModBlocks.SATIVA_CROP, ModBlocks.ENDER_HAZE_CROP)) {
+            boolean tray = crop instanceof EnderHazeCropBlock;
+            IntegerProperty charges = tray ? HydroTrayBlock.LEVEL : GrowPotBlock.FERTILITY;
+            BlockState bed = tray
+                    ? ModBlocks.HYDRO_TRAY.defaultBlockState().setValue(charges, 3).setValue(HydroTrayBlock.FED, true)
+                    : ModBlocks.GROW_POT.defaultBlockState().setValue(charges, 3).setValue(GrowPotBlock.WATERED, true);
+            int natural = 0;
+            for (int plant = 0; plant < 6; plant++) {
+                ground(context, crop, bed);
+                place(context, crop, root(crop, IndicaCropBlock.MAX_AGE - 1, GrowLight.NATURAL, false, false, false));
+                ItemStack meal = new ItemStack(Items.BONE_MEAL, 64);
+                while (context.getBlockState(CROP).getValue(BlockStateProperties.AGE_7) < IndicaCropBlock.MAX_AGE
+                        && meal.getCount() > 1) {
+                    Players.clickLikeAClient(context, player, CROP, meal);
+                }
+                BlockState ripe = context.getBlockState(CROP);
+                context.assertTrue(ripe.getValue(BlockStateProperties.AGE_7) == IndicaCropBlock.MAX_AGE,
+                        name(crop) + " did not ripen on 63 bone meal: " + ripe);
+                expect(context, crop, ripe, "ripened by a player's bone meal");
+                int left = context.getBlockState(SOIL).getValue(charges);
+                context.assertTrue(left == 2, name(crop) + " ripened by a player's bone meal in a bed of 3 charges left it at "
+                        + left + ": its own step was counted again as a raw one");
+                natural += ripe.getValue(GrowLight.PROPERTY) == GrowLight.NATURAL ? 1 : 0;
+            }
+            context.assertTrue(natural > 0, name(crop) + ": all six plants ripened stressed, so nothing here was put to the test");
         }
         context.succeed();
     }

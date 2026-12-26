@@ -1,7 +1,10 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.platform.Platform;
+import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
@@ -9,7 +12,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 /** What every tall hemp plant shares, whichever crop it is. */
@@ -22,6 +28,20 @@ public final class TallHemp {
      * boxes nothing.
      */
     private static final ThreadLocal<int[]> OWN_WRITES = ThreadLocal.withInitial(() -> new int[1]);
+
+    /** What a plant's own step wrote while the loader held {@code onPlace} back, per thread as above. */
+    private static final ThreadLocal<HeldBack> HELD_BACK = ThreadLocal.withInitial(HeldBack::new);
+
+    /** The blocks one level's plants wrote in one tick, and what each of them wrote last. */
+    private static final class HeldBack {
+        private WeakReference<Level> level = new WeakReference<>(null);
+        private long tick;
+        private final Map<BlockPos, BlockState> written = new HashMap<>();
+
+        private boolean isOf(Level world) {
+            return this.level.get() == world && this.tick == world.getGameTime();
+        }
+    }
 
     private TallHemp() {
     }
@@ -156,6 +176,34 @@ public final class TallHemp {
     static boolean isSetBackByAge(CropBlock crop, BlockState state, BlockState old) {
         return !inOwnWrite() && old.is(crop) && state.is(crop) && isRoot(old) && isRoot(state)
                 && crop.getAge(state) < crop.getAge(old);
+    }
+
+    /**
+     * Writes one block of a plant's own growth step, inside {@link #ownWrite}. When the loader holds the block's
+     * {@code onPlace} back ({@link Platform#holdsOnPlaceBack}: bone meal in a player's hand on NeoForge), the write is
+     * remembered for the rest of the tick, since {@link #ownWrite} is over by the time the block hears of it.
+     */
+    static void writeStep(Level world, BlockPos pos, BlockState state) {
+        if (!world.isClientSide() && Services.PLATFORM.holdsOnPlaceBack(world)) {
+            HeldBack held = HELD_BACK.get();
+            if (!held.isOf(world)) {
+                held.level = new WeakReference<>(world);
+                held.tick = world.getGameTime();
+                held.written.clear();
+            }
+            held.written.put(pos.immutable(), state);
+        }
+        world.setBlock(pos, state, Block.UPDATE_CLIENTS);
+    }
+
+    /**
+     * Whether {@code state} at {@code pos} is what a growth step of the plant's own wrote there this tick
+     * ({@link #writeStep}), heard of only now: the crop's {@code onPlace} leaves it alone, or the step would be taken
+     * twice, with a second roll of every stress and a second meal from the pot.
+     */
+    static boolean isOwnStepHeardLate(Level world, BlockPos pos, BlockState state) {
+        HeldBack held = HELD_BACK.get();
+        return held.isOf(world) && held.written.get(pos) == state;
     }
 
     /** Whether one of the plant's own writes ({@link #ownWrite}) is running on this thread. */
