@@ -20,6 +20,11 @@ import net.minecraft.world.level.block.Blocks;
 import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
+    /** BetterEnd's furnaces, one of each of its stones, and its smelter: hot, and at light 15, while they burn. */
+    private static final String[] BETTER_END_FURNACES = {"azure_jadestone_furnace", "end_stone_furnace", "flavolite_furnace",
+            "sandy_jadestone_furnace", "sulphuric_rock_furnace", "umbralith_furnace", "violecite_furnace",
+            "virid_jadestone_furnace", "end_stone_smelter"};
+
     public ModBlockTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
@@ -203,19 +208,36 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 // fire heats the Infuser sitting on it. Same LIT caveat as a furnace — it only
                 // radiates while it is actually cooking something.
                 .add(ModBlocks.DECARBOXYLATOR);
-        // Other mods' burners, stoves, ovens and furnaces, hot while they burn: lit, active, or holding a blaze
-        // (Heat#heats reads which). Hot fluids need no entry, their temperature says it. Fires stay out, as vanilla's
-        // fire does; so do blocks with no state to say when they burn. Only the mods with a build for this Minecraft,
-        // each optional.
+        // Other mods' burners, braziers, stoves, ovens, furnaces and the machines that burn a fuel, hot while they burn:
+        // lit, active, working, or holding a blaze (Heat#heats reads which). Hot fluids need no entry, their
+        // temperature says it. Fires stay out, as vanilla's fire does; so do blocks with no state to say when they
+        // burn. Only the mods with a build for this Minecraft, their blocks read by hand, each optional.
+        // Silent Gear's alloy forge has a lit state and never sets it, so it heats nothing until the mod does.
         for (String id : new String[] {
                 "create:blaze_burner", "create:lit_blaze_burner", "farmersdelight:stove",
-                "twilightforest:cinder_furnace", "twilightforest:fiery_block"}) {
+                "graveyard:fire_brazier", "graveyard:soul_fire_brazier",
+                "betternether:netherrack_furnace", "betternether:basalt_furnace", "betternether:blackstone_furnace",
+                "betternether:cincinnasite_forge", "betternether:bricks_fire_bowl", "betternether:bricks_fire_bowl_soul",
+                "betternether:cincinnasite_fire_bowl", "betternether:cincinnasite_fire_bowl_soul",
+                "betternether:netherite_fire_bowl", "betternether:netherite_fire_bowl_soul",
+                "brickfurnace:brick_furnace", "brickfurnace:brick_blast_furnace", "brickfurnace:brick_smoker",
+                "energizedpower:alloy_furnace", "energizedpower:powered_furnace",
+                "energizedpower:advanced_powered_furnace", "energizedpower:induction_smelter",
+                "silentgear:alloy_forge",
+                "securitycraft:keypad_furnace", "securitycraft:keypad_blast_furnace", "securitycraft:keypad_smoker",
+                "securitycraft:reinforced_magma_block", "securitycraft:reinforced_lava_cauldron"}) {
             builder(ModTags.Blocks.HEAT_SOURCES).addOptional(block(id));
+        }
+        // BetterEnd's furnaces, one of each of its stones, and the smelter; Pride Furnaces', one of each flag.
+        for (String stone : BETTER_END_FURNACES) {
+            builder(ModTags.Blocks.HEAT_SOURCES).addOptional(block("betterend:" + stone));
+        }
+        for (String flag : new String[] {"ace", "agender", "aro", "bi", "gay", "genderqueer", "lesbian", "nonbinary", "pan", "trans"}) {
+            builder(ModTags.Blocks.HEAT_SOURCES).addOptional(block("pridefurnaces:" + flag + "_furnace"));
         }
         // Cooking for Blockheads' ovens, in every colour: hot while they bake.
         for (DyeColor color : DyeColor.values()) {
-            builder(ModTags.Blocks.HEAT_SOURCES).addOptional(
-                    ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("cookingforblockheads", color.getSerializedName() + "_oven")));
+            builder(ModTags.Blocks.HEAT_SOURCES).addOptional(block("cookingforblockheads:" + color.getSerializedName() + "_oven"));
         }
         // A Thief village guards its hay and its crops; a hemp bale is the same store of the harvest.
         valueLookupBuilder(ModTags.OtherMods.THIEF_PROTECTED).add(ModBlocks.HEMP_BALE);
@@ -286,13 +308,20 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(Blocks.LAVA)
                 .add(Blocks.LAVA_CAULDRON);
         // Other mods' blocks that glow at 15 because they burn, as lava and fire do: their burners, furnaces and fire
-        // jets, and the lava cauldron no fluid tells of (a hot fluid is left out by its temperature, Heat#hotFluid).
-        // Only the mods with a build for this Minecraft; their lamps and lanterns stay lights. Each optional, so a pack
-        // without the mod loads it.
+        // bowls, and the lava cauldron no fluid tells of (a hot fluid is left out by its temperature, Heat#hotFluid). Only the mods with a build for this Minecraft, every block of theirs
+        // that reaches 15 read by hand; their lamps, lava lamps, torches and lanterns stay lights. Each optional, so a
+        // pack without the mod loads it.
         for (String id : new String[] {
-                "create:blaze_burner", "twilightforest:cinder_furnace", "twilightforest:fire_jet",
-                "twilightforest:encased_fire_jet", "securitycraft:reinforced_lava_cauldron"}) {
+                "create:blaze_burner",
+                "betternether:bricks_fire_bowl", "betternether:bricks_fire_bowl_soul",
+                "betternether:cincinnasite_fire_bowl", "betternether:cincinnasite_fire_bowl_soul",
+                "betternether:netherite_fire_bowl", "betternether:netherite_fire_bowl_soul",
+                "securitycraft:reinforced_lava_cauldron"}) {
             builder(ModTags.Blocks.NOT_GROW_LIGHTS).addOptional(block(id));
+        }
+        // BetterEnd's furnaces glow at 15 while they burn, where vanilla's glow at 13 and are no light either.
+        for (String stone : BETTER_END_FURNACES) {
+            builder(ModTags.Blocks.NOT_GROW_LIGHTS).addOptional(block("betterend:" + stone));
         }
 
         valueLookupBuilder(BlockTags.MINEABLE_WITH_SHOVEL)

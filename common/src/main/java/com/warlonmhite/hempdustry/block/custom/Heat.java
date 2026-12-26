@@ -6,6 +6,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
 
+import java.util.List;
+
 /**
  * What is hot, for the rules that ask: a hot block heats the Infuser and the Hemp Press sitting on it, and is no light
  * over a plant ({@link GrowLight}).
@@ -17,13 +19,16 @@ import net.minecraft.world.level.material.FluidState;
  * fluid at the default is named in the tags instead.
  *
  * <p>A block in {@code #hempdustry:heat_sources} is hot while it burns. Vanilla says so with {@code lit}; the other
- * mods' burners say it the same way, or with an {@code active} flag (a heater, a smelting factory) or a blaze level
- * (a blaze burner, {@code none} while it holds no blaze). Read by name, so a mod's own property of that name counts
- * as vanilla's does.
+ * mods' burners say it the same way, or with a flag of their own ({@link #BURNS}: {@code active} on an oven or a
+ * machine, {@code working}, {@code burning}, {@code fire} on a fire bowl) or a blaze level (a blaze burner,
+ * {@code none} while it holds no blaze). Read by name, so a mod's own property of that name counts as vanilla's does.
  */
 public final class Heat {
     /** Water boils at 373 K: a fluid hotter than that is hot enough to burn and to cook. */
     public static final int BOILING = 373;
+
+    /** The names a burner's own state goes by, {@code false} while it is out. */
+    private static final List<String> BURNS = List.of("lit", "active", "working", "burning", "fire");
 
     private Heat() {
     }
@@ -36,14 +41,14 @@ public final class Heat {
 
     /**
      * Whether {@code state} gives heat to the block above: a hot fluid, or a heat source that is burning — lit, active,
-     * or holding a blaze, wherever it carries such a state.
+     * working, or holding a blaze, wherever it carries such a state.
      */
     public static boolean heats(BlockState state) {
         if (hotFluid(state)) {
             return true;
         }
         return state.is(ModTags.Blocks.HEAT_SOURCES)
-                && !says(state, "lit", "false") && !says(state, "active", "false") && !says(state, "blaze", "none");
+                && BURNS.stream().noneMatch(flag -> says(state, flag, "false")) && !says(state, "blaze", "none");
     }
 
     private static boolean says(BlockState state, String name, String value) {
