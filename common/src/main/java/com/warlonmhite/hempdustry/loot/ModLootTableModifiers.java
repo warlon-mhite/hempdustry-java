@@ -279,11 +279,12 @@ public class ModLootTableModifiers {
     // ----- other mods' villages and chests -----
     //
     // Village mods that build their houses from tables of their own (Choices of Towns and Villages, Repurposed
-    // Structures, It Takes a Pillage, Towns and Towers) left a player in their villages with no hemp to find. Their
-    // houses and farms keep the village roll: VILLAGE_HOUSE_SEED_CHANCE, of the strains found everywhere in a house
-    // of no region, and in a house of a region of its own of that region's strain, as a desert house keeps the
-    // desert's. Nothing in a mushroom, ocean or beach house, a library or a workshop. Each key names a table that
-    // exists only with its mod, so nothing here needs to ask which mods are loaded.
+    // Structures, Oh The Biomes We've Gone, It Takes a Pillage, Towns and Towers, Luki's Grand Capitals, Medieval
+    // Buildings) left a player in their villages with no hemp to find. Their houses and farms keep the village roll:
+    // VILLAGE_HOUSE_SEED_CHANCE, of the strains found everywhere in a house of no region, of the desert's in a desert
+    // house, and in a house of a region of its own of that region's strain, as a desert house keeps the desert's.
+    // Nothing in a mushroom, ocean or beach house, a library or a workshop. Each key names a table that exists only
+    // with its mod, so nothing here needs to ask which mods are loaded.
     //
     // Repurposed Structures copies every other mod's items from a vanilla village house's table into its own houses,
     // on by default (its StructureModdedLootImporter): its oak, birch and dark forest houses take the plains house's,
@@ -298,15 +299,26 @@ public class ModLootTableModifiers {
     private static final Set<ResourceKey<LootTable>> OTHER_VILLAGE_HOUSES = tables(
             "ctov:chests/village/village_farm",
             "ctov:chests/village/village_dark_forest_house",
+            "biomeswevegone:chests/village/forgotten/house",
+            "biomeswevegone:chests/village/pumpkin_patch/house",
+            "biomeswevegone:chests/village/salem/house",
+            "biomeswevegone:chests/village/skyris/house",
             "takesapillage:chests/bastille/farm",
+            "revampedvillages:plains_common",
+            "revampedvillages:taiga_common",
+            "medieval_buildings:chests/town_outside_chests",
+            "medieval_buildings:chests/medium_shack_hay_bale",
             "nova_structures:chests/village/village_birch_house",
             "nova_structures:chests/witch_villa/gardening");
 
+    /** Luki's Grand Capitals' desert houses, which keep the desert's strains as vanilla's desert house does. */
+    private static final ResourceKey<LootTable> CAPITALS_DESERT_HOUSE = table("revampedvillages:desert_common");
+
     /**
      * Other mods' village houses of a region, each with the seeds of the strain that grows wild there: Purple Kush in
-     * the jungle and the swamp, Lemon Haze in the badlands, Cherry Wine in the cherry grove, Ruderalis in the
-     * mountains. Dungeons and Taverns' jungle and swamp villages keep their houses' chests under vanilla's naming, in
-     * tables vanilla never had.
+     * the jungle and the swamp, Lemon Haze on the savanna and in the badlands, Cherry Wine in the cherry grove,
+     * Ruderalis in the mountains and the snow. Dungeons and Taverns' jungle and swamp villages keep their houses' chests
+     * under vanilla's naming, in tables vanilla never had.
      */
     private static final Map<ResourceKey<LootTable>, Item> REGION_HOUSES = Map.ofEntries(
             Map.entry(table("ctov:chests/village/village_jungle_house"), ModItems.INDICA_SEEDS),
@@ -323,7 +335,10 @@ public class ModLootTableModifiers {
             Map.entry(table("repurposed_structures:chests/villages/mountains_house"), ModItems.RUDERALIS_SEEDS),
             Map.entry(table("kaisyn:village/village_jungle_house"), ModItems.INDICA_SEEDS),
             Map.entry(table("kaisyn:village/village_swamp_house"), ModItems.INDICA_SEEDS),
-            Map.entry(table("kaisyn:village/village_badlands_house"), ModItems.SATIVA_SEEDS));
+            Map.entry(table("kaisyn:village/village_badlands_house"), ModItems.SATIVA_SEEDS),
+            Map.entry(table("biomeswevegone:chests/village/red_rock/house"), ModItems.SATIVA_SEEDS),
+            Map.entry(table("revampedvillages:savanna_common"), ModItems.SATIVA_SEEDS),
+            Map.entry(table("revampedvillages:snowy_common"), ModItems.RUDERALIS_SEEDS));
 
     /**
      * Repurposed Structures' crimson and warped village houses, in the Nether: its seeds, at the village chance. A
@@ -332,6 +347,20 @@ public class ModLootTableModifiers {
     private static final Set<ResourceKey<LootTable>> NETHER_VILLAGE_HOUSES = tables(
             "repurposed_structures:chests/villages/crimson_house",
             "repurposed_structures:chests/villages/warped_house");
+
+    /** Medieval Buildings' Nether barrier house, its fortress: the Nether's seeds at a fortress's chance. */
+    private static final ResourceKey<LootTable> MEDIEVAL_NETHER_HOUSE = table("medieval_nether:barrier_house");
+
+    /** Medieval Buildings' End castle and pyramid, its end cities: Ender Haze's seeds at an end city's chance. */
+    private static final Set<ResourceKey<LootTable>> MEDIEVAL_END_CHESTS = tables(
+            "medievalend:end_castle",
+            "medievalend:end_castle_barrer",
+            "medievalend:end_pyramid");
+
+    /** Medieval Buildings' ship stores: a shipwreck's cordage and sailcloth, at a shipwreck's chance. */
+    private static final Set<ResourceKey<LootTable>> SHIP_STORES = tables(
+            "medieval_buildings:chests/ship_chests",
+            "medieval_buildings:chests/ship_barrel");
 
     /**
      * Dungeons and Taverns' woodland mansion keeps its rooms' chests in tables of its own, never vanilla's mansion
@@ -491,6 +520,19 @@ public class ModLootTableModifiers {
         return pool;
     }
 
+    /** A ship's cordage roll: fibre, or now and then canvas, at a shipwreck's chance. */
+    private static LootPool.Builder shipStores() {
+        return LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_FIBER_CHANCE)))
+                .add(LootItem.lootTableItem(ModItems.HEMP_FIBER)
+                        .setWeight(SHIPWRECK_FIBER_WEIGHT)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4))))
+                .add(LootItem.lootTableItem(ModItems.HEMP_CANVAS)
+                        .setWeight(SHIPWRECK_CANVAS_WEIGHT)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
+    }
+
     /** A shipped chance after {@code loot.chanceMultiplier}, kept inside 0..1 whatever is configured. */
     private static float chance(float base) {
         return Mth.clamp((float) (base * HempdustryConfig.get().loot().chanceMultiplier()), 0.0F, 1.0F);
@@ -584,6 +626,12 @@ public class ModLootTableModifiers {
             table.addPool("region_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, seeds -> seeds == region));
         } else if (NETHER_VILLAGE_HOUSES.contains(key) && loot.chestSeeds()) {
             table.addPool("nether_seeds", seedStash(registries, VILLAGE_HOUSE_SEED_CHANCE, from(ModCrops.Home.NETHER)));
+        } else if (key.equals(CAPITALS_DESERT_HOUSE) && loot.chestSeeds()) {
+            table.addPool("desert_seeds", seedStash(registries, DESERT_HOUSE_SEED_CHANCE, from(ModCrops.Home.DESERT)));
+        } else if (key.equals(MEDIEVAL_NETHER_HOUSE) && loot.chestSeeds()) {
+            table.addPool("nether_seeds", seedStash(registries, CHEST_SEED_CHANCE, from(ModCrops.Home.NETHER)));
+        } else if (MEDIEVAL_END_CHESTS.contains(key) && loot.chestSeeds()) {
+            table.addPool("end_seeds", seedStash(registries, END_CITY_SEED_CHANCE, from(ModCrops.Home.END)));
         } else if (key.equals(BuiltInLootTables.DESERT_PYRAMID) && loot.chestSeeds()) {
             table.addPool("desert_seeds", seedStash(registries, DESERT_TEMPLE_SEED_CHANCE, from(ModCrops.Home.DESERT)));
         } else if (key.equals(BuiltInLootTables.VILLAGE_DESERT_HOUSE) && loot.chestSeeds()) {
@@ -697,15 +745,7 @@ public class ModLootTableModifiers {
             // Three switches over one chest: the stores (shipwreckFiber), the smuggled schwag (chestBuds) and the
             // fibre crop's seeds (chestSeeds). One switched off takes its own pools away and leaves the others in.
             if (loot.shipwreckFiber()) {
-                table.addPool("fibre", LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
-                        .when(LootItemRandomChanceCondition.randomChance(chance(SHIPWRECK_FIBER_CHANCE)))
-                        .add(LootItem.lootTableItem(ModItems.HEMP_FIBER)
-                                .setWeight(SHIPWRECK_FIBER_WEIGHT)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 4))))
-                        .add(LootItem.lootTableItem(ModItems.HEMP_CANVAS)
-                                .setWeight(SHIPWRECK_CANVAS_WEIGHT)
-                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
+                table.addPool("fibre", shipStores());
             }
             if (loot.chestBuds()) {
                 table.addPool("schwag", LootPool.lootPool()
@@ -735,6 +775,11 @@ public class ModLootTableModifiers {
                                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2)))));
                 }
             }
+        }
+
+        // Another mod's ships: stores, not valuables, so cordage and nothing of the wreck's own story.
+        if (SHIP_STORES.contains(key) && loot.shipwreckFiber()) {
+            table.addPool("fibre", shipStores());
         }
 
         if (key.equals(BEEKEEPER_HUT) && loot.shipwreckFiber()) {
