@@ -192,27 +192,29 @@ public final class EchoOgGameTest {
             }
         }
         context.setBlock(CROP.above(), Blocks.AIR);
-        context.runAtTickTime(20, () -> {
-            context.assertTrue(EchoOgCropBlock.lightAtTop(world, crop) <= EchoOgCropBlock.MAX_LIGHT,
-                    "the sealed box is lit at " + EchoOgCropBlock.lightAtTop(world, crop));
-            for (int i = 0; i < 2000 && world.getBlockState(crop).getValue(IndicaCropBlock.AGE) == 0; i++) {
-                world.getBlockState(crop).randomTick(world, crop, world.getRandom());
-            }
-            context.assertTrue(world.getBlockState(crop).getValue(IndicaCropBlock.AGE) > 0,
-                    "Echo OG never grew in 2000 random ticks in the dark");
-            context.setBlock(CROP, seedling);
-            context.setBlock(CROP.offset(1, 0, 0), Blocks.SEA_LANTERN);
-        });
-        context.runAtTickTime(40, () -> {
-            context.assertTrue(EchoOgCropBlock.lightAtTop(world, crop) > EchoOgCropBlock.MAX_LIGHT,
-                    "a sea lantern beside the plant left it at light " + EchoOgCropBlock.lightAtTop(world, crop));
-            for (int i = 0; i < 2000; i++) {
-                world.getBlockState(crop).randomTick(world, crop, world.getRandom());
-            }
-            context.assertTrue(world.getBlockState(crop).is(echo) && world.getBlockState(crop).getValue(IndicaCropBlock.AGE) == 0,
-                    "Echo OG grew, or died, beside a sea lantern: " + world.getBlockState(crop));
-            context.succeed();
-        });
+        // Another thread computes the light, in a time no number of ticks promises: each step waits for the light itself.
+        context.startSequence()
+                .thenWaitUntil(() -> context.assertTrue(EchoOgCropBlock.lightAtTop(world, crop) <= EchoOgCropBlock.MAX_LIGHT,
+                        "the sealed box is lit at " + EchoOgCropBlock.lightAtTop(world, crop)))
+                .thenExecute(() -> {
+                    for (int i = 0; i < 2000 && world.getBlockState(crop).getValue(IndicaCropBlock.AGE) == 0; i++) {
+                        world.getBlockState(crop).randomTick(world, crop, world.getRandom());
+                    }
+                    context.assertTrue(world.getBlockState(crop).getValue(IndicaCropBlock.AGE) > 0,
+                            "Echo OG never grew in 2000 random ticks in the dark");
+                    context.setBlock(CROP, seedling);
+                    context.setBlock(CROP.offset(1, 0, 0), Blocks.SEA_LANTERN);
+                })
+                .thenWaitUntil(() -> context.assertTrue(EchoOgCropBlock.lightAtTop(world, crop) > EchoOgCropBlock.MAX_LIGHT,
+                        "a sea lantern beside the plant left it at light " + EchoOgCropBlock.lightAtTop(world, crop)))
+                .thenExecute(() -> {
+                    for (int i = 0; i < 2000; i++) {
+                        world.getBlockState(crop).randomTick(world, crop, world.getRandom());
+                    }
+                    context.assertTrue(world.getBlockState(crop).is(echo) && world.getBlockState(crop).getValue(IndicaCropBlock.AGE) == 0,
+                            "Echo OG grew, or died, beside a sea lantern: " + world.getBlockState(crop));
+                })
+                .thenSucceed();
     }
 
     /**
