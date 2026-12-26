@@ -155,6 +155,10 @@ to do.
 - **A growth soil that ticks its plant several times at once grows hemp instead of cutting it back.** Another mod's
   soil may tick the plant on it three times in one go; once the first tick had grown the plant, the next ones took it
   back a stage, so it hardly grew. Every tall strain now ripens on such a soil, faster than on farmland.
+- **On NeoForge, a growth step from bone meal in a player's hand counts once.** The plant could take the step it had just
+  made for another mod's and go through it again: every risk of stress was rolled twice, so a very resistant plant that
+  lost its lamp was stressed nearly as often as a merely resistant one, and ripening on bone meal used up two charges
+  of the Grow Pot or the Hydro Tray instead of one. Plants that grow by themselves and dispensers were not affected.
 - **Other mods' farms keep a plant's genetics.** A farm that asks the plant for its drops without handing over what
   the plant keeps of itself, as some mods' farming machines do, gathered every bud as if the plant had no genetics:
   no potency band, no resin, and always Mids. Its buds now carry the plant's band, resin and tier, as a harvest by

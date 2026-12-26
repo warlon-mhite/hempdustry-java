@@ -62,6 +62,12 @@ public interface Platform {
     void cropGrew(Level level, BlockPos pos, BlockState before);
 
     /**
+     * Whether a block written into {@code level} now hears its {@code onPlace} only later: NeoForge holds it back
+     * while a player uses an item on a block, until its place event has been answered. Never on Fabric.
+     */
+    boolean holdsOnPlaceBack(Level level);
+
+    /**
      * {@code biome}'s rainfall and warmth as the running game has them: vanilla's own on Fabric, where Fabric
      * API's biome modifications write into them, and NeoForge's modified copy there, which is where a biome
      * modifier puts its change. Read by the grow climate, which makes a swamp damp and a desert dry.
