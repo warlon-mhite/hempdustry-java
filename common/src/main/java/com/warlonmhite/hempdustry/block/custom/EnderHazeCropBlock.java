@@ -403,7 +403,7 @@ public class EnderHazeCropBlock extends CropBlock implements RecordOnTheRoot {
                 }
             }
         }
-        world.setBlock(pos, root, Block.UPDATE_CLIENTS);
+        TallHemp.writeStep(world, pos, root);
         if (world.getBlockState(pos) != root) {
             // Something answered that write by taking the plant (a soil that harvests what ripens on it):
             // the segments are no longer this plant's to grow, and the old ones would not fall by themselves
@@ -421,7 +421,7 @@ public class EnderHazeCropBlock extends CropBlock implements RecordOnTheRoot {
             if (!this.canOccupy(world, at)) {
                 break;
             }
-            world.setBlock(at, this.stateFor(newAge, segment, light), Block.UPDATE_CLIENTS);
+            TallHemp.writeStep(world, at, this.stateFor(newAge, segment, light));
         }
     }
 
@@ -577,6 +577,9 @@ public class EnderHazeCropBlock extends CropBlock implements RecordOnTheRoot {
         if (old.is(this) && isRoot(old) && isRoot(state)
                 && old.getValue(AGE) > 0 && state.getValue(AGE) == 0) {
             PlantRecordBlockEntity.replantAt(world, pos);
+        }
+        if (TallHemp.isOwnStepHeardLate(world, pos, state)) {
+            return;
         }
         boolean raw = TallHemp.isRawWrite(this, state, old);
         if (raw && !isRoot(old) || TallHemp.isAgeWrittenAboveTheRoot(this, state, old)) {

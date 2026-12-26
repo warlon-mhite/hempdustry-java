@@ -9,7 +9,12 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.2.1+26.4.1.
+### Fixed
+
+- **On NeoForge, a growth step from bone meal in a player's hand counts once.** The plant could take the step it had just
+  made for another mod's and go through it again: every risk of stress was rolled twice, so a very resistant plant that
+  lost its lamp was stressed nearly as often as a merely resistant one, and ripening on bone meal used up two charges
+  of the Grow Pot or the Hydro Tray instead of one. Plants that grow by themselves and dispensers were not affected.
 
 ## [2.2.1+26.4.1] — 2026-12-25
 

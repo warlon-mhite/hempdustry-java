@@ -66,6 +66,11 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public boolean holdsOnPlaceBack(Level level) {
+        return false;
+    }
+
+    @Override
     public Biome.ClimateSettings climateOf(Biome biome) {
         return biome.climateSettings;
     }
