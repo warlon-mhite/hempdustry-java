@@ -12,6 +12,7 @@ two of the licences below ask for attribution and attribution should travel with
 | Russian translation | **MargoxaTheGamer** | [AGPL-3.0-only](LICENSE), as data |
 | German translation | **Gülps'sch420** | [AGPL-3.0-only](LICENSE), as data |
 | Spanish translation | **Geanator** | [AGPL-3.0-only](LICENSE), as data |
+| Portuguese translation | **Kim.fudendo** | [AGPL-3.0-only](LICENSE), as data |
 | Textures derived from Minecraft | Mojang | not ours to licence — see below |
 | The logo wordmark | several — see below | mixed; parts are not ours to licence |
 | People depicted in the paintings | themselves | not ours to licence — see below |
@@ -43,6 +44,10 @@ German one (`de_ch.json`), translated by hand from English. Same licence, for th
 **Geanator** — the Spanish translation for Spain (`es_es.json`), Chile (`es_cl.json`), Argentina
 (`es_ar.json`), Mexico (`es_mx.json`) and Uruguay (`es_uy.json`), translated by hand from English and
 adapted to each country. Same licence, for the same reason.
+
+**Kim.fudendo** — the Portuguese translation for Brazil (`pt_br.json`) and Portugal (`pt_pt.json`),
+translated from English. Nobody from Portugal has read the second one yet, so corrections from there
+are welcome. Same licence, for the same reason.
 
 **Warlon Mhite** — American English (`en_us.json`) and French (`fr_fr.json`).
 
