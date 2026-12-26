@@ -545,7 +545,7 @@ public class IndicaCropBlock extends CropBlock implements Mildew.Host, RecordOnT
                 }
             }
         }
-        world.setBlock(pos, lower, Block.UPDATE_CLIENTS);
+        TallHemp.writeStep(world, pos, lower);
         if (world.getBlockState(pos) != lower) {
             // Something answered that write by taking the plant: a soil that harvests what ripens on it
             // (Just Dire Things' goo soil) hears the shape update and replants before this returns. The
@@ -560,9 +560,9 @@ public class IndicaCropBlock extends CropBlock implements Mildew.Host, RecordOnT
         BlockState above = world.getBlockState(upPos);
         boolean upperPresent = above.is(this) && above.getValue(HALF) == this.tipHalf();
         if (upperPresent) {
-            world.setBlock(upPos, this.stateFor(newAge, this.tipHalf(), lower), Block.UPDATE_CLIENTS);
+            TallHemp.writeStep(world, upPos, this.stateFor(newAge, this.tipHalf(), lower));
         } else if (newAge >= DOUBLE_BLOCK_AGE && above.isAir()) {
-            world.setBlock(upPos, this.stateFor(newAge, this.tipHalf(), lower), Block.UPDATE_CLIENTS);
+            TallHemp.writeStep(world, upPos, this.stateFor(newAge, this.tipHalf(), lower));
         }
     }
 
@@ -728,6 +728,9 @@ public class IndicaCropBlock extends CropBlock implements Mildew.Host, RecordOnT
         if (old.is(this) && this.isRoot(old) && this.isRoot(state)
                 && old.getValue(AGE) > 0 && state.getValue(AGE) == 0) {
             PlantRecordBlockEntity.replantAt(world, pos);
+        }
+        if (TallHemp.isOwnStepHeardLate(world, pos, state)) {
+            return;
         }
         boolean raw = TallHemp.isRawWrite(this, state, old);
         if (raw && !this.isRoot(old) || TallHemp.isAgeWrittenAboveTheRoot(this, state, old)) {

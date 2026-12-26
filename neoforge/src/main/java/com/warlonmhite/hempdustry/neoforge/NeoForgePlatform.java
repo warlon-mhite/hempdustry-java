@@ -70,6 +70,11 @@ public final class NeoForgePlatform implements Platform {
     }
 
     @Override
+    public boolean holdsOnPlaceBack(Level level) {
+        return level.captureBlockSnapshots;
+    }
+
+    @Override
     public Biome.ClimateSettings climateOf(Biome biome) {
         return biome.getModifiedClimateSettings();
     }

@@ -420,6 +420,9 @@ public class SativaCropBlock extends CropBlock implements Mildew.Host, RecordOnT
                 && old.getValue(AGE) > 0 && state.getValue(AGE) == 0) {
             PlantRecordBlockEntity.replantAt(world, pos);
         }
+        if (TallHemp.isOwnStepHeardLate(world, pos, state)) {
+            return;
+        }
         boolean raw = TallHemp.isRawWrite(this, state, old);
         if (raw && !isLower(old) || TallHemp.isAgeWrittenAboveTheRoot(this, state, old)) {
             boolean raised = TallHemp.isRaisedAboveTheRoot(this, state, old);
@@ -529,7 +532,7 @@ public class SativaCropBlock extends CropBlock implements Mildew.Host, RecordOnT
                 }
             }
         }
-        world.setBlock(pos, lower, Block.UPDATE_CLIENTS);
+        TallHemp.writeStep(world, pos, lower);
         if (world.getBlockState(pos) != lower) {
             // Something answered that write by taking the plant: a soil that harvests what ripens on it
             // (Just Dire Things' goo soil) hears the shape update and replants before this returns. The
@@ -547,10 +550,10 @@ public class SativaCropBlock extends CropBlock implements Mildew.Host, RecordOnT
         if (newAge >= THREE_TALL_AGE && midFree && this.canOccupy(world, topPos)) {
             // Bottom-up: the new UPPER needs the MIDDLE under it to already be in place, otherwise
             // its canSurvive fails and the neighbour update wipes it straight back out.
-            world.setBlock(midPos, this.stateFor(newAge, TriplePlantSegment.MIDDLE, lower), Block.UPDATE_CLIENTS);
-            world.setBlock(topPos, this.stateFor(newAge, TriplePlantSegment.UPPER, lower), Block.UPDATE_CLIENTS);
+            TallHemp.writeStep(world, midPos, this.stateFor(newAge, TriplePlantSegment.MIDDLE, lower));
+            TallHemp.writeStep(world, topPos, this.stateFor(newAge, TriplePlantSegment.UPPER, lower));
         } else if (newAge >= TWO_TALL_AGE && midFree) {
-            world.setBlock(midPos, this.stateFor(newAge, TriplePlantSegment.UPPER, lower), Block.UPDATE_CLIENTS);
+            TallHemp.writeStep(world, midPos, this.stateFor(newAge, TriplePlantSegment.UPPER, lower));
         }
     }
 
