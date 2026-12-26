@@ -9,10 +9,171 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
+Better support for other mods, for modpacks. Pipes and Create's pumps water the grow room, other mods' burners heat the
+machines, their villages and chests keep hemp seeds, and wild hemp has homes in the biomes of Terralith, Biomes O'
+Plenty, Oh The Biomes We've Gone, Wilder Wild, BetterEnd, BetterNether, Incendium, Enderscape and Climate Rivers. On
+Fabric, Create Fly's machines work hemp. And a few fixes. In German and Russian the names of the new tags read in
+English until their translators have read them; Russian is still incomplete. A 2.2.0 world opens on 2.2.1 with nothing
+to do.
+
+### Added
+
+- **Pipes water the grow room.** Any mod's pipe can now fill a Hydro Tray with water, a level for each third of a
+  bucket, as a bucket by hand fills its three, and never into a full one; water a Grow Pot once a bottle is in, and
+  never a pot that is still wet, so a drip line left running cannot overwater it; and fill an empty Infuser once a
+  bucket of milk is in, refused while the tub is full, so one milk still makes one cannabutter. Each takes whatever a
+  pipe hands over, a slow pipe's or a Create pump's trickle included, and keeps what is paid until the measure is
+  whole, through a restart too. Pipes only put in; nothing comes back out but the Dehumidifier's water, which can now
+  be piped straight back into the trays. A pipe laid before the tray or the pot finds it the moment it is set down,
+  without waiting for the chunk to reload.
+- **Other mods' burners heat the Infuser and the Hemp Press.** Any mod's molten metal heats them as lava does,
+  and so do these while they burn: Create's blaze burners (with a blaze in them), Farmer's Delight's stove and Cooking
+  for Blockheads' ovens; BetterEnd's furnaces and smelter, BetterNether's furnaces, forge and fire bowls; The
+  Graveyard's braziers; Brick Furnace's and Pride Furnaces'; Energized Power's furnaces and induction
+  smelter; and SecurityCraft's keypad furnaces, magma and lava cauldron.
+- **Wild hemp in Terralith's biomes.** Every Terralith biome was weighed for each wild strain, by its climate and by
+  whether its ground lets the plant stand: Purple Kush now also grows in the Highlands, Lemon Haze in the Hot
+  Shrubland, sparsely in Bryce Canyon and here and there in the White Mesa, the Painted Mountains and the Warped
+  Mesa, and Ruderalis in the Shield Clearing. Purple Kush's caves now name Terralith's Underground Jungle by its
+  right id, and the Savanna Badlands are decorated with Lemon Haze once instead of twice.
+- **Ruderalis on Terralith's Yellowstone**, the cold plateau of spruce on coarse dirt and grass, as rarely as in
+  vanilla's taigas.
+- **Ditchweed along Climate Rivers' rivers.** Climate Rivers gives cold, lukewarm and warm rivers of its own, and
+  widens them: its river biomes hold only the middle of the channel, while the banks belong to the land beside
+  them, so in its worlds most riverbanks had no Ditchweed. Ditchweed started in one of its rivers now goes to the
+  nearest bank of dirt within twelve blocks and grows there. Sand banks still grow none, as along any river.
+  Vanilla's rivers are unchanged.
+- **Wild hemp in modded worlds.** With BetterEnd, Ender Haze also grows wild in the Chorus Forest (on chorus
+  nylium), the Dust Wastelands (on end stone dust), the Glowing Grasslands, the Megalake and the Neon Oasis (on end
+  moss), and can be planted on end moss; with BetterNether, Warped Kush also grows in the Old Warped Woods.
+- **Wild hemp in Biomes O' Plenty's biomes.** The strains that had no home there have one: Ruderalis in the Coniferous
+  Forest, the Fir Clearing and the Tundra, and twice as often in the snowy Coniferous Forest and Fir Clearing, Cherry
+  Wine in the Snowblossom Grove, and Ender Haze in the End Wilds, on algal end stone, where it can be planted too.
+  Purple Kush also grows in the Tropics, Lemon Haze in the Lavender Field and more sparsely in the Shrubland and the
+  Rocky Shrubland, and Ditchweed in the Forested Field.
+- **Wild hemp in Oh The Biomes We've Gone's twins of vanilla's homes.** Cherry Wine grows in its Sakura Grove,
+  Lemon Haze sparsely in the Sierra Badlands and the Red Rock Valley and here and there in the Rugged Badlands
+  and the Red Rock Peaks, and Ruderalis in the Maple Taiga and, snowed in, the Frosted Taiga.
+- **Wild hemp in Wilder Wild's biomes.** Ditchweed grows in the Flower Field, Lemon Haze sparsely in the Arid Forest and
+  the Parched Forest, and Ruderalis in the Birch Taiga, the Old Growth Birch Taiga and the Dark Taiga, and twice as
+  often in the Snowy Old Growth Pine Taiga.
+- **Warped Kush in Incendium's Inverted Forest**, on its warped nylium.
+- **Ender Haze in Enderscape's Celestial Grove and Veiled Woodlands**, on celestial overgrowth and veiled end stone,
+  where it can be planted too.
+- **Create's machines work hemp**, with Create Fly on Fabric. The mixer makes hempcrete as it is really made, 2 stems,
+  1 limestone and 250 mB of water for 2 hempcrete; the fan rets stems and washes Decarboxylated Hemp, each chemotype
+  as itself; the crushing wheels break a retted stem into its fibre, the millstone grinds seed to hemp flour, a
+  quarter more than by hand, and a retted stem goes into cardboard pulp. The saw strips a stem into 4 fibre, where Create
+  took it for a log and sawed it into six hemp planks, which cost twelve stems each. The Mechanical Crafter makes the
+  crafts that keep what goes into them, a block of CBD leaves or an edible.
+- **Hemp seed tames and breeds Alex's Mobs' crows**, every kind of it: hemp seed has been bird food for centuries.
+- **Hemp seeds in other mods' villages and chests.** The houses and farms of Choices of Towns and Villages, Repurposed
+  Structures, Oh The Biomes We've Gone, It Takes a Pillage, Towns and Towers, Luki's Grand Capitals, Medieval
+  Buildings, Moog's Missing Villages, Structory and Dungeons and Taverns keep a village house's seeds (1 in 10): the
+  strains found everywhere in a house of no region, Beldía in a desert house, and the strain that grows wild nearby in
+  a house of its region — Purple Kush in the jungle and the swamp, Lemon Haze on the savanna and in the badlands, Cherry
+  Wine in a cherry grove, Ruderalis in the mountains and the snow, the Nether's strains in a crimson or warped house. In
+  Dungeons and Taverns that is Purple Kush in its jungle and swamp villages and the strains found everywhere in its
+  birch village and its witch villa's garden room; its fortress's inner rooms keep the Nether's seeds, as a fortress
+  does, and its woodland mansion keeps the mansion's seeds at a third of the chance (it has far more chests). Medieval
+  Buildings' Nether house keeps the Nether's seeds and its End castle Ender Haze's, as a fortress and an end city do,
+  and its ships keep a shipwreck's fibre and canvas. The barrel of Friends&Foes' beekeeper hut sometimes holds hemp
+  fibre beside its string. All under the existing `loot` switches. Repurposed Structures copies other mods' loot from
+  vanilla's village houses into its own, so its oak, birch, dark forest and giant taiga houses get their seeds that way,
+  once, and some of its other houses get a vanilla house's seeds besides their own.
+- **Advanced Loot Info shows what a ripe plant gives.** Its page for a bud crop now lists the buds and the Schwag
+  that some of them spoil into, each with its chance at every level of Fortune, where it used to say the entry was
+  not implemented.
+- **More small hooks into other mods.** Hemp flour is in `c:flours` too, the name the newer mods read. With the mod
+  Thief, a village guards its hemp bales as it does its hay. Hemp seed makes cooking oil in a pot with Rustic Delight,
+  six seeds to two bottles.
+
+### Changed
+
+- **A piston no longer moves a Hydro Tray or a Grow Pot**, as it moves no machine: both now keep data of their own,
+  what a pipe has paid toward the next level or bottle.
+- **Ditchweed is now the commonest wild strain.** Besides its riverbanks, it grows in small clumps on the open
+  plains, far from any water, as feral hemp does along field edges. New chunks only.
+- **Wild Maui Wowie is easier to find.** It grows only where a warm sea is 3 to 6 blocks deep, and that is so little of
+  the sea floor that hardly any grew. It is now tried eight times as often. It also grows in other mods' warm seas,
+  wherever warm ocean ruins stand, and their chests hold its seeds there too. New chunks only.
+- **Wild hemp keeps to the biomes that suit it in Terralith's worlds.** Purple Kush no longer grows in the frozen
+  Ice Marsh, and Ditchweed no longer on the Alpine Highlands, the Arid Highlands or the Brushland, where it found
+  hardly any water: other mods file those biomes with the swamps and the plains, which our wild homes still follow
+  so that biomes we have never seen keep their strains. A datapack can leave out more through
+  `#hempdustry:not_indica_flower_gen` and `#hempdustry:not_ditchweed_gen`. New chunks only.
+- **Purple Kush no longer floods Biomes O' Plenty's surface.** Its cave patches grow in every biome other mods call
+  lush, and Biomes O' Plenty calls thirteen of its surface biomes that, from the lavender field to the lush desert,
+  so they grew it as thick as the lush caves do. The cave patches now keep to caves; a datapack can leave out more
+  biomes through `#hempdustry:not_indica_flower_gen_cave`. New chunks only.
+- **Wild hemp keeps to the biomes that suit it in Biomes O' Plenty's worlds.** Purple Kush no longer grows in the cold
+  Bog, Moor and Muskeg, which are filed with the swamps, nor Ditchweed in the Highland, the Tundra, the two
+  Shrublands, the Lush Savanna, the Lavender Field and the Subtropics, filed with the plains. New chunks only.
+- **Warped Kush, Crimson Weed and Echo OG no longer follow Serene Seasons' seasons.** Serene Seasons slows every crop
+  it knows in a biome called infertile, all year, or stops it in its stricter settings, and a modpack that calls the
+  Nether and the Deep Dark that left the three with no good place to grow. They now grow there by their own rules, and
+  Echo OG no longer rests in winter. Their seeds' tooltips still name their seasons.
+- **The Infuser takes the milk of every infusing recipe a data pack adds**, where it read only one of them and which
+  one was up to the game. What comes out stays the mod's own recipe's, or the first by id if a pack took that one away.
+- **A wild plant no longer touches its chunk while the game is saving it.** A precaution: on Minecraft 26.3 that could
+  crash a server while new land generated. It was never seen to on Minecraft 1.21.11.
+
 ### Fixed
 
+- **On Fabric, a hemp plant saved without one of its fields no longer hangs the server.** A plant fills in what its
+  save lacks as its chunk loads; on Fabric that asked for the chunk while it was still loading, and the server waited
+  on itself for good. A record written by another mod, by a structure or by an older build was enough.
+- **Wild hemp of two or more blocks stands whole under a low ceiling.** In a gap exactly as high as the plant only its
+  root grew, and it often vanished as the chunk loaded: about one wild Echo OG in a hundred. Beldía, Warped Kush,
+  Crimson Weed and Ender Haze grow the same way. New chunks only.
+- **Wild Purple Kush and Cherry Wine grow under the trees again.** Their patches started on top of the canopy, so
+  in a jungle, a swamp or a cherry grove most of them grew nothing at all. They now start on the ground beneath it,
+  as White Widow's always did. New chunks only.
+- **Wild Lemon Haze starts on the ground under the savanna's acacias** too, instead of on their crowns, where a
+  patch could only grow nothing. New chunks only.
+- **Wild Ender Haze gets on with other mods' End plants.** The game asks every biome of the End to agree on the order of
+  its plants, and stops generating the End when two do not. Ender Haze now grows in a step after them, so a mod
+  that adds its own plants to the End, in any order, cannot clash with it. New chunks only.
+- **A world from Minecraft 1.21.1 or 1.20.1 keeps the mod's game rules.** One that had switched mildew, green-outs or
+  another of the mod's five off with `/gamerule` came up on this version with them on again. A world that already moved
+  has to set them once more.
+- **A Stash Jar carried in a Minecraft 1.20.1 world comes over with its buds as they were.** Opened here, a jar in an
+  inventory or a chest kept how many buds it held and lost their tier and potency band. A placed jar and loose buds
+  were whole already.
+- **A slow pipe now empties a Dehumidifier.** Its tank gave water to a pipe only a whole level at a time, a third of
+  a bucket, and most pipes ask for a little each tick (Pipez 50 mB with no upgrade, 100 with a basic one), so they
+  took nothing, and a full tank stopped drying the room. A pipe now takes any amount: the level goes down as soon as
+  a pipe starts on it, and the rest of that level waits in the tank for the next ask, kept through a restart. The
+  sight tube, a comparator, a bottle and a bucket still count whole levels. A bucket's worth piped out of a full
+  Dehumidifier fills an empty Hydro Tray to the top, to the drop: on NeoForge a tray's three levels now take the
+  whole 1000 mB, as the Dehumidifier's do, not 999.
+- **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
+  counted as a light in a grow room, as lava and fire never did, so a pool of molten iron, a blaze burner or a
+  BetterEnd furnace did. Now no fluid hotter than boiling water counts (every mod's molten metal, and a block standing
+  in lava), nor do BetterEnd's furnaces and smelter, BetterNether's fire bowls, Create's blaze burner and
+  SecurityCraft's reinforced lava cauldron. Other mods' lamps, lava lamps, torches and lanterns still light a plant.
+- **A growth soil that ticks its plant several times at once grows hemp instead of cutting it back.** Another mod's
+  soil may tick the plant on it three times in one go; once the first tick had grown the plant, the next ones took it
+  back a stage, so it hardly grew. Every tall strain now ripens on such a soil, faster than on farmland.
+- **Other mods' farms keep a plant's genetics.** A farm that asks the plant for its drops without handing over what
+  the plant keeps of itself, as some mods' farming machines do, gathered every bud as if the plant had no genetics:
+  no potency band, no resin, and always Mids. Its buds now carry the plant's band, resin and tier, as a harvest by
+  hand does. The chemotype was never lost.
+- **On Fabric, other mods' chest loot no longer crowds hemp out of its own pools.** A mod that adds its seeds to
+  every pool of a vanilla chest put them into the pools hemp adds as well, and a dungeon's hemp seed roll gave hemp a
+  tenth of the time. Hemp's pools now come after other mods' edits.
+- **Bone meal no longer spreads White Widow and Maui Wowie over the grass** with a mod that swaps each flower bone meal
+  grows for one from every flower in the game. White Widow keeps to the pale garden and Maui Wowie to the sea floor;
+  Purple Kush and Cherry Wine can still come up, a lucky meadow find. Nothing else about the two changes: same shape,
+  same suspicious stew, same pots.
 - **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
   not, on both loaders. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
+- **A milk that comes in no container no longer gives a free bucket** when it is poured into the Infuser: only a milk
+  bucket hands one back.
+- **A long note under a recipe in REI hung out of its panel**, and REI's item list covered the end of the sentence,
+  as on the French Dry Sifting page. Long notes now take a second line.
+- **French**: the recipe viewer's pages for the Grow Fan, the Dehumidifier, the UV-C Lamp and the Grow Lamp fit without
+  scrolling.
 
 ## [2.2.0] — 2026-12-17
 
