@@ -373,7 +373,7 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
                     + "grassSeeds (default true): hemp seeds from broken tall grass and large ferns. "
                     + "chestSeeds (default true): seed stashes in chests: dungeons, mineshafts, mansions, outposts, "
                     + "shipwrecks, plains, taiga and desert village houses, the desert temple, the Nether's fortresses "
-                    + "and bastions, end cities, abandoned camps, the Ancient City's ice box and ocean ruins; most "
+                    + "and bastions, end cities, the Ancient City's ice box and ocean ruins; most "
                     + "strains that grow wild in one place only are found this way too. "
                     + "chestBuds (default true): buds in Ancient City chests, buried treasure and bastion treasure, and "
                     + "schwag in shipwreck supply chests. "
