@@ -12,9 +12,9 @@ beta be told when the release lands.
 Better support for other mods, for modpacks. Pipes and Create's pumps water the grow room, other mods' burners heat the
 machines, their villages and chests keep hemp seeds, and wild hemp has homes in the biomes of Terralith, Biomes O'
 Plenty, Oh The Biomes We've Gone, Wilder Wild, BetterEnd, BetterNether, Incendium, Enderscape and Climate Rivers. On
-Fabric, Create Fly's machines work hemp. And a few fixes. In German and Russian the names of the new tags read in
-English until their translators have read them; Russian is still incomplete. A 2.2.0 world opens on 2.2.1 with nothing
-to do.
+Fabric, Create Fly's machines work hemp. And a few fixes. In Russian the names of the new tags read in English
+until its translator has read them, and in German one still does; Russian is still incomplete. A 2.2.0 world opens on
+2.2.1 with nothing to do.
 
 ### Added
 
