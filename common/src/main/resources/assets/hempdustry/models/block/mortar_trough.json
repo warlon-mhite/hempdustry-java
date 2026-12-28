@@ -1,0 +1,105 @@
+{
+  "_comment": "The tub, drawn facing north: brick feet, hempcrete ends and two long walls. What is in it and the hoe are parts of their own.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bricks": "hempdustry:block/hemp_bricks_block",
+    "end": "hempdustry:block/mortar_trough_end",
+    "limed": "hempdustry:block/mortar_trough_limed",
+    "rim": "hempdustry:block/mortar_trough_rim",
+    "side": "hempdustry:block/mortar_trough_side",
+    "particle": "hempdustry:block/mortar_trough_side"
+  },
+  "elements": [
+    {
+      "name": "foot",
+      "from": [13, 0, 2],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {"texture": "#bricks"},
+        "south": {"texture": "#bricks"},
+        "east": {"texture": "#bricks"},
+        "west": {"texture": "#bricks"},
+        "up": {"texture": "#bricks"},
+        "down": {"texture": "#bricks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "end",
+      "from": [13, 3, 2],
+      "to": [16, 11, 14],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "up": {"texture": "#end"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "name": "foot",
+      "from": [0, 0, 2],
+      "to": [3, 3, 14],
+      "faces": {
+        "north": {"texture": "#bricks"},
+        "south": {"texture": "#bricks"},
+        "east": {"texture": "#bricks"},
+        "west": {"texture": "#bricks"},
+        "up": {"texture": "#bricks"},
+        "down": {"texture": "#bricks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "end",
+      "from": [0, 3, 2],
+      "to": [3, 11, 14],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "up": {"texture": "#end"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "name": "wall",
+      "from": [3, 3, 12],
+      "to": [13, 9, 14],
+      "faces": {
+        "north": {"texture": "#limed"},
+        "south": {"texture": "#limed"},
+        "east": {"texture": "#limed"},
+        "west": {"texture": "#limed"},
+        "up": {"texture": "#rim"},
+        "down": {"texture": "#limed"}
+      }
+    },
+    {
+      "name": "wall",
+      "from": [3, 3, 2],
+      "to": [13, 9, 4],
+      "faces": {
+        "north": {"texture": "#limed"},
+        "south": {"texture": "#limed"},
+        "east": {"texture": "#limed"},
+        "west": {"texture": "#limed"},
+        "up": {"texture": "#rim"},
+        "down": {"texture": "#limed"}
+      }
+    },
+    {
+      "name": "bottom",
+      "from": [3, 3, 4],
+      "to": [13, 5, 12],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "up": {"texture": "#side"},
+        "down": {"texture": "#side"}
+      }
+    }
+  ]
+}

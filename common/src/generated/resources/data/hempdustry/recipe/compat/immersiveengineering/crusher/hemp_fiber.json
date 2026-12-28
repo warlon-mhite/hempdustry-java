@@ -31,6 +31,13 @@
       "output": {
         "item": "hempdustry:hemp_fiber"
       }
+    },
+    {
+      "chance": 1.0,
+      "conditions": [],
+      "output": {
+        "item": "hempdustry:hemp_hurds"
+      }
     }
   ]
 }

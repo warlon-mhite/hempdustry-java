@@ -525,6 +525,17 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .parent(hemprepreneurs)
                 .save(consumer, Hempdustry.MOD_ID + ":hemp_builder");
 
+        // Hemp put into the trough, not hempcrete had: hempcrete comes off the grid as well.
+        Advancement.Builder.advancement()
+                .display(display(ModBlocks.MORTAR_TROUGH, "trough_love", AdvancementType.TASK))
+                .addCriterion("used_a_mortar_trough", ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
+                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block()
+                                .of(ModBlocks.MORTAR_TROUGH)),
+                        ItemPredicate.Builder.item().of(
+                                ModItems.HEMP_STEM, ModItems.HEMP_HURDS)))
+                .parent(hempBuilder)
+                .save(consumer, Hempdustry.MOD_ID + ":trough_love");
+
         // ---------------------------------------------------------------------
         // Growing indoors
         // ---------------------------------------------------------------------
@@ -657,6 +668,13 @@ public class ModAdvancementProvider extends FabricAdvancementProvider {
                 .addCriterion("has_hemp_fiber", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.HEMP_FIBER))
                 .parent(hemprepreneurs)
                 .save(consumer, Hempdustry.MOD_ID + ":green_threads");
+
+        // The hurds, not the fibre: fibre comes off the grid as well, and only breaking a stalk leaves these.
+        Advancement.Builder.advancement()
+                .display(display(ModBlocks.HEMP_BRAKE, "gimme_a_brake", AdvancementType.TASK))
+                .addCriterion("has_hemp_hurds", InventoryChangeTrigger.TriggerInstance.hasItems(ModItems.HEMP_HURDS))
+                .parent(greenThreads)
+                .save(consumer, Hempdustry.MOD_ID + ":gimme_a_brake");
 
         Advancement.Builder.advancement()
                 .display(display(ModItems.HEMP_BEANIE, "chill_set", AdvancementType.TASK))

@@ -28,6 +28,10 @@ import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
+import com.warlonmhite.hempdustry.block.entity.custom.HandWorkedBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.MortarTroughBlockEntity;
+import com.warlonmhite.hempdustry.recipe.BreakingRecipe;
+import com.warlonmhite.hempdustry.recipe.MixingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
@@ -57,6 +61,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * What a recipe viewer should be shown, worked out once and read by both plugins.
@@ -94,6 +99,8 @@ public final class ViewerRecipes {
     public static final ResourceLocation INFUSING = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "infusing");
     public static final ResourceLocation CAULDRON = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "cauldron");
     public static final ResourceLocation PRESSING = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "pressing");
+    public static final ResourceLocation BREAKING = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "breaking");
+    public static final ResourceLocation MIXING = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "mixing");
     public static final ResourceLocation SIFTING = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "sifting");
     public static final ResourceLocation ICE_O_LATOR = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "ice_o_lator");
     public static final ResourceLocation WORLD = ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "world");
@@ -106,7 +113,7 @@ public final class ViewerRecipes {
      * second where a step sifts nothing, which a pack's genetics may set), and a wash row one jacket line more.
      */
     private static final Map<ResourceLocation, Integer> NOTE_LINES = Map.of(
-            DECARBOXYLATING, 1, INFUSING, 4, CAULDRON, 1, PRESSING, 2, SIFTING, 3, ICE_O_LATOR, 4, WORLD, 3);
+            DECARBOXYLATING, 1, INFUSING, 4, CAULDRON, 1, PRESSING, 2, BREAKING, 1, MIXING, 2, SIFTING, 3, ICE_O_LATOR, 4, WORLD, 3);
 
     /** The lines of notes a page of {@code category} has room for. */
     public static int noteLines(ResourceLocation category) {
@@ -130,9 +137,25 @@ public final class ViewerRecipes {
      *                  and wants a synthetic id's path prefixed with {@code /} so it can tell the
      *                  difference between "made up for display" and "a real recipe that has gone
      *                  missing" — the second being a bug worth reporting and the first not.
+     * @param alsoGives what comes with the output
+     * @param batch     how many of the first input the row takes at once
      */
     public record Entry(ResourceLocation id, List<Ingredient> inputs, ItemStack output, List<Component> notes,
-                        boolean synthetic) {
+                        boolean synthetic, List<ItemStack> alsoGives, int batch) {
+
+        public Entry(ResourceLocation id, List<Ingredient> inputs, ItemStack output, List<Component> notes, boolean synthetic) {
+            this(id, inputs, output, notes, synthetic, List.of(), 1);
+        }
+
+        /** The first input as the stacks a slot shows, {@link #batch} of each. */
+        public List<ItemStack> batchStacks() {
+            return Stream.of(inputs.getFirst().getItems()).map(stack -> stack.copyWithCount(batch)).toList();
+        }
+
+        /** Everything the row gives: its output, then what comes with it. */
+        public List<ItemStack> outputs() {
+            return Stream.concat(Stream.of(output), alsoGives.stream()).toList();
+        }
     }
 
     /**
@@ -190,6 +213,41 @@ public final class ViewerRecipes {
                         InfuserBlockEntity.SCORCHED_PER_STRENGTH));
             });
             out.add(new Entry(entry.id(), inputs, recipe.result(), notes, false));
+        }
+        return out;
+    }
+
+    /** Every stalk the brake breaks, read from {@code hempdustry:breaking}: what one of them comes apart into. */
+    public static List<Entry> breaking(RecipeManager recipes) {
+        List<Entry> out = new ArrayList<>();
+        for (RecipeHolder<BreakingRecipe> entry : recipes.getAllRecipesFor(ModRecipes.BREAKING_TYPE)) {
+            List<ItemStack> results = entry.value().results();
+            out.add(new Entry(entry.id(), List.of(entry.value().ingredient()), results.getFirst(),
+                    List.of(Component.translatable("hempdustry.category.breaking.info",
+                            HandWorkedBlockEntity.STROKES, HandWorkedBlockEntity.BATCH)),
+                    false, results.subList(1, results.size()), 1));
+        }
+        return out;
+    }
+
+    /**
+     * Every batch the trough mixes, read from {@code hempdustry:mixing}: one row in water alone, and one with lime,
+     * since lime is what a player weighs.
+     */
+    public static List<Entry> mixing(RecipeManager recipes) {
+        List<Entry> out = new ArrayList<>();
+        Ingredient water = Ingredient.of(Items.WATER_BUCKET);
+        Ingredient lime = ofTag(ModTags.Items.LIME_SOURCES);
+        for (RecipeHolder<MixingRecipe> entry : recipes.getAllRecipesFor(ModRecipes.MIXING_TYPE)) {
+            MixingRecipe recipe = entry.value();
+            ResourceLocation id = entry.id();
+            List<Component> notes = List.of(
+                    Component.translatable("hempdustry.category.mixing.info", HandWorkedBlockEntity.BATCH, HandWorkedBlockEntity.STROKES),
+                    Component.translatable("hempdustry.category.mixing.water", MortarTroughBlockEntity.STORE));
+            out.add(new Entry(id, List.of(recipe.ingredient(), water), recipe.result(), notes, false,
+                    List.of(), HandWorkedBlockEntity.BATCH));
+            out.add(new Entry(id.withSuffix("/limed"), List.of(recipe.ingredient(), water, lime),
+                    recipe.limedResult(), notes, true, List.of(), HandWorkedBlockEntity.BATCH));
         }
         return out;
     }

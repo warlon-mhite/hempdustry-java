@@ -70,7 +70,8 @@ public class Schema1460Mixin {
     private void hempdustry$registerMachines(Schema schema,
                                              CallbackInfoReturnable<Map<String, Supplier<TypeTemplate>>> cir) {
         Map<String, Supplier<TypeTemplate>> blockEntities = cir.getReturnValue();
-        for (String machine : new String[] {"hempdustry:decarboxylator", "hempdustry:infuser", "hempdustry:hemp_press"}) {
+        for (String machine : new String[] {"hempdustry:decarboxylator", "hempdustry:infuser", "hempdustry:hemp_press",
+                "hempdustry:hemp_brake", "hempdustry:mortar_trough"}) {
             schema.register(blockEntities, machine,
                     name -> DSL.optionalFields("Items", DSL.list(References.ITEM_STACK.in(schema))));
         }

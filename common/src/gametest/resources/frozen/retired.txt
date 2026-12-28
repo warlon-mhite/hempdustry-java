@@ -23,3 +23,4 @@ asset assets/hempdustry/models/item/hemp_beanie_netherite_trim.json  # 2.1: the 
 asset assets/hempdustry/models/item/hemp_beanie_quartz_trim.json  # 2.1: the beanie and the flip-flops have models of their own and take no trim, so no trim model of theirs is asked for; a trim already on one stays in its data, undrawn
 asset assets/hempdustry/models/item/hemp_beanie_redstone_trim.json  # 2.1: the beanie and the flip-flops have models of their own and take no trim, so no trim model of theirs is asked for; a trim already on one stays in its data, undrawn
 recipe hempdustry:white_bed  # 2.1: the Hemp Bed took its grid, and white dye on a hemp bed makes the white bed now; a recipe book that held it drops it on joining, logging one error
+recipe hempdustry:pressing/hemp_fiber  # 2.3: the Hemp Brake makes fibre now, and the press keeps to hash and rosin; a retted stem left in a press stays in its slot until it is taken out, and a datapack can give the press the recipe back

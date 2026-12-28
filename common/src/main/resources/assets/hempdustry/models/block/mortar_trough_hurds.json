@@ -1,0 +1,36 @@
+{
+  "_comment": "Hurds floating.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "floating_hurds": "hempdustry:block/hemp_brake_hurds",
+    "particle": "hempdustry:block/hemp_brake_hurds"
+  },
+  "elements": [
+    {
+      "name": "hurds",
+      "from": [3, 7, 4],
+      "to": [13, 8.25, 12],
+      "faces": {
+        "north": {"texture": "#floating_hurds"},
+        "south": {"texture": "#floating_hurds"},
+        "east": {"texture": "#floating_hurds"},
+        "west": {"texture": "#floating_hurds"},
+        "up": {"texture": "#floating_hurds"},
+        "down": {"texture": "#floating_hurds"}
+      }
+    },
+    {
+      "name": "hurds",
+      "from": [5, 8.25, 6],
+      "to": [11, 9, 10],
+      "faces": {
+        "north": {"texture": "#floating_hurds"},
+        "south": {"texture": "#floating_hurds"},
+        "east": {"texture": "#floating_hurds"},
+        "west": {"texture": "#floating_hurds"},
+        "up": {"texture": "#floating_hurds"},
+        "down": {"texture": "#floating_hurds"}
+      }
+    }
+  ]
+}

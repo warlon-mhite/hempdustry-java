@@ -1,0 +1,34 @@
+{
+  "parent": "hempdustry:green_threads",
+  "criteria": {
+    "has_hemp_hurds": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hempdustry:hemp_hurds"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "background": "hempdustry:textures/block/hempcrete_powder_block.png",
+    "description": {
+      "translate": "advancements.hempdustry.gimme_a_brake.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "hempdustry:hemp_brake"
+    },
+    "title": {
+      "translate": "advancements.hempdustry.gimme_a_brake.title"
+    }
+  },
+  "requirements": [
+    [
+      "has_hemp_hurds"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

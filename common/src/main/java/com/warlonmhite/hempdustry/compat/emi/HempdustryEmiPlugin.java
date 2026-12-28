@@ -42,6 +42,10 @@ public class HempdustryEmiPlugin implements EmiPlugin {
             category(ViewerRecipes.CAULDRON, Blocks.WATER_CAULDRON);
     private static final EmiRecipeCategory PRESSING =
             category(ViewerRecipes.PRESSING, ModBlocks.HEMP_PRESS);
+    private static final EmiRecipeCategory BREAKING =
+            category(ViewerRecipes.BREAKING, ModBlocks.HEMP_BRAKE);
+    private static final EmiRecipeCategory MIXING =
+            category(ViewerRecipes.MIXING, ModBlocks.MORTAR_TROUGH);
     private static final EmiRecipeCategory SIFTING =
             category(ViewerRecipes.SIFTING, ModBlocks.SIFTING_BOX);
     private static final EmiRecipeCategory ICE_O_LATOR =
@@ -79,6 +83,8 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         registry.addCategory(DECARBOXYLATING);
         registry.addCategory(INFUSING);
         registry.addCategory(CAULDRON);
+        registry.addCategory(BREAKING);
+        registry.addCategory(MIXING);
         registry.addCategory(PRESSING);
         registry.addCategory(SIFTING);
         registry.addCategory(ICE_O_LATOR);
@@ -91,6 +97,8 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         registry.addWorkstation(CAULDRON, EmiStack.of(Blocks.WATER_CAULDRON));
         registry.addWorkstation(CAULDRON, EmiStack.of(Blocks.CAULDRON));
         registry.addWorkstation(PRESSING, EmiStack.of(ModBlocks.HEMP_PRESS));
+        registry.addWorkstation(BREAKING, EmiStack.of(ModBlocks.HEMP_BRAKE));
+        registry.addWorkstation(MIXING, EmiStack.of(ModBlocks.MORTAR_TROUGH));
         registry.addWorkstation(SIFTING, EmiStack.of(ModBlocks.SIFTING_BOX));
         registry.addWorkstation(ICE_O_LATOR, EmiStack.of(ModBlocks.SIFTING_BOX));
 
@@ -102,6 +110,12 @@ public class HempdustryEmiPlugin implements EmiPlugin {
         }
         for (ViewerRecipes.Entry entry : ViewerRecipes.pressing(registry.getRecipeManager())) {
             registry.addRecipe(new EntryEmiRecipe(PRESSING, entry));
+        }
+        for (ViewerRecipes.Entry entry : ViewerRecipes.breaking(registry.getRecipeManager())) {
+            registry.addRecipe(new EntryEmiRecipe(BREAKING, entry));
+        }
+        for (ViewerRecipes.Entry entry : ViewerRecipes.mixing(registry.getRecipeManager())) {
+            registry.addRecipe(new EntryEmiRecipe(MIXING, entry));
         }
         // The oven, In the World, the info pages and packing all read the strain registry, which only a joined world has.
         HolderLookup.Provider registries = registries();

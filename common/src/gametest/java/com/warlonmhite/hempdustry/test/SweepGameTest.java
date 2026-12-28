@@ -32,6 +32,8 @@ import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.PatternInputs;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
+import com.warlonmhite.hempdustry.recipe.BreakingRecipe;
+import com.warlonmhite.hempdustry.recipe.MixingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.recipe.Stamping;
@@ -1287,6 +1289,11 @@ public final class SweepGameTest {
                 }
                 if (supplied) {
                     grew |= had.add(BuiltInRegistries.ITEM.getKey(craft(sample.recipe().value(), sample.input(), world).getItem()).toString());
+                    if (sample.recipe().value() instanceof BreakingRecipe breaking) {
+                        for (ItemStack result : breaking.results()) {
+                            grew |= had.add(BuiltInRegistries.ITEM.getKey(result.getItem()).toString());
+                        }
+                    }
                 }
             }
         }
@@ -1375,7 +1382,8 @@ public final class SweepGameTest {
                 }
             } else if (recipe instanceof AbstractCookingRecipe || recipe instanceof SingleItemRecipe
                     || recipe instanceof DecarboxylatingRecipe || recipe instanceof PressingRecipe
-                    || recipe instanceof InfusingRecipe || recipe instanceof SiftingRecipe) {
+                    || recipe instanceof InfusingRecipe || recipe instanceof SiftingRecipe
+                    || recipe instanceof BreakingRecipe || recipe instanceof MixingRecipe) {
                 for (Ingredient ingredient : recipe.getIngredients()) {
                     List<ItemStack> choices = choices(ingredient);
                     if (choices.isEmpty()) findings.putIfAbsent(id.toString(), "has an ingredient nothing satisfies");

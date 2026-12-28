@@ -1,0 +1,287 @@
+{
+  "_comment": "The frame and its open jaw in one model: an item here cannot be made of two. Keep it to block/hemp_brake and block/hemp_brake_jaw_open.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "comb": "hempdustry:block/hemp_brake_comb",
+    "iron": "hempdustry:block/hemp_brake_iron",
+    "planks": "hempdustry:block/hemp_planks",
+    "wood": "hempdustry:block/hemp_brake_wood",
+    "particle": "hempdustry:block/hemp_planks"
+  },
+  "elements": [
+    {
+      "name": "leg",
+      "from": [13, 0, 11],
+      "to": [15, 5, 13],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "leg",
+      "from": [13, 0, 3],
+      "to": [15, 5, 5],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "sill",
+      "from": [13, 5, 2],
+      "to": [15, 8, 14],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks"}
+      }
+    },
+    {
+      "name": "leg",
+      "from": [1, 0, 11],
+      "to": [3, 5, 13],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "leg",
+      "from": [1, 0, 3],
+      "to": [3, 5, 5],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "sill",
+      "from": [1, 5, 2],
+      "to": [3, 8, 14],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks"}
+      }
+    },
+    {
+      "name": "shelf",
+      "from": [3, 1, 4],
+      "to": [13, 2, 12],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks"}
+      }
+    },
+    {
+      "name": "blade",
+      "from": [3, 6, 11],
+      "to": [13, 10, 13],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "blade",
+      "from": [3, 6, 7],
+      "to": [13, 10, 9],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "blade",
+      "from": [3, 6, 3],
+      "to": [13, 10, 5],
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "cheek",
+      "from": [13, 8, 11],
+      "to": [15, 14, 13],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks"}
+      }
+    },
+    {
+      "name": "cheek",
+      "from": [13, 8, 3],
+      "to": [15, 14, 5],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks"}
+      }
+    },
+    {
+      "name": "rest",
+      "from": [1, 8, 3],
+      "to": [3, 9, 13],
+      "faces": {
+        "north": {"texture": "#planks"},
+        "south": {"texture": "#planks"},
+        "east": {"texture": "#planks"},
+        "west": {"texture": "#planks"},
+        "up": {"texture": "#planks"},
+        "down": {"texture": "#planks"}
+      }
+    },
+    {
+      "name": "hinge pin",
+      "from": [13.5, 11.5, 2],
+      "to": [14.5, 12.5, 14],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "name": "comb bar",
+      "from": [3, 8, 2],
+      "to": [13, 9, 3],
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "name": "comb",
+      "from": [3, 9, 2.5],
+      "to": [13, 12, 2.5],
+      "faces": {
+        "north": {"uv": [3, 0, 13, 3], "texture": "#comb"},
+        "south": {"uv": [3, 0, 13, 3], "texture": "#comb"}
+      }
+    },
+    {
+      "name": "jaw blade",
+      "from": [3, 9, 9],
+      "to": [13, 11, 11],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "jaw blade",
+      "from": [3, 9, 5],
+      "to": [13, 11, 7],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "jaw",
+      "from": [2, 11, 5],
+      "to": [15, 13, 11],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "strap",
+      "from": [4, 10.9, 4.9],
+      "to": [5, 13.1, 11.1],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "name": "handle",
+      "from": [-1, 11, 7],
+      "to": [2, 13, 9],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"uv": [0, 0, 3, 2], "texture": "#wood"},
+        "south": {"uv": [0, 0, 3, 2], "texture": "#wood"},
+        "east": {"uv": [0, 0, 2, 2], "texture": "#wood"},
+        "west": {"uv": [0, 0, 2, 2], "texture": "#wood"},
+        "up": {"uv": [0, 0, 3, 2], "texture": "#wood"},
+        "down": {"uv": [0, 0, 3, 2], "texture": "#wood"}
+      }
+    }
+  ]
+}

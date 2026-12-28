@@ -32,6 +32,12 @@
         "count": 1,
         "id": "hempdustry:hemp_fiber"
       }
+    },
+    {
+      "item": {
+        "count": 1,
+        "id": "hempdustry:hemp_hurds"
+      }
     }
   ]
 }

@@ -16,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import java.util.List;
 
 /**
@@ -89,7 +88,8 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
             Font font = client.font;
             int widest = entries.stream().flatMap(entry -> entry.notes().stream())
                     .mapToInt(font::width).max().orElse(0);
-            width = Math.max(SLOTS_WIDTH, widest + 1); // notes are drawn from x = 1
+            int extra = entries.stream().mapToInt(entry -> entry.alsoGives().size()).max().orElse(0);
+            width = Math.max(SLOTS_WIDTH + extra * SLOT, widest + 1); // notes are drawn from x = 1
             measuredIn = language;
         }
         return width;
@@ -110,17 +110,24 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ViewerRecipes.Entry entry, IFocusGroup focuses) {
         int x = PADDING;
-        for (Ingredient input : entry.inputs()) {
-            builder.addSlot(RecipeIngredientRole.INPUT, x, 0)
-                    .setBackground(slot, -1, -1)
-                    .addIngredients(input);
+        for (int i = 0; i < entry.inputs().size(); i++) {
+            var input = builder.addSlot(RecipeIngredientRole.INPUT, x, 0).setBackground(slot, -1, -1);
+            if (i == 0 && entry.batch() > 1) {
+                input.addItemStacks(entry.batchStacks());
+            } else {
+                input.addIngredients(entry.inputs().get(i));
+            }
             x += SLOT;
         }
         // Measured from the widest entry rather than from this one, so the output column does not
         // jump between pages of the same category.
-        builder.addSlot(RecipeIngredientRole.OUTPUT, PADDING + MAX_INPUTS * SLOT + ARROW_WIDTH, 0)
-                .setBackground(slot, -1, -1)
-                .addItemStack(entry.output());
+        x = PADDING + MAX_INPUTS * SLOT + ARROW_WIDTH;
+        for (ItemStack output : entry.outputs()) {
+            builder.addSlot(RecipeIngredientRole.OUTPUT, x, 0)
+                    .setBackground(slot, -1, -1)
+                    .addItemStack(output);
+            x += SLOT;
+        }
     }
 
     @Override

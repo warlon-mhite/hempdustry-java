@@ -7,6 +7,7 @@ import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -33,13 +34,16 @@ public class EntryEmiRecipe implements EmiRecipe {
     private final EmiRecipeCategory category;
     private final ViewerRecipes.Entry entry;
     private final List<EmiIngredient> inputs;
-    private final EmiStack output;
+    private final List<EmiStack> outputs;
 
     public EntryEmiRecipe(EmiRecipeCategory category, ViewerRecipes.Entry entry) {
         this.category = category;
         this.entry = entry;
-        this.inputs = entry.inputs().stream().map(EntryEmiRecipe::ingredient).toList();
-        this.output = EmiStack.of(entry.output());
+        this.inputs = new ArrayList<>(entry.inputs().stream().map(EntryEmiRecipe::ingredient).toList());
+        if (entry.batch() > 1) {
+            inputs.set(0, EmiIngredient.of(entry.batchStacks().stream().map(EmiStack::of).toList(), entry.batch()));
+        }
+        this.outputs = entry.outputs().stream().map(EmiStack::of).toList();
     }
 
     /**
@@ -74,7 +78,7 @@ public class EntryEmiRecipe implements EmiRecipe {
 
     @Override
     public List<EmiStack> getOutputs() {
-        return List.of(output);
+        return outputs;
     }
 
     /**
@@ -86,7 +90,7 @@ public class EntryEmiRecipe implements EmiRecipe {
     public int getDisplayWidth() {
         Font font = Minecraft.getInstance().font;
         int widest = entry.notes().stream().mapToInt(font::width).max().orElse(0);
-        return Math.max(inputs.size() * SLOT + ARROW_WIDTH + SLOT + PADDING * 2, widest + 1); // notes start at x = 1
+        return Math.max((inputs.size() + outputs.size()) * SLOT + ARROW_WIDTH + PADDING * 2, widest + 1); // notes start at x = 1
     }
 
     @Override
@@ -103,7 +107,10 @@ public class EntryEmiRecipe implements EmiRecipe {
         }
         widgets.addTexture(EmiTexture.EMPTY_ARROW, x + 4, 1);
         x += ARROW_WIDTH;
-        widgets.addSlot(output, x, 0).recipeContext(this);
+        for (EmiStack output : outputs) {
+            widgets.addSlot(output, x, 0).recipeContext(this);
+            x += SLOT;
+        }
 
         int y = SLOT + PADDING;
         for (Component note : entry.notes()) {

@@ -1,0 +1,149 @@
+{
+  "_comment": "The tub and its hoe in one model: an item here cannot be made of two. Keep it to block/mortar_trough and block/mortar_trough_hoe.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bricks": "hempdustry:block/hemp_bricks_block",
+    "end": "hempdustry:block/mortar_trough_end",
+    "handle": "hempdustry:block/mortar_trough_handle",
+    "hoe": "hempdustry:block/mortar_trough_hoe",
+    "limed": "hempdustry:block/mortar_trough_limed",
+    "rim": "hempdustry:block/mortar_trough_rim",
+    "side": "hempdustry:block/mortar_trough_side",
+    "particle": "hempdustry:block/mortar_trough_side"
+  },
+  "elements": [
+    {
+      "name": "foot",
+      "from": [13, 0, 2],
+      "to": [16, 3, 14],
+      "faces": {
+        "north": {"texture": "#bricks"},
+        "south": {"texture": "#bricks"},
+        "east": {"texture": "#bricks"},
+        "west": {"texture": "#bricks"},
+        "up": {"texture": "#bricks"},
+        "down": {"texture": "#bricks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "end",
+      "from": [13, 3, 2],
+      "to": [16, 11, 14],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "up": {"texture": "#end"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "name": "foot",
+      "from": [0, 0, 2],
+      "to": [3, 3, 14],
+      "faces": {
+        "north": {"texture": "#bricks"},
+        "south": {"texture": "#bricks"},
+        "east": {"texture": "#bricks"},
+        "west": {"texture": "#bricks"},
+        "up": {"texture": "#bricks"},
+        "down": {"texture": "#bricks", "cullface": "down"}
+      }
+    },
+    {
+      "name": "end",
+      "from": [0, 3, 2],
+      "to": [3, 11, 14],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "up": {"texture": "#end"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "name": "wall",
+      "from": [3, 3, 12],
+      "to": [13, 9, 14],
+      "faces": {
+        "north": {"texture": "#limed"},
+        "south": {"texture": "#limed"},
+        "east": {"texture": "#limed"},
+        "west": {"texture": "#limed"},
+        "up": {"texture": "#rim"},
+        "down": {"texture": "#limed"}
+      }
+    },
+    {
+      "name": "wall",
+      "from": [3, 3, 2],
+      "to": [13, 9, 4],
+      "faces": {
+        "north": {"texture": "#limed"},
+        "south": {"texture": "#limed"},
+        "east": {"texture": "#limed"},
+        "west": {"texture": "#limed"},
+        "up": {"texture": "#rim"},
+        "down": {"texture": "#limed"}
+      }
+    },
+    {
+      "name": "bottom",
+      "from": [3, 3, 4],
+      "to": [13, 5, 12],
+      "faces": {
+        "north": {"texture": "#side"},
+        "south": {"texture": "#side"},
+        "east": {"texture": "#side"},
+        "west": {"texture": "#side"},
+        "up": {"texture": "#side"},
+        "down": {"texture": "#side"}
+      }
+    },
+    {
+      "name": "handle",
+      "from": [7.25, 6.5, 7.25],
+      "to": [8.75, 18.5, 8.75],
+      "rotation": {"origin": [8, 6, 8], "axis": "z", "angle": 22.5},
+      "faces": {
+        "north": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "south": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "east": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "west": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "up": {"uv": [0, 0, 1.5, 1.5], "texture": "#handle"},
+        "down": {"uv": [0, 0, 1.5, 1.5], "texture": "#handle"}
+      }
+    },
+    {
+      "name": "collar",
+      "from": [7, 7.5, 7],
+      "to": [9, 9.0, 9],
+      "rotation": {"origin": [8, 6, 8], "axis": "z", "angle": 22.5},
+      "faces": {
+        "north": {"texture": "#hoe"},
+        "south": {"texture": "#hoe"},
+        "east": {"texture": "#hoe"},
+        "west": {"texture": "#hoe"},
+        "up": {"texture": "#hoe"},
+        "down": {"texture": "#hoe"}
+      }
+    },
+    {
+      "name": "blade",
+      "from": [5.5, 5.5, 7.5],
+      "to": [10.5, 8.0, 8.5],
+      "rotation": {"origin": [8, 6, 8], "axis": "z", "angle": 22.5},
+      "faces": {
+        "north": {"texture": "#hoe"},
+        "south": {"texture": "#hoe"},
+        "east": {"texture": "#hoe"},
+        "west": {"texture": "#hoe"},
+        "up": {"texture": "#hoe"},
+        "down": {"texture": "#hoe"}
+      }
+    }
+  ]
+}

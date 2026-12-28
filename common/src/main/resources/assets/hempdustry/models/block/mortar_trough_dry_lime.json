@@ -1,0 +1,36 @@
+{
+  "_comment": "Lime waiting for water.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lime": "hempdustry:block/mortar_trough_lime",
+    "particle": "hempdustry:block/mortar_trough_lime"
+  },
+  "elements": [
+    {
+      "name": "lime",
+      "from": [6, 5, 5],
+      "to": [12, 5.5, 11],
+      "faces": {
+        "north": {"texture": "#lime"},
+        "south": {"texture": "#lime"},
+        "east": {"texture": "#lime"},
+        "west": {"texture": "#lime"},
+        "up": {"texture": "#lime"},
+        "down": {"texture": "#lime"}
+      }
+    },
+    {
+      "name": "lump",
+      "from": [8, 5.5, 7],
+      "to": [11, 6.25, 10],
+      "faces": {
+        "north": {"texture": "#lime"},
+        "south": {"texture": "#lime"},
+        "east": {"texture": "#lime"},
+        "west": {"texture": "#lime"},
+        "up": {"texture": "#lime"},
+        "down": {"texture": "#lime"}
+      }
+    }
+  ]
+}

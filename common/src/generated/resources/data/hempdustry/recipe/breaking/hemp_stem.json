@@ -1,0 +1,16 @@
+{
+  "type": "hempdustry:breaking",
+  "ingredient": {
+    "item": "hempdustry:hemp_stem"
+  },
+  "results": [
+    {
+      "count": 6,
+      "id": "hempdustry:hemp_fiber"
+    },
+    {
+      "count": 1,
+      "id": "hempdustry:hemp_hurds"
+    }
+  ]
+}

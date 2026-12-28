@@ -294,8 +294,6 @@ public final class DudWeedGameTest {
                     "the Press took cannabinoid-free " + resin);
             context.assertTrue(!HempPressBlockEntity.resultFor(world, new ItemStack(resin)).isEmpty(), "the control, plain " + resin + ", did not press");
         }
-        context.assertTrue(!HempPressBlockEntity.resultFor(world, new ItemStack(ModItems.RETTED_HEMP_STEM)).isEmpty(),
-                "the Press refused a retted stem");
         context.succeed();
     }
 

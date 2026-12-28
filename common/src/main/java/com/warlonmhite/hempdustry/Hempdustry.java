@@ -114,6 +114,7 @@ public class Hempdustry {
 		registration.compostable(ModItems.HEMP_FIBER, 0.3f);
 		// Woven cloth, so it sits with the armour at 0.5 rather than with the loose fibre at 0.3.
 		registration.compostable(ModItems.HEMP_CANVAS, 0.5f);
+		registration.compostable(ModItems.HEMP_HURDS, 0.3f);
 		registration.compostable(ModItems.HEMPCRETE, 0.3f);
 		registration.compostable(ModItems.HEMP_LEAF, 0.3f);
 		registration.compostable(ModItems.HEMP_STEM, 0.5f);
@@ -158,6 +159,7 @@ public class Hempdustry {
 		// Hempcrete is crushed stem, so it burns as the stem does; set in lime it is a building
 		// material, and the powder block, like vanilla's concrete powder, is no fuel at all.
 		registration.fuel(ModItems.HEMPCRETE, 50);
+		registration.fuel(ModItems.HEMP_HURDS, 50);
 		registration.fuel(ModItems.HEMP_HAREM_PANTS, 350);
 		registration.fuel(ModItems.HEMP_BEANIE, 250);
 		registration.fuel(ModItems.HEMP_SHIRT, 400);

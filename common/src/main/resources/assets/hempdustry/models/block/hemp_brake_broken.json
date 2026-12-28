@@ -1,0 +1,63 @@
+{
+  "_comment": "Half way: the stalk hangs limp over both ends and the first hurds are on the shelf.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "broken_stems": "hempdustry:block/hemp_brake_broken_stems",
+    "hurds": "hempdustry:block/hemp_brake_hurds",
+    "particle": "hempdustry:block/hemp_brake_broken_stems"
+  },
+  "elements": [
+    {
+      "name": "stalks",
+      "from": [4, 10, 2],
+      "to": [11, 11, 15],
+      "faces": {
+        "north": {"uv": [4, 0, 11, 1], "texture": "#broken_stems"},
+        "south": {"uv": [4, 0, 11, 1], "texture": "#broken_stems"},
+        "east": {"uv": [5, 2, 6, 15], "rotation": 90, "texture": "#broken_stems"},
+        "west": {"uv": [9, 2, 10, 15], "rotation": 90, "texture": "#broken_stems"},
+        "up": {"uv": [4, 2, 11, 15], "texture": "#broken_stems"},
+        "down": {"uv": [4, 2, 11, 15], "texture": "#broken_stems"}
+      }
+    },
+    {
+      "name": "front",
+      "from": [4, 6, 1],
+      "to": [11, 11, 2],
+      "faces": {
+        "north": {"uv": [4, 0, 11, 5], "texture": "#broken_stems"},
+        "south": {"uv": [4, 0, 11, 5], "texture": "#broken_stems"},
+        "east": {"uv": [5, 1, 10, 2], "rotation": 90, "texture": "#broken_stems"},
+        "west": {"uv": [9, 1, 14, 2], "rotation": 90, "texture": "#broken_stems"},
+        "up": {"uv": [4, 1, 11, 2], "texture": "#broken_stems"},
+        "down": {"uv": [4, 1, 11, 2], "texture": "#broken_stems"}
+      }
+    },
+    {
+      "name": "back",
+      "from": [4, 7, 15],
+      "to": [11, 11, 16],
+      "faces": {
+        "north": {"uv": [4, 0, 11, 4], "texture": "#broken_stems"},
+        "south": {"uv": [4, 0, 11, 4], "texture": "#broken_stems"},
+        "east": {"uv": [5, 15, 9, 16], "rotation": 90, "texture": "#broken_stems"},
+        "west": {"uv": [9, 15, 13, 16], "rotation": 90, "texture": "#broken_stems"},
+        "up": {"uv": [4, 15, 11, 16], "texture": "#broken_stems"},
+        "down": {"uv": [4, 15, 11, 16], "texture": "#broken_stems"}
+      }
+    },
+    {
+      "name": "hurds",
+      "from": [4, 2, 5],
+      "to": [12, 3, 11],
+      "faces": {
+        "north": {"texture": "#hurds"},
+        "south": {"texture": "#hurds"},
+        "east": {"texture": "#hurds"},
+        "west": {"texture": "#hurds"},
+        "up": {"texture": "#hurds"},
+        "down": {"texture": "#hurds"}
+      }
+    }
+  ]
+}

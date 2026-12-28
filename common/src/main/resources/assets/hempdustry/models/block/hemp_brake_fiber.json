@@ -1,0 +1,90 @@
+{
+  "_comment": "Finished: the hank hangs over the comb, the hurds lie under it.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "fiber": "hempdustry:block/hemp_brake_fiber",
+    "fiber_fringe": "hempdustry:block/hemp_brake_fiber_fringe",
+    "hurds": "hempdustry:block/hemp_brake_hurds",
+    "particle": "hempdustry:block/hemp_brake_fiber"
+  },
+  "elements": [
+    {
+      "name": "hank",
+      "from": [4, 10, 2],
+      "to": [11, 11.5, 15],
+      "faces": {
+        "north": {"uv": [4, 0, 11, 1.5], "texture": "#fiber"},
+        "south": {"uv": [4, 0, 11, 1.5], "texture": "#fiber"},
+        "east": {"uv": [5, 2, 6.5, 15], "rotation": 90, "texture": "#fiber"},
+        "west": {"uv": [9, 2, 10.5, 15], "rotation": 90, "texture": "#fiber"},
+        "up": {"uv": [4, 2, 11, 15], "texture": "#fiber"},
+        "down": {"uv": [4, 2, 11, 15], "texture": "#fiber"}
+      }
+    },
+    {
+      "name": "fringe",
+      "from": [4, 2, 1],
+      "to": [11, 11.5, 2],
+      "faces": {
+        "north": {"uv": [4, 6.5, 11, 16.0], "texture": "#fiber_fringe"},
+        "south": {"uv": [4, 6.5, 11, 16.0], "texture": "#fiber_fringe"},
+        "east": {"uv": [3, 6.5, 4, 16.0], "texture": "#fiber_fringe"},
+        "west": {"uv": [3, 6.5, 4, 16.0], "texture": "#fiber_fringe"},
+        "down": {"uv": [4, 15, 11, 16], "texture": "#fiber_fringe"},
+        "up": {"uv": [4, 6.5, 11, 7.5], "texture": "#fiber_fringe"}
+      }
+    },
+    {
+      "name": "back",
+      "from": [4, 5, 15],
+      "to": [11, 11, 16],
+      "faces": {
+        "north": {"uv": [4, 0, 11, 6], "texture": "#fiber"},
+        "south": {"uv": [4, 0, 11, 6], "texture": "#fiber"},
+        "east": {"uv": [5, 15, 11, 16], "rotation": 90, "texture": "#fiber"},
+        "west": {"uv": [9, 15, 15, 16], "rotation": 90, "texture": "#fiber"},
+        "up": {"uv": [4, 15, 11, 16], "texture": "#fiber"},
+        "down": {"uv": [4, 15, 11, 16], "texture": "#fiber"}
+      }
+    },
+    {
+      "name": "hurds",
+      "from": [3, 2, 4],
+      "to": [13, 3, 12],
+      "faces": {
+        "north": {"texture": "#hurds"},
+        "south": {"texture": "#hurds"},
+        "east": {"texture": "#hurds"},
+        "west": {"texture": "#hurds"},
+        "up": {"texture": "#hurds"},
+        "down": {"texture": "#hurds"}
+      }
+    },
+    {
+      "name": "hurds pile",
+      "from": [5, 3, 6],
+      "to": [11, 4, 10],
+      "faces": {
+        "north": {"texture": "#hurds"},
+        "south": {"texture": "#hurds"},
+        "east": {"texture": "#hurds"},
+        "west": {"texture": "#hurds"},
+        "up": {"texture": "#hurds"},
+        "down": {"texture": "#hurds"}
+      }
+    },
+    {
+      "name": "hurds top",
+      "from": [6, 4, 7],
+      "to": [10, 5, 10],
+      "faces": {
+        "north": {"texture": "#hurds"},
+        "south": {"texture": "#hurds"},
+        "east": {"texture": "#hurds"},
+        "west": {"texture": "#hurds"},
+        "up": {"texture": "#hurds"},
+        "down": {"texture": "#hurds"}
+      }
+    }
+  ]
+}

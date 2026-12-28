@@ -127,6 +127,8 @@ public class HempdustryClient {
         client.blockLayer(ModBlocks.GROW_LAMP, RenderType.cutout());
         // The compost crumbs over the pot's soil are drawn with see-through pixels.
         client.blockLayer(ModBlocks.GROW_POT, RenderType.cutout());
+        // The Hemp Brake's comb and the fringe of the hank are see-through between the teeth and the strands.
+        client.blockLayer(ModBlocks.HEMP_BRAKE, RenderType.cutout());
 
         client.entityRenderer(ModEntities.HEMP_BOAT, ctx -> new HempBoatEntityRenderer(ctx, false));
         client.entityRenderer(ModEntities.HEMP_CHEST_BOAT, ctx -> new HempBoatEntityRenderer(ctx, true));

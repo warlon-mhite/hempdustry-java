@@ -1,0 +1,13 @@
+{
+  "values": [
+    "hempdustry:quicklime",
+    {
+      "id": "#c:dusts/quicklime",
+      "required": false
+    },
+    {
+      "id": "tfc:powder/lime",
+      "required": false
+    }
+  ]
+}

@@ -56,6 +56,8 @@ public class HempdustryJeiPlugin implements IModPlugin {
     private EntryJeiCategory infusing;
     private EntryJeiCategory cauldron;
     private EntryJeiCategory pressing;
+    private EntryJeiCategory breaking;
+    private EntryJeiCategory mixing;
     private EntryJeiCategory sifting;
     private EntryJeiCategory iceOLator;
     private EntryJeiCategory world;
@@ -103,6 +105,10 @@ public class HempdustryJeiPlugin implements IModPlugin {
                 new ItemStack(Blocks.WATER_CAULDRON), ViewerRecipes.noteLines(ViewerRecipes.CAULDRON));
         pressing = new EntryJeiCategory(gui, ViewerRecipes.PRESSING,
                 new ItemStack(ModBlocks.HEMP_PRESS), ViewerRecipes.noteLines(ViewerRecipes.PRESSING));
+        breaking = new EntryJeiCategory(gui, ViewerRecipes.BREAKING,
+                new ItemStack(ModBlocks.HEMP_BRAKE), ViewerRecipes.noteLines(ViewerRecipes.BREAKING));
+        mixing = new EntryJeiCategory(gui, ViewerRecipes.MIXING,
+                new ItemStack(ModBlocks.MORTAR_TROUGH), ViewerRecipes.noteLines(ViewerRecipes.MIXING));
         // Both of the Sifting Box's modes, catalysed by the same block. Two categories rather than
         // one because the water changes what comes out, and one page could not say that.
         sifting = new EntryJeiCategory(gui, ViewerRecipes.SIFTING,
@@ -111,7 +117,7 @@ public class HempdustryJeiPlugin implements IModPlugin {
                 new ItemStack(ModBlocks.SIFTING_BOX), ViewerRecipes.noteLines(ViewerRecipes.ICE_O_LATOR));
         world = new EntryJeiCategory(gui, ViewerRecipes.WORLD, new ItemStack(Items.SHEARS),
                 ViewerRecipes.noteLines(ViewerRecipes.WORLD));
-        registration.addRecipeCategories(decarboxylating, infusing, cauldron, pressing, sifting, iceOLator, world);
+        registration.addRecipeCategories(decarboxylating, infusing, cauldron, breaking, mixing, pressing, sifting, iceOLator, world);
     }
 
     @Override
@@ -129,6 +135,8 @@ public class HempdustryJeiPlugin implements IModPlugin {
         registration.addRecipes(infusing.getRecipeType(), infusing.fitted(ViewerRecipes.infusing(recipes)));
         registration.addRecipes(cauldron.getRecipeType(), cauldron.fitted(ViewerRecipes.cauldron()));
         registration.addRecipes(pressing.getRecipeType(), pressing.fitted(ViewerRecipes.pressing(recipes)));
+        registration.addRecipes(breaking.getRecipeType(), breaking.fitted(ViewerRecipes.breaking(recipes)));
+        registration.addRecipes(mixing.getRecipeType(), mixing.fitted(ViewerRecipes.mixing(recipes)));
         registration.addRecipes(sifting.getRecipeType(), sifting.fitted(ViewerRecipes.sifting(recipes, client.level.registryAccess())));
         registration.addRecipes(iceOLator.getRecipeType(), iceOLator.fitted(ViewerRecipes.iceOLator(recipes, client.level.registryAccess())));
         registration.addRecipes(world.getRecipeType(), world.fitted(ViewerRecipes.world(client.level.registryAccess())));
@@ -196,6 +204,8 @@ public class HempdustryJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(Blocks.WATER_CAULDRON), cauldron.getRecipeType());
         registration.addRecipeCatalyst(new ItemStack(Blocks.CAULDRON), cauldron.getRecipeType());
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.HEMP_PRESS), pressing.getRecipeType());
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.HEMP_BRAKE), breaking.getRecipeType());
+        registration.addRecipeCatalyst(new ItemStack(ModBlocks.MORTAR_TROUGH), mixing.getRecipeType());
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SIFTING_BOX), sifting.getRecipeType());
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SIFTING_BOX), iceOLator.getRecipeType());
     }

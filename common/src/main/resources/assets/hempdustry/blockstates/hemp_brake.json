@@ -1,0 +1,33 @@
+{
+  "_comment": "The frame, the jaw up or down, and what lies on the blades, each turned with `facing`. `triggered` changes nothing to see.",
+  "multipart": [
+    { "when": {"facing": "north"}, "apply": {"model": "hempdustry:block/hemp_brake"} },
+    { "when": {"facing": "east"}, "apply": {"model": "hempdustry:block/hemp_brake", "y": 90} },
+    { "when": {"facing": "south"}, "apply": {"model": "hempdustry:block/hemp_brake", "y": 180} },
+    { "when": {"facing": "west"}, "apply": {"model": "hempdustry:block/hemp_brake", "y": 270} },
+    { "when": {"facing": "north", "struck": "false"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_open"} },
+    { "when": {"facing": "east", "struck": "false"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_open", "y": 90} },
+    { "when": {"facing": "south", "struck": "false"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_open", "y": 180} },
+    { "when": {"facing": "west", "struck": "false"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_open", "y": 270} },
+    { "when": {"facing": "north", "struck": "true"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_closed"} },
+    { "when": {"facing": "east", "struck": "true"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_closed", "y": 90} },
+    { "when": {"facing": "south", "struck": "true"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_closed", "y": 180} },
+    { "when": {"facing": "west", "struck": "true"}, "apply": {"model": "hempdustry:block/hemp_brake_jaw_closed", "y": 270} },
+    { "when": {"facing": "north", "stage": "raw"}, "apply": {"model": "hempdustry:block/hemp_brake_stems"} },
+    { "when": {"facing": "east", "stage": "raw"}, "apply": {"model": "hempdustry:block/hemp_brake_stems", "y": 90} },
+    { "when": {"facing": "south", "stage": "raw"}, "apply": {"model": "hempdustry:block/hemp_brake_stems", "y": 180} },
+    { "when": {"facing": "west", "stage": "raw"}, "apply": {"model": "hempdustry:block/hemp_brake_stems", "y": 270} },
+    { "when": {"facing": "north", "stage": "retted"}, "apply": {"model": "hempdustry:block/hemp_brake_retted_stems"} },
+    { "when": {"facing": "east", "stage": "retted"}, "apply": {"model": "hempdustry:block/hemp_brake_retted_stems", "y": 90} },
+    { "when": {"facing": "south", "stage": "retted"}, "apply": {"model": "hempdustry:block/hemp_brake_retted_stems", "y": 180} },
+    { "when": {"facing": "west", "stage": "retted"}, "apply": {"model": "hempdustry:block/hemp_brake_retted_stems", "y": 270} },
+    { "when": {"facing": "north", "stage": "broken"}, "apply": {"model": "hempdustry:block/hemp_brake_broken"} },
+    { "when": {"facing": "east", "stage": "broken"}, "apply": {"model": "hempdustry:block/hemp_brake_broken", "y": 90} },
+    { "when": {"facing": "south", "stage": "broken"}, "apply": {"model": "hempdustry:block/hemp_brake_broken", "y": 180} },
+    { "when": {"facing": "west", "stage": "broken"}, "apply": {"model": "hempdustry:block/hemp_brake_broken", "y": 270} },
+    { "when": {"facing": "north", "stage": "done"}, "apply": {"model": "hempdustry:block/hemp_brake_fiber"} },
+    { "when": {"facing": "east", "stage": "done"}, "apply": {"model": "hempdustry:block/hemp_brake_fiber", "y": 90} },
+    { "when": {"facing": "south", "stage": "done"}, "apply": {"model": "hempdustry:block/hemp_brake_fiber", "y": 180} },
+    { "when": {"facing": "west", "stage": "done"}, "apply": {"model": "hempdustry:block/hemp_brake_fiber", "y": 270} }
+  ]
+}

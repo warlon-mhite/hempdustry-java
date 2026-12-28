@@ -1,0 +1,49 @@
+{
+  "_comment": "Stalks lying in the tub.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stems": "hempdustry:block/mortar_trough_stems",
+    "particle": "hempdustry:block/mortar_trough_stems"
+  },
+  "elements": [
+    {
+      "name": "stalks",
+      "from": [3, 7, 8],
+      "to": [13, 8.5, 11],
+      "faces": {
+        "north": {"texture": "#stems"},
+        "south": {"texture": "#stems"},
+        "east": {"texture": "#stems"},
+        "west": {"texture": "#stems"},
+        "up": {"texture": "#stems"},
+        "down": {"texture": "#stems"}
+      }
+    },
+    {
+      "name": "stalks",
+      "from": [3, 7, 5],
+      "to": [13, 8, 7],
+      "faces": {
+        "north": {"texture": "#stems"},
+        "south": {"texture": "#stems"},
+        "east": {"texture": "#stems"},
+        "west": {"texture": "#stems"},
+        "up": {"texture": "#stems"},
+        "down": {"texture": "#stems"}
+      }
+    },
+    {
+      "name": "stalks",
+      "from": [4, 8.5, 7],
+      "to": [12, 9.5, 10],
+      "faces": {
+        "north": {"texture": "#stems"},
+        "south": {"texture": "#stems"},
+        "east": {"texture": "#stems"},
+        "west": {"texture": "#stems"},
+        "up": {"texture": "#stems"},
+        "down": {"texture": "#stems"}
+      }
+    }
+  ]
+}

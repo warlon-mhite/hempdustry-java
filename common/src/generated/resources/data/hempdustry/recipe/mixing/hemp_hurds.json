@@ -1,0 +1,14 @@
+{
+  "type": "hempdustry:mixing",
+  "ingredient": {
+    "item": "hempdustry:hemp_hurds"
+  },
+  "limed_result": {
+    "count": 4,
+    "id": "hempdustry:hempcrete"
+  },
+  "result": {
+    "count": 3,
+    "id": "hempdustry:hempcrete"
+  }
+}

@@ -27,6 +27,8 @@ import com.warlonmhite.hempdustry.recipe.StampedShapelessRecipe;
 import com.warlonmhite.hempdustry.recipe.StampedSmeltingRecipe;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
 import com.warlonmhite.hempdustry.recipe.StashJarUpgradeRecipe;
+import com.warlonmhite.hempdustry.recipe.BreakingRecipe;
+import com.warlonmhite.hempdustry.recipe.MixingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.util.ModTags;
@@ -80,6 +82,9 @@ public class ModRecipeProvider extends FabricRecipeProvider {
      * water. Tunable; see the note at the recipe.
      */
     public static final int FIBER_PER_RETTED_STEM = 6;
+    /** Fibre from one stalk on the Hemp Brake, dry and retted, each with one piece of hurds. */
+    public static final int BROKEN_FIBER = 6;
+    public static final int BROKEN_RETTED_FIBER = 10;
 
     /**
      * The registries this run resolved, captured on the way past.
@@ -249,6 +254,14 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .define('#', ModItems.HEMP_STEM)
                 .unlockedBy(getHasName(ModItems.HEMP_STEM), has(ModItems.HEMP_STEM))
                 .save(exporter, id("hempcrete"));
+
+        // Hurds are the stalk with its fibre already sold, so they make half the hempcrete a whole one does.
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.HEMPCRETE)
+                .pattern("##")
+                .pattern("##")
+                .define('#', ModItems.HEMP_HURDS)
+                .unlockedBy(getHasName(ModItems.HEMP_HURDS), has(ModItems.HEMP_HURDS))
+                .save(exporter, id("hempcrete_from_hemp_hurds"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.HEMP_BALE)
                 .pattern("###")
@@ -685,6 +698,29 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 .unlockedBy(getHasName(ModItems.HEMP_CANVAS), has(ModItems.HEMP_CANVAS))
                 .save(exporter, id("sifting_box"));
 
+        // Any wood, a jaw of slabs over a frame of planks, and the iron of its comb and its hinge. Unlocked by the
+        // stem: this is the first work block a hemp farmer has a use for.
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.HEMP_BRAKE)
+                .pattern("SSS")
+                .pattern("PIP")
+                .pattern("P P")
+                .define('S', ItemTags.WOODEN_SLABS)
+                .define('P', ItemTags.PLANKS)
+                .define('I', Items.IRON_INGOT)
+                .unlockedBy(getHasName(ModItems.HEMP_STEM), has(ModItems.HEMP_STEM))
+                .save(exporter, id("hemp_brake"));
+
+        // The grid draws the block: a tub of set hempcrete on two hemp-brick feet, the hoe's handle in it.
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.MORTAR_TROUGH)
+                .pattern("HSH")
+                .pattern("HHH")
+                .pattern("B B")
+                .define('H', ModBlocks.HEMPCRETE_BLOCK)
+                .define('S', Items.STICK)
+                .define('B', ModItems.HEMP_BRICK)
+                .unlockedBy(getHasName(ModBlocks.HEMPCRETE_BLOCK), has(ModBlocks.HEMPCRETE_BLOCK))
+                .save(exporter, id("mortar_trough"));
+
         // One recipe describing the whole tub. Strength and Quality stay in the block entity — they
         // are measurements of the simmer, not of a recipe — but which items play each part is data.
         exporter.accept(id("infusing"), new InfusingRecipe(
@@ -845,15 +881,24 @@ public class ModRecipeProvider extends FabricRecipeProvider {
                 new ItemStack(ModItems.ROSIN, HempPressBlockEntity.ROSIN_OUTPUT),
                 "rosin");
 
-        // Breaking and scutching, which is the job materials.md has wanted off the crafting grid
-        // since 2026-08-22 -- and the second role that earns this block its slot.
-        //
-        // The shapeless grid recipe stays and still gives FIBER_PER_RETTED_STEM. Taking it away is a
-        // balance change to shipped content with nothing to do with concentrates; making the press
-        // simply better at it is additive, and is what a machine is for.
-        offerPressing(exporter, Ingredient.of(ModItems.RETTED_HEMP_STEM),
-                new ItemStack(ModItems.HEMP_FIBER, HempPressBlockEntity.PRESSED_FIBER_OUTPUT),
-                "hemp_fiber");
+        // Breaking, scutching and combing: the stalk comes apart into its fibre and its woody core. Half again
+        // what the grid gives a dry stalk and better still on a retted one, for a block and four strokes; the
+        // grid keeps its own recipes, so there is fibre before there is a brake.
+        offerBreaking(exporter, ModItems.HEMP_STEM, BROKEN_FIBER, "hemp_stem");
+        offerBreaking(exporter, ModItems.RETTED_HEMP_STEM, BROKEN_RETTED_FIBER, "retted_hemp_stem");
+
+        // Eight in the grid make four hempcrete from stems and two from hurds. The trough makes half as much
+        // again for its water, and twice as much with lime.
+        offerMixing(exporter, ModItems.HEMP_STEM, 6, 8, "hemp_stem");
+        offerMixing(exporter, ModItems.HEMP_HURDS, 3, 4, "hemp_hurds");
+
+        // Lime is burnt limestone, and calcite and dripstone are what vanilla has of that. Dripstone grows back,
+        // so lime never runs out.
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CALCITE, Items.DRIPSTONE_BLOCK), RecipeCategory.MISC,
+                        ModItems.QUICKLIME, 0.1F, 200)
+                .unlockedBy(getHasName(Items.CALCITE), has(Items.CALCITE))
+                .unlockedBy(getHasName(Items.DRIPSTONE_BLOCK), has(Items.DRIPSTONE_BLOCK))
+                .save(exporter, id("quicklime"));
 
         // ---------------------------------------------------------------------
         // The Sifting Box's screens
@@ -1320,6 +1365,18 @@ public class ModRecipeProvider extends FabricRecipeProvider {
     private static void offerDecarboxylating(RecipeOutput exporter, Ingredient input,
                                              ItemStack result, String name) {
         exporter.accept(id("decarboxylating/" + name), new DecarboxylatingRecipe(input, result), null);
+    }
+
+    /** One batch in the Mortar Trough, named {@code mixing/<the hemp>}. See {@link MixingRecipe}. */
+    private static void offerMixing(RecipeOutput exporter, ItemLike hemp, int hempcrete, int limed, String name) {
+        exporter.accept(id("mixing/" + name), new MixingRecipe(Ingredient.of(hemp),
+                new ItemStack(ModItems.HEMPCRETE, hempcrete), new ItemStack(ModItems.HEMPCRETE, limed)), null);
+    }
+
+    /** One stalk on the Hemp Brake, named {@code breaking/<the stalk>}. See {@link BreakingRecipe}. */
+    private static void offerBreaking(RecipeOutput exporter, ItemLike stalk, int fiber, String name) {
+        exporter.accept(id("breaking/" + name), new BreakingRecipe(Ingredient.of(stalk),
+                List.of(new ItemStack(ModItems.HEMP_FIBER, fiber), new ItemStack(ModItems.HEMP_HURDS))), null);
     }
 
     /**

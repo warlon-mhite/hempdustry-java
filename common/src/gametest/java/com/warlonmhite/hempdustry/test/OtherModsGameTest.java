@@ -440,7 +440,8 @@ public final class OtherModsGameTest {
      * toasted seed as Starcatcher's bait, with a worm's bite; only the field-only strains kept out of Industrial
      * Foregoing's simulated bed; the hemp bale guarded in a Thief village; the thirteen Iron Furnaces furnaces as
      * heat, none required; four hemp seeds pressed for oil at better than any seed and worse than a peanut; and a
-     * retted stalk ground in the SAG Mill and the Crusher to the fibre Immersive Engineering's crusher gives.
+     * retted stalk ground in Immersive Engineering's crusher and the SAG Mill to six fibre and a half, in Actually
+     * Additions' Crusher, which gives two things at most, to six, and in each of them to one piece of hurds.
      */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void everySmallHookForAnotherModHoldsOurs(GameTestHelper context) {
@@ -527,8 +528,17 @@ public final class OtherModsGameTest {
         JsonObject ie = Sweep.json(files.get("data/hempdustry/recipe/compat/immersiveengineering/crusher/hemp_fiber.json"))
                 .getAsJsonObject();
         float crushed = ie.getAsJsonObject("result").get("count").getAsFloat();
+        float crushedHurds = 0;
         for (JsonElement secondary : ie.getAsJsonArray("secondaries")) {
-            crushed += secondary.getAsJsonObject().get("chance").getAsFloat();
+            float chance = secondary.getAsJsonObject().get("chance").getAsFloat();
+            if (secondary.getAsJsonObject().getAsJsonObject("output").get("item").getAsString().equals("hempdustry:hemp_hurds")) {
+                crushedHurds += chance;
+            } else {
+                crushed += chance;
+            }
+        }
+        if (crushed != 6.5F || crushedHurds != 1) {
+            findings.put("immersiveengineering crusher", "gives " + crushed + " fibre and " + crushedHurds + " hurds, not 6.5 and 1");
         }
         Map<String, String[]> grinders = Map.of(
                 "data/hempdustry/recipe/compat/enderio/sag_milling/hemp_fiber.json", new String[] {"input", "outputs", "item"},
@@ -538,18 +548,26 @@ public final class OtherModsGameTest {
             JsonObject recipe = Sweep.json(files.get(grinder.getKey())).getAsJsonObject();
             String[] keys = grinder.getValue();
             float fibre = 0;
+            float hurds = 0;
             for (JsonElement output : recipe.getAsJsonArray(keys[1])) {
                 JsonObject stack = output.getAsJsonObject().getAsJsonObject(keys[2]);
                 float chance = output.getAsJsonObject().has("chance")
                         ? output.getAsJsonObject().get("chance").getAsFloat() : 1.0F;
                 if (stack.get("id").getAsString().equals("hempdustry:hemp_fiber")) {
                     fibre += chance * stack.get("count").getAsFloat();
+                } else if (stack.get("id").getAsString().equals("hempdustry:hemp_hurds")) {
+                    hurds += chance * stack.get("count").getAsFloat();
                 }
             }
+            boolean twoAtMost = grinder.getKey().contains("actuallyadditions");
+            if (twoAtMost && recipe.getAsJsonArray(keys[1]).size() > 2) {
+                findings.put(grinder.getKey() + " results", "more than two: the Crusher refuses the whole recipe");
+            }
+            float wanted = twoAtMost ? 6 : crushed;
             if (!recipe.getAsJsonObject(keys[0]).get("item").getAsString().equals("hempdustry:retted_hemp_stem")
-                    || fibre != crushed) {
+                    || fibre != wanted || hurds != 1) {
                 findings.put(grinder.getKey(), "grinds " + recipe.getAsJsonObject(keys[0]) + " to " + fibre
-                        + " fibre, where Immersive Engineering's crusher gives " + crushed + " from a retted stem");
+                        + " fibre and " + hurds + " hurds, not a retted stem to " + wanted + " and 1");
             }
         }
 

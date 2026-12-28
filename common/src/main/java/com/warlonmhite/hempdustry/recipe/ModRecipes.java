@@ -105,6 +105,28 @@ public class ModRecipes {
             ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "pressing"),
             new PressingRecipe.Serializer());
 
+    /** What the Hemp Brake parts a stalk into. See {@link BreakingRecipe}. */
+    public static final RecipeType<BreakingRecipe> BREAKING_TYPE = Registry.register(
+            BuiltInRegistries.RECIPE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "breaking"),
+            recipeType("breaking"));
+
+    public static final RecipeSerializer<BreakingRecipe> BREAKING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "breaking"),
+            new BreakingRecipe.Serializer());
+
+    /** What the Mortar Trough mixes a batch into. See {@link MixingRecipe}. */
+    public static final RecipeType<MixingRecipe> MIXING_TYPE = Registry.register(
+            BuiltInRegistries.RECIPE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "mixing"),
+            recipeType("mixing"));
+
+    public static final RecipeSerializer<MixingRecipe> MIXING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            ResourceLocation.fromNamespaceAndPath(Hempdustry.MOD_ID, "mixing"),
+            new MixingRecipe.Serializer());
+
     /**
      * What the Sifting Box takes and how far each piece moves its screen. The box is a vessel, not a machine,
      * and has no screen or slot; its rates are recipes so a datapack or a pack script can set them and a

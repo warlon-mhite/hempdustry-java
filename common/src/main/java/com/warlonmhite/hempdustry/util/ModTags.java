@@ -107,6 +107,11 @@ public class ModTags {
          */
         public static final TagKey<Item> FERTILIZERS = createTag("fertilizers");
         /**
+         * What the Mortar Trough takes for lime: our quicklime, and every other mod's by {@code #c:dusts/quicklime}
+         * or by name.
+         */
+        public static final TagKey<Item> LIME_SOURCES = createTag("lime_sources");
+        /**
          * What the Infuser accepts in its milk slot. A tag rather than a hard {@code milk_bucket}
          * check so another mod's milk works, and so a datapack can widen it without touching code.
          */
@@ -220,6 +225,9 @@ public class ModTags {
      * whole value of a convention tag is that it works between strangers.
      */
     public static class Conventional {
+
+        /** Quicklime as a dust, where GregTech files its own. */
+        public static final TagKey<Item> QUICKLIME_DUSTS = itemTag("dusts/quicklime");
 
         /** Hemp's entry in {@code #c:crops}. The harvest, not the plant — buds and leaf. */
         public static final TagKey<Item> HEMP_CROPS = itemTag("crops/hemp");

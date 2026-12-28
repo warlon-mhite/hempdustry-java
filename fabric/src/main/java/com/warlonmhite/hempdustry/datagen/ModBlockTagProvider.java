@@ -313,6 +313,7 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.DECARBOXYLATOR)
                 .add(ModBlocks.INFUSER)
                 .add(ModBlocks.HEMP_PRESS)
+                .add(ModBlocks.MORTAR_TROUGH)
                 .add(ModBlocks.GROW_LAMP)
                 .add(ModBlocks.GROW_POT)
                 .add(ModBlocks.HYDRO_TRAY)
@@ -372,6 +373,7 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
                 // The Sifting Box is a wooden crate and vanilla's composter — the block it copies —
                 // is axe-mineable, so leaving it out meant no tool sped it up at all.
                 .add(ModBlocks.SIFTING_BOX)
+                .add(ModBlocks.HEMP_BRAKE)
                 .add(ModBlocks.HEMP_BRICKS_BLOCK)
                 .add(ModBlocks.HEMP_BRICKS_SLAB)
                 .add(ModBlocks.HEMP_BRICKS_STAIRS)

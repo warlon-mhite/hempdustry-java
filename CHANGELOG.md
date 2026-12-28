@@ -11,8 +11,29 @@ beta be told when the release lands.
 
 Fixes, for Fabric and NeoForge. A 2.2.1 world opens on 2.2.2 with nothing to do.
 
+### Added
+
+- **The Hemp Brake**, a work block for fibre. Lay up to eight stems across its blades and strike four times: each fresh
+  stem gives 6 fibre, each retted one 10, and either leaves a piece of hurds. Holding the use key does it all. A hopper
+  loads it, a redstone pulse is one stroke, a hopper below empties it and a comparator reads how far it is. The
+  finished hank can be left hanging there.
+- **The Mortar Trough**, a work block for hempcrete, worked the same way. A bucket of water, by hand, dispenser or pipe,
+  does four batches; eight stems make 6 hempcrete and eight hurds make 3, or 8 and 4 with quicklime in the water.
+- **Hemp Hurds**, the woody core of the stem: compost, a little fuel, or four of them for a hempcrete in the grid.
+- **Quicklime**, calcite or a dripstone block burnt in a furnace. The trough takes other mods' lime too
+  (`#hempdustry:lime_sources`: anything in `#c:dusts/quicklime`, and TerraFirmaCraft's), and Create's limestone burns to
+  ours.
+- Two advancements, *Gimme a Brake* and *Trough Love*, and a page for each block in the recipe viewers.
+- Recipe types `hempdustry:breaking` and `hempdustry:mixing`, so a datapack can change or add what the two blocks make.
+
 ### Changed
 
+- **The Hemp Press no longer makes fibre: the Hemp Brake does, and more of it.** A press fed retted stems by hoppers
+  stops. Stems already in a press are not lost, but they block it until they are taken out by hand. A datapack can give the
+  press its recipe back. The crafting grid's fibre recipes stay as they are.
+- **Other mods' machines leave a piece of hurds** beside the fibre of a hemp stem: Create's saw and crushing wheels,
+  Immersive Engineering's crusher, Ender IO's SAG Mill, Actually Additions' crusher and Farmer's Delight's cutting
+  board, where it takes the place of the occasional stick.
 - **A piston no longer moves a Hydro Tray or a Grow Pot**, as it moves no machine: both now keep data of their own,
   what a pipe has paid toward the next level or bottle.
 - **Warped Kush, Crimson Weed and Echo OG no longer follow Serene Seasons' seasons.** Serene Seasons slows every crop

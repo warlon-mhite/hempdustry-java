@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hemp_hurds": {
+      "conditions": {
+        "items": [
+          {
+            "items": "hempdustry:hemp_hurds"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "hempdustry:hempcrete_from_hemp_hurds"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hemp_hurds"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "hempdustry:hempcrete_from_hemp_hurds"
+    ]
+  }
+}

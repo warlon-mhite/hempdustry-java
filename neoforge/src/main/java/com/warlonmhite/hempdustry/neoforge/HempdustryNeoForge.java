@@ -5,6 +5,7 @@ import com.warlonmhite.hempdustry.network.ServerSettings;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import com.warlonmhite.hempdustry.block.entity.custom.HandWorkedBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
 
 import com.warlonmhite.hempdustry.Hempdustry;
@@ -15,10 +16,12 @@ import com.warlonmhite.hempdustry.neoforge.compat.ClocheStanding;
 import com.warlonmhite.hempdustry.neoforge.data.NeoForgeData;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.network.chat.Component;
@@ -127,6 +130,9 @@ public final class HempdustryNeoForge {
                 (level, pos, state, blockEntity, side) -> new NeoForgePipeFillHandler(level, pos, PipeFill.GROW_POT),
                 ModBlocks.GROW_POT);
         event.registerBlock(Capabilities.FluidHandler.BLOCK,
+                (level, pos, state, blockEntity, side) -> new NeoForgePipeFillHandler(level, pos, PipeFill.MORTAR_TROUGH),
+                ModBlocks.MORTAR_TROUGH);
+        event.registerBlock(Capabilities.FluidHandler.BLOCK,
                 (level, pos, state, blockEntity, side) -> new NeoForgePipeFillHandler(level, pos, PipeFill.INFUSER),
                 ModBlocks.INFUSER);
     }
@@ -134,8 +140,34 @@ public final class HempdustryNeoForge {
     private static <T extends BlockEntity> void expose(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (blockEntity, side) ->
                 blockEntity instanceof StashJarBlockEntity jar ? jar.transferHandler(NeoForgeStashJarHandler::new)
+                        : blockEntity instanceof HandWorkedBlockEntity work ? new HandWorkedHandler(work, side)
                         : blockEntity instanceof WorldlyContainer sided ? new SidedInvWrapper(sided, side)
                         : blockEntity instanceof Container container ? new InvWrapper(container)
                         : null);
+    }
+
+    /**
+     * NeoForge's wrapper marks a container changed before it puts the stack in, and the brake and the trough show what
+     * is in them when they are marked: a batch a pipe laid on would not have been seen. So they are marked again after.
+     */
+    private static final class HandWorkedHandler extends SidedInvWrapper {
+        HandWorkedHandler(HandWorkedBlockEntity work, Direction side) {
+            super(work, side);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            ItemStack left = super.insertItem(slot, stack, simulate);
+            if (!simulate && left.getCount() != stack.getCount()) {
+                inv.setChanged();
+            }
+            return left;
+        }
+
+        @Override
+        public void setStackInSlot(int slot, ItemStack stack) {
+            super.setStackInSlot(slot, stack);
+            inv.setChanged();
+        }
     }
 }

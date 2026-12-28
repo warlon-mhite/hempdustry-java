@@ -153,10 +153,10 @@ public class ModCompatProvider implements DataProvider {
         // Create's runtime generator reads hemp_stem beside hemp_planks as a log and its planks, and saws one
         // stem into six planks; ours take twelve stems a plank. A recipe of ours at Create's own id loads
         // after Create's generated pack and replaces it: the saw strips the stalk into its fibre, as many as
-        // by hand.
+        // by hand, and leaves the hurds.
         JsonObject saw = recipe(CREATE, "create:cutting",
                 ingredients(item(ModItems.HEMP_STEM)),
-                results(result(ModItems.HEMP_FIBER, 4)));
+                results(result(ModItems.HEMP_FIBER, 4), result(ModItems.HEMP_HURDS, 1)));
         saw.addProperty("processing_time", 50);
         write(CREATE, "cutting/runtime_generated/compat/create/tag_runtime_generated/compat/hempdustry/hemp_to_hemp_planks", saw);
 
@@ -172,6 +172,15 @@ public class ModCompatProvider implements DataProvider {
         write(CREATE, "mixing/hempcrete", recipe(CREATE, "create:mixing", mix,
                 results(result(ModItems.HEMPCRETE, 2))));
 
+        // Create's limestone burns to lime as calcite does. On either loader: the furnace is vanilla's.
+        JsonObject burn = conditioned(CREATE, "minecraft:smelting");
+        burn.addProperty("category", "misc");
+        burn.add("ingredient", item("create:limestone"));
+        burn.add("result", result(ModItems.QUICKLIME, 1));
+        burn.addProperty("experience", 0.1F);
+        burn.addProperty("cookingtime", 200);
+        write(CREATE, "smelting/quicklime", burn);
+
         // Water retting, by the fan: what a cauldron does, one stalk for one.
         write(CREATE, "splashing/retted_hemp_stem", recipe(CREATE, "create:splashing",
                 ingredients(item(ModItems.HEMP_STEM)), results(result(ModItems.RETTED_HEMP_STEM, 1))));
@@ -186,10 +195,11 @@ public class ModCompatProvider implements DataProvider {
                     results(stamped(result(ModItems.WASHED_DECARBOXYLATED_HEMP, 1), chemotype))));
         }
 
-        // Breaking and scutching a retted stalk: six fibre as by hand, and a half chance of a seventh; the
-        // Hemp Press's eight stay the best there is.
+        // Breaking and scutching a retted stalk: six fibre as by hand, a half chance of a seventh, and the hurds;
+        // the Hemp Brake's ten stay the best there is.
         JsonObject crush = recipe(CREATE, "create:crushing", ingredients(item(ModItems.RETTED_HEMP_STEM)),
-                results(result(ModItems.HEMP_FIBER, 6), chance(result(ModItems.HEMP_FIBER, 1), 0.5F)));
+                results(result(ModItems.HEMP_FIBER, 6), chance(result(ModItems.HEMP_FIBER, 1), 0.5F),
+                        result(ModItems.HEMP_HURDS, 1)));
         crush.addProperty("processing_time", 100);
         write(CREATE, "crushing/hemp_fiber", crush);
 
@@ -249,11 +259,9 @@ public class ModCompatProvider implements DataProvider {
     // ----- Farmer's Delight -----
 
     private void farmersDelight() {
-        // Stripping a stalk on the cutting board: its fibre, as by hand, and now and then the woody core
-        // that is left, as a stick.
+        // Stripping a stalk on the cutting board: its fibre, as by hand, and the woody core that is left.
         cutting("hemp_fiber", ModItems.HEMP_STEM, 4);
-        // A retted stalk on the board is scutching by hand: its 6 fibre, as from the grid, and the
-        // shives -- the woody core the fibre is beaten free of -- now and then as a stick.
+        // A retted stalk on the board is scutching by hand: its 6 fibre, as from the grid, and the hurds.
         cutting("hemp_fiber_from_retted_hemp_stem", ModItems.RETTED_HEMP_STEM, 6);
 
         // Rope is what hemp was grown for. Farmer's Delight twists two straw in a column into four rope; two
@@ -301,8 +309,8 @@ public class ModCompatProvider implements DataProvider {
     }
 
     /**
-     * A stalk on Farmer's Delight's cutting board, cut with a knife into {@code fiber} fibre and, at one in four,
-     * a stick. One file per loader, because the two Farmer's Delights read the knife differently: NeoForge's
+     * A stalk on Farmer's Delight's cutting board, cut with a knife into {@code fiber} fibre and one
+     * piece of hurds. One file per loader, because the two Farmer's Delights read the knife differently: NeoForge's
      * takes a list of ingredients, the Fabric one (Refabricated) a single ingredient, and neither reads the
      * other's form. The NeoForge file keeps the recipe's id; the Fabric twin sits under {@code fabric/}.
      */
@@ -312,7 +320,7 @@ public class ModCompatProvider implements DataProvider {
             recipe.add("ingredients", ingredients(item(stalk)));
             JsonArray result = new JsonArray();
             result.add(farmersDelightResult(ModItems.HEMP_FIBER, fiber, 1.0F));
-            result.add(farmersDelightResult("minecraft:stick", 1, 0.25F));
+            result.add(farmersDelightResult(ModItems.HEMP_HURDS, 1, 1.0F));
             recipe.add("result", result);
             recipe.add("tool", fabric ? knifeFabric() : knife());
             write(FARMERS_DELIGHT, (fabric ? "fabric/" : "") + "cutting/" + name, recipe);
@@ -510,8 +518,8 @@ public class ModCompatProvider implements DataProvider {
             squeezer(seeds);
         }
 
-        // The Crusher breaks and scutches a retted stalk as Create's crushing wheels do: 6 fibre and a half
-        // chance of a seventh, short of the Hemp Press's 8. So a pack with IE and no Create has its fibre line.
+        // The Crusher breaks and scutches a retted stalk as Create's crushing wheels do: 6 fibre, a half
+        // chance of a seventh and the hurds, short of the Hemp Brake's 10. So a pack with IE and no Create has its fibre line.
         JsonObject crusher = conditioned(IMMERSIVE_ENGINEERING, "immersiveengineering:crusher");
         crusher.addProperty("energy", 1600);
         crusher.add("input", item(ModItems.RETTED_HEMP_STEM));
@@ -525,6 +533,11 @@ public class ModCompatProvider implements DataProvider {
         extra.add("conditions", new JsonArray());
         extra.add("output", item(ModItems.HEMP_FIBER));
         secondaries.add(extra);
+        JsonObject hurds = new JsonObject();
+        hurds.addProperty("chance", 1.0F);
+        hurds.add("conditions", new JsonArray());
+        hurds.add("output", item(ModItems.HEMP_HURDS));
+        secondaries.add(hurds);
         crusher.add("secondaries", secondaries);
         write(IMMERSIVE_ENGINEERING, "crusher/hemp_fiber", crusher);
     }
@@ -737,8 +750,8 @@ public class ModCompatProvider implements DataProvider {
     /**
      * A retted stalk broken and scutched into fibre in Ender IO's SAG Mill and Actually Additions' Crusher, the early
      * grinders of a tech pack, at the yield Immersive Engineering's crusher and Create's wheels give: six fibre and a
-     * half. A grinding ball's bonus touches only the half, as the SAG Mill does for wool, so the mill is never better
-     * than the wheels.
+     * half, and the hurds. A grinding ball's bonus touches only the half, as the SAG Mill does for wool, so the mill is never better
+     * than the wheels. The Crusher gives two things at most, so it goes without the half.
      */
     private void grinders() {
         JsonObject sag = conditioned(ENDER_IO, "enderio:sag_milling");
@@ -748,14 +761,16 @@ public class ModCompatProvider implements DataProvider {
         JsonArray outputs = new JsonArray();
         outputs.add(chancedStack("item", ModItems.HEMP_FIBER, 6, 1.0F));
         outputs.add(chancedStack("item", ModItems.HEMP_FIBER, 1, 0.5F));
+        outputs.add(chancedStack("item", ModItems.HEMP_HURDS, 1, 1.0F));
         sag.add("outputs", outputs);
         write(ENDER_IO, "sag_milling/hemp_fiber", sag);
 
+        // This crusher has two outputs and refuses a recipe with more: the hurds, always, in place of the half chance.
         JsonObject crusher = conditioned(ACTUALLY_ADDITIONS, "actuallyadditions:crushing");
         crusher.add("ingredient", item(ModItems.RETTED_HEMP_STEM));
         JsonArray results = new JsonArray();
         results.add(chancedStack("result", ModItems.HEMP_FIBER, 6, 1.0F));
-        results.add(chancedStack("result", ModItems.HEMP_FIBER, 1, 0.5F));
+        results.add(chancedStack("result", ModItems.HEMP_HURDS, 1, 1.0F));
         crusher.add("result", results);
         write(ACTUALLY_ADDITIONS, "crushing/hemp_fiber", crusher);
     }

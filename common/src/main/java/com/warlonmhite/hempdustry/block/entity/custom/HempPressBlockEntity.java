@@ -47,10 +47,6 @@ import org.jetbrains.annotations.Nullable;
  * people and is criminalised as a process in places where the plant is legal; a press gets to the
  * same place with a lever and a campfire. See {@code concentrates.md} §0.
  *
- * <p>It also breaks and scutches retted stems, which is the job {@code materials.md} has wanted off
- * the crafting grid since 2026-08-22 — and the reason the block serves more than one role, which is
- * what a new block is supposed to do.
- *
  * <h2>Heated from below, and it invents nothing</h2>
  *
  * {@link Heat#heats(net.minecraft.world.level.BlockGetter, BlockPos)} is the Infuser's own question to the block
@@ -87,16 +83,6 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
     // There is deliberately no constant for kief -> hashish or bubble hash -> filtered hashish:
     // both are 1:1, because pressing changes a powder's SHAPE and not its chemistry. A number would
     // imply there was something to tune.
-    /**
-     * Fibre off one retted stem in the press, against {@code ModRecipeProvider.FIBER_PER_RETTED_STEM}
-     * on the crafting grid.
-     *
-     * <p>Higher rather than exclusive: the grid recipe stays, because taking it away is a balance
-     * change to shipped content that has nothing to do with concentrates. The press is simply the
-     * better way to do it once you have one.
-     */
-    public static final int PRESSED_FIBER_OUTPUT = 8;
-
     public static final int PROPERTY_PROGRESS = 0;
     public static final int PROPERTY_PRESS_TIME = 1;
     public static final int PROPERTY_HEATED = 2;
@@ -169,7 +155,7 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
         // Pressed resin keeps its chemotype and its tier: CBD kief presses into CBD hashish, Top Shelf kief
         // into Top Shelf hashish.
         Chemotype chemotype = Chemotype.ofMatter(stack, world.registryAccess());
-        // Cannabinoid-free resin is no resin: the press takes none (a retted stem never reads so).
+        // Cannabinoid-free resin is no resin: the press takes none.
         if (chemotype == Chemotype.CANNABINOID_FREE) {
             return ItemStack.EMPTY;
         }

@@ -1,0 +1,53 @@
+{
+  "_comment": "The hoe drawn through the mix.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "handle": "hempdustry:block/mortar_trough_handle",
+    "hoe": "hempdustry:block/mortar_trough_hoe",
+    "particle": "hempdustry:block/mortar_trough_handle"
+  },
+  "elements": [
+    {
+      "name": "handle",
+      "from": [7.25, 6.5, 7.25],
+      "to": [8.75, 18.5, 8.75],
+      "rotation": {"origin": [8, 6, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "south": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "east": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "west": {"uv": [0, 0, 12, 1.5], "texture": "#handle", "rotation": 90},
+        "up": {"uv": [0, 0, 1.5, 1.5], "texture": "#handle"},
+        "down": {"uv": [0, 0, 1.5, 1.5], "texture": "#handle"}
+      }
+    },
+    {
+      "name": "collar",
+      "from": [7, 7.5, 7],
+      "to": [9, 9.0, 9],
+      "rotation": {"origin": [8, 6, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#hoe"},
+        "south": {"texture": "#hoe"},
+        "east": {"texture": "#hoe"},
+        "west": {"texture": "#hoe"},
+        "up": {"texture": "#hoe"},
+        "down": {"texture": "#hoe"}
+      }
+    },
+    {
+      "name": "blade",
+      "from": [5.5, 5.5, 7.5],
+      "to": [10.5, 8.0, 8.5],
+      "rotation": {"origin": [8, 6, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#hoe"},
+        "south": {"texture": "#hoe"},
+        "east": {"texture": "#hoe"},
+        "west": {"texture": "#hoe"},
+        "up": {"texture": "#hoe"},
+        "down": {"texture": "#hoe"}
+      }
+    }
+  ]
+}

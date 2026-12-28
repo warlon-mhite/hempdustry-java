@@ -1,0 +1,81 @@
+{
+  "_comment": "The jaw, hinged on the pin.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "iron": "hempdustry:block/hemp_brake_iron",
+    "wood": "hempdustry:block/hemp_brake_wood",
+    "particle": "hempdustry:block/hemp_brake_iron"
+  },
+  "elements": [
+    {
+      "name": "jaw blade",
+      "from": [3, 9, 9],
+      "to": [13, 11, 11],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "jaw blade",
+      "from": [3, 9, 5],
+      "to": [13, 11, 7],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "jaw",
+      "from": [2, 11, 5],
+      "to": [15, 13, 11],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "name": "strap",
+      "from": [4, 10.9, 4.9],
+      "to": [5, 13.1, 11.1],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"texture": "#iron"},
+        "south": {"texture": "#iron"},
+        "east": {"texture": "#iron"},
+        "west": {"texture": "#iron"},
+        "up": {"texture": "#iron"},
+        "down": {"texture": "#iron"}
+      }
+    },
+    {
+      "name": "handle",
+      "from": [-1, 11, 7],
+      "to": [2, 13, 9],
+      "rotation": {"origin": [14, 12, 8], "axis": "z", "angle": -22.5},
+      "faces": {
+        "north": {"uv": [0, 0, 3, 2], "texture": "#wood"},
+        "south": {"uv": [0, 0, 3, 2], "texture": "#wood"},
+        "east": {"uv": [0, 0, 2, 2], "texture": "#wood"},
+        "west": {"uv": [0, 0, 2, 2], "texture": "#wood"},
+        "up": {"uv": [0, 0, 3, 2], "texture": "#wood"},
+        "down": {"uv": [0, 0, 3, 2], "texture": "#wood"}
+      }
+    }
+  ]
+}
