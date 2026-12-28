@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:lime_makes_a_batch_go_further",
+  "structure": "hempdustry-gametest:empty",
+  "max_ticks": 300,
+  "setup_ticks": 0,
+  "required": true
+}

@@ -1,0 +1,49 @@
+{
+  "parent": "hempdustry:hemp_builder",
+  "criteria": {
+    "used_a_mortar_trough": {
+      "conditions": {
+        "location": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "block": {
+                  "blocks": "hempdustry:mortar_trough"
+                }
+              }
+            },
+            {
+              "type": "minecraft:match_tool",
+              "predicate": {
+                "items": [
+                  "hempdustry:hemp_stem",
+                  "hempdustry:hemp_hurds"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "trigger": "minecraft:item_used_on_block"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.hempdustry.trough_love.description"
+    },
+    "icon": {
+      "id": "hempdustry:mortar_trough"
+    },
+    "title": {
+      "translate": "advancements.hempdustry.trough_love.title"
+    }
+  },
+  "requirements": [
+    [
+      "used_a_mortar_trough"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -64,6 +64,8 @@ NON_CRAFTING_TYPES = {
     "hempdustry:decarboxylating",     # one tray-load in the Decarboxylator
     "hempdustry:infusing",            # the Infuser's whole conversion, in one recipe
     "hempdustry:pressing",            # one squeeze in the Hemp Press
+    "hempdustry:breaking",            # one stalk on the Hemp Brake, a block worked by hand
+    "hempdustry:mixing",              # one batch in the Mortar Trough, a block worked by hand
     "hempdustry:sifting",             # one input of the Sifting Box, a vessel: no grid at all
     "hempdustry:stamped_smelting",    # a furnace's smelting, keeping what burned's chemotype; leaf and schwag once per chemotype
     # In the grid, but unscannable: a SpecialCraftingRecipe's JSON carries no ingredient list at

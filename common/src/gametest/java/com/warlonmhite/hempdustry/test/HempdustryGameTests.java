@@ -299,6 +299,17 @@ public final class HempdustryGameTests {
         register("the_press_pours_out_of_its_back", HempPressGameTest::thePressPoursOutOfItsBack);
         register("a_press_behind_another_presses_what_it_pours",
                 HempPressGameTest::aPressBehindAnotherPressesWhatItPours);
+        register("a_held_key_breaks_a_batch", HempBrakeGameTest::aHeldKeyBreaksABatch);
+        register("a_few_stalks_break_by_hand_and_kinds_do_not_mix",
+                HempBrakeGameTest::aFewStalksBreakByHandAndKindsDoNotMix);
+        register("crouching_takes_the_stalks_back", HempBrakeGameTest::crouchingTakesTheStalksBack);
+        register("a_hopper_and_pulses_work_the_brake", HempBrakeGameTest::aHopperAndPulsesWorkIt);
+        register("a_broken_brake_loses_nothing", HempBrakeGameTest::aBrokenBrakeLosesNothing);
+        register("a_bucket_and_four_lime_mix_four_batches", MortarTroughGameTest::aBucketAndFourLimeMixFourBatches);
+        register("lime_makes_a_batch_go_further", MortarTroughGameTest::limeMakesABatchGoFurther);
+        register("the_trough_refuses_half_a_batch_and_a_dry_one", MortarTroughGameTest::theTroughRefusesHalfABatchAndADryOne);
+        register("a_dispenser_a_hopper_and_pulses_work_the_trough", MortarTroughGameTest::aDispenserAHopperAndPulsesWorkIt);
+        register("a_pipe_fills_a_mortar_trough", MortarTroughGameTest::aPipeFillsATrough);
         register("no_two_recipes_take_the_same_ingredients",
                 SweepGameTest::noTwoRecipesTakeTheSameIngredients);
         register("no_recipe_reads_a_stack_size", SweepGameTest::noRecipeReadsAStackSize);

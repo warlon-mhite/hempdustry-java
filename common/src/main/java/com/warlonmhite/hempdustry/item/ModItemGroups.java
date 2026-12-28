@@ -128,6 +128,8 @@ public class ModItemGroups {
 
                         // --- Work blocks -----------------------------------------------
                         // In unlock order. The press, drying rack, mixer and extractor go here.
+                        entries.accept(ModBlocks.HEMP_BRAKE);
+                        entries.accept(ModBlocks.MORTAR_TROUGH);
                         entries.accept(ModBlocks.DECARBOXYLATOR);
                         entries.accept(ModBlocks.INFUSER);
                         entries.accept(ModBlocks.SIFTING_BOX);
@@ -178,6 +180,8 @@ public class ModItemGroups {
                         // --- Fibre and building materials ------------------------------
                         entries.accept(ModItems.HEMP_FIBER);
                         entries.accept(ModItems.HEMP_CANVAS);
+                        entries.accept(ModItems.HEMP_HURDS);
+                        entries.accept(ModItems.QUICKLIME);
                         entries.accept(ModItems.HEMPCRETE);
                         entries.accept(ModItems.HEMP_BRICK);
 

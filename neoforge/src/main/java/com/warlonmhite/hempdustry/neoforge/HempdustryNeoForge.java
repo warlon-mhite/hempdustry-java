@@ -119,6 +119,9 @@ public final class HempdustryNeoForge {
                 (level, pos, state, blockEntity, side) -> NeoForgePipeFillHandler.at(level, pos, PipeFill.GROW_POT),
                 ModBlocks.GROW_POT);
         event.registerBlock(Capabilities.Fluid.BLOCK,
+                (level, pos, state, blockEntity, side) -> NeoForgePipeFillHandler.at(level, pos, PipeFill.MORTAR_TROUGH),
+                ModBlocks.MORTAR_TROUGH);
+        event.registerBlock(Capabilities.Fluid.BLOCK,
                 (level, pos, state, blockEntity, side) -> NeoForgePipeFillHandler.at(level, pos, PipeFill.INFUSER),
                 ModBlocks.INFUSER);
     }

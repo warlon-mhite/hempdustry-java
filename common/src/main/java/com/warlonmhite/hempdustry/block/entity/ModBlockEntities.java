@@ -7,7 +7,9 @@ import com.warlonmhite.hempdustry.block.entity.custom.BongBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.DehumidifierBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.HempBrakeBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.MortarTroughBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.PlantRecordBlockEntity;
 import com.warlonmhite.hempdustry.block.entity.custom.SiftingBoxBlockEntity;
@@ -40,6 +42,16 @@ public class ModBlockEntities {
                     Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "hemp_press"),
                     Services.REGISTRATION.blockEntityType(HempPressBlockEntity::new,
                             ModBlocks.HEMP_PRESS));
+
+    public static final BlockEntityType<HempBrakeBlockEntity> HEMP_BRAKE =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "hemp_brake"),
+                    Services.REGISTRATION.blockEntityType(HempBrakeBlockEntity::new, ModBlocks.HEMP_BRAKE));
+
+    public static final BlockEntityType<MortarTroughBlockEntity> MORTAR_TROUGH =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "mortar_trough"),
+                    Services.REGISTRATION.blockEntityType(MortarTroughBlockEntity::new, ModBlocks.MORTAR_TROUGH));
 
     // One type for every glass: the entity holds components, not anything that differs by colour.
     public static final BlockEntityType<BongBlockEntity> BONG =

@@ -109,6 +109,28 @@ public class ModRecipes {
             Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "pressing"),
             new RecipeSerializer<>(PressingRecipe.MAP_CODEC, PressingRecipe.STREAM_CODEC));
 
+    /** What the Hemp Brake parts a stalk into. See {@link BreakingRecipe}. */
+    public static final RecipeType<BreakingRecipe> BREAKING_TYPE = Registry.register(
+            BuiltInRegistries.RECIPE_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "breaking"),
+            recipeType("breaking"));
+
+    public static final RecipeSerializer<BreakingRecipe> BREAKING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "breaking"),
+            new RecipeSerializer<>(BreakingRecipe.MAP_CODEC, BreakingRecipe.STREAM_CODEC));
+
+    /** What the Mortar Trough mixes a batch into. See {@link MixingRecipe}. */
+    public static final RecipeType<MixingRecipe> MIXING_TYPE = Registry.register(
+            BuiltInRegistries.RECIPE_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "mixing"),
+            recipeType("mixing"));
+
+    public static final RecipeSerializer<MixingRecipe> MIXING = Registry.register(
+            BuiltInRegistries.RECIPE_SERIALIZER,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "mixing"),
+            new RecipeSerializer<>(MixingRecipe.MAP_CODEC, MixingRecipe.STREAM_CODEC));
+
     /**
      * What the Sifting Box takes and how far each piece moves its screen. The box is a vessel, not a machine,
      * and has no screen or slot; its rates are recipes so a datapack or a pack script can set them and a
@@ -164,7 +186,9 @@ public class ModRecipes {
         Services.REGISTRATION.syncRecipes(DECARBOXYLATING_TYPE, DECARBOXYLATING);
         Services.REGISTRATION.syncRecipes(INFUSING_TYPE, INFUSING);
         Services.REGISTRATION.syncRecipes(PRESSING_TYPE, PRESSING);
-        // The Sifting Box asks on both sides: a client predicts what a click takes.
+        // The brake, the trough and the Sifting Box ask on both sides: a client predicts what a click takes.
+        Services.REGISTRATION.syncRecipes(BREAKING_TYPE, BREAKING);
+        Services.REGISTRATION.syncRecipes(MIXING_TYPE, MIXING);
         Services.REGISTRATION.syncRecipes(SIFTING_TYPE, SIFTING);
         // Scorched hemp is vanilla smelting under a serializer of ours, which Fabric sends a client only
         // when asked: without this a viewer on Fabric shows no furnace row for it at all.

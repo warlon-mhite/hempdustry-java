@@ -223,6 +223,8 @@ public final class ViewerGameTest {
                 ViewerRecipes.DECARBOXYLATING, ViewerRecipes.decarboxylating(world),
                 ViewerRecipes.INFUSING, ViewerRecipes.infusing(world),
                 ViewerRecipes.PRESSING, ViewerRecipes.pressing(world),
+                ViewerRecipes.BREAKING, ViewerRecipes.breaking(world),
+                ViewerRecipes.MIXING, ViewerRecipes.mixing(world),
                 ViewerRecipes.CAULDRON, ViewerRecipes.cauldron(),
                 ViewerRecipes.SIFTING, ViewerRecipes.sifting(world),
                 ViewerRecipes.ICE_O_LATOR, ViewerRecipes.iceOLator(world),

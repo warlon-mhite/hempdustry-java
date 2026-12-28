@@ -25,6 +25,8 @@ import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.CustomConcreteBlock;
 import com.warlonmhite.hempdustry.block.custom.DecarboxylatorBlock;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
+import com.warlonmhite.hempdustry.block.custom.HempBrakeBlock;
+import com.warlonmhite.hempdustry.block.custom.MortarTroughBlock;
 import com.warlonmhite.hempdustry.block.custom.FilteredHashishBarBlock;
 import com.warlonmhite.hempdustry.block.custom.HashishBarBlock;
 import com.warlonmhite.hempdustry.block.custom.DehumidifierBlock;
@@ -509,6 +511,20 @@ public class ModBlocks {
                     .noOcclusion()
                     .sound(SoundType.WOOD));
 
+
+    /** Timber through and through, so it breaks as planks do; like the mod's other work blocks it does not burn. */
+    public static final Block HEMP_BRAKE = registerBlock("hemp_brake", HempBrakeBlock::new,
+            BlockBehaviour.Properties.of()
+                    .strength(2.5F)
+                    .noOcclusion()
+                    .sound(SoundType.WOOD));
+
+    /** Set hempcrete, so as hard as the Block of Hempcrete it is built of. */
+    public static final Block MORTAR_TROUGH = registerBlock("mortar_trough", MortarTroughBlock::new,
+            BlockBehaviour.Properties.of()
+                    .strength(1.8F)
+                    .noOcclusion()
+                    .sound(SoundType.STONE));
 
     /**
      * Heated from below, and emitting no light of its own — the heat is the neighbour's, and a block

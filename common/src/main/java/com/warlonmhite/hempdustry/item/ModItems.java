@@ -282,6 +282,10 @@ public class ModItems {
      * recipes it should reach is still an open question.
      */
     public static final Item HEMP_CANVAS = registerItem("hemp_canvas", settings -> new Item(settings));
+    /** The woody core of the stalk, beaten out of the fibre on a Hemp Brake: what real hempcrete is made of. */
+    public static final Item HEMP_HURDS = registerItem("hemp_hurds", settings -> new Item(settings));
+    /** Calcite or dripstone burnt in a furnace. Never "lime" alone in a name, which reads as the colour. */
+    public static final Item QUICKLIME = registerItem("quicklime", settings -> new Item(settings));
     public static final Item HEMPCRETE = registerItem("hempcrete", settings -> new Item(settings));
     public static final Item HEMP_BRICK = registerItem("hemp_brick", settings -> new Item(settings));
     public static final Item CANNABUTTER = registerItem("cannabutter", settings -> new CannabutterItem(settings));

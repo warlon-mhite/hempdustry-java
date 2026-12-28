@@ -23,6 +23,9 @@
     {
       "chance": 0.5,
       "id": "hempdustry:hemp_fiber"
+    },
+    {
+      "id": "hempdustry:hemp_hurds"
     }
   ]
 }

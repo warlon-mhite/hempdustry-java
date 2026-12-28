@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "hempdustry:hemp_brick",
+    "H": "hempdustry:hempcrete_block",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "HSH",
+    "HHH",
+    "B B"
+  ],
+  "result": {
+    "id": "hempdustry:mortar_trough"
+  }
+}

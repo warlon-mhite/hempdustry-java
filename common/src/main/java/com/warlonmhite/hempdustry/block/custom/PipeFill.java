@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.block.custom;
 
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.MortarTroughBlockEntity;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -29,6 +30,8 @@ public enum PipeFill {
     HYDRO_TRAY(false),
     /** Water by the bottle, into a dry pot. */
     GROW_POT(false),
+    /** Water by the batch, a quarter of a bucket each, into a trough that is not full. */
+    MORTAR_TROUGH(false),
     /** Milk by the bucket, into an empty tub: one milk still buys one cannabutter. */
     INFUSER(true);
 
@@ -47,7 +50,8 @@ public enum PipeFill {
         this.milk = milk;
     }
 
-    /** What this block holds when full, in {@code units}: a pot's bottle; a tub's bucket; a tray's three levels, a bucket. */
+    /** What this block holds when full, in {@code units}: a pot's bottle; a tub's bucket; a tray's three levels or
+     * a trough's four, a bucket. */
     public long capacity(WaterUnits units) {
         return this == GROW_POT ? units.bottle() : units.bucket();
     }
@@ -57,20 +61,45 @@ public enum PipeFill {
         return milk ? fluid.is(ModTags.Conventional.MILK_FLUIDS) : Fluids.WATER.isSame(fluid);
     }
 
-    /** How many whole measures the block at {@code pos} would take now: a tray's empty levels, else one or none. */
+    /** How many whole measures the block at {@code pos} would take now: a tray's or a trough's empty levels, else
+     * one or none. */
     public int room(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return switch (this) {
             case HYDRO_TRAY -> state.getBlock() instanceof HydroTrayBlock && !HydroTrayBlock.boilsAway(level, pos)
                     ? HydroTrayBlock.MAX_LEVEL - state.getValue(HydroTrayBlock.LEVEL) : 0;
+            case MORTAR_TROUGH -> level.getBlockEntity(pos) instanceof MortarTroughBlockEntity trough ? trough.waterRoom() : 0;
             case GROW_POT -> GrowPotBlock.isPot(state) && !state.getValue(GrowPotBlock.WATERED) ? 1 : 0;
             case INFUSER -> level.getBlockEntity(pos) instanceof InfuserBlockEntity tub && tub.takesMilk() ? 1 : 0;
         };
     }
 
-    /** What the block at {@code pos} has in whole measures, counted in {@code units}: a tray's levels, else nothing. */
+    /** The levels a full one shows: a tray's three, a trough's four. Nothing for a block that is only empty or full. */
+    private int levels() {
+        return switch (this) {
+            case HYDRO_TRAY -> HydroTrayBlock.MAX_LEVEL;
+            case MORTAR_TROUGH -> MortarTroughBlockEntity.STORE;
+            case GROW_POT, INFUSER -> 0;
+        };
+    }
+
+    /** The water in {@code level} levels, counted in {@code units}. */
+    private long upTo(int level, WaterUnits units) {
+        return this == HYDRO_TRAY ? units.levels(level) : level * units.bucket() / levels();
+    }
+
+    /** The whole levels {@code amount} fills. */
+    private int levelsIn(long amount, WaterUnits units) {
+        int level = 0;
+        while (level < levels() && upTo(level + 1, units) <= amount) {
+            level++;
+        }
+        return level;
+    }
+
+    /** What a block with {@code room} left has in whole measures, counted in {@code units}: its levels, else nothing. */
     private long whole(int room, WaterUnits units) {
-        return this == HYDRO_TRAY ? units.levels(HydroTrayBlock.MAX_LEVEL - room) : 0;
+        return levels() > 0 ? upTo(levels() - room, units) : 0;
     }
 
     /**
@@ -95,16 +124,16 @@ public enum PipeFill {
         }
         int room = room(level, pos);
         long total = whole(room, units) + part.held(units) + amount;
-        int before = this == HYDRO_TRAY ? HydroTrayBlock.MAX_LEVEL - room : 0;
-        int measures = this == HYDRO_TRAY ? units.levelsIn(total) - before : total >= capacity(units) ? 1 : 0;
+        int before = levels() > 0 ? levels() - room : 0;
+        int measures = levels() > 0 ? levelsIn(total, units) - before : total >= capacity(units) ? 1 : 0;
         int poured = pour(level, pos, measures);
-        long left = this == HYDRO_TRAY ? total - units.levels(before + poured) : total - poured * capacity(units);
+        long left = levels() > 0 ? total - upTo(before + poured, units) : total - poured * capacity(units);
         part.hold(left, units);
     }
 
     /**
-     * Pours up to {@code measures} into the block at {@code pos}, as a bucket or a bottle by hand would, a tray a level
-     * each. Returns how many went in.
+     * Pours up to {@code measures} into the block at {@code pos}, as a bucket or a bottle by hand would, a tray or a trough a
+     * level each. Returns how many went in.
      */
     private int pour(Level level, BlockPos pos, int measures) {
         int whole = Math.min(measures, room(level, pos));
@@ -114,6 +143,7 @@ public enum PipeFill {
         BlockState state = level.getBlockState(pos);
         return switch (this) {
             case HYDRO_TRAY -> HydroTrayBlock.fill(level, pos, state, whole) ? whole : 0;
+            case MORTAR_TROUGH -> level.getBlockEntity(pos) instanceof MortarTroughBlockEntity trough ? trough.fill(whole) : 0;
             case GROW_POT -> {
                 GrowPotBlock.water(level, pos, state, level.getRandom());
                 yield 1;

@@ -28,3 +28,4 @@ recipe hempdustry:white_bed  # 2.1: the Hemp Bed took its grid, and white dye on
 asset assets/hempdustry/models/item/hemp_bed.json  # 26.2: a bed is drawn by its block models now, and the item is the two halves (block/hemp_bed_head, block/hemp_bed_foot) as vanilla's bed items are; a pack that redrew the item redraws those
 entry minecraft:block_entity_type hempdustry:hemp_bed  # 26.2: a bed has no block entity any more; an old world's hemp beds lose theirs to the data fixer with vanilla's beds (schema 4885), the anvil name they kept going with it as vanilla's do
 2.1.0 hempdustry:hemp_bed  # 26.2: the hemp bed's block entity is gone with vanilla's beds' (see its entry line above), so its 2.1.0 save has nothing to load into
+recipe hempdustry:pressing/hemp_fiber  # 2.3: the Hemp Brake makes fibre now, and the press keeps to hash and rosin; a retted stem left in a press stays in its slot until it is taken out, and a datapack can give the press the recipe back

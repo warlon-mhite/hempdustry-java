@@ -1,0 +1,23 @@
+{
+  "_comment": "Stalks laid across the blades.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "retted_stems": "hempdustry:block/hemp_brake_retted_stems",
+    "particle": "hempdustry:block/hemp_brake_retted_stems"
+  },
+  "elements": [
+    {
+      "name": "stalks",
+      "from": [4, 10, 0],
+      "to": [11, 12, 16],
+      "faces": {
+        "north": {"uv": [4, 0, 11, 2], "texture": "#retted_stems"},
+        "south": {"uv": [4, 0, 11, 2], "texture": "#retted_stems"},
+        "east": {"uv": [5, 0, 7, 16], "rotation": 90, "texture": "#retted_stems"},
+        "west": {"uv": [9, 0, 11, 16], "rotation": 90, "texture": "#retted_stems"},
+        "up": {"uv": [4, 0, 11, 16], "texture": "#retted_stems"},
+        "down": {"uv": [4, 0, 11, 16], "texture": "#retted_stems"}
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "hempdustry:block/mortar_trough"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "hempdustry:block/mortar_trough_hoe"
+      }
+    ]
+  }
+}

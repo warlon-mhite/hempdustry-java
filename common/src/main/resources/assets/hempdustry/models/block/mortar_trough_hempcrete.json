@@ -1,0 +1,44 @@
+{
+  "_comment": "Finished: a heap to shovel out.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hempcrete": "hempdustry:block/mortar_trough_hempcrete",
+    "particle": "hempdustry:block/mortar_trough_hempcrete"
+  },
+  "elements": [
+    {
+      "name": "surface",
+      "from": [3, 7.5, 4],
+      "to": [13, 8.5, 12],
+      "faces": {
+        "up": {"texture": "#hempcrete"}
+      }
+    },
+    {
+      "name": "heap",
+      "from": [4, 8.5, 5],
+      "to": [12, 10, 11],
+      "faces": {
+        "north": {"texture": "#hempcrete"},
+        "south": {"texture": "#hempcrete"},
+        "east": {"texture": "#hempcrete"},
+        "west": {"texture": "#hempcrete"},
+        "up": {"texture": "#hempcrete"},
+        "down": {"texture": "#hempcrete"}
+      }
+    },
+    {
+      "name": "heap",
+      "from": [5, 10, 6],
+      "to": [11, 12, 10],
+      "faces": {
+        "north": {"texture": "#hempcrete"},
+        "south": {"texture": "#hempcrete"},
+        "east": {"texture": "#hempcrete"},
+        "west": {"texture": "#hempcrete"},
+        "up": {"texture": "#hempcrete"},
+        "down": {"texture": "#hempcrete"}
+      }
+    }
+  ]
+}

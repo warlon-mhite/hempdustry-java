@@ -85,9 +85,10 @@ public class ModCompatProvider implements DataProvider {
     private static final int QUARTER_BUCKET = 20250;
 
     private void create() {
-        // The saw strips the stalk into its fibre, as many as by hand. Create would take the stem for a log and
+        // The saw strips the stalk into its fibre, as many as by hand, and leaves the hurds. Create would take the stem for a log and
         // saw it into planks; CreateSawMixin keeps it from that.
-        JsonObject saw = createRecipe("cutting", id(ModItems.HEMP_STEM), result(ModItems.HEMP_FIBER, 4));
+        JsonObject saw = createRecipe("cutting", id(ModItems.HEMP_STEM), result(ModItems.HEMP_FIBER, 4),
+                result(ModItems.HEMP_HURDS, 1));
         saw.addProperty("processing_time", 50);
         write(CREATE, "cutting/hemp_fiber", saw);
 
@@ -110,6 +111,15 @@ public class ModCompatProvider implements DataProvider {
         mix.add("results", results(result(ModItems.HEMPCRETE, 2)));
         write(CREATE, "mixing/hempcrete", mix);
 
+        // Create's limestone burns to lime as calcite does. On either loader: the furnace is vanilla's.
+        JsonObject burn = conditioned(CREATE, "minecraft:smelting");
+        burn.addProperty("category", "misc");
+        burn.addProperty("ingredient", "create:limestone");
+        burn.add("result", result(ModItems.QUICKLIME, 1));
+        burn.addProperty("experience", 0.1F);
+        burn.addProperty("cookingtime", 200);
+        write(CREATE, "smelting/quicklime", burn);
+
         // Water retting, by the fan: what a cauldron does, one stalk for one.
         write(CREATE, "splashing/retted_hemp_stem",
                 createRecipe("splashing", id(ModItems.HEMP_STEM), result(ModItems.RETTED_HEMP_STEM, 1)));
@@ -125,10 +135,11 @@ public class ModCompatProvider implements DataProvider {
             write(CREATE, "splashing/washed_decarboxylated_hemp" + name, wash);
         }
 
-        // Breaking and scutching a retted stalk: six fibre as by hand, and a half chance of a seventh; the
-        // Hemp Press's eight stay the best there is.
+        // Breaking and scutching a retted stalk: six fibre as by hand, a half chance of a seventh, and the hurds;
+        // the Hemp Brake's ten stay the best there is.
         JsonObject crush = createRecipe("crushing", id(ModItems.RETTED_HEMP_STEM),
-                result(ModItems.HEMP_FIBER, 6), chance(result(ModItems.HEMP_FIBER, 1), 0.5F));
+                result(ModItems.HEMP_FIBER, 6), chance(result(ModItems.HEMP_FIBER, 1), 0.5F),
+                result(ModItems.HEMP_HURDS, 1));
         crush.addProperty("processing_time", 100);
         write(CREATE, "crushing/hemp_fiber", crush);
 
@@ -254,11 +265,9 @@ public class ModCompatProvider implements DataProvider {
     // ----- Farmer's Delight -----
 
     private void farmersDelight() {
-        // Stripping a stalk on the cutting board: its fibre, as by hand, and now and then the woody core
-        // that is left, as a stick.
+        // Stripping a stalk on the cutting board: its fibre, as by hand, and the woody core that is left.
         cutting("hemp_fiber", ModItems.HEMP_STEM, 4);
-        // A retted stalk on the board is scutching by hand: its 6 fibre, as from the grid, and the
-        // shives -- the woody core the fibre is beaten free of -- now and then as a stick.
+        // A retted stalk on the board is scutching by hand: its 6 fibre, as from the grid, and the hurds.
         cutting("hemp_fiber_from_retted_hemp_stem", ModItems.RETTED_HEMP_STEM, 6);
 
         // Rope is what hemp was grown for. Farmer's Delight twists two straw in a column into four rope; two
@@ -280,8 +289,8 @@ public class ModCompatProvider implements DataProvider {
     }
 
     /**
-     * A stalk on Farmer's Delight's cutting board, cut with a knife into {@code fiber} fibre and, at one in four,
-     * a stick. The knife is the {@code c:} knife tag, as Farmer's Delight writes its own cutting recipes for this
+     * A stalk on Farmer's Delight's cutting board, cut with a knife into {@code fiber} fibre and one
+     * piece of hurds. The knife is the {@code c:} knife tag, as Farmer's Delight writes its own cutting recipes for this
      * Minecraft.
      */
     private void cutting(String name, ItemLike stalk, int fiber) {
@@ -291,7 +300,7 @@ public class ModCompatProvider implements DataProvider {
         recipe.add("ingredients", ingredients);
         JsonArray result = new JsonArray();
         result.add(farmersDelightResult(ModItems.HEMP_FIBER, fiber, 1.0F));
-        result.add(farmersDelightResult("minecraft:stick", 1, 0.25F));
+        result.add(farmersDelightResult(ModItems.HEMP_HURDS, 1, 1.0F));
         recipe.add("result", result);
         recipe.addProperty("tool", "#c:tools/knife");
         write(FARMERS_DELIGHT, "cutting/" + name, recipe);

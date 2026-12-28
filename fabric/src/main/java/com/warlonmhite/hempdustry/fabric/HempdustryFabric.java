@@ -44,6 +44,8 @@ public class HempdustryFabric implements ModInitializer {
         FluidStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, side) ->
                 FabricPipeFillStorage.at(level, pos, PipeFill.GROW_POT), ModBlocks.GROW_POT);
         FluidStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, side) ->
+                FabricPipeFillStorage.at(level, pos, PipeFill.MORTAR_TROUGH), ModBlocks.MORTAR_TROUGH);
+        FluidStorage.SIDED.registerForBlocks((level, pos, state, blockEntity, side) ->
                 FabricPipeFillStorage.at(level, pos, PipeFill.INFUSER), ModBlocks.INFUSER);
     }
 }

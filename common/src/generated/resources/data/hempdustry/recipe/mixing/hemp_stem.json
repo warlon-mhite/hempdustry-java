@@ -1,0 +1,12 @@
+{
+  "type": "hempdustry:mixing",
+  "ingredient": "hempdustry:hemp_stem",
+  "limed_result": {
+    "count": 8,
+    "id": "hempdustry:hempcrete"
+  },
+  "result": {
+    "count": 6,
+    "id": "hempdustry:hempcrete"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "Water for 3.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "water": "hempdustry:block/hydro_tray_water",
+    "particle": "hempdustry:block/hydro_tray_water"
+  },
+  "elements": [
+    {
+      "name": "surface",
+      "from": [3, 6.25, 4],
+      "to": [13, 7.25, 12],
+      "faces": {
+        "up": {"texture": "#water"}
+      }
+    }
+  ]
+}

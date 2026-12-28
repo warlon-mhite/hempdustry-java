@@ -42,6 +42,10 @@ public class HempdustryReiPlugin implements REIClientPlugin {
             CategoryIdentifier.of(ViewerRecipes.CAULDRON);
     private static final CategoryIdentifier<EntryReiDisplay> PRESSING =
             CategoryIdentifier.of(ViewerRecipes.PRESSING);
+    private static final CategoryIdentifier<EntryReiDisplay> BREAKING =
+            CategoryIdentifier.of(ViewerRecipes.BREAKING);
+    private static final CategoryIdentifier<EntryReiDisplay> MIXING =
+            CategoryIdentifier.of(ViewerRecipes.MIXING);
     private static final CategoryIdentifier<EntryReiDisplay> SIFTING =
             CategoryIdentifier.of(ViewerRecipes.SIFTING);
     private static final CategoryIdentifier<EntryReiDisplay> ICE_O_LATOR =
@@ -59,6 +63,8 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         add(registry, INFUSING, ModBlocks.INFUSER, ViewerRecipes.noteLines(ViewerRecipes.INFUSING));
         add(registry, CAULDRON, Blocks.WATER_CAULDRON, ViewerRecipes.noteLines(ViewerRecipes.CAULDRON));
         add(registry, PRESSING, ModBlocks.HEMP_PRESS, ViewerRecipes.noteLines(ViewerRecipes.PRESSING));
+        add(registry, BREAKING, ModBlocks.HEMP_BRAKE, ViewerRecipes.noteLines(ViewerRecipes.BREAKING));
+        add(registry, MIXING, ModBlocks.MORTAR_TROUGH, ViewerRecipes.noteLines(ViewerRecipes.MIXING));
         add(registry, SIFTING, ModBlocks.SIFTING_BOX, ViewerRecipes.noteLines(ViewerRecipes.SIFTING));
         add(registry, ICE_O_LATOR, ModBlocks.SIFTING_BOX, ViewerRecipes.noteLines(ViewerRecipes.ICE_O_LATOR));
         add(registry, WORLD, Items.SHEARS, ViewerRecipes.noteLines(ViewerRecipes.WORLD));
@@ -70,6 +76,8 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         registry.addWorkstations(CAULDRON, EntryStacks.of(Blocks.WATER_CAULDRON),
                 EntryStacks.of(Blocks.CAULDRON));
         registry.addWorkstations(PRESSING, EntryStacks.of(ModBlocks.HEMP_PRESS));
+        registry.addWorkstations(BREAKING, EntryStacks.of(ModBlocks.HEMP_BRAKE));
+        registry.addWorkstations(MIXING, EntryStacks.of(ModBlocks.MORTAR_TROUGH));
         registry.addWorkstations(SIFTING, EntryStacks.of(ModBlocks.SIFTING_BOX));
         registry.addWorkstations(ICE_O_LATOR, EntryStacks.of(ModBlocks.SIFTING_BOX));
     }
@@ -104,6 +112,8 @@ public class HempdustryReiPlugin implements REIClientPlugin {
         add(registry, INFUSING, ViewerRecipes.infusing(client.level));
         add(registry, CAULDRON, ViewerRecipes.cauldron());
         add(registry, PRESSING, ViewerRecipes.pressing(client.level));
+        add(registry, BREAKING, ViewerRecipes.breaking(client.level));
+        add(registry, MIXING, ViewerRecipes.mixing(client.level));
         add(registry, SIFTING, ViewerRecipes.sifting(client.level));
         add(registry, ICE_O_LATOR, ViewerRecipes.iceOLator(client.level));
         add(registry, WORLD, ViewerRecipes.world(client.level));

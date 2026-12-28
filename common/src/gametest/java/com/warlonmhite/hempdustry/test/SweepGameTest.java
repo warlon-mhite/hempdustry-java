@@ -28,6 +28,8 @@ import com.warlonmhite.hempdustry.recipe.ChemotypeIngredient;
 import com.warlonmhite.hempdustry.recipe.DecarboxylatingRecipe;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
 import com.warlonmhite.hempdustry.recipe.PackingRecipe;
+import com.warlonmhite.hempdustry.recipe.BreakingRecipe;
+import com.warlonmhite.hempdustry.recipe.MixingRecipe;
 import com.warlonmhite.hempdustry.recipe.PressingRecipe;
 import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
 import com.warlonmhite.hempdustry.recipe.Stamping;
@@ -73,6 +75,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -1293,6 +1296,11 @@ public final class SweepGameTest {
                 }
                 if (supplied) {
                     grew |= had.add(BuiltInRegistries.ITEM.getKey(craft(sample.recipe().value(), sample.input(), world).getItem()).toString());
+                    if (sample.recipe().value() instanceof BreakingRecipe breaking) {
+                        for (ItemStackTemplate result : breaking.results()) {
+                            grew |= had.add(BuiltInRegistries.ITEM.getKey(result.create().getItem()).toString());
+                        }
+                    }
                 }
             }
         }
@@ -1383,7 +1391,8 @@ public final class SweepGameTest {
                     }
                 }
             } else if (recipe instanceof SingleItemRecipe || recipe instanceof DecarboxylatingRecipe
-                    || recipe instanceof PressingRecipe || recipe instanceof InfusingRecipe || recipe instanceof SiftingRecipe) {
+                    || recipe instanceof PressingRecipe || recipe instanceof InfusingRecipe || recipe instanceof SiftingRecipe
+                    || recipe instanceof BreakingRecipe || recipe instanceof MixingRecipe) {
                 for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
                     List<ItemStack> choices = choices(ingredient);
                     if (choices.isEmpty()) findings.putIfAbsent(id.toString(), "has an ingredient nothing satisfies");

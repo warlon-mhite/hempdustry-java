@@ -197,6 +197,7 @@ public final class AdvancementGameTest {
                 new Node("sticky_fingers", "trim_season", ModItems.CHARAS),
                 new Node("well_done", "trim_season", ModItems.SCORCHED_HEMP),
                 new Node("its_not_pollen", "green_threads", ModItems.KIEF),
+                new Node("gimme_a_brake", "green_threads", ModItems.HEMP_HURDS),
                 new Node("hot_off_the_press", "its_not_pollen", ModBlocks.HASHISH_BAR.asItem()),
                 new Node("one_small_step", "cloud_nine", ModItems.MOON_ROCK),
                 new Node("double_zero", "hot_off_the_press", ModItems.FILTERED_HASHISH),

@@ -13,6 +13,26 @@ beta be told when the release lands.
 
 - **A Portuguese translation**, by **Kim.fudendo**: Portuguese for Brazil and for Portugal, each with
   the names Minecraft itself uses in that language. Twenty-one locales now ship.
+- **The Hemp Brake**, a work block for fibre. Lay up to eight stems across its blades and strike four times: each fresh
+  stem gives 6 fibre, each retted one 10, and either leaves a piece of hurds. Holding the use key does it all. A hopper
+  loads it, a redstone pulse is one stroke, a hopper below empties it and a comparator reads how far it is. The
+  finished hank can be left hanging there.
+- **The Mortar Trough**, a work block for hempcrete, worked the same way. A bucket of water, by hand, dispenser or pipe,
+  does four batches; eight stems make 6 hempcrete and eight hurds make 3, or 8 and 4 with quicklime in the water.
+- **Hemp Hurds**, the woody core of the stem: compost, a little fuel, or four of them for a hempcrete in the grid.
+- **Quicklime**, calcite or a dripstone block burnt in a furnace. The trough takes other mods' lime too
+  (`#hempdustry:lime_sources`: anything in `#c:dusts/quicklime`, and TerraFirmaCraft's), and Create's limestone burns to
+  ours.
+- Two advancements, *Gimme a Brake* and *Trough Love*, and a page for each block in the recipe viewers.
+- Recipe types `hempdustry:breaking` and `hempdustry:mixing`, so a datapack can change or add what the two blocks make.
+
+### Changed
+
+- **The Hemp Press no longer makes fibre: the Hemp Brake does, and more of it.** A press fed retted stems by hoppers
+  stops. Stems already in a press are not lost, but they block it until they are taken out by hand. A datapack can give the
+  press its recipe back. The crafting grid's fibre recipes stay as they are.
+- **Create's saw and crushing wheels and Farmer's Delight's cutting board leave a piece of hurds** beside the fibre of
+  a hemp stem; on the cutting board it takes the place of the occasional stick.
 
 ### Fixed
 

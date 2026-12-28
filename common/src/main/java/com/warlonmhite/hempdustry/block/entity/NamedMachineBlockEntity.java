@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
  * A machine that keeps the name an anvil gave it, as vanilla's furnace, smoker and brewing stand do:
  * the name comes in from the placed item, shows as the screen's title, is saved with the block, and
  * goes back onto the item when the block is broken (the loot table's {@code copy_components}). This
- * is {@code BaseContainerBlockEntity}'s name handling, call for call, for the three machines that
- * are not vanilla containers. {@code CustomName} is absent from every machine saved before it, and
+ * is {@code BaseContainerBlockEntity}'s name handling, call for call, for the machines and
+ * the Hemp Brake, which are not vanilla containers. {@code CustomName} is absent from every machine saved before it, and
  * absent means unnamed, which is what those machines were.
  */
 public abstract class NamedMachineBlockEntity extends BlockEntity implements Nameable {

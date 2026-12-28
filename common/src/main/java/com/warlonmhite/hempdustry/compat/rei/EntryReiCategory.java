@@ -51,8 +51,8 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
     /** {@link #entries} laid out in the language they were last measured in, or null to measure again. */
     private volatile @Nullable Layout layout;
 
-    /** The widest note line and the most note lines over a category's rows, in one language. */
-    private record Layout(String language, int widest, int lines) {
+    /** The widest note line, the most note lines and the most outputs over a category's rows, in one language. */
+    private record Layout(String language, int widest, int lines, int outputs) {
     }
 
     public EntryReiCategory(Identifier id, ItemLike icon, int noteLines) {
@@ -103,7 +103,8 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
                 widest = Math.max(widest, font.width(line));
             }
         }
-        Layout measured = new Layout(language, widest, most);
+        int outputs = entries.stream().mapToInt(entry -> entry.outputs().size()).max().orElse(1);
+        Layout measured = new Layout(language, widest, most, outputs);
         layout = measured;
         return measured;
     }
@@ -137,7 +138,8 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
         if (!Minecraft.getInstance().isSameThread()) {
             return slots + PADDING * 2;
         }
-        return Math.max(slots, layout().widest()) + PADDING * 2;
+        Layout page = layout();
+        return Math.max(slots + (page.outputs() - 1) * SLOT, page.widest()) + PADDING * 2;
     }
 
     /** The slots, and room for the most note lines any of the category's rows takes, for the same reason. */
@@ -162,8 +164,10 @@ public class EntryReiCategory implements DisplayCategory<EntryReiDisplay> {
         // jump between pages of the same category.
         int outputX = bounds.x + PADDING + MAX_INPUTS * SLOT + ARROW_WIDTH;
         widgets.add(Widgets.createArrow(new Point(bounds.x + PADDING + MAX_INPUTS * SLOT, y + 1)));
-        widgets.add(Widgets.createSlot(new Point(outputX, y))
-                .entries(display.getOutputEntries().getFirst()).markOutput());
+        for (EntryIngredient output : display.getOutputEntries()) {
+            widgets.add(Widgets.createSlot(new Point(outputX, y)).entries(output).markOutput());
+            outputX += SLOT;
+        }
 
         int noteY = y + SLOT + PADDING;
         for (Component note : lines(display.notes())) {

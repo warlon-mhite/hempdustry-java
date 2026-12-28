@@ -236,6 +236,8 @@ public class ModLootTableProvider extends FabricBlockLootSubProvider {
         add(ModBlocks.INFUSER, createNameableBlockEntityTable(ModBlocks.INFUSER));
         add(ModBlocks.SIFTING_BOX, siftingBoxDrops().apply(SetChemotypeFunction.fromBlock()));
         add(ModBlocks.HEMP_PRESS, createNameableBlockEntityTable(ModBlocks.HEMP_PRESS));
+        add(ModBlocks.HEMP_BRAKE, createNameableBlockEntityTable(ModBlocks.HEMP_BRAKE));
+        add(ModBlocks.MORTAR_TROUGH, createNameableBlockEntityTable(ModBlocks.MORTAR_TROUGH));
         dropSelf(ModBlocks.GROW_LAMP);
         dropSelf(ModBlocks.GROW_FAN);
         dropSelf(ModBlocks.DEHUMIDIFIER);

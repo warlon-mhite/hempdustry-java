@@ -311,6 +311,12 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
         }
         valueLookupBuilder(ModTags.SereneSeasons.YEAR_ROUND_SEEDS).addAllOptional(ModCrops.ALL.stream()
                 .filter(crop -> crop.seasons().yearRound()).map(ModCrops.Crop::seeds));
+        valueLookupBuilder(ModTags.Conventional.QUICKLIME_DUSTS).add(ModItems.QUICKLIME);
+        // TerraFirmaCraft's lime is in no common tag.
+        valueLookupBuilder(ModTags.Items.LIME_SOURCES)
+                .add(ModItems.QUICKLIME)
+                .addOptionalTag(ModTags.Conventional.QUICKLIME_DUSTS);
+        builder(ModTags.Items.LIME_SOURCES).addOptional(item("tfc", "powder/lime"));
         valueLookupBuilder(ModTags.Items.SIFTABLE_RESINOUS)
                 .add(ModItems.BELDIA_BUDS);
         valueLookupBuilder(ModTags.Items.SIFTABLE_TRIM)

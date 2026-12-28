@@ -1,0 +1,31 @@
+{
+  "_comment": "Half worked.",
+  "parent": "minecraft:block/block",
+  "textures": {
+    "mix": "hempdustry:block/mortar_trough_mix",
+    "particle": "hempdustry:block/mortar_trough_mix"
+  },
+  "elements": [
+    {
+      "name": "surface",
+      "from": [3, 7.25, 4],
+      "to": [13, 8.25, 12],
+      "faces": {
+        "up": {"texture": "#mix"}
+      }
+    },
+    {
+      "name": "lump",
+      "from": [4, 8.25, 7],
+      "to": [8, 9, 11],
+      "faces": {
+        "north": {"texture": "#mix"},
+        "south": {"texture": "#mix"},
+        "east": {"texture": "#mix"},
+        "west": {"texture": "#mix"},
+        "up": {"texture": "#mix"},
+        "down": {"texture": "#mix"}
+      }
+    }
+  ]
+}

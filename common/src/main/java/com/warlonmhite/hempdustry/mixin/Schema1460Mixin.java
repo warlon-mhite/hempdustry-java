@@ -72,7 +72,8 @@ public class Schema1460Mixin {
     private void hempdustry$registerMachines(Schema schema,
                                              CallbackInfoReturnable<Map<String, Supplier<TypeTemplate>>> cir) {
         Map<String, Supplier<TypeTemplate>> blockEntities = cir.getReturnValue();
-        for (String machine : new String[] {"hempdustry:decarboxylator", "hempdustry:infuser", "hempdustry:hemp_press"}) {
+        for (String machine : new String[] {"hempdustry:decarboxylator", "hempdustry:infuser", "hempdustry:hemp_press",
+                "hempdustry:hemp_brake", "hempdustry:mortar_trough"}) {
             schema.register(blockEntities, machine, () -> V1458.nameableInventory(schema));
         }
         // A placed bong is the device item itself, kept as the block entity's own components

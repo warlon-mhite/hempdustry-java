@@ -25,10 +25,9 @@
       }
     },
     {
-      "chance": 0.25,
       "item": {
         "count": 1,
-        "id": "minecraft:stick"
+        "id": "hempdustry:hemp_hurds"
       }
     }
   ],

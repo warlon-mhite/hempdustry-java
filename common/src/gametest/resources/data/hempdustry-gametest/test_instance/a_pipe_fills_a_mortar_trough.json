@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:a_pipe_fills_a_mortar_trough",
+  "structure": "hempdustry-gametest:empty",
+  "max_ticks": 100,
+  "setup_ticks": 0,
+  "required": true
+}

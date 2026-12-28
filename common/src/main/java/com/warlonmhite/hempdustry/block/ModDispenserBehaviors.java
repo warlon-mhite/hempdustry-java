@@ -4,7 +4,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import com.warlonmhite.hempdustry.block.custom.Defoliation;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
 import com.warlonmhite.hempdustry.block.custom.HydroTrayBlock;
+import com.warlonmhite.hempdustry.block.custom.MortarTroughBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
+import com.warlonmhite.hempdustry.block.entity.custom.MortarTroughBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.util.ModTags;
@@ -57,18 +59,18 @@ public final class ModDispenserBehaviors {
     };
 
     /**
-     * A dispenser fills a Hydro Tray in front of it and keeps the empty bucket — the tray's own
+     * A dispenser fills a Hydro Tray or a Mortar Trough in front of it and keeps the empty bucket — their own
      * refill, automated the vanilla way, exactly as the Infuser's milk is above.
      *
      * <p>It wraps vanilla's water-bucket behaviour rather than replacing it: anything that is not a
      * fillable tray still places water as it always did.
      */
-    private static final OptionalDispenseItemBehavior FILL_HYDRO_TRAY = new OptionalDispenseItemBehavior() {
+    private static final OptionalDispenseItemBehavior FILL_WITH_WATER = new OptionalDispenseItemBehavior() {
         @Override
         protected ItemStack execute(BlockSource pointer, ItemStack stack) {
             BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
             Level world = pointer.level();
-            this.setSuccess(HydroTrayBlock.fill(world, front, world.getBlockState(front)));
+            this.setSuccess(HydroTrayBlock.fill(world, front, world.getBlockState(front)) || MortarTroughBlock.fill(world, front));
             return this.isSuccess()
                     ? this.consumeWithRemainder(pointer, stack, new ItemStack(Items.BUCKET))
                     : stack;
@@ -97,7 +99,7 @@ public final class ModDispenserBehaviors {
     public static void registerDispenserBehaviors() {
         pourIntoInfusers(Items.MILK_BUCKET);
         pourIntoInfusers(ModItems.HEMP_MILK_BUCKET);
-        fillHydroTrays();
+        fillWithWater();
         waterGrowPots();
         trimHemp();
     }
@@ -169,13 +171,13 @@ public final class ModDispenserBehaviors {
                 : previous.dispense(pointer, stack));
     }
 
-    private static void fillHydroTrays() {
+    private static void fillWithWater() {
         // Vanilla does register a behaviour for a water bucket (it places the fluid), so this wraps
-        // that one: only a tray with room takes the pour, and everything else behaves as before.
+        // that one: only a tray or a trough with room takes the pour, and everything else behaves as before.
         DispenseItemBehavior previous =
                 DispenserBlock.DISPENSER_REGISTRY.getOrDefault(Items.WATER_BUCKET, new DefaultDispenseItemBehavior());
-        DispenserBlock.registerBehavior(Items.WATER_BUCKET, (pointer, stack) -> fillableTrayInFront(pointer)
-                ? FILL_HYDRO_TRAY.dispense(pointer, stack)
+        DispenserBlock.registerBehavior(Items.WATER_BUCKET, (pointer, stack) -> fillableInFront(pointer)
+                ? FILL_WITH_WATER.dispense(pointer, stack)
                 : previous.dispense(pointer, stack));
     }
 
@@ -189,11 +191,12 @@ public final class ModDispenserBehaviors {
                 : previous.dispense(pointer, stack));
     }
 
-    private static boolean fillableTrayInFront(BlockSource pointer) {
+    private static boolean fillableInFront(BlockSource pointer) {
         BlockPos front = pointer.pos().relative(pointer.state().getValue(DispenserBlock.FACING));
         BlockState state = pointer.level().getBlockState(front);
         return state.getBlock() instanceof HydroTrayBlock
-                && state.getValue(HydroTrayBlock.LEVEL) < HydroTrayBlock.MAX_LEVEL;
+                && state.getValue(HydroTrayBlock.LEVEL) < HydroTrayBlock.MAX_LEVEL
+                || pointer.level().getBlockEntity(front) instanceof MortarTroughBlockEntity trough && trough.waterRoom() > 0;
     }
 
     @Nullable
