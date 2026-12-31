@@ -91,8 +91,10 @@ public class Schema1460Mixin {
         // What a pipe has paid toward a tray's or a pot's next measure, the same.
         schema.registerSimple(blockEntities, "hempdustry:grow_medium");
         // A placed Stash Jar keeps its stash as a list of entries under contents, each naming its item
-        // as a stack under item, typed so the item fixes reach every bud inside it on a Minecraft update.
+        // as a stack under item, typed so the item fixes reach every bud inside it on a Minecraft update. Before
+        // components it kept its anvil name under CustomName, typed as text as the machines' is.
         schema.register(blockEntities, "hempdustry:stash_jar",
-                name -> DSL.optionalFields("contents", DSL.list(DSL.optionalFields("item", References.ITEM_STACK.in(schema)))));
+                name -> DSL.optionalFields("contents", DSL.list(DSL.optionalFields("item", References.ITEM_STACK.in(schema))),
+                        "CustomName", References.TEXT_COMPONENT.in(schema)));
     }
 }

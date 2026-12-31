@@ -11,11 +11,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,12 +47,16 @@ import java.util.function.Predicate;
  */
 public class StashJarBlockEntity extends BlockEntity {
     private static final String CONTENTS = "contents";
+    // Where a world from before Minecraft 1.20.5 keeps a placed jar's anvil name. Read, never written.
+    private static final String OLD_NAME = "CustomName";
     // The client's view, in the update packet only: never saved, never read on the server.
     private static final String BODIES = "piece_bodies";
     private static final String PISTILS = "piece_pistils";
     private static final String COUNT = "count";
 
     private StashContents contents = StashContents.EMPTY;
+    // The anvil name an older world saved, from the load until the jar joins its level (setLevel).
+    private @Nullable Component oldName;
     // On the client: what the server last sent. On the server: what it last sent, so it sends only a change.
     private StashPieces.Colours shownPieces = StashPieces.Colours.NONE;
     private int shownCount;
@@ -219,6 +226,7 @@ public class StashJarBlockEntity extends BlockEntity {
     protected void loadAdditional(ValueInput view) {
         super.loadAdditional(view);
         contents = view.read(CONTENTS, StashContents.CODEC).orElse(StashContents.EMPTY).withoutSelection();
+        oldName = parseCustomNameSafe(view, OLD_NAME);
         // The client's update: what it draws. The pieces' colours are baked into the chunk section, so
         // it is rebuilt when they change, and only then.
         int[] bodies = view.getIntArray(BODIES).orElse(null);
@@ -231,6 +239,22 @@ public class StashJarBlockEntity extends BlockEntity {
             if (changed && level != null && level.isClientSide()) {
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
             }
+        }
+    }
+
+    /**
+     * Moves an anvil name from before Minecraft 1.20.5 to the jar's components, where a jar set down on this version
+     * keeps its own, so it is saved and dropped as any other. Not in the load itself: the game sets the components it
+     * read right after it.
+     */
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (oldName != null) {
+            if (!components().has(DataComponents.CUSTOM_NAME)) {
+                setComponents(DataComponentMap.builder().addAll(components()).set(DataComponents.CUSTOM_NAME, oldName).build());
+            }
+            oldName = null;
         }
     }
 

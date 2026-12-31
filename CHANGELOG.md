@@ -140,6 +140,8 @@ until its translator has read them, and in German one still does; Russian is sti
 - **A Stash Jar carried in a Minecraft 1.20.1 world comes over with its buds as they were.** Opened here, a jar in an
   inventory or a chest kept how many buds it held and lost their tier and potency band. A placed jar and loose buds
   were whole already.
+- **A Stash Jar set down with an anvil name in a Minecraft 1.20.1 world keeps the name.** The jar came over with its buds
+  and without its name: this version looks for a placed jar's name in another place.
 - **A slow pipe now empties a Dehumidifier.** Its tank gave water to a pipe only a whole level at a time, a third of
   a bucket, and most pipes ask for a little each tick (Pipez 50 mB with no upgrade, 100 with a basic one), so they
   took nothing, and a full tank stopped drying the room. A pipe now takes any amount: the level goes down as soon as

@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Every entity and block entity of ours must be one vanilla's data fixer knows, or a world moved
@@ -456,6 +457,42 @@ public final class DataFixerGameTest {
         }
         Sweep.report(context, "Every block entity of ours, and what it holds, comes back from 1.20.1",
                 findings, Map.of());
+        context.succeed();
+    }
+
+    /**
+     * A Stash Jar set down with an anvil name in a 1.20.1 world keeps it. That build saves the name beside the stash as
+     * {@code CustomName}, as vanilla's shulker box did; here a placed jar keeps a name among its components, where
+     * nothing looked for the old one. The jar is loaded, saved, loaded again and broken: what drops has the name and the
+     * stash. The chest beside it is the control that the chunk went through the fixer and the name is the old shape.
+     */
+    public static void aPlacedJarsNameComesBackFrom1201(GameTestHelper context) {
+        String name = ",CustomName:'{\"text\":\"" + NAME + "\"}'}";
+        String chunk = "{DataVersion:" + MINECRAFT_1_20_1 + ",xPos:0,zPos:0,yPos:-4,Status:\"minecraft:full\",sections:[],"
+                + "block_entities:[{id:\"minecraft:chest\",x:0,y:-60,z:0" + name
+                + ",{id:\"hempdustry:stash_jar\",x:1,y:-60,z:0,contents:[{item:" + stampedBud(true) + ",count:40}]" + name + "]}";
+        ListTag blockEntities = DataFixTypes.CHUNK.updateToCurrentVersion(context.getLevel().getServer().getFixerUpper(),
+                read(chunk), MINECRAFT_1_20_1).getListOrEmpty("block_entities");
+        context.assertValueEqual(NAME, name(context, blockEntities.getCompoundOrEmpty(0)),
+                "the control chest's name after the fixer: " + blockEntities);
+
+        BlockPos pos = context.absolutePos(new BlockPos(1, 1, 1));
+        BlockState state = ModBlocks.STASH_JAR.defaultBlockState();
+        CompoundTag saved = blockEntities.getCompoundOrEmpty(1);
+        for (String load : List.of("first", "second")) {
+            BlockEntity jar = BlockEntity.loadStatic(pos, state, saved, context.getLevel().registryAccess());
+            context.assertTrue(jar != null, "the jar did not load the " + load + " time: " + saved);
+            jar.setLevel(context.getLevel());
+            List<ItemStack> drops = Block.getDrops(state, context.getLevel(), pos, jar);
+            context.assertValueEqual(1, drops.size(), "the stacks a jar drops after its " + load + " load");
+            ItemStack drop = drops.getFirst();
+            Component kept = drop.get(DataComponents.CUSTOM_NAME);
+            context.assertValueEqual(NAME, kept == null ? null : kept.getString(),
+                    "the name of the jar dropped after its " + load + " load, from " + saved);
+            context.assertValueEqual(40, drop.getOrDefault(ModComponents.STASH_CONTENTS, StashContents.EMPTY).count(),
+                    "the buds in the jar dropped after its " + load + " load");
+            saved = jar.saveWithFullMetadata(context.getLevel().registryAccess());
+        }
         context.succeed();
     }
 
