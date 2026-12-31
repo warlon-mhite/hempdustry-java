@@ -1,5 +1,6 @@
 {
-  "type": "minecraft:smelting",
+  "type": "hempdustry:stamped_smelting",
+  "chemotype": "thc_dominant",
   "cookingtime": 200,
   "experience": 0.1,
   "ingredient": [
@@ -8,15 +9,6 @@
     },
     {
       "item": "hempdustry:schwag"
-    },
-    {
-      "item": "hempdustry:indica_buds"
-    },
-    {
-      "item": "hempdustry:sativa_buds"
-    },
-    {
-      "item": "hempdustry:beldia_buds"
     }
   ],
   "result": "hempdustry:scorched_hemp"

@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.test;
 
+import com.google.common.collect.ImmutableMap;
 import com.warlonmhite.hempdustry.registry.DataRegistries;
 import com.github.bsideup.jabel.Desugar;
 import com.google.common.collect.ImmutableList;
@@ -25,9 +26,11 @@ import com.warlonmhite.hempdustry.test.framework.GameTest;
 import com.warlonmhite.hempdustry.test.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,6 +42,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Optional;
+import com.google.common.collect.ImmutableList;
+import java.util.stream.Collectors;
+import com.github.bsideup.jabel.Desugar;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
+import net.minecraft.core.Registry;
 
 /**
  * The advancement tree, driven against the tree <b>as the server loaded it</b>. A test that
@@ -252,7 +260,6 @@ public final class AdvancementGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void obtainingGrantsTheExtractionNodes(GameTestHelper context) {
         List<Node> nodes = ImmutableList.of(
-                new Node("kif_country", "hempdustry", ModItems.BELDIA_BUDS),
                 new Node("sticky_fingers", "trim_season", ModItems.CHARAS),
                 new Node("well_done", "trim_season", ModItems.SCORCHED_HEMP),
                 new Node("its_not_pollen", "green_threads", ModItems.KIEF),
@@ -295,6 +302,108 @@ public final class AdvancementGameTest {
             obtain(collector, new ItemStack(resin));
         }
         assertDone(context, collector, aroundTheWorld, "all five resins, one at a time");
+        context.succeed();
+    }
+
+    /**
+     * The Strains tab. Strain Gauge is its root, with a background of its own and a few rows under it;
+     * every strain that grows buds has a node in it, earned by its own buds alone, with nothing before it
+     * in its row earned, and by no other strain's; schwag and leaves earn none of it. Apothecary is a
+     * criterion per strain, and each is earned the way a player earns it: buds clicked into a jar in the
+     * inventory, a fresh empty jar each time, so a criterion that wanted every strain in one jar at once
+     * would stay red.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void theStrainHubCountsEveryStrain(GameTestHelper context) {
+        ServerAdvancementManager advancements = context.getLevel().getServer().getAdvancements();
+        Advancement gauge = advancements.getAdvancement(new ResourceLocation("hempdustry", "strain_gauge"));
+        context.assertTrue(gauge != null, "hempdustry:strain_gauge is not loaded at all");
+        context.assertTrue(gauge.getParent() == null, "Strain Gauge hangs under " + gauge.getParent()
+                + ", so the strains are not a tab of their own");
+        context.assertTrue(Line.read(gauge.getDisplay(), "background") != null,
+                "Strain Gauge, a tab's root, names no background, so the tab draws none");
+        long rows = advancements.getAllAdvancements().stream()
+                .filter(entry -> entry.getParent() == gauge).count();
+        context.assertTrue(rows >= 2 && rows <= 5, "Strain Gauge has " + rows + " rows under it, not a few");
+        Advancement goodStash = loaded(context, "good_stash", "strain_gauge");
+        Advancement apothecary = loaded(context, "apothecary", "good_stash");
+        ServerLevel world = context.getLevel();
+        List<ResourceKey<Strain>> budStrains = ModStrains.BUILT_IN.stream()
+                .filter(key -> strain(world, key).value().wildFlower().isPresent())
+                .collect(Collectors.toList());
+        context.assertTrue(budStrains.size() >= 11, "only " + budStrains.size() + " strains grow buds, so this proves little");
+        context.assertTrue(apothecary.getCriteria().size() == budStrains.size(),
+                "Apothecary asks for " + apothecary.getCriteria().size() + " strains, not the "
+                        + budStrains.size() + " that grow buds");
+
+        ServerPlayer nobody = freshPlayer(context);
+        obtain(nobody, new ItemStack(ModItems.SCHWAG));
+        obtain(nobody, new ItemStack(ModItems.HEMP_LEAF));
+        assertNotDone(context, nobody, gauge, "schwag or a leaf");
+
+        for (ResourceKey<Strain> key : budStrains) {
+            String id = key == ModStrains.BELDIA ? "kif_country" : ModStrains.id(key) + "_strain";
+            Advancement node = advancements.getAdvancement(new ResourceLocation("hempdustry", id));
+            context.assertTrue(node != null, "hempdustry:" + id + " is not loaded at all");
+            // Up its row to Strain Gauge, a row at most five long.
+            Advancement up = node;
+            int steps = 0;
+            while (up != null && !up.equals(gauge) && steps <= 5) {
+                up = up.getParent();
+                steps++;
+            }
+            context.assertTrue(gauge.equals(up), "hempdustry:" + id + " is not in a row under Strain Gauge");
+            context.assertTrue(node.getDisplay().isHidden() == (key == ModStrains.DUD_WEED),
+                    "hempdustry:" + id + " is hidden where it should not be, or shown where it should be hidden");
+            ServerPlayer grower = freshPlayer(context);
+            obtain(grower, new ItemStack(strain(world, key).value().buds()));
+            assertDone(context, grower, gauge, "obtaining " + id + "'s buds");
+            assertDone(context, grower, node, "obtaining " + id + "'s buds, with nothing before it in its row");
+            for (ResourceKey<Strain> other : budStrains) {
+                if (other != key) {
+                    String otherId = other == ModStrains.BELDIA ? "kif_country" : ModStrains.id(other) + "_strain";
+                    assertNotDone(context, grower,
+                            advancements.getAdvancement(new ResourceLocation("hempdustry", otherId)), id + "'s buds");
+                }
+            }
+        }
+
+        for (Block jar : ModBlocks.STASH_JARS) {
+            ServerPlayer owner = freshPlayer(context);
+            obtain(owner, new ItemStack(jar));
+            assertDone(context, owner, goodStash, "obtaining a " + jar.getDescriptionId());
+        }
+
+        // A jar in the first slot of the main inventory, buds carried onto it: the jar's own click takes
+        // them in. The menu's next sync is what fires inventory_changed: a real player's
+        // tick runs it (ServerPlayer#tick), and a mock player never ticks, so the test runs it. A fresh jar
+        // every strain.
+        ServerPlayer collector = freshPlayer(context);
+        int jarSlot = 9;
+        for (ResourceKey<Strain> key : budStrains) {
+            context.assertFalse(collector.getAdvancements().getOrStartProgress(apothecary).isDone(),
+                    "Apothecary was granted before " + ModStrains.id(key) + " was ever stashed — it wants every strain");
+            collector.inventory.clearContent();
+            collector.inventory.setItem(jarSlot, new ItemStack(ModBlocks.STASH_JAR));
+            collector.inventoryMenu.broadcastChanges();
+            collector.inventory.setCarried(new ItemStack(strain(world, key).value().buds(), 3));
+            collector.inventoryMenu.clicked(jarSlot, 0, ClickType.PICKUP, collector);
+            context.assertTrue(collector.inventory.getCarried().isEmpty(),
+                    "the jar did not take " + ModStrains.id(key) + "'s buds, so this proves nothing");
+            collector.inventoryMenu.broadcastChanges();
+            context.assertTrue(collector.getAdvancements().getOrStartProgress(apothecary)
+                            .getCriterion("stashed_" + Registry.ITEM.getKey(strain(world, key).value().buds()).getPath())
+                            .isDone(),
+                    "stashing " + ModStrains.id(key) + " in a jar did not earn its Apothecary criterion");
+        }
+        assertDone(context, collector, apothecary, "every strain stashed, one jar at a time");
+
+        // Buds held beside a jar are not buds in it.
+        ServerPlayer beside = freshPlayer(context);
+        obtain(beside, new ItemStack(ModBlocks.STASH_JAR));
+        obtain(beside, new ItemStack(ModItems.INDICA_BUDS));
+        context.assertFalse(beside.getAdvancements().getOrStartProgress(apothecary).getCriterion("stashed_indica_buds").isDone(),
+                "a jar and Purple Kush side by side earned the Purple Kush criterion, so it reads the inventory, not the jar");
         context.succeed();
     }
 
@@ -369,7 +478,7 @@ public final class AdvancementGameTest {
             Line.clearCooldown(player, item);
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, device);
-        player.gameMode.useItem(player, world, device, InteractionHand.MAIN_HAND);
+        Players.smoke(player, InteractionHand.MAIN_HAND);
     }
 
     /**
@@ -389,6 +498,39 @@ public final class AdvancementGameTest {
     }
 
     /** Fetches a loaded advancement and checks where it hangs, which is half of what it teaches. */
+    /**
+     * Every challenge of the mod pays experience on vanilla's scale, the numbers agreed: Apothecary 100, Around the
+     * World in 80 Grams 50, Perfect Batch 50, Blaze It! and Wake and Bake 40; and nothing else of the mod pays any,
+     * as no vanilla advancement but a challenge does.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void everyChallengePaysExperience(GameTestHelper context) {
+        java.util.Map<String, Integer> agreed = ImmutableMap.of("apothecary", 100, "around_the_world_in_80_grams", 50,
+                "perfect_batch", 50, "blaze_it", 40, "wake_and_bake", 40);
+        int challenges = 0;
+        for (Advancement entry : context.getLevel().getServer().getAdvancements().getAllAdvancements()) {
+            if (!entry.getId().getNamespace().equals("hempdustry")) {
+                continue;
+            }
+            boolean challenge = entry.getDisplay() != null
+                    && entry.getDisplay().getFrame() == net.minecraft.advancements.FrameType.CHALLENGE;
+            // This version's rewards keep their experience to themselves; their JSON names it when it is not 0.
+            com.google.gson.JsonElement rewards = entry.getRewards().serializeToJson();
+            int experience = rewards.isJsonObject() && rewards.getAsJsonObject().has("experience")
+                    ? rewards.getAsJsonObject().get("experience").getAsInt() : 0;
+            if (challenge) {
+                challenges++;
+                Integer want = agreed.get(entry.getId().getPath());
+                context.assertTrue(want != null && experience == want, entry.getId() + " is a challenge paying "
+                        + experience + " experience, not the agreed " + want);
+            } else {
+                context.assertTrue(experience == 0, entry.getId() + " is no challenge and pays " + experience + " experience");
+            }
+        }
+        context.assertTrue(challenges == agreed.size(), "the mod has " + challenges + " challenges, not " + agreed.size());
+        context.succeed();
+    }
+
     private static Advancement loaded(GameTestHelper context, String id, String parent) {
         Advancement entry = context.getLevel().getServer().getAdvancements()
                 .getAdvancement(new ResourceLocation("hempdustry", id));

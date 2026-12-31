@@ -9,7 +9,282 @@ beta be told when the release lands.
 
 ## [Unreleased]
 
-Nothing yet — everything below shipped in 2.1.0+1.16.5.
+2.2.1 for Minecraft 1.16.5, on Forge: the strains update. Ten new plants to find and grow, each with its own soil,
+light and place in the world, and genetics under every plant: what it makes (THC, CBD, CBG or nothing), how strong and
+how resinous it is, how well it copes, and a tier for every bud it gives. Buds go into a Stash Jar, grow rooms get a
+climate to manage with a Grow Fan, a Dehumidifier, a Hygrometer and a UV-C Lamp, and creepers can smell a stash. A
+world from 2.1 opens on it whole: every bud, leaf and hash it holds still stacks with what 2.2 makes, and its plants
+roll their genes the first time they load.
+
+On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them together.
+
+### Added
+
+- **Ten new plants.** Each has its seeds, its buds (Ditchweed gives schwag), its art, its smoke and a page in JEI.
+  - **Industrial Hemp**, a three-tall fibre crop with no buds: 5 stems a harvest, more with Fortune, and no penalty
+    for packing a field tight. It is never stressed. Schwag is its only flower. **Ditchweed**, its feral form, is
+    the commonest wild strain, in small clumps on open plains and along rivers, and can be potted.
+  - **Ruderalis**, the wild ancestor: one block tall, on dirt, coarse dirt, grass or podzol but never farmland, and
+    nothing hurries it. It grows ripe in a few very rare stands in taiga, a little less so in snowy taiga, and once in a
+    long while a single seed turns up in an igloo's basement or a snowy village's house. Smoked, Luck and Hunger.
+  - **Warped Kush** grows on warped nylium in the Nether, needs no light and refuses bone meal. Fire Resistance, Jump
+    Boost and a short Blindness as you breathe out. Piglins covet its buds; its seeds are in fortress and bastion chests
+    and in bartering.
+  - **Crimson Weed** hangs two blocks down from a nether wart block, under the crimson forest's canopy, and gives three
+    buds. Strength, Glowing and Hunger. Hoglins breed on its seeds.
+  - **Ender Haze**, the tallest plant in the mod: five blocks, on end stone or in a Hydro Tray, wild on the outer End
+    islands. Speed, Hunger and a lift of Levitation, and **Averted Gaze**, the mod's first effect of its own: endermen
+    treat you as if you wore a carved pumpkin. Endermen loiter in its patches, and breaking a plant angers every one
+    within 16 blocks unless you are disguised. The End has no sky light on this Minecraft, so a plant on end stone
+    with nothing over it grows as by day; under a roof it needs a light like any crop.
+  - **Cherry Wine**, the first CBD strain, wild in flower forests. Regeneration and Slowness, no high and no green-out.
+  - **White Widow**, whose seeds come from woodland mansion chests; it has no wild plant. Touchy about its
+    light: at night, a lit light over it or a block as bright as a lantern beside it stresses it (a torch does not),
+    so a Grow Lamp on a daylight detector is the way to grow it. Health Boost I, Hunger and Bad Luck.
+  - **Dud Weed**, the cannabinoid-free sport: one ripe Industrial Hemp harvest in 64 drops a seed. It smokes for no
+    effect at all, only the cough and the harsh smoke every device gives.
+  - **Maui Wowie**, the ocean's strain, planted into a water source on sand, red sand, gravel or clay, and wild
+    in 3 to 6 blocks of water. Under open sky it grows up to 6 blocks deep; sea pickles, sea lanterns or a Grow Lamp
+    take a farm deeper. A seagrass meadow is its farmland. Water Breathing and Dolphin's Grace. Drowned drift to a ripe
+    patch.
+- **Farmer villagers grow hemp.** A farmer picks hemp seeds up, plants them on the village farmland and reaps the ripe
+  plant whole, the way it farms wheat. The light and stress rules apply as in any field. Strains that do not grow on
+  farmland stay out of the village.
+- **Every plant has genetics**, rolled when it is planted and kept on the plant. None of it changes the buds you
+  already have: a bud from before reads as a mid, Dank, average one.
+  - **A chemotype**: THC-dominant, balanced, CBD-dominant, CBG-dominant or cannabinoid-free, shown on buds and seeds and
+    carried by everything made from them, leaves, hash and butter included. A THC effect follows the THC in a load; CBD
+    makes no high. Crafting refuses to mix two chemotypes, and the Decarboxylator and the Infuser refuse what has
+    neither THC nor CBD. No strain of this version is CBG-dominant; a datapack's can be.
+  - **A terpene**, the smell a strain is known for (Purple Kush linalool, Lemon Haze limonene, Beldía myrcene and so
+    on), named on the bud in its colour and tinting the strain's smoke. It changes no effect.
+  - **A potency band**: Low, Mid, High or Extra-High, from the strain's odds. The Decarboxylator gives one less, the
+    same, one more or two more decarboxylated hemp for it, and in a bowl a High bud's high lasts an eighth longer, a
+    Low one's an eighth shorter. A pipe of two Extra-High buds is a full green-out, and the strongest bong gives
+    Hunger IV.
+  - **Bud tiers**: Mids, Dank, Top Shelf (rare) or Epic (epic), one roll per bud at harvest, weighed by the plant's
+    grow luck: its hidden quality gene, each trim window used, the light it grew under from start to finish (the sun
+    1 for a plant under open sky or glass the whole time, whatever lamp hangs over it; otherwise the weakest lamp it
+    grew under, a Grow Lamp 2 or a lamp 1), a working Hydro Tray at every step,
+    and the harvester's Luck. A stressed or mildewed plant gives Mids. Smoked, Mids lasts three quarters as long and
+    coughs more; Epic lasts half again as long and barely coughs. Kief and hash take the average tier of what went in.
+    Buds found in chests (Maui Wowie in buried treasure, Warped Kush in a bastion's treasure) roll their band, tier and
+    resin as an untended plant's would.
+  - **Resin**: from very low to very rich. More resin means more kief from the Sifting Box (half to twice the rate) and
+    better odds at the charas rub (1 in 8 to 1 in 2), never a stronger hash.
+  - **Four resistances**, to dry ground, to overwatering and overfeeding, to a lost light and to mildew, each from very
+    weak (twice the odds) to very resistant (a quarter). A weak plant is stressed by a lost light a stage early; a
+    resistant one shrugs a loss off half the time.
+- **The Stash Jar**, a jar of buds that opens in your inventory and stands as a block. Three glass and a hemp plank
+  slab, in a bottle's shape; eight gold ingots around it for a **Gilded** jar, eight diamonds around that for a
+  **Diamond** one, and a netherite ingot at the smithing table for a **Netherite** jar, which survives fire and lava.
+  Each keeps its stash.
+  - They hold 128, 256, 512 and 1,024 buds and schwag, counted in slots of 64 per strain, so a jar of one strain holds
+    the most. In the inventory, click buds onto the jar, or the jar onto buds, to put them in; a right-click takes out
+    the stack put in last. Placed, it stands on its own like a shulker box, takes buds from your hand, hands the best
+    stack back to an empty one, and keeps water it is set down in. Hoppers, pipes and comparators work with it. A full
+    jar's bar turns red, and it turns an item away with a sound of its own, two dull knocks on packed glass, subtitled
+    *Stash Jar full*.
+  - It **blends** each strain: what comes out is spread as evenly as whole steps allow between the best and the worst
+    that went in, nothing made or lost. Strains and chemotypes never mix.
+  - Opening it by hand lifts the lid and lets off a puff of its smell, from one faint wisp for an ordinary jar to a
+    climbing double helix and a chime for an epic one. A jar spoiled with schwag smells of it. `terpenePuffs` in
+    `config/hempdustry-client.json` turns the puff off; the smell still gets out.
+  - **At Christmas**, from 24 to 26 December as vanilla's chests, every Stash Jar is gift-wrapped with a red ribbon
+    and a gold-knotted bow, placed and as an item, by your own clock; the bow lifts with the lid. Opened by hand then, a
+    jar holding any pinene (Ruderalis) adds the epic jar's double helix, trichome glints and chime to its own puff, by
+    the server's clock. Its lid still lifts for the jar's true quality.
+- **Powdery mildew.** Hemp can catch mildew now and then: white powder on the leaves, and spores drifting off it.
+  It starts rarely, about one growth step in 1,500 in a field and more often under glass or a roof (see the grow
+  climate), spreads one plant at a time to its neighbours, never across a gap, and never kills a plant; at harvest a
+  quarter of a mildewed plant's buds come out as schwag (less with Fortune), and the rest as Mids. Shears clear it in
+  a trim window, as the trim. Ripe plants never catch it. Industrial Hemp, Warped Kush and Crimson Weed never catch
+  it; Ruderalis and Ender Haze keep no record of it. `world.mildew` and the `hempdustry:mildew` game rule turn it
+  off, and the `#hempdustry:mildew_resistant` block tag names a crop that never catches it.
+- **Grow climate: powdery mildew reads a plant's air and humidity.** Air is open under the sky,
+  stirred under glass (three times the odds) and still in a room that keeps the sun out (six times). Humidity is a step
+  drier in a biome with almost no rain, a step wetter in a warm rainy one, and wetter again on a Hydro Tray holding
+  water or near standing water under a roof: dry halves the odds, damp doubles them, soaked makes them four times.
+  A plant in water never catches it, and a trimmed plant takes three quarters of the odds. Under a roof, a damp room
+  drips with condensation before anything in it has caught.
+  - **The Grow Fan**, from iron and redstone. Powered, it blows on a lane 9 blocks ahead and 5 wide and moves
+    the plants' air one step towards the open. Walls stop it; bars, fences and gates let it
+    through. A plant grown in its wind at every step gives one more stem. Puffs of air show where it reaches
+    (`fanPuffs` in `config/hempdustry-client.json` turns them off).
+  - **The Dehumidifier**, from iron, redstone and a sponge. Powered under a roof, it dries the plants in a 9×9
+    room, two blocks up and down, by two steps. The water it takes fills its tank (a level per 64 growth steps), drips
+    into a cauldron below, or goes out by bottle, bucket or pipe. A full tank with nowhere to go stops it.
+  - **The Hygrometer**, a dial on a wall from a glass pane, iron, hemp fibre and redstone. Its needle and face colour
+    show the dampest plant near it, dry to soaked, and a comparator reads 8 when damp and 15 when soaked, enough to run
+    a Dehumidifier only while a room needs it.
+  - **The UV-C Lamp**, from iron, Nether quartz and redstone, a hood on two iron chains with a quartz tube.
+    Hung up to three blocks over full-grown hemp and powered, it works at night, in the dark: the 5×5 plants below catch
+    mildew half as often, and a mildewed one comes clean, even ripe (about one night in three). It gives no light,
+    and any lit light over or beside a plant stops it; twilight keeps the tube lit but does nothing. In the Nether and
+    the End it is always night.
+- **Creepers smell a stash.** All of it sits under the same switch as creepers in hemp fields.
+  - **A stash opened by hand** — a Stash Jar, or any chest, barrel or other storage you take buds or schwag out of —
+    smells for two minutes. Every creeper within 8 blocks, plus 4 for each full stack inside, up to 24, may come for
+    it: one stack draws one within seconds. It walks to the jar as far as it can and waits there, at the door or under
+    the window, until the smell fades. Putting buds in, hoppers and pipes open nothing, and the ender chest never
+    smells.
+  - **Loose buds give you away.** Buds carried in your inventory let a creeper notice
+    you sooner within its usual 16 blocks: sneaking no longer hides a player carrying buds. They never lengthen that
+    reach, and the creeper still has to see you. Buds in a Stash Jar, a chest or a shulker box carried as an item stay
+    hidden, unless you have just taken buds out of that jar.
+  - **Ripe hemp draws more creepers**: about half of them notice a grown field, three quarters once it flowers, all of
+    them once it is ripe, and a ripe field can hold two at once.
+- **A Strains advancement tab.** Strain Gauge opens with the first buds of any strain, and the strains follow in rows
+  by where they grow: the fields, the wild biomes, the Nether and the End. Purple Kush, Lemon Haze and Kif Country move
+  here from High Hopes, keeping their progress. The last row is the jar: **Good Stash** for any Stash Jar, and
+  **Apothecary**, a challenge, for a jar holding the buds of every strain.
+- **Four hidden advancements**: *It Doesn't Work Like That* (smoke Cherry Wine, or feel a CBD edible kick in, while
+  greened out), *Lights Out* (harvest a White Widow grown under a Grow Lamp that stayed dark at night), *Damp Squib*
+  (smoke Dud Weed) and *Smoke on the Water* (smoke Maui Wowie aboard a hemp boat).
+- **The challenges pay experience**, as vanilla's do: Apothecary 100, Around the World in 80 Grams 50, Perfect Batch
+  50, Blaze It! 40 and Wake and Bake 40.
+- **Smoking has a body.** Every smokeable is drawn by holding the use key, as the bong already was: the spliff for 16
+  ticks, the pipe 24, the bong 30, the vaporizer 32. Let go early and nothing is spent. Others see the spliff, pipe,
+  vaporizer or bong at your mouth, and in first person it sits just under your view, its ember brightening as you
+  draw. A cough jolts the head.
+- **A dispenser's shears trim hemp** in an unused trim window, as yours do, and cure its mildew. Never the charas rub:
+  that stays a hand's work.
+- **Pipes water the grow room.** Any mod's pipe can fill a Hydro Tray with water (a level for each third of a bucket),
+  water a Grow Pot (a bottle; a pot that is still wet refuses, so a drip line left running cannot overwater it) and
+  pour milk into an empty Infuser (a bucket; one milk still makes one cannabutter). They take whatever a pipe hands
+  over, a slow pipe's trickle included, and give nothing back. A Dehumidifier's tank gives a pipe any amount too, so
+  its water can go straight back into the trays: a full tank fills an empty tray to the top.
+- **Common tags other mods read**, in Forge's names and the `c:` ones: every hemp seed in `forge:seeds` and `c:seeds`,
+  hemp fibre in `forge:fiber_hemp` and `c:fiber_hemp`, hemp flour in `forge:flour` and `forge:flours`. Nothing
+  activated joins a food tag, so no cannabutter is ever spent as plain butter.
+- **Serene Seasons**: hemp rests in winter like the vanilla crops, and grows in spring, summer and autumn. Ruderalis,
+  Warped Kush, Crimson Weed and Ender Haze grow all year, and the seeds' tooltips name their seasons.
+- **For server owners:**
+  - **Game rules**, under Miscellaneous in the Game Rules screen: `hempdustry:effects`, `hempdustry:green_outs`,
+    `hempdustry:mobs_drawn_to_hemp`, `hempdustry:mildew` and `hempdustry:plant_stress`. A rule can only turn off what
+    the config leaves on.
+  - **`/hempdustry inspect`** tells what a plant holds and why it grows as it does: its genes, its tier odds, its
+    light, its air and humidity, its odds of stress and of mildew. On a Stash Jar, what it holds.
+    **`/hempdustry config`** lists every setting and where it came from, and every datapack entry that replaces one
+    of the mod's. Both need permission level 2.
+  - **New settings**: `world.plantStress` turns plant stress off (a stressed plant heals), and the loot switches beside
+    `loot.enabled` take out one kind of loot at a time: grass seeds, chest seeds, chest buds, bartering,
+    shipwreck fibre, the fisher's bait, fishing junk and the discs. A change to the loot section takes
+    `/hempdustry reload` and then `/reload`, or a restart; `/hempdustry reload` says so when the loot changed.
+    `loot.archaeologySeeds` is there so that one config file serves every version; it does nothing on this one.
+  - When a server runs with anything other than the mod's defaults, one line in its log says what and where from.
+- **For datapacks**: two new synced datapack files, `hempdustry/grow_climate` (the mildew odds, the stress odds, bone
+  meal's failures, the fan's and the Dehumidifier's reach) and `hempdustry/genetics` (what tiers, bands, resin and
+  resistances are worth), each key optional; a fan's lane reaches up to 16 blocks ahead and up to 4 to each side,
+  up and down. The Sifting Box's rates are `hempdustry:sifting` recipes. Strain files take the new genetics keys,
+  all optional; a resistance a file leaves out varies around neutral like the mod's own, and `{"neutral": 100}`
+  keeps every plant neutral. Entity type tags `#hempdustry:drawn_to_hemp` and
+  `#hempdustry:drawn_to_stash` choose which mobs come to a field or a stash, `#hempdustry:leaks_the_smell` which bags
+  give buds away and `#hempdustry:fan_passes_through` what the wind blows through.
+- **A Spanish translation**, by **Geanator**: Spanish for Spain, Chile, Argentina, Mexico and Uruguay, translated by
+  hand and adapted to each country. Ecuador and Venezuela get locales adapted from his Spanish with a Large Language
+  Model. Nineteen locales now ship: five English variants, three French, three German, seven Spanish and Russian.
+- **German** for Germany, Switzerland and Austria, translated by **Gülps'sch420**. The few lines written for this
+  Minecraft alone show in English in the German and Spanish locales for now.
+- **Russian** has not caught up yet: what 2.2 adds shows in English there, and a patch will bring it once the
+  translation comes in.
+- **A new painting, *Gondwana***, by **Geanator**, 2×2: a band portrait in a carved frame between green, gold and red.
+  It hangs from any painting, as the seven before it do.
+
+### Changed
+
+- **Wild hemp is where you would look for it.** Wild Purple Kush and Lemon Haze start on the ground under the trees,
+  not on top of the leaves, where many of their patches grew nothing. New chunks only.
+- **A Grow Pot and a Hydro Tray no longer move with a piston**, now that they remember what a pipe has poured into
+  them.
+- **One rosin coats three moon rocks.** Three buds, a rosin and three pinches of coat now make three moon rocks. Each
+  rock smokes as one always has; the rosin goes three times as far. When the three buds differ, every rock takes their
+  band and tier averaged, rounded down, and its coat the three coats' tier averaged the same way, never above the
+  rosin's.
+- **Glowing parts glow**: the Hemp Press's hot plate and the Hydro Tray's lit LED, which 2.1.0 drew unlit here, now
+  glow in the dark as they do on the later Minecraft versions, beside 2.2's UV-C tube.
+- **Water puts out a smoke.** A spliff, pipe, bong or vaporizer does not light with your head under water: it hisses
+  and costs nothing.
+- **The Decarboxylator has an output for each of its three trays**, and **the Infuser takes four hemp** in a 2×2 grid.
+  The Infuser's butter keeps a THC dose and a CBD dose, and edibles a CBD tier beside their THC one. A comparator on the
+  Decarboxylator reads what it read before.
+- **The Sifting Box keeps its batch in a block entity**, so a piston no longer pushes it. A box from 2.1 sifts on as
+  it did.
+- **Your own settings live in `config/hempdustry-client.json`**, so a modpack update no longer resets your tint,
+  wisps and update check. It starts from the old client section once.
+- **A config file with one bad value** keeps every good one: the bad value keeps what was running and is named in the
+  log. Every key the mod does not know is named in a warning, in the config files and in the grow climate and
+  genetics files. Each section's comment gives every key's default and range.
+- The loot pools the mod adds to vanilla's tables are named by what they hold (`hempdustry:seeds`,
+  `hempdustry:discs` and so on), so a script that found a pool by its old name must use the new ones.
+- A creeper from another mod is no longer drawn to hemp just by being a creeper: packs list
+  the mobs they want in `#hempdustry:drawn_to_hemp`.
+- A datapack that replaces one of the mod's strains with a file from 2.1 loads, and the log names the 2.2 keys it
+  leaves out.
+- **French**: powdery mildew is *moisissure blanche*, the hemp boat takes vanilla's name (*Bateau en chanvre*),
+  the hemp leaf banner pattern names its colours plainly, and every French string follows Minecraft's own French
+  capitals.
+- **For addon authors**: everything a strain gained in 2.2 sits in one `Strain.Traits` block, and 2.1's constructors
+  still work. The rules behind the genetics are internal; the API carries the facts (a strain's sheets, and the
+  chemotype, band, tier and resin a stack carries).
+
+### Fixed
+
+- **A tall hemp plant stays whole whatever farms it**:
+  - A harvester that takes any ripe crop cut a growing plant down to its root, because every block above
+    the root claimed to be ripe. Each block of a plant now tells its own age; bees behave as before.
+  - Replanting harvesters, instant fertilisers, growth soils and other mods' bees left a ripe top over a
+    seedling, or a root in the middle of a plant, and wiped the trims and the light record. Such a write
+    is now put right: a replanting clears the old plant, a ripening grows the whole plant with its record.
+  - A right-click harvest that replants the block clicked paid nothing on a block above the root and left
+    a seedling in the middle of a ripe plant. That block now stays as it was: a plant's harvest is its
+    root's. On the root, the replanted plant starts unworked, as one planted by hand.
+  - Every block of a plant now answers bone meal and fertilisers for the whole plant, and grows it from the root.
+  - Whatever takes a block above the root now brings the whole plant down, and its harvest drops once, as when a player
+    breaks it: farmers, harvesters, pistons, water and explosions alike.
+- Hemp now grows through Forge's crop-growth events, as vanilla crops do there, so a season
+  or growth mod can hold it back. A plant held back by the block above it is not reported as grown.
+- **A machine that smokes in its owner's name keeps the smoke to itself.** The exhale's puff, its sound and what a
+  strain holds back to the exhale went to the player who set the machine up, wherever they were.
+- **Wild Lemon Haze stands whole.** 2.1.0 generated only the lower of its two blocks on this Minecraft. New chunks only;
+  a half plant already in the world still gives its seeds.
+- **Wild hemp burns as vanilla's flowers do.** Wild Purple Kush and Lemon Haze caught fire at a third of a
+  poppy's rate and burned at two fifths of it.
+- **`effects.durationMultiplier` reaches an edible's Regeneration**, which kept its 5 to 20 seconds at any setting.
+- **JEI and the Hemp Press show the server's machine timings**, not the ones in the player's own config file.
+- **JEI drops bong packing's rows when a datapack removes the packing recipe**, instead of showing a
+  craft nothing makes.
+- **A long note under a recipe in JEI hung out of its window**, as on the Ice-o-lator Wash page. Long notes now take a
+  second line.
+- **An Infuser saved with more hemp than it can hold** (an edited or damaged world) loads with 24, its most, instead of
+  spilling the lot when broken.
+- **A vaporizer's vapour now drifts off into the air** instead of falling to the floor at your feet, tinted or
+  not. The Infuser's steam no longer sinks to the feet of whoever stands at the pot either.
+- **Hemp seeds and discs keep their own chance in a chest beside mods that add to every pool of it.** Such a mod's items
+  went into the pools hemp adds as well and crowded the seeds out.
+- **Molten metal and other mods' burners no longer pass for a light over a plant.** Anything glowing at full light
+  counted as a lamp, except vanilla's lava and fire.
+
+### Not on Minecraft 1.16.5
+
+- **Echo OG**, 2.2's eleventh plant, and everything of it: the Hush effect, the *Sneak 420* advancement and feeding a
+  plant with experience. It lives on sculk, by the Warden, and Minecraft 1.16.5 has neither. *Apothecary* asks for the
+  eleven strains with buds that are here.
+- **Hemp in archaeology finds** and in what a sniffer digs up. A Ruderalis seed can turn up in an
+  igloo's basement or a snowy village instead, very rarely.
+- **Four things from later Minecrafts have a stand-in**: Cherry Wine grows in flower forests for want of cherry groves,
+  Warped Kush blinds for a moment where it brings Darkness elsewhere, copper is iron in every recipe, and the Netherite
+  Stash Jar takes no smithing template.
+- Bundles, moss and mud are not in this Minecraft, so nothing that uses them is here either.
+
+### Known issues
+
+- **A Stash Jar carried in an inventory or a chest loses its buds' tier and potency band when the world later opens on
+  Minecraft 1.21.1 or newer.** It keeps the buds and how many there are, and a jar set down in the world keeps
+  everything. So set your jars down before you move a world up. The next update of the newer versions fixes it.
+- **A tray or a pot half filled by a pipe loses that part of a level** on the same move, with one warning in the log
+  for each; the next update of the newer versions keeps it.
+- **A finished *Apothecary* can open again** when the world moves to a newer Minecraft, which asks for Echo OG as well.
 
 ## [2.1.0+1.16.5] — 2026-11-07
 

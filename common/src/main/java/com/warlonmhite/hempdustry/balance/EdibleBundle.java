@@ -1,6 +1,7 @@
 package com.warlonmhite.hempdustry.balance;
 
 import com.warlonmhite.hempdustry.util.Codecs;
+import com.warlonmhite.hempdustry.strain.EffectLabel;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -101,10 +102,26 @@ public record EdibleBundle(Qualities qualities, List<Float> tierShare, List<Effe
      * One effect of the bundle. It lands {@code arrives_ticks} after the edible kicks in and lasts to
      * the end of the high, so everything ends together, unless it has a length of its own per tier.
      * {@code amplifier_by_quality} replaces the per-tier amplifiers for the qualities it names.
+     *
+     * <p>{@code labels} names what the effect answers to: {@code thc} (every 2.1 effect, the default)
+     * takes the butter's THC tier, {@code cbd} its CBD tier, flat at level I. An effect with both
+     * comes from whichever tier gives it the longer run, never from the two added together.
      */
     @Desugar
     public record Effect(MobEffect effect, List<Integer> amplifierByTier, int arrivesTicks,
-                         Optional<List<Integer>> durationByTier, Map<Quality, List<Integer>> amplifierByQuality) {
+                         Optional<List<Integer>> durationByTier, Map<Quality, List<Integer>> amplifierByQuality,
+                         List<EffectLabel> labels) {
+
+        /** An effect written before labels: the THC's, as every 2.1 effect was. */
+        public Effect(MobEffect effect, List<Integer> amplifierByTier, int arrivesTicks,
+                      Optional<List<Integer>> durationByTier, Map<Quality, List<Integer>> amplifierByQuality) {
+            this(effect, amplifierByTier, arrivesTicks, durationByTier, amplifierByQuality, ImmutableList.of(EffectLabel.THC));
+        }
+
+        public boolean answers(EffectLabel label) {
+            return labels.contains(label);
+        }
+
         private static final Codec<List<Integer>> AMPLIFIERS =
                 Codecs.listOf(Codec.intRange(0, 255), EdibleEffects.MAX_TIER, EdibleEffects.MAX_TIER);
         private static final Codec<List<Integer>> TICKS =
@@ -114,9 +131,10 @@ public record EdibleBundle(Qualities qualities, List<Float> tierShare, List<Effe
                 Registry.MOB_EFFECT.fieldOf("effect").forGetter(Effect::effect),
                 AMPLIFIERS.fieldOf("amplifier_by_tier").forGetter(Effect::amplifierByTier),
                 Codecs.NON_NEGATIVE_INT.fieldOf("arrives_ticks").forGetter(Effect::arrivesTicks),
-                TICKS.optionalFieldOf("duration_by_tier").forGetter(Effect::durationByTier),
-                Codec.unboundedMap(Quality.CODEC, AMPLIFIERS).optionalFieldOf("amplifier_by_quality", ImmutableMap.of())
-                        .forGetter(Effect::amplifierByQuality)
+                Codecs.optionalField(TICKS, "duration_by_tier").forGetter(Effect::durationByTier),
+                Codecs.optionalField(Codec.unboundedMap(Quality.CODEC, AMPLIFIERS), "amplifier_by_quality", ImmutableMap.of())
+                        .forGetter(Effect::amplifierByQuality),
+                Codecs.optionalField(EffectLabel.CODEC.listOf(), "labels", ImmutableList.of(EffectLabel.THC)).forGetter(Effect::labels)
         ).apply(instance, Effect::new));
 
         /** The amplifier at {@code tierIndex} (tier I is 0) for an edible of {@code quality}. */
@@ -157,6 +175,10 @@ public record EdibleBundle(Qualities qualities, List<Float> tierShare, List<Effe
      *       Regeneration I last, at +30 s, for 5 to 20 s by tier (5 s is the golden apple's).
      *       Perfect butter's Slowness never passes I. Absorption asks for the tier and the config's
      *       {@code maxBuffLevel} stops it, at II by default.</li>
+     *   <li><b>Labels</b> (2.2): Slowness and Regeneration answer THC and CBD -- somnolence is the
+     *       commonest effect of purified CBD, and Regeneration is the game's shortcut for its
+     *       reputation -- so CBD butter gives Slowness I and Regeneration I and nothing else: no
+     *       munchies, no high. Absorption, Resistance and Hunger are the THC's alone.</li>
      * </ul>
      */
     public static final EdibleBundle BUILT_IN = new EdibleBundle(
@@ -165,12 +187,13 @@ public record EdibleBundle(Qualities qualities, List<Float> tierShare, List<Effe
             ImmutableList.of(0.625F, 0.75F, 0.875F, 1.0F),
             ImmutableList.of(
                     new Effect(MobEffects.MOVEMENT_SLOWDOWN, ImmutableList.of(0, 0, 1, 1), 0, Optional.empty(),
-                            ImmutableMap.of(Quality.PERFECT, ImmutableList.of(0, 0, 0, 0))),
+                            ImmutableMap.of(Quality.PERFECT, ImmutableList.of(0, 0, 0, 0)), ImmutableList.of(EffectLabel.THC, EffectLabel.CBD)),
                     new Effect(MobEffects.ABSORPTION, ImmutableList.of(0, 1, 2, 3), 160, Optional.empty(), ImmutableMap.of()),
                     new Effect(MobEffects.DAMAGE_RESISTANCE, ImmutableList.of(0, 0, 0, 0), 160, Optional.empty(), ImmutableMap.of()),
                     new Effect(MobEffects.HUNGER, ImmutableList.of(0, 0, 0, 0), 400, Optional.empty(), ImmutableMap.of()),
                     new Effect(MobEffects.REGENERATION, ImmutableList.of(0, 0, 0, 0), 600,
-                            Optional.of(ImmutableList.of(100, 200, 300, 400)), ImmutableMap.of())));
+                            Optional.of(ImmutableList.of(100, 200, 300, 400)), ImmutableMap.of(),
+                            ImmutableList.of(EffectLabel.THC, EffectLabel.CBD))));
 
     /** The bundle every edible gives in this world. */
     public static EdibleBundle of(HolderLookup.Provider registries) {

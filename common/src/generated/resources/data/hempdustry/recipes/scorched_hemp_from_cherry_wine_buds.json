@@ -1,0 +1,12 @@
+{
+  "type": "hempdustry:stamped_smelting",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "hempdustry:cherry_wine_buds"
+  },
+  "result": {
+    "item": "hempdustry:scorched_hemp",
+    "nbt": "{\"hempdustry:chemotype\":\"cbd_dominant\"}"
+  }
+}

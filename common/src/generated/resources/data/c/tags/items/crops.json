@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "#c:crops/hemp",
-      "required": false
-    }
+    "#c:crops/hemp"
   ]
 }

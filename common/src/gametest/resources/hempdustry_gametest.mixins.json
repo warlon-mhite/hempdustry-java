@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.warlonmhite.hempdustry.test.mixin",
+	"compatibilityLevel": "JAVA_8",
+	"mixins": [
+		"ChunkMapAccess",
+		"FarmBlockHarvestMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

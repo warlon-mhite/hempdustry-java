@@ -6,6 +6,8 @@ import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.block.entity.custom.DecarboxylatorBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.loot.LootTableOrigin;
+import com.warlonmhite.hempdustry.loot.ModLootTableModifiers;
+import com.warlonmhite.hempdustry.platform.Events;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -38,15 +41,28 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import com.google.common.collect.ImmutableList;
+import java.util.stream.Collectors;
+import com.github.bsideup.jabel.Desugar;
+import com.warlonmhite.hempdustry.util.BlockFlags;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.core.Registry;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ConstantIntValue;
 
 /**
  * What hemp's blocks give back when broken, and where hemp turns up in vanilla's loot.
@@ -62,8 +78,14 @@ public final class LootGameTest {
     private static final int ROLLS = 1000;
     private static final BlockPos AT = new BlockPos(1, 1, 1);
 
+    /** Every strain found anywhere in the overworld: the fibre crop too, which a village would grow. */
     private static final Predicate<ItemStack> PLAIN_SEEDS =
-            s -> s.getItem() == ModItems.INDICA_SEEDS || s.getItem() == ModItems.SATIVA_SEEDS;
+            s -> s.getItem() == ModItems.INDICA_SEEDS || s.getItem() == ModItems.SATIVA_SEEDS
+                    || s.getItem() == ModItems.INDUSTRIAL_HEMP_SEEDS || s.getItem() == ModItems.CHERRY_WINE_SEEDS;
+    /** Seeds found only where they belong, which no village house may hold. */
+    private static final Predicate<ItemStack> REGION_BOUND_SEEDS =
+            s -> s.getItem() == ModItems.WARPED_KUSH_SEEDS || s.getItem() == ModItems.RUDERALIS_SEEDS
+                    || s.getItem() == ModItems.CRIMSON_SEEDS;
 
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void hempTurnsUpWhereItWasKept(GameTestHelper context) {
@@ -71,6 +93,10 @@ public final class LootGameTest {
         // Plains and taiga houses: a rare find, a roll at 10%.
         expect(context, BuiltInLootTables.VILLAGE_PLAINS_HOUSE, PLAIN_SEEDS, 60, 140, "a plains village house held hemp seeds");
         expect(context, BuiltInLootTables.VILLAGE_TAIGA_HOUSE, PLAIN_SEEDS, 60, 140, "a taiga village house held hemp seeds");
+        expect(context, BuiltInLootTables.VILLAGE_PLAINS_HOUSE, REGION_BOUND_SEEDS, 0, 0,
+                "a plains village house held a region-bound strain's seeds");
+        expect(context, BuiltInLootTables.VILLAGE_TAIGA_HOUSE, REGION_BOUND_SEEDS, 0, 0,
+                "a taiga village house held a region-bound strain's seeds");
         // The desert house: Beldía's alone, as rare.
         expect(context, BuiltInLootTables.VILLAGE_DESERT_HOUSE, s -> s.getItem() == ModItems.BELDIA_SEEDS, 60, 140,
                 "a desert village house held Beldía seeds");
@@ -194,6 +220,129 @@ public final class LootGameTest {
                         && drops.get(0).getHoverName().getString().equals("The Oven"),
                 "a broken renamed Decarboxylator dropped " + drops + " without its name");
         context.succeed();
+    }
+
+    /** One place a switch under {@code loot} puts something, and what it puts there. */
+    @Desugar
+    private record Probe(String key, ResourceLocation table, Predicate<ItemStack> what, String description) {
+    }
+
+    /**
+     * Each switch under {@code loot} takes away its own additions and nobody else's, and {@code enabled=false} takes
+     * them all. The additions are built as the tables load, so each config is run through the injection itself, onto a
+     * table of nothing but what it adds, rolled 200 times from a seeded {@link Random} with every chance raised to a
+     * sure thing (tall grass at one in ten): with its switch on a probe's item turns up, with it off never.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void eachLootSwitchTakesOnlyItsOwn(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Predicate<ItemStack> buds = s -> Registry.ITEM.getKey(s.getItem()).getPath().endsWith("_buds");
+        List<Probe> probes = ImmutableList.of(
+                new Probe("grassSeeds", Blocks.TALL_GRASS.getLootTable(),
+                        s -> s.getItem() == ModItems.INDICA_SEEDS || s.getItem() == ModItems.SATIVA_SEEDS, "tall grass's hemp seeds"),
+                new Probe("chestSeeds", BuiltInLootTables.SIMPLE_DUNGEON, PLAIN_SEEDS, "a dungeon chest's seed stash"),
+                new Probe("chestSeeds", BuiltInLootTables.SHIPWRECK_SUPPLY, s -> s.getItem() == ModItems.INDUSTRIAL_HEMP_SEEDS,
+                        "a shipwreck's Industrial Hemp seeds"),
+                new Probe("chestSeeds", BuiltInLootTables.BASTION_HOGLIN_STABLE, s -> s.getItem() == ModItems.CRIMSON_SEEDS,
+                        "a hoglin stable's Crimson Weed seeds"),
+                new Probe("chestBuds", BuiltInLootTables.BASTION_TREASURE, buds, "a bastion treasure's buds"),
+                new Probe("chestBuds", BuiltInLootTables.SHIPWRECK_SUPPLY, s -> s.getItem() == ModItems.SCHWAG, "a shipwreck's schwag"),
+                new Probe("chestSeeds", BuiltInLootTables.IGLOO_CHEST, s -> s.getItem() == ModItems.RUDERALIS_SEEDS,
+                        "an igloo's Ruderalis seeds"),
+                new Probe("barterSeeds", BuiltInLootTables.PIGLIN_BARTERING,
+                        s -> s.getItem() == ModItems.WARPED_KUSH_SEEDS || s.getItem() == ModItems.CRIMSON_SEEDS, "a piglin's Nether seeds"),
+                new Probe("shipwreckFiber", BuiltInLootTables.SHIPWRECK_SUPPLY,
+                        s -> s.getItem() == ModItems.HEMP_FIBER || s.getItem() == ModItems.HEMP_CANVAS, "a shipwreck's fibre and canvas"),
+                new Probe("fisherBait", BuiltInLootTables.VILLAGE_FISHER, s -> s.getItem() == ModItems.TOASTED_HEMP_SEEDS,
+                        "a fisher's toasted hemp seeds"),
+                new Probe("fishingJunk", BuiltInLootTables.FISHING_JUNK, s -> s.getItem() == ModItems.HEMP_FIBER, "fishing junk's fibre"),
+                new Probe("discs", BuiltInLootTables.SIMPLE_DUNGEON, s -> ModItems.MUSIC_DISCS.contains(s.getItem()),
+                        "a dungeon chest's music discs"));
+        // Tall grass checks that it is the half broken with the other half standing, as vanilla's own pools do.
+        BlockPos grass = context.absolutePos(AT);
+        world.setBlock(grass.below(), Blocks.GRASS_BLOCK.defaultBlockState(), BlockFlags.UPDATE_CLIENTS);
+        ((DoublePlantBlock) Blocks.TALL_GRASS).placeAt(world, grass, BlockFlags.UPDATE_CLIENTS);
+        LootContext.Builder broken = new LootContext.Builder(world)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(grass))
+                .withParameter(LootContextParams.BLOCK_STATE, world.getBlockState(grass))
+                .withParameter(LootContextParams.TOOL, ItemStack.EMPTY);
+        LootContext.Builder chest = new LootContext.Builder(world)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(grass));
+
+        List<String> offs = new ArrayList<>();
+        offs.add(null);
+        probes.stream().map(Probe::key).distinct().forEach(offs::add);
+        offs.add("enabled");
+        // Eight of the nine: archaeologySeeds has nothing to take away on 1.16.5, which has no archaeology.
+        context.assertTrue(offs.size() == 10, "the probes reach " + (offs.size() - 2) + " switches, not the eight that add something");
+        // Each pool the mod adds is named by its kind, so a switch taking one out leaves every other's name as it was
+        // (Forge names them hempdustry:<kind>, and a pack script finds a pool by its name); no table gets one name twice.
+        Map<ResourceLocation, List<String>> allOn = new java.util.HashMap<>();
+        for (Probe probe : probes) {
+            allOn.computeIfAbsent(probe.table(), key -> poolNames(world, key));
+        }
+        for (String off : offs) {
+            String json = "{ \"loot\": { \"chanceMultiplier\": 10.0" + (off == null ? "" : ", \"" + off + "\": false") + " } }";
+            ConfigGameTest.withConfig(json, () -> {
+                for (Map.Entry<ResourceLocation, List<String>> table : allOn.entrySet()) {
+                    List<String> names = poolNames(world, table.getKey());
+                    context.assertTrue(table.getValue().containsAll(names) && names.size() == new java.util.HashSet<>(names).size()
+                                    && table.getValue().size() == new java.util.HashSet<>(table.getValue()).size(),
+                            table.getKey() + "'s added pools are " + names + " with " + (off == null
+                                    ? "every switch on" : "loot." + off + " off") + ", where every switch on names them "
+                                    + table.getValue());
+                }
+                for (Probe probe : probes) {
+                    LootTable added = injected(world, probe.table());
+                    boolean grown = probe.table().equals(Blocks.TALL_GRASS.getLootTable());
+                    int found = count(added, grown ? broken : chest,
+                            grown ? LootContextParamSets.BLOCK : LootContextParamSets.CHEST, probe.what(), 200);
+                    boolean on = off == null || !off.equals("enabled") && !off.equals(probe.key());
+                    context.assertTrue(on == (found > 0), probe.description() + " turned up " + found + " times in 200 with "
+                            + (off == null ? "every switch on" : "loot." + off + " off") + (on ? ", expected some" : ", expected none"));
+                }
+            });
+        }
+        context.succeed();
+    }
+
+    /** The names of the pools the mod adds to {@code key} under the running config, in the order it adds them. */
+    private static List<String> poolNames(ServerLevel world, ResourceLocation key) {
+        List<String> names = new java.util.ArrayList<>();
+        ModLootTableModifiers.modify(key, true, DataRegistries.of(world), new Events.LootTableEditor() {
+            @Override
+            public void addPool(String name, LootPool.Builder pool) {
+                names.add(name);
+            }
+
+            @Override
+            public void addToEveryPool(LootPoolEntryContainer.Builder<?> entry) {
+            }
+        });
+        return names;
+    }
+
+    /** A table of only what the mod adds to {@code key} under the running config: its own pools, and one more for entries. */
+    private static LootTable injected(ServerLevel world, ResourceLocation key) {
+        LootTable.Builder table = LootTable.lootTable();
+        LootPool.Builder entries = LootPool.lootPool().setRolls(ConstantIntValue.exactly(1));
+        boolean[] anyEntry = {false};
+        ModLootTableModifiers.modify(key, true, DataRegistries.of(world), new Events.LootTableEditor() {
+            @Override
+            public void addPool(String name, LootPool.Builder pool) {
+                table.withPool(pool);
+            }
+
+            @Override
+            public void addToEveryPool(LootPoolEntryContainer.Builder<?> entry) {
+                entries.add(entry);
+                anyEntry[0] = true;
+            }
+        });
+        if (anyEntry[0]) {
+            table.withPool(entries);
+        }
+        return table.build();
     }
 
     // ----- helpers -----

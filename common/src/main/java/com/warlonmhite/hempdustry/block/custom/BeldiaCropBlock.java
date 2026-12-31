@@ -85,12 +85,14 @@ public class BeldiaCropBlock extends IndicaCropBlock {
         return isWatered(ctx.getLevel(), ctx.getClickedPos().below()) ? super.getStateForPlacement(ctx) : null;
     }
 
-    /** Bone meal is growth too, and a dry plant does not grow. */
+    /** Bone meal is growth too, and a dry plant does not grow: the ground under its root decides, whichever half is fed. */
     @Override
-    public boolean isValidBonemealTarget(BlockGetter world, BlockPos pos, BlockState state, boolean isClient) {
-        // 1.16.5 asks with a BlockGetter; bone meal always passes a level.
-        return super.isValidBonemealTarget(world, pos, state, isClient)
-                && world instanceof LevelReader reader && isWatered(reader, pos.below());
+    public boolean isValidBonemealTarget(BlockGetter view, BlockPos pos, BlockState state, boolean isClient) {
+        if (!(view instanceof LevelReader world)) {
+            return false; // bone meal always passes a level
+        }
+        BlockPos rootPos = TallHemp.rootOf(this, world, pos, state);
+        return rootPos != null && super.isValidBonemealTarget(world, pos, state, isClient) && isWatered(world, rootPos.below());
     }
 
     /**

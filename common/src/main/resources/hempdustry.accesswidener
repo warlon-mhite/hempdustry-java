@@ -56,3 +56,30 @@ accessible field net/minecraft/world/food/FoodData saturationLevel F
 # LootTableOrigin: which pack a loot table won from (the manager has no public way on a server)
 accessible field net/minecraft/server/packs/resources/SimpleReloadableResourceManager namespacedPacks Ljava/util/Map;
 accessible field net/minecraft/server/packs/resources/FallbackResourceManager fallbacks Ljava/util/List;
+
+# ...and the entity type and fluid tags, bound the same way.
+accessible method net/minecraft/tags/EntityTypeTags bind (Ljava/lang/String;)Lnet/minecraft/tags/Tag$Named;
+
+# Warped Kush seeds join the strider's food and the items it follows (ModAnimalFood); both are taken
+# by a new strider's goals as it is born, so they are replaced, not edited.
+accessible field net/minecraft/world/entity/monster/Strider FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+mutable field net/minecraft/world/entity/monster/Strider FOOD_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+accessible field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+mutable field net/minecraft/world/entity/monster/Strider TEMPT_ITEMS Lnet/minecraft/world/item/crafting/Ingredient;
+
+# A gesture goes to each player tracking an entity whose client took the channel, asking each first, from
+# vanilla's own table of trackers, private on 1.16.5.
+accessible field net/minecraft/server/level/ChunkMap entityMap Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;
+accessible class net/minecraft/server/level/ChunkMap$TrackedEntity
+accessible field net/minecraft/server/level/ChunkMap$TrackedEntity seenBy Ljava/util/Set;
+
+# A boolean game rule's factory, which vanilla keeps private: ModGameRules makes the mod's rules with it.
+accessible method net/minecraft/world/level/GameRules$BooleanValue create (ZLjava/util/function/BiConsumer;)Lnet/minecraft/world/level/GameRules$Type;
+# ...and the registration of a rule, private in vanilla.
+accessible method net/minecraft/world/level/GameRules register (Ljava/lang/String;Lnet/minecraft/world/level/GameRules$Category;Lnet/minecraft/world/level/GameRules$Type;)Lnet/minecraft/world/level/GameRules$Key;
+
+# The datapacks a server runs with (PackFiles): the resource manager behind them has no getter on 1.16.5.
+accessible field net/minecraft/server/MinecraftServer resources Lnet/minecraft/server/ServerResources;
+
+# Forge's #forge:milk, which the Infuser takes from a pipe, is bound the same way as the mod's own tags.
+accessible method net/minecraft/tags/FluidTags bind (Ljava/lang/String;)Lnet/minecraft/tags/Tag$Named;

@@ -19,7 +19,7 @@ actually been for over the last five thousand years.
 packing a pipe or bong, and for the cauldron steps. The same mod is on Fabric and NeoForge for newer
 Minecraft versions, from the same releases page.
 
-> **Status: version 2.1.0, stable**
+> **Status: version 2.2.1, stable**
 > This is a rewrite, here for Forge on 1.16.5, of an older Forge 1.16 mod (GanjaCraft) built with
 > MCreator. "Hempdustry 2" is the marker of that rewrite, not a claim that everything from the
 > original is back. Some features have been reimagined and the mod is a bit different from the original.
@@ -38,11 +38,12 @@ inventory included. GanjaCraft things with no Hempdustry equivalent become the n
 vanilla item. What each one becomes, and the little that does not come through, is in the
 [changelog](CHANGELOG.md).
 
-**What Minecraft 1.16.5 cannot hold stays out:** the hemp hanging sign, the boat with chest, the tinted
-bong, the shelf, the harness, bundles from canvas, wild hemp in lush caves, goats and the hemp leaf,
-the lava cauldron as a heat source, hemp in archaeology finds and armour trims on the outfit. Copper
-ingots in recipes become iron ingots, and the Grow Lamp takes purple stained glass for amethyst.
-Everything else below is there.
+**What Minecraft 1.16.5 cannot hold stays out:** Echo OG, the Ancient City's strain, with its Hush
+effect, the hemp hanging sign, the boat with chest, the tinted bong, the shelf, the harness, bundles from
+canvas, wild hemp in lush caves, goats and the hemp leaf, the lava cauldron as a heat source, hemp in
+archaeology finds and armour trims on the outfit. Copper ingots in recipes become iron ingots, the Grow
+Lamp takes purple stained glass for amethyst, and Cherry Wine grows in flower forests. Everything else is
+there.
 
 ---
 
@@ -154,11 +155,12 @@ Hemp is a fibre crop first, and the mod treats it that way.
 
 ### Odds and ends
 
-Seven paintings, a cannabis-leaf banner pattern, two music discs with original tracks by **Nefuß**,
-forty-two advancements, **recipe pages in JEI** (including the cauldron steps, which
-are not recipes and which nothing else can show you), and translations in twelve locales (five
+Eight paintings, a cannabis-leaf banner pattern, two music discs with original tracks by **Nefuß**,
+fifty-seven advancements, **recipe pages in JEI** (including the cauldron steps, which
+are not recipes and which nothing else can show you), and translations in nineteen locales (five
 English variants and three French, with regional vocabulary rather than copy-paste — Quebec gets
-*gougounes* and its own slang — plus Russian, translated by **MargoxaTheGamer**, and German and Swiss German, translated by **Gülps'sch420**; the Russian is still catching up
+*gougounes* and its own slang — plus Russian, translated by **MargoxaTheGamer**, German and Swiss German, translated by **Gülps'sch420**, and Spanish for Spain, Chile,
+Argentina, Mexico and Uruguay, translated by **Geanator**; the Russian is still catching up
 with what 2.1 adds).
 
 ---
@@ -208,10 +210,13 @@ The Russian translation is **MargoxaTheGamer**'s, translated by hand from Englis
 The German translation is **Gülps'sch420**'s — German and Swiss German, translated by hand from
 English.
 
+The Spanish translation is **Geanator**'s — Spanish for Spain, Chile, Argentina, Mexico and Uruguay,
+translated by hand from English and adapted to each country.
+
 American English and French are Warlon Mhite's. The other regional locales (British, Canadian,
-Australian and New Zealand English, Canadian and Swiss French, and Austrian German) were adapted with
-a Large Language Model from those and from Gülps'sch420's German, and no native speaker has read them
-yet.
+Australian and New Zealand English, Canadian and Swiss French, Austrian German, and Ecuadorian
+and Venezuelan Spanish) were adapted with a Large Language Model from
+those, from Gülps'sch420's German and from Geanator's Spanish, and no native speaker has read them yet.
 
 Some of the textures were drawn by a commissioned pixel artist who asked not to be credited by name.
 Everything else is Warlon Mhite's.

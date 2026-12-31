@@ -1,0 +1,9 @@
+{
+  "type": "hempdustry:stamped_smelting",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "hempdustry:warped_kush_buds"
+  },
+  "result": "hempdustry:scorched_hemp"
+}

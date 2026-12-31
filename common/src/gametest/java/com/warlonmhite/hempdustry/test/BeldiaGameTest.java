@@ -110,7 +110,7 @@ public final class BeldiaGameTest {
         // Planting through the real click: a seed goes down on watered sand, and dry sand refuses it
         // without eating the seed.
         context.setBlock(SOIL, Blocks.SAND);
-        ServerPlayer player = Players.mock(context);
+        ServerPlayer player = Players.survival(context);
         player.setGameMode(GameType.SURVIVAL);
         ItemStack seeds = new ItemStack(ModItems.BELDIA_SEEDS, 4);
         plant(player, world, soil, seeds);
@@ -214,7 +214,7 @@ public final class BeldiaGameTest {
         context.assertTrue(beldia.value().coughFactor() == 0.5F, "Beldía does not cough at twice the odds");
         int length = DeviceType.PIPE.builtInStats().durationTicks();
 
-        ServerPlayer smoker = Players.mock(context);
+        ServerPlayer smoker = Players.survival(context);
         smoker.setGameMode(GameType.SURVIVAL);
         smoke(smoker, world, beldia);
         MobEffectInstance invisible = smoker.getEffect(MobEffects.INVISIBILITY);
@@ -223,7 +223,7 @@ public final class BeldiaGameTest {
         context.assertTrue(smoker.hasEffect(MobEffects.HUNGER), "the hit did not give Hunger");
         context.assertTrue(!smoker.hasEffect(MobEffects.BLINDNESS), "Blindness landed with the hit, not the exhale");
 
-        ServerPlayer dies = Players.mock(context);
+        ServerPlayer dies = Players.survival(context);
         dies.setGameMode(GameType.SURVIVAL);
         smoke(dies, world, beldia);
         dies.kill();
@@ -269,7 +269,7 @@ public final class BeldiaGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void wildBeldiaGrowsRipe(GameTestHelper context) {
         ServerLevel world = context.getLevel();
-        fillBiome(context, new BlockPos(0, 0, 0), new BlockPos(8, 4, 8), Biomes.PLAINS);
+        Wild.fillBiome(context, new BlockPos(0, 0, 0), new BlockPos(8, 4, 8), Biomes.PLAINS);
         // Sand on the left, sandstone on the right, a channel of water across the middle (z 4).
         for (int x = 0; x <= 8; x++) {
             for (int z = 0; z <= 8; z++) {
@@ -288,7 +288,7 @@ public final class BeldiaGameTest {
         // Outside a Beldía biome, even the perfect spot is refused.
         context.assertTrue(!landsAt(context, feature, random, new BlockPos(2, 2, 3)),
                 "the wild Beldía feature placed a plant outside a desert");
-        fillBiome(context, new BlockPos(0, 0, 0), new BlockPos(8, 4, 8), Biomes.DESERT);
+        Wild.fillBiome(context, new BlockPos(0, 0, 0), new BlockPos(8, 4, 8), Biomes.DESERT);
 
         // The filter, asked directly: a live world's shape updates would pop a bad plant and hide it.
         context.assertTrue(!landsAt(context, feature, random, new BlockPos(2, 2, 0)),
@@ -354,34 +354,6 @@ public final class BeldiaGameTest {
     private static final int PATCHES = 200;
 
     /**
-     * Every 4×4×4 biome cell the box touches, as /fillbiome sets them from 1.19.3 on. 1.16.5 keeps a
-     * chunk's cells in a private array and has no command for it, so the array is written.
-     */
-    private static void fillBiome(GameTestHelper context, BlockPos from, BlockPos to, ResourceKey<Biome> key) {
-        ServerLevel world = context.getLevel();
-        Biome biome = world.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(key);
-        BlockPos a = context.absolutePos(from);
-        BlockPos b = context.absolutePos(to);
-        try {
-            java.lang.reflect.Field cells = ChunkBiomeContainer.class.getDeclaredField("biomes");
-            cells.setAccessible(true);
-            for (int x = a.getX() >> 2; x <= b.getX() >> 2; x++) {
-                for (int y = a.getY() >> 2; y <= b.getY() >> 2; y++) {
-                    for (int z = a.getZ() >> 2; z <= b.getZ() >> 2; z++) {
-                        LevelChunk chunk = world.getChunk(x >> 2, z >> 2);
-                        // ChunkBiomeContainer#getNoiseBiome's own indexing: y, then z, then x, two bits each across.
-                        ((Biome[]) cells.get(chunk.getBiomes()))[(y & ChunkBiomeContainer.VERTICAL_MASK) << 4
-                                | (z & ChunkBiomeContainer.HORIZONTAL_MASK) << 2 | (x & ChunkBiomeContainer.HORIZONTAL_MASK)] = biome;
-                        chunk.markUnsaved();
-                    }
-                }
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    /**
      * Whether the wild patch, centred on {@code spot} again and again, ever puts a plant on it. A try
      * lands on the centre one time in 25, so {@link #PATCHES} patches miss a spot that qualifies about
      * once in 10^70. The room's plants are cleared after, wherever they landed.
@@ -417,7 +389,7 @@ public final class BeldiaGameTest {
         ModComponents.CHARGES.set(pipe, DeviceType.PIPE.builtInBowl().hits());
         player.setItemInHand(InteractionHand.MAIN_HAND, pipe);
         Line.clearCooldown(player, ModItems.WOODEN_PIPE);
-        player.gameMode.useItem(player, world, pipe, InteractionHand.MAIN_HAND);
+        Players.smoke(player, InteractionHand.MAIN_HAND);
     }
 
     private static BlockState ripe(Block crop) {

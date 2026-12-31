@@ -1,5 +1,7 @@
 package com.warlonmhite.hempdustry.compat.jei;
 
+import java.util.ArrayList;
+import com.warlonmhite.hempdustry.compat.NoteCard;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
 import mezz.jei.api.constants.VanillaTypes;
@@ -62,7 +64,8 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
 
         @Override
         public int getHeight() {
-            return SLOT + PADDING + noteLines * LINE_HEIGHT;
+            width(); // measures the lines too
+            return SLOT + PADDING + Math.max(noteLines, wrappedLines) * LINE_HEIGHT;
         }
 
         @Override
@@ -72,8 +75,9 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
     private final int noteLines;
     /** This category's entries, kept so the notes can be measured in whatever language is on. */
     private List<ViewerRecipes.Entry> entries = ImmutableList.of();
-    /** The width last measured, and the language it was measured in. */
+    /** The width last measured, the lines of the longest page, and the language both were measured in. */
     private int width = SLOTS_WIDTH;
+    private int wrappedLines;
     private String measuredIn = "";
 
     public EntryJeiCategory(IGuiHelper guiHelper, ResourceLocation id, ItemStack icon, int noteLines) {
@@ -120,7 +124,8 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
      * The slots' width, or the widest note's if that is wider. Measured rather than fixed, because
      * a note is translated text: "Needs a heat source underneath" is half again as wide as the
      * slots in English, and a translation can be wider still. A fixed width ran every long note off
-     * the recipe, and the Infuser's off the page. Re-measured when the language changes, since
+     * the recipe, and the Infuser's off the page. But never wider than JEI 7's own window, which does not
+     * grow with a page: a longer note takes another line. Re-measured when the language changes, since
      * switching it mid-game re-lays JEI's pages without registering the recipes again.
      */
     private int width() {
@@ -128,12 +133,22 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
         String language = client.getLanguageManager().getSelected().getCode();
         if (!language.equals(measuredIn)) {
             Font font = client.font;
-            int widest = entries.stream().flatMap(entry -> entry.notes().stream())
+            int widest = entries.stream().flatMap(entry -> lines(entry, font).stream())
                     .mapToInt(font::width).max().orElse(0);
+            wrappedLines = entries.stream().mapToInt(entry -> lines(entry, font).size()).max().orElse(0);
             width = Math.max(SLOTS_WIDTH, widest + 1); // notes are drawn from x = 1
             measuredIn = language;
         }
         return width;
+    }
+
+    /** An entry's notes as they are drawn, each within {@link #NoteCard.MAX_WIDTH}. */
+    private static List<Component> lines(ViewerRecipes.Entry entry, Font font) {
+        List<Component> lines = new ArrayList<>();
+        for (Component note : entry.notes()) {
+            lines.addAll(NoteCard.wrap(note, NoteCard.MAX_WIDTH, font::width));
+        }
+        return lines;
     }
 
     /** Keeps the entries for {@link #width} and hands them straight back to be registered. */
@@ -177,7 +192,7 @@ public class EntryJeiCategory implements IRecipeCategory<ViewerRecipes.Entry> {
         arrow.draw(poseStack, PADDING + MAX_INPUTS * SLOT + 4, 1);
         Font font = Minecraft.getInstance().font;
         int y = SLOT + PADDING;
-        for (Component note : entry.notes()) {
+        for (Component note : lines(entry, font)) {
             font.draw(poseStack, note, 1, y, 0x555555);
             y += LINE_HEIGHT;
         }

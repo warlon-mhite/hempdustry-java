@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing",
+  "addition": {
+    "item": "minecraft:netherite_ingot"
+  },
+  "base": {
+    "item": "hempdustry:diamond_stash_jar"
+  },
+  "result": {
+    "item": "hempdustry:netherite_stash_jar"
+  }
+}

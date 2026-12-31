@@ -1,14 +1,33 @@
 package com.warlonmhite.hempdustry.block;
 
+import net.minecraft.world.level.material.PushReaction;
+import com.warlonmhite.hempdustry.block.custom.stash.StashJarBlock;
+import com.warlonmhite.hempdustry.component.StashContents;
+import com.warlonmhite.hempdustry.item.custom.StashJarItem;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.custom.BeldiaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.BongBlock;
 import com.warlonmhite.hempdustry.block.custom.CharasBallBlock;
+import com.warlonmhite.hempdustry.block.custom.HempLeavesBlock;
+import com.warlonmhite.hempdustry.item.custom.StampedBlockItem;
+import com.warlonmhite.hempdustry.item.custom.StrainPlantItem;
+import com.warlonmhite.hempdustry.strain.Chemotype;
+import com.warlonmhite.hempdustry.block.custom.CherryWineCropBlock;
+import com.warlonmhite.hempdustry.block.custom.DudWeedCropBlock;
+import com.warlonmhite.hempdustry.block.custom.WhiteWidowCropBlock;
+import com.warlonmhite.hempdustry.block.custom.WhiteWidowFlowerBlock;
+import com.warlonmhite.hempdustry.block.custom.WhiteWidowPotBlock;
+import com.warlonmhite.hempdustry.block.custom.MauiWowieCropBlock;
+import com.warlonmhite.hempdustry.block.custom.MauiWowieFlowerBlock;
+import com.warlonmhite.hempdustry.block.custom.EnderHazeCropBlock;
 import com.warlonmhite.hempdustry.block.custom.CustomConcreteBlock;
 import com.warlonmhite.hempdustry.block.custom.DecarboxylatorBlock;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.block.custom.FilteredHashishBarBlock;
 import com.warlonmhite.hempdustry.block.custom.HashishBarBlock;
+import com.warlonmhite.hempdustry.block.custom.DehumidifierBlock;
+import com.warlonmhite.hempdustry.block.custom.GrowFanBlock;
+import com.warlonmhite.hempdustry.block.custom.HygrometerBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowLampBlock;
 import com.warlonmhite.hempdustry.block.custom.GrowPotBlock;
 import com.warlonmhite.hempdustry.block.custom.HempBedBlock;
@@ -18,9 +37,14 @@ import com.warlonmhite.hempdustry.block.custom.HempCarpetBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
 import com.warlonmhite.hempdustry.block.custom.IndicaFlower;
+import com.warlonmhite.hempdustry.block.custom.IndustrialHempCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaCropBlock;
 import com.warlonmhite.hempdustry.block.custom.SativaFlower;
 import com.warlonmhite.hempdustry.block.custom.SpaceCakeBlock;
+import com.warlonmhite.hempdustry.block.custom.RuderalisCropBlock;
+import com.warlonmhite.hempdustry.block.custom.UvcLampBlock;
+import com.warlonmhite.hempdustry.block.custom.WarpedKushCropBlock;
+import com.warlonmhite.hempdustry.block.custom.CrimsonWeedCropBlock;
 import com.warlonmhite.hempdustry.item.custom.EdibleBlockItem;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.Registry;
@@ -35,6 +59,7 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -62,8 +87,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
+import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import com.google.common.collect.ImmutableList;
 
@@ -175,8 +201,8 @@ public class ModBlocks {
      * {@code never} and {@code ocelotOrParrot} helpers are private on this line. The spawning one
      * is vanilla's own rule verbatim — ocelots and parrots, nothing else.
      */
-    public static final Block HEMP_LEAVES = registerBlock("hemp_leaves",
-            new Block(tool("hoe", BlockBehaviour.Properties.of(Material.LEAVES, MaterialColor.PLANT)
+    public static final Block HEMP_LEAVES = registerBlockWithItem("hemp_leaves", HempLeavesBlock::new,
+            tool("hoe", BlockBehaviour.Properties.of(Material.LEAVES, MaterialColor.PLANT)
                     .strength(0.2F)
                     .sound(SoundType.GRASS)
                     .noOcclusion()
@@ -184,7 +210,8 @@ public class ModBlocks {
                             type == EntityType.OCELOT || type == EntityType.PARROT)
                     .isSuffocating((state, world, pos) -> false)
                     .isViewBlocking((state, world, pos) -> false)
-                    .isRedstoneConductor((state, world, pos) -> false))));
+                    .isRedstoneConductor((state, world, pos) -> false)),
+            StampedBlockItem::new, new Item.Properties());
 
 
     /**
@@ -281,6 +308,83 @@ public class ModBlocks {
     // No block item, for the reason on INDICA_CROP above. It is also Beldía's wild plant: the world
     // generates this very block, ripe, on desert riverbanks -- there is no separate wild flower.
     public static final Block BELDIA_CROP = registerBlockWithoutItem("beldia_crop", new BeldiaCropBlock(BlockBehaviour.Properties.copy(Blocks.WHEAT)));
+
+    // No block item, for the reason on INDICA_CROP above.
+    public static final Block INDUSTRIAL_HEMP_CROP = registerBlockWithoutItem("industrial_hemp_crop", IndustrialHempCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT));
+
+    // Ditchweed: feral Industrial Hemp, the fibre crops' descendants along ditches and riverbanks.
+    // Two tall and a plain DoublePlantBlock, like Wild Lemon Haze and for the same reasons (no bone
+    // meal duplication); unlike it, dirt only, since it grows by water rather than in badlands.
+    public static final Block DITCHWEED = registerBlockWithItem("ditchweed", DoublePlantBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.ROSE_BUSH),
+            (block, settings) -> new StrainPlantItem.Seeds(block, settings, Optional.of(Chemotype.BALANCED)),
+            new Item.Properties());
+    public static final Block POTTED_DITCHWEED = registerBlockWithoutItem("potted_ditchweed", settings -> new FlowerPotBlock(DITCHWEED, settings),
+            BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION));
+
+
+    // No block item, for the reason on INDICA_CROP above. It is also Warped Kush's wild plant: the
+    // world generates this very block, ripe, on warped nylium. Never registered as flammable --
+    // nothing that grows in the Nether burns.
+    public static final Block WARPED_KUSH_CROP = registerBlockWithoutItem("warped_kush_crop", WarpedKushCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT).sound(SoundType.NETHER_WART));
+
+    // No block item, for the reason on INDICA_CROP above. Ruderalis has no wild plant at all: its
+    // seeds are only ever dug up.
+    public static final Block RUDERALIS_CROP = registerBlockWithoutItem("ruderalis_crop", RuderalisCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT));
+
+    // No block item, for the reason on INDICA_CROP above. It is also Crimson Weed's wild plant, ripe
+    // under the crimson forest's canopy, and it sounds like the weeping vines it hangs beside. Never
+    // registered as flammable -- nothing that grows in the Nether burns.
+    public static final Block CRIMSON_CROP = registerBlockWithoutItem("crimson_crop", CrimsonWeedCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT).sound(SoundType.WEEPING_VINES));
+
+    // No block item, for the reason on INDICA_CROP above. It is also Ender Haze's wild plant, ripe on
+    // the outer End islands. Never registered as flammable -- nothing off-world burns.
+    public static final Block ENDER_HAZE_CROP = registerBlockWithoutItem("ender_haze_crop", EnderHazeCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT));
+
+    // No block item, for the reason on INDICA_CROP above.
+    public static final Block CHERRY_WINE_CROP = registerBlockWithoutItem("cherry_wine_crop", CherryWineCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT));
+
+    // Wild Cherry Wine, Purple Kush's kind of wild flower: one block, wearing its crop's art. Its
+    // suspicious-stew effect is as dead as Wild Purple Kush's (see INDICA_FLOWER), and kept
+    // meaningful the same way: Regeneration is what the strain does when smoked.
+    public static final Block CHERRY_WINE_FLOWER = registerBlock("cherry_wine_flower", settings -> new IndicaFlower(MobEffects.REGENERATION, 1, settings),
+            BlockBehaviour.Properties.copy(Blocks.ALLIUM));
+    public static final Block POTTED_CHERRY_WINE_FLOWER = registerBlockWithoutItem("potted_cherry_wine_flower", settings -> new FlowerPotBlock(CHERRY_WINE_FLOWER, settings),
+            BlockBehaviour.Properties.copy(Blocks.POTTED_ALLIUM));
+
+    // No block item, for the reason on INDICA_CROP above.
+    public static final Block WHITE_WIDOW_CROP = registerBlockWithoutItem("white_widow_crop", WhiteWidowCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT));
+
+    // Wild White Widow, Purple Kush's kind of wild flower that opens at night like an eyeblossom. Its
+    // suspicious-stew effect is as dead as Wild Purple Kush's (see INDICA_FLOWER), and kept meaningful
+    // the same way: Health Boost is what the strain does when smoked.
+    public static final Block WHITE_WIDOW_FLOWER = registerBlock("white_widow_flower", settings -> new WhiteWidowFlowerBlock(settings),
+            BlockBehaviour.Properties.copy(Blocks.ALLIUM));
+    public static final Block POTTED_WHITE_WIDOW_FLOWER = registerBlockWithoutItem("potted_white_widow_flower", settings -> new WhiteWidowPotBlock(WHITE_WIDOW_FLOWER, settings),
+            BlockBehaviour.Properties.copy(Blocks.POTTED_ALLIUM));
+
+    // No block item, for the reason on INDICA_CROP above. No wild flower either: Dud Weed is found
+    // in a field of Industrial Hemp, never growing wild.
+    public static final Block DUD_WEED_CROP = registerBlockWithoutItem("dud_weed_crop", DudWeedCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT));
+
+    // No block item, for the reason on INDICA_CROP above. Every block of it holds water, as seagrass does, and
+    // sounds like seagrass. Never registered as flammable -- nothing under the sea burns.
+    public static final Block MAUI_WOWIE_CROP = registerBlockWithoutItem("maui_wowie_crop", MauiWowieCropBlock::new,
+            BlockBehaviour.Properties.copy(Blocks.WHEAT).sound(SoundType.WET_GRASS));
+
+    // Wild Maui Wowie, Purple Kush's kind of wild flower, in the warm shallows: one block holding its own water.
+    // Its suspicious-stew effect is as dead as Wild Purple Kush's (see INDICA_FLOWER), and kept meaningful the
+    // same way: Water Breathing is what the strain does when smoked. No potted form: no pot holds seagrass.
+    public static final Block MAUI_WOWIE_FLOWER = registerBlock("maui_wowie_flower", settings -> new MauiWowieFlowerBlock(settings),
+            BlockBehaviour.Properties.copy(Blocks.ALLIUM).sound(SoundType.WET_GRASS));
 
 
     /**
@@ -386,6 +490,53 @@ public class ModBlocks {
                     .sound(SoundType.METAL))));
 
     /**
+     * The Grow Fan — a box fan in a copper housing; see {@link GrowFanBlock}. The Grow Lamp's copper
+     * hardness, a lantern's sounds for the sheet metal, and {@code noOcclusion()}: a housing with a grille,
+     * not a cube.
+     */
+    public static final Block GROW_FAN = registerBlock("grow_fan", GrowFanBlock::new,
+            tool("pickaxe", BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE)
+                    .noOcclusion()
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
+
+    /**
+     * The Dehumidifier — a grey cabinet with a sight tube; see {@link DehumidifierBlock}. Iron-block hardness for
+     * the cabinet and copper sounds for its coil.
+     */
+    public static final Block DEHUMIDIFIER = registerBlock("dehumidifier", DehumidifierBlock::new,
+            tool("pickaxe", BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_GRAY)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
+
+    /**
+     * The Hygrometer — a dial on a wall; see {@link HygrometerBlock}. A lantern's lightness: a dial comes off a
+     * wall with a tap, and no tool is needed for it. {@code noOcclusion()}: a thin plate.
+     */
+    public static final Block HYGROMETER = registerBlock("hygrometer", HygrometerBlock::new,
+            tool("pickaxe", BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE)
+                    .noOcclusion()
+                    .noCollission()
+                    .strength(0.5F)
+                    .sound(SoundType.METAL)));
+
+    /**
+     * The UV-C Lamp — a quartz tube under a copper hood, hung on chains; see {@link UvcLampBlock}. The Grow Lamp's
+     * copper and hardness, but it gives <b>no light</b> (level 0), which is the point: it works in the dark. A lit
+     * tube is drawn full-bright instead, by its model (the tube's faces carry {@code light_emission}, as the Hydro Tray's
+     * LED does), so the hood and chains keep their shading.
+     * {@code noOcclusion()}: a hood and a tube on chains, never a cube.
+     */
+    public static final Block UVC_LAMP = registerBlock("uvc_lamp", UvcLampBlock::new,
+            tool("pickaxe", BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE)
+                    .noOcclusion()
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.METAL)));
+
+    /**
      * The pressed slab of hashish, and the hash family's storage block. Cut with a blade, nine
      * pieces to a bar — see {@link HashishBarBlock}.
      *
@@ -403,22 +554,25 @@ public class ModBlocks {
      * shapeless unpack this block exists to refuse. A bar unpacks <em>by being cut</em>, with a blade
      * and a durability cost; a tag that quietly undoes that is worse than no tag at all.
      */
-    public static final Block HASHISH_BAR = registerBlock("hashish_bar",
-            new HashishBarBlock(BlockBehaviour.Properties.of(Material.CAKE)
+    public static final Block HASHISH_BAR = registerBlockWithItem("hashish_bar", HashishBarBlock::new,
+            BlockBehaviour.Properties.of(Material.CAKE)
                     .strength(0.5F)
                     .sound(SoundType.HONEY_BLOCK)
-                    .noOcclusion()));
+                    .noOcclusion(),
+            StampedBlockItem::new, new Item.Properties());
 
     /**
      * The blonde bar — nine filtered hashish, crafted together. Properties copied from
      * {@link #HASHISH_BAR} because it <em>is</em> that block in a different colour; see
      * {@link FilteredHashishBarBlock} for why the symmetry is deliberate.
      */
-    public static final Block FILTERED_HASHISH_BAR = registerBlock("filtered_hashish_bar",
-            new FilteredHashishBarBlock(BlockBehaviour.Properties.of(Material.CAKE)
+    public static final Block FILTERED_HASHISH_BAR = registerBlockWithItem("filtered_hashish_bar",
+            FilteredHashishBarBlock::new,
+            BlockBehaviour.Properties.of(Material.CAKE)
                     .strength(0.5F)
                     .sound(SoundType.HONEY_BLOCK)
-                    .noOcclusion()));
+                    .noOcclusion(),
+            StampedBlockItem::new, new Item.Properties());
 
     /**
      * Nine charas, rolled together. <b>A ball and not a bar, and that is the whole point.</b>
@@ -435,11 +589,12 @@ public class ModBlocks {
      *
      * <p>Honey sound group, like the two bars: sticky, soft, resinous.
      */
-    public static final Block CHARAS_BALL = registerBlock("charas_ball",
-            new CharasBallBlock(BlockBehaviour.Properties.of(Material.CAKE)
+    public static final Block CHARAS_BALL = registerBlockWithItem("charas_ball", CharasBallBlock::new,
+            BlockBehaviour.Properties.of(Material.CAKE)
                     .strength(0.5F)
                     .sound(SoundType.HONEY_BLOCK)
-                    .noOcclusion()));
+                    .noOcclusion(),
+            StampedBlockItem::new, new Item.Properties());
 
     /**
      * Space Cake — vanilla's cake, baked with cannabutter. Copies {@code Blocks.CAKE}'s settings
@@ -450,6 +605,42 @@ public class ModBlocks {
             new SpaceCakeBlock(BlockBehaviour.Properties.copy(Blocks.CAKE)),
             (block, settings) -> new EdibleBlockItem(block, settings),
             new Item.Properties().stacksTo(1));
+
+    /**
+     * The Stash Jars: a bundle for buds that stands as a block, four sizes of one jar. 2, 4, 8 and 16 slots
+     * of 64 ({@code StashContents.SLOT}), the upgrades a ring of gold and then of diamonds around the jar
+     * ({@code StashJarUpgradeRecipe}), then netherite at the smithing table.
+     * Glass: its sound, and as quick to break, but it drops itself with its contents whatever breaks it,
+     * the shulker box's rule rather than glass's; a piston breaks it, as it breaks a shulker box.
+     */
+    public static final Block STASH_JAR = registerStashJar("stash_jar", 2 * StashContents.SLOT);
+    public static final Block GILDED_STASH_JAR = registerStashJar("gilded_stash_jar", 4 * StashContents.SLOT);
+    public static final Block DIAMOND_STASH_JAR = registerStashJar("diamond_stash_jar", 8 * StashContents.SLOT);
+    /**
+     * The Diamond jar taken to the smithing table, as diamond gear is: 16 slots, and its item survives fire
+     * and lava as netherite gear does. The stash comes along with the smithing recipe itself, which hands the
+     * base's components to the result.
+     */
+    public static final Block NETHERITE_STASH_JAR = registerStashJar("netherite_stash_jar", StashContents.LARGEST,
+            new Item.Properties().stacksTo(1).fireResistant());
+
+    /** Every Stash Jar, smallest first. */
+    public static final List<Block> STASH_JARS = ImmutableList.of(STASH_JAR, GILDED_STASH_JAR, DIAMOND_STASH_JAR, NETHERITE_STASH_JAR);
+
+    private static Block registerStashJar(String name, int capacity) {
+        return registerStashJar(name, capacity, new Item.Properties().stacksTo(1));
+    }
+
+    private static Block registerStashJar(String name, int capacity, Item.Properties item) {
+        return registerBlockWithItem(name, settings -> new StashJarBlock(settings, capacity),
+                // a shulker box's material: solid, with no colour of its own
+                BlockBehaviour.Properties.of(Material.SHULKER_SHELL, MaterialColor.NONE)
+                        .strength(0.3F)
+                        .sound(SoundType.GLASS)
+                        .noOcclusion(),
+                StashJarItem::new,
+                item);
+    }
 
     /**
      * Vanilla's creative-tab colour order. {@code CreativeModeTabs} spells it out once per colour family
@@ -509,6 +700,33 @@ public class ModBlocks {
     }
     private static Block registerBlockWithoutItem(String name, Block block) {
         return Registry.register(Registry.BLOCK, new ResourceLocation(Hempdustry.MOD_ID, name), block);
+    }
+
+    /*
+     * The same three, with the block built from its settings, as the 1.21.11 line registers every
+     * block (there the settings must carry the id before the block is made), so a line written there
+     * reads the same here.
+     */
+    public static Block registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory,
+                                      BlockBehaviour.Properties settings) {
+        return registerBlock(name, factory.apply(settings));
+    }
+
+    public static Block registerBlock(String name, Function<BlockBehaviour.Properties, Block> factory,
+                                      BlockBehaviour.Properties settings, Item.Properties itemSettings) {
+        return registerBlock(name, factory.apply(settings), itemSettings);
+    }
+
+    public static Block registerBlockWithItem(String name, Function<BlockBehaviour.Properties, Block> factory,
+                                              BlockBehaviour.Properties settings,
+                                              BiFunction<Block, Item.Properties, BlockItem> itemFactory,
+                                              Item.Properties itemSettings) {
+        return registerBlockWithItem(name, factory.apply(settings), itemFactory, itemSettings);
+    }
+
+    private static Block registerBlockWithoutItem(String name, Function<BlockBehaviour.Properties, Block> factory,
+                                                  BlockBehaviour.Properties settings) {
+        return registerBlockWithoutItem(name, factory.apply(settings));
     }
 
     public static void registerModBlocks() {

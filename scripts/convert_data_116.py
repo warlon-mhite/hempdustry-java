@@ -8,9 +8,9 @@ script and what it writes.
 
 Usage (inside the dev shell, from this checkout's root):
 
-    python3 scripts/convert_data_116.py [--from ../hempdustry-1.20.1-2.1] [--client-jar JAR] [--check]
+    python3 scripts/convert_data_116.py [--from ../hempdustry-strains-1.20.1] [--client-jar JAR] [--check]
 
-  --from        the 1.20.1 checkout whose data is converted (default: ../hempdustry-1.20.1-2.1)
+  --from        the 1.20.1 checkout whose data is converted (default: ../hempdustry-strains-1.20.1)
   --client-jar  a 1.16.5 client jar; every minecraft: item, block and tag the output names is
                 checked against it (default: Loom's cached one, skipped with a warning if absent)
   --check       write nothing; exit 1 if the checkout's data differs from what would be written
@@ -28,8 +28,13 @@ What changes, and why (each rule names what 1.16.5 reads instead):
 
   Content 1.16.5 cannot hold
     - DROPPED_IDS: blocks and items the 1.16.5 line does not register (hanging signs came with
-      1.20, the chest boat with 1.19). Their recipes, loot tables and recipe advancements are
-      removed, and so is every tag entry and advancement criterion naming them.
+      1.20, the chest boat with 1.19, Echo OG's sculk with 1.19). Their recipes, loot tables and
+      recipe advancements are removed, and so is every tag entry and advancement criterion naming
+      them, inside an item's NBT or as the entity a player rides too.
+    - DROPPED_FILES: files about something 1.16.5 does not have that name no dropped id.
+    - PARTNERS: other mods' data. A mod's recipes and tags on 1.20.1 are not its 1.16.5 build's: only
+      the namespaces listed here, each read in that build, are kept.
+    - EFFECT_SUBSTITUTES: a strain's status effect newer than 1.16.5, replaced whole.
     - DROPPED_RECIPES: recipes whose ingredients do not exist on 1.16.5 and have no agreed
       stand-in, with their recipe advancements. The item stays; it has no recipe.
     - INGREDIENT_SUBSTITUTES: vanilla items newer than 1.16.5 used as ingredients, replaced by a
@@ -92,6 +97,37 @@ DROPPED_IDS = {
     "hempdustry:hemp_chest_boat",
     # Made of tinted glass, which came with 1.17: the 1.16.5 line has no tinted bong at all.
     "hempdustry:tinted_bong",
+    # The Ancient City's strain: its sculk, its home and what its effect hides from came with 1.19.
+    "hempdustry:echo_og_crop",
+    "hempdustry:echo_og_seeds",
+    "hempdustry:echo_og_buds",
+}
+
+# Data files (paths under data/) about what 1.16.5 does not have, that name no dropped id.
+DROPPED_FILES = {
+    "hempdustry/hempdustry/strain/echo_og.json": "the strain is not on 1.16.5",
+    "hempdustry/tags/blocks/echo_og_soil.json": "the strain is not on 1.16.5",
+    "hempdustry/advancements/sneak_420.json": "sculk sensors and Wardens came with 1.19",
+}
+
+# Other mods whose data is kept, each read in its own 1.16.5 build: the tag namespaces besides
+# ours, vanilla's and the conventions', and the folders under recipes/compat/.
+PARTNER_TAGS = {"sereneseasons"}
+PARTNER_RECIPES = set()
+# Serene Seasons 4 has no year-round tag: a crop that grows all year is in the four seasons' tags, and only
+# one in winter's grows in a biome cold enough for snow.
+SEASON_TAGS = ("spring_crops", "summer_crops", "autumn_crops", "winter_crops")
+# Tags Forge 36 ships itself, so always there to name.
+FORGE_TAGS = {("blocks", "forge:fences"), ("blocks", "forge:fence_gates"), ("items", "forge:shears"),
+              ("items", "forge:gems/diamond"), ("items", "forge:ingots/gold"), ("items", "forge:glass/colorless")}
+OWN_NAMESPACES = {"minecraft", "hempdustry", "c", "forge"}
+
+# Status effects newer than 1.16.5 in a strain's list, each replaced whole.
+EFFECT_SUBSTITUTES = {
+    # Darkness came with 1.19. Warped Kush takes the sight another way: Beldia's exhale, Blindness for a
+    # quarter of the hit.
+    "minecraft:darkness": {"duration_factor": 0.25, "effect": "minecraft:blindness", "on_exhale": True,
+                           "scales": False},
 }
 
 # Recipe ids (data/<ns>/recipes/<path>.json) left out, with why.
@@ -127,6 +163,18 @@ TAG_REFERENCE_SUBSTITUTES = {
         "minecraft:golden_sword", "minecraft:diamond_sword", "minecraft:netherite_sword",
     ],
 }
+
+TAG_REFERENCE_SUBSTITUTES.update({
+    # Dirt as a block tag came with 1.17; rooted dirt, moss and mud are newer still.
+    ("blocks", "#minecraft:dirt"): [
+        "minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt",
+        "minecraft:mycelium",
+    ],
+    # What a sniffer digs (1.20): the ground of a taiga, never mycelium.
+    ("blocks", "#minecraft:sniffer_diggable_block"): [
+        "minecraft:dirt", "minecraft:grass_block", "minecraft:podzol", "minecraft:coarse_dirt",
+    ],
+})
 
 # Vanilla 1.16.5's own tags (data/minecraft/tags in its client jar).
 VANILLA_TAGS = {
@@ -172,6 +220,7 @@ LOOT_CONDITIONS = {
     "minecraft:match_tool", "minecraft:table_bonus", "minecraft:survives_explosion",
     "minecraft:damage_source_properties", "minecraft:location_check", "minecraft:weather_check",
     "minecraft:reference", "minecraft:time_check",
+    "hempdustry:ventilated",
 }
 
 LOOT_FUNCTIONS = {
@@ -182,6 +231,7 @@ LOOT_FUNCTIONS = {
     "minecraft:set_contents", "minecraft:limit_count", "minecraft:apply_bonus",
     "minecraft:set_loot_table", "minecraft:explosion_decay", "minecraft:set_lore",
     "minecraft:fill_player_head", "minecraft:copy_nbt", "minecraft:copy_state",
+    "hempdustry:set_chemotype", "hempdustry:set_potency", "hempdustry:set_tier", "hempdustry:set_resin",
 }
 
 LOOT_ENTRIES = {
@@ -196,14 +246,16 @@ RECIPE_TYPES = {
     "minecraft:stonecutting", "minecraft:smithing",
     "hempdustry:crafting_shaped", "hempdustry:crafting_shapeless", "hempdustry:infused_shaped",
     "hempdustry:infused_shapeless", "hempdustry:container_carried", "hempdustry:packing",
-    "hempdustry:decarboxylating", "hempdustry:infusing", "hempdustry:pressing",
+    "hempdustry:decarboxylating", "hempdustry:infusing", "hempdustry:pressing", "hempdustry:sifting",
+    "hempdustry:stamped_shaped", "hempdustry:stamped_shapeless", "hempdustry:stamped_smelting",
+    "hempdustry:stash_jar_upgrade",
 }
 
 TRIGGERS = {
     "minecraft:inventory_changed", "minecraft:consume_item", "minecraft:item_durability_changed",
     "minecraft:item_used_on_block", "minecraft:placed_block", "minecraft:player_interacted_with_entity",
     "minecraft:tame_animal", "minecraft:recipe_unlocked", "minecraft:impossible", "minecraft:tick",
-    "hempdustry:smoke", "hempdustry:harvest_hemp",
+    "hempdustry:smoke", "hempdustry:harvest_hemp", "hempdustry:edible_kicks_in",
 }
 
 
@@ -273,6 +325,8 @@ def item_predicate(pred, where, names):
     """One 1.20.1 item predicate as 1.16.5 predicates: a list, one per item it names."""
     pred = dict(pred)
     items = pred.pop("items", None)
+    if any(id_ in pred.get("nbt", "") for id_ in DROPPED_IDS):
+        raise Dropped(where)
     if "tag" in pred:
         names.tag("items", pred["tag"], where)
     if items is None:
@@ -284,6 +338,7 @@ def item_predicate(pred, where, names):
         item = ns(item)
         if item in DROPPED_IDS:
             continue
+        item = INGREDIENT_SUBSTITUTES.get(item, item)
         names.item(item, where)
         one = dict(pred)
         one["item"] = item
@@ -351,6 +406,11 @@ def entity_predicate(pred, where, names):
                              for slot, p in pred["equipment"].items()}
     if "location" in pred:
         pred["location"] = single(location_predicate(pred["location"], where, names), "location", where)
+    if ns(pred.get("type", "minecraft:player").lstrip("#")) in DROPPED_IDS:
+        raise Dropped(where)
+    for other in ("vehicle", "passenger", "targeted_entity"):
+        if other in pred:
+            pred[other] = entity_predicate(pred[other], where, names)
     return pred
 
 
@@ -515,12 +575,15 @@ def ingredient(ing, where, names):
 def recipe(rec, where, names):
     rec = dict(rec)
     kind = ns(rec["type"])
+    if kind == "minecraft:smithing_transform":
+        # 1.16.5's smithing table takes no template.
+        rec = {"type": "minecraft:smithing", "base": rec["base"], "addition": rec["addition"], "result": rec["result"]}
+        kind = "minecraft:smithing"
     if kind not in RECIPE_TYPES:
         raise ConversionError(f"{where}: recipe type {kind} has no 1.16.5 form")
     rec.pop("category", None)
     rec.pop("show_notification", None)
-    if kind == "minecraft:smithing_transform":
-        raise ConversionError(f"{where}: smithing_transform")
+    rec.pop("fabric:load_conditions", None)
     if "key" in rec:
         rec["key"] = {k: ingredient(v, where, names) for k, v in rec["key"].items()}
     if "ingredients" in rec:
@@ -554,9 +617,8 @@ def criterion(crit, where, names):
 
     variants = [cond]
     if trigger == "minecraft:inventory_changed":
-        for pred in cond.get("items", []):
-            single(item_predicate(pred, where, names), "item", where)
-        cond["items"] = [item_predicate(p, where, names)[0] for p in cond.get("items", [])]
+        if "items" in cond:
+            cond["items"] = [any_of(item_predicate(p, where, names)) for p in cond["items"]]
     elif trigger in ("minecraft:item_used_on_block", "minecraft:placed_block"):
         location = cond.pop("location", None)
         if isinstance(location, list):
@@ -612,12 +674,16 @@ def advancement(adv, where, names, recipes_kept):
     for name, crit in adv["criteria"].items():
         if ns(crit["trigger"]) == "minecraft:recipe_unlocked" and ns(crit["conditions"]["recipe"]) not in recipes_kept:
             return None  # the recipe it unlocks is gone
+        for newer, stand_in in INGREDIENT_SUBSTITUTES.items():
+            # "has_copper_ingot" asks for iron here, and says so
+            if name == "has_" + newer.split(":")[1]:
+                renamed[name] = ["has_" + stand_in.split(":")[1]]
         try:
             converted = criterion(crit, f"{where} criterion {name}", names)
         except Dropped:
             renamed[name] = []
             continue
-        names_for = [name]
+        names_for = renamed.get(name) or [name]
         for extra in converted[1:]:
             item = extra["conditions"]["item"]["item"]
             names_for.append(name + "_" + item.split(":", 1)[1].replace("/", "_"))
@@ -630,7 +696,7 @@ def advancement(adv, where, names, recipes_kept):
     if "requirements" in adv:
         groups = []
         for group in adv["requirements"]:
-            new = [n for old in group for n in renamed.get(old, [old])]
+            new = list(dict.fromkeys(n for old in group for n in renamed.get(old, [old])))
             if new:
                 groups.append(new)
         adv["requirements"] = groups
@@ -667,15 +733,19 @@ def tag_file(tag, folder, where, names):
                 continue  # a vanilla tag 1.16.5 does not have
             if renamed != bare:
                 value = {"id": "#" + renamed, "required": False} if not required else "#" + renamed
+            if not required and (ours(folder, renamed) or (folder, renamed) in FORGE_TAGS):
+                # 1.16.5 leaves an optional tag out when it has not read that one yet, in an order of its own
+                # choosing; it waits only for a tag that is required. One that is always there can be.
+                value, required = "#" + renamed, True
             if required:
                 names.tag(folder, renamed, where)
         elif bare.startswith("minecraft:") and not vanilla_id_exists(folder, bare):
             continue  # a vanilla block or item newer than 1.16.5
-        elif required:
+        elif required and folder in ("items", "blocks"):
             (names.item if folder == "items" else names.block)(bare, where)
         values.append(value)
-    if not values:
-        return None
+    if not values and tag["values"]:
+        return None  # one of ours that is empty on purpose stays: 1.16.5 will not start without a tag code names
     tag["values"] = values
     return tag
 
@@ -701,7 +771,8 @@ def vanilla_id_exists(folder, id_):
 
 # Vanilla ids the 1.20.1 data names that 1.16.5 does not have; used when no client jar is at hand.
 NEWER_THAN_116 = {"minecraft:lava_cauldron", "minecraft:copper_ingot", "minecraft:amethyst_shard",
-                  "minecraft:tinted_glass", "minecraft:moss_carpet"}
+                  "minecraft:tinted_glass", "minecraft:moss_carpet", "minecraft:bundle",
+                  "minecraft:mangrove_roots", "minecraft:mud"}
 
 
 def load_vanilla(jar):
@@ -738,6 +809,22 @@ def read_tree(root):
     return out
 
 
+def spread_year_round(files, log):
+    """The files with Serene Seasons' year-round tags folded into the tags of the four seasons."""
+    files = dict(files)
+    for folder in ("blocks", "items"):
+        rel = f"sereneseasons/tags/{folder}/year_round_crops.json"
+        if rel not in files:
+            continue
+        year_round = files.pop(rel)[1]["values"]
+        for season in SEASON_TAGS:
+            season_rel = f"sereneseasons/tags/{folder}/{season}.json"
+            obj = files.get(season_rel, (None, {"replace": False, "values": []}))[1]
+            files[season_rel] = (b"", dict(obj, values=obj["values"] + year_round))  # no text of its own to keep
+        log.append(f"moved {rel} into the four seasons' tags (Serene Seasons 4 has no year-round one)")
+    return files
+
+
 def resource_id(rel, folder):
     """data path 'hempdustry/recipes/foo/bar.json' -> 'hempdustry:foo/bar'."""
     namespace, rest = rel.split("/", 1)
@@ -752,8 +839,15 @@ def convert_tree(files, names, recipes_kept, log):
         parts = rel.split("/")
         namespace, folder = parts[0], parts[1]
         where = rel
+        if rel in DROPPED_FILES:
+            log.append(f"removed {rel} ({DROPPED_FILES[rel]})")
+            continue
         if folder not in DATA_FOLDERS:
             log.append(f"removed {rel} ({folder} is code or newer than 1.16.5)")
+            continue
+        mod = partner(parts)
+        if mod is not None and mod not in (PARTNER_RECIPES if folder == "recipes" else PARTNER_TAGS):
+            log.append(f"removed {rel} ({mod}'s 1.16.5 build was not read for it)")
             continue
         if obj is None:
             out[rel] = raw
@@ -795,6 +889,8 @@ def convert_tree(files, names, recipes_kept, log):
                 if converted is None:
                     log.append(f"removed {rel} (what it was for is not on 1.16.5)")
                     continue
+            elif folder == "hempdustry" and parts[2] == "strain":
+                converted = strain_file(obj)
             else:
                 converted = obj
         except Dropped:
@@ -811,6 +907,8 @@ def kept_recipes(files, log):
         parts = rel.split("/")
         if len(parts) < 3 or parts[1] != "recipes" or obj is None:
             continue
+        if partner(parts) is not None and partner(parts) not in PARTNER_RECIPES:
+            continue  # logged by the walk
         rid = resource_id(rel, "recipes")
         if rid in DROPPED_RECIPES:
             log.append(f"removed {rel} ({DROPPED_RECIPES[rid]})")
@@ -822,6 +920,23 @@ def kept_recipes(files, log):
             continue
         kept.add(rid)
     return kept
+
+
+def strain_file(strain):
+    """A strain with every effect newer than 1.16.5 replaced."""
+    strain = dict(strain)
+    if "effects" in strain:
+        strain["effects"] = [EFFECT_SUBSTITUTES.get(ns(e["effect"]), e) for e in strain["effects"]]
+    return strain
+
+
+def partner(parts):
+    """The other mod a data file is for, or None for one of ours."""
+    if parts[1] == "recipes" and parts[2] == "compat":
+        return parts[3]
+    if parts[0] not in OWN_NAMESPACES:
+        return parts[0]
+    return None
 
 
 def our_tags(files):
@@ -837,7 +952,7 @@ def render(entry, generated):
     if obj is None:
         return raw
     # Compared as text: 1 == 1.0 in Python, and a whole number written as an int is a change.
-    if json.dumps(converted, sort_keys=True) == json.dumps(obj, sort_keys=True):
+    if raw and json.dumps(converted, sort_keys=True) == json.dumps(obj, sort_keys=True):
         return raw
     if generated:
         return json.dumps(datagen_order(converted), indent=2, ensure_ascii=False).encode("utf-8")
@@ -874,7 +989,7 @@ def check_names(names):
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--from", dest="source", default=os.path.join(here, "..", "hempdustry-1.20.1-2.1"))
+    parser.add_argument("--from", dest="source", default=os.path.join(here, "..", "hempdustry-strains-1.20.1"))
     parser.add_argument("--client-jar", default=os.path.expanduser(
         "~/.gradle/caches/fabric-loom/1.16.5/minecraft-client.jar"))
     parser.add_argument("--check", action="store_true")
@@ -890,6 +1005,7 @@ def main():
         print(f"warning: no client jar at {args.client_jar}; vanilla ids are not checked", file=sys.stderr)
 
     log = []
+    source[True] = spread_year_round(source[True], log)
     every = {**source[True], **source[False]}
     our_tags(every)
     recipes_kept = kept_recipes(every, log)

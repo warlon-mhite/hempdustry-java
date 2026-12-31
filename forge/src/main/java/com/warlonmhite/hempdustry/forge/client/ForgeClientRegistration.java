@@ -100,6 +100,7 @@ public final class ForgeClientRegistration implements ClientRegistration {
         modBus.addListener((ModelRegistryEvent event) -> init().extraModels.forEach(ModelLoader::addSpecialModel));
         modBus.addListener((ModelBakeEvent event) ->
                 init().bakedModels.forEach(each -> each.accept(event.getModelRegistry())));
+        modBus.addListener((ModelBakeEvent event) -> GlowingModels.wrap(event.getModelRegistry()));
         modBus.addListener((TextureStitchEvent.Pre event) -> init().sprites.forEach(each -> each.accept(event)));
     }
 
@@ -226,5 +227,10 @@ public final class ForgeClientRegistration implements ClientRegistration {
     @Override
     public void onJoinWorld(Runnable listener) {
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggedInEvent event) -> listener.run());
+    }
+
+    @Override
+    public void onLeaveWorld(Runnable listener) {
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggedOutEvent event) -> listener.run());
     }
 }

@@ -2,6 +2,8 @@ package com.warlonmhite.hempdustry.test;
 
 import com.warlonmhite.hempdustry.registry.DataRegistries;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
+import com.warlonmhite.hempdustry.strain.BudTier;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
 import java.util.List;
@@ -15,6 +17,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import com.google.common.collect.ImmutableList;
+import java.util.stream.Collectors;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
+import net.minecraft.core.Registry;
 
 /**
  * What 2.0 let an addon call on a strain and a load, still answering as 2.0 did.
@@ -54,6 +60,62 @@ public final class ApiBridgeGameTest {
         assertHas(context, SmokeContents.of(strains.getOrThrow(ModStrains.SCHWAG), 1).effects(100),
                 MobEffects.POISON, "schwag's 60% Poison, from SmokeContents#effects(int)");
         context.succeed();
+    }
+
+    /**
+     * 2.1's constructors build a strain with the default traits, as every file 2.1 wrote reads, and a strain's
+     * later traits come in one block: a strain built 2.1's way and given the registered one's traits is the
+     * registered one.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void theTwoOneConstructorsReadTheDefaultTraits(GameTestHelper context) {
+        HolderLookup.RegistryLookup<Strain> strains = DataRegistries.of(context.getLevel()).lookupOrThrow(Strain.REGISTRY_KEY);
+        Strain beldia = strains.getOrThrow(ModStrains.BELDIA).value();
+        Strain built = new Strain(beldia.translationKey(), beldia.color(), beldia.modelIndex(), beldia.seedItem(),
+                beldia.buds(), beldia.wildFlower(), beldia.greenOutFactor(), beldia.dosePerItem(), beldia.smokeEffects(),
+                beldia.coughFactor());
+        Line.equal(context, built.traits(), Strain.Traits.DEFAULT, "a strain built with 2.1's constructor");
+        Line.equal(context, built.traits().chemotype(), Chemotype.THC_DOMINANT, "2.1's default chemotype");
+        Line.equal(context, built.withTraits(beldia.traits()), beldia, "2.1's Beldía given its traits");
+        SmokeContents.Entry entry = new SmokeContents.Entry(strains.getOrThrow(ModStrains.SCHWAG), 2);
+        context.assertTrue(entry.stamp() == Chemotype.THC_DOMINANT && entry.potency() == 0 && entry.tier() == BudTier.DANK,
+                "2.1's entry constructor is not unstamped, mid and Dank: " + entry);
+        context.succeed();
+    }
+
+    /**
+     * A strain may have no registry id (a bred one, from the breeding update): a load of one reads and smokes as a
+     * load of its registered twin, its name included, so nothing on the way from a load to the player asks for an id.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aStrainWithNoIdSmokesLikeItsTwin(GameTestHelper context) {
+        HolderLookup.RegistryLookup<Strain> strains = DataRegistries.of(context.getLevel()).lookupOrThrow(Strain.REGISTRY_KEY);
+        for (ResourceKey<Strain> key : ImmutableList.of(ModStrains.SATIVA, ModStrains.BELDIA, ModStrains.CHERRY_WINE,
+                ModStrains.HASHISH, ModStrains.SCHWAG)) {
+            Holder<Strain> named = strains.getOrThrow(key);
+            Holder<Strain> unnamed = Holder.direct(named.value());
+            context.assertTrue(!unnamed.unwrapKey().isPresent(), "a direct holder has an id");
+            SmokeContents twin = new SmokeContents(ImmutableList.of(new SmokeContents.Entry(named, 2, Chemotype.BALANCED, 1,
+                    BudTier.TOP_SHELF)));
+            SmokeContents bred = new SmokeContents(ImmutableList.of(new SmokeContents.Entry(unnamed, 2, Chemotype.BALANCED, 1,
+                    BudTier.TOP_SHELF)));
+            for (boolean exhale : new boolean[] {false, true}) {
+                Line.equal(context, describe(bred.effects(700, exhale, Line.lowest())),
+                        describe(twin.effects(700, exhale, Line.lowest())), key + " with no id, exhale " + exhale);
+            }
+            Line.equal(context, bred.loadName(), twin.loadName(), key + "'s name with no id");
+            Line.equal(context, bred.color(), twin.color(), key + "'s colour with no id");
+            Line.equal(context, bred.entries().get(0).chemotype(), twin.entries().get(0).chemotype(),
+                    key + "'s chemotype with no id");
+            Line.equal(context, ModStrains.isPlantMatter(unnamed), ModStrains.isPlantMatter(named),
+                    key + " is plant matter with no id");
+        }
+        context.succeed();
+    }
+
+    private static List<String> describe(List<MobEffectInstance> effects) {
+        return effects.stream().map(effect -> net.minecraft.core.Registry.MOB_EFFECT.getKey(effect.getEffect()) + " " + effect.getAmplifier() + " "
+                + effect.getDuration()).collect(Collectors.toList());
     }
 
     private static void assertHas(GameTestHelper context, List<MobEffectInstance> effects,

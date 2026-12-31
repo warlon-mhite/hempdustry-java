@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:end_stone",
+    {
+      "id": "#c:end_stones",
+      "required": false
+    },
+    {
+      "id": "betterend:chorus_nylium",
+      "required": false
+    },
+    {
+      "id": "betterend:endstone_dust",
+      "required": false
+    },
+    {
+      "id": "betterend:end_moss",
+      "required": false
+    },
+    {
+      "id": "biomesoplenty:algal_end_stone",
+      "required": false
+    }
+  ]
+}

@@ -10,9 +10,6 @@
       "id": "#c:shears",
       "required": false
     },
-    {
-      "id": "#forge:shears",
-      "required": false
-    }
+    "#forge:shears"
   ]
 }

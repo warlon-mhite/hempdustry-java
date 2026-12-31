@@ -1,0 +1,20 @@
+{
+  "type": "hempdustry:stamped_shaped",
+  "group": "spliff",
+  "key": {
+    "B": {
+      "item": "hempdustry:warped_kush_buds"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    }
+  },
+  "pattern": [
+    "BBB",
+    "PPP"
+  ],
+  "result": {
+    "item": "hempdustry:spliff",
+    "nbt": "{\"hempdustry:smoke_contents\":{entries:[{count:3,strain:\"hempdustry:warped_kush\"}]}}"
+  }
+}

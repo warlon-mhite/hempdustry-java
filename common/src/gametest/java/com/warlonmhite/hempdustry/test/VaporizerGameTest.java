@@ -11,14 +11,19 @@ import com.warlonmhite.hempdustry.strain.Strain;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
 import com.warlonmhite.hempdustry.registry.Holder;
 import com.warlonmhite.hempdustry.test.framework.GameTest;
 import com.warlonmhite.hempdustry.test.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /**
@@ -51,7 +56,7 @@ public final class VaporizerGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void vaporizerBowlReturnsOneAvb(GameTestHelper context) {
         ServerLevel world = context.getLevel();
-        ServerPlayer player = Players.mock(context);
+        ServerPlayer player = Players.survival(context);
         // Survival, because the whole mechanic lives in the branch creative mode skips: creative
         // spends no charges, so the bowl would never finish and this test would pass on anything.
         player.setGameMode(GameType.SURVIVAL);
@@ -124,7 +129,7 @@ public final class VaporizerGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void vaporizerOnlyReturnsWhatGrewOnAPlant(GameTestHelper context) {
         ServerLevel world = context.getLevel();
-        ServerPlayer player = Players.mock(context);
+        ServerPlayer player = Players.survival(context);
         player.setGameMode(GameType.SURVIVAL);
 
         smokeABowl(player, world, strain(world, ModStrains.HASHISH));
@@ -159,9 +164,9 @@ public final class VaporizerGameTest {
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public void vaporizerBowlOnAFullInventoryDropsItsAvb(GameTestHelper context) {
         ServerLevel world = context.getLevel();
-        ServerPlayer player = Players.mock(context);
+        ServerPlayer player = Players.survival(context);
         player.setGameMode(GameType.SURVIVAL);
-        net.minecraft.core.BlockPos feet = context.absolutePos(new net.minecraft.core.BlockPos(4, 1, 4));
+        BlockPos feet = context.absolutePos(new BlockPos(4, 1, 4));
         player.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0, 0);
 
         // The first bowl, smoked with room to spare, is the control: it must still land in the inventory.
@@ -170,20 +175,21 @@ public final class VaporizerGameTest {
                 "a bowl with room in the inventory did not hand its scorched hemp over");
 
         // Every slot but the hand full of something the scorched hemp cannot join, its own stack included.
-        for (int i = 0; i < player.inventory.items.size(); i++) {
-            if (i != player.inventory.selected) {
-                player.inventory.items.set(i, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
+        Inventory inventory = player.inventory;
+        for (int i = 0; i < inventory.items.size(); i++) {
+            if (i != inventory.selected) {
+                inventory.items.set(i, new ItemStack(Items.COBBLESTONE, 64));
             }
         }
-        player.inventory.offhand.set(0, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE, 64));
-        player.inventory.items.set(player.inventory.selected,
-                packed(ModItems.VAPORIZER, strain(world), DeviceType.VAPORIZER));
+        inventory.offhand.set(0, new ItemStack(Items.COBBLESTONE, 64));
+        inventory.items.set(inventory.selected, packed(ModItems.VAPORIZER, strain(world), DeviceType.VAPORIZER));
+        // A test that ran here in an earlier batch can leave its drops on the floor; only this bowl's may count.
+        Line.entities(context, EntityType.ITEM).forEach(Line::discard);
         for (int i = 0; i < DeviceType.VAPORIZER.builtInBowl().hits(); i++) {
             hit(player, world, InteractionHand.MAIN_HAND);
         }
         int onTheGround = 0;
-        for (net.minecraft.world.entity.item.ItemEntity entity
-                : Line.entities(context, net.minecraft.world.entity.EntityType.ITEM)) {
+        for (ItemEntity entity : Line.entities(context, EntityType.ITEM)) {
             if (entity.getItem().getItem() == ModItems.SCORCHED_HEMP) {
                 onTheGround += entity.getItem().getCount();
             }
@@ -264,7 +270,7 @@ public final class VaporizerGameTest {
             Line.clearCooldown(player, device);
         }
         Line.clearCooldown(player, ModItems.SPLIFF);
-        player.gameMode.useItem(player, world, player.getItemInHand(hand), hand);
+        Players.smoke(player, hand);
     }
 
     /** A 3x3 grid holding the device and {@code budCount} buds, as the crafting table would. */

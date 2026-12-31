@@ -4,9 +4,15 @@
 	"package": "com.warlonmhite.hempdustry.mixin.client",
 	"compatibilityLevel": "JAVA_8",
 	"client": [
+		"ClientHandshakePacketListenerImplMixin",
 		"DrawContextMixin",
+		"HumanoidModelMixin",
+		"ItemInHandLayerMixin",
+		"ItemInHandRendererMixin",
 		"ItemRendererMixin",
-		"LlamaDecorFeatureRendererMixin"
+		"LlamaDecorFeatureRendererMixin",
+		"PlayerModelMixin",
+		"PlayerRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

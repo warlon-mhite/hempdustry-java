@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "hempdustry:hemp_fiber"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " G ",
+    "CFC",
+    " R "
+  ],
+  "result": {
+    "item": "hempdustry:hygrometer"
+  }
+}

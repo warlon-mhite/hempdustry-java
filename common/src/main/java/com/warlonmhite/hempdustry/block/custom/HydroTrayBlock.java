@@ -3,6 +3,8 @@ package com.warlonmhite.hempdustry.block.custom;
 import net.minecraft.world.InteractionResult;
 import com.warlonmhite.hempdustry.block.ItemInteractionResult;
 import com.warlonmhite.hempdustry.block.ItemUse;
+import com.warlonmhite.hempdustry.balance.GrowClimate;
+import com.warlonmhite.hempdustry.block.entity.custom.GrowMediumBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -20,6 +22,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,7 +73,7 @@ import com.warlonmhite.hempdustry.util.BlockFlags;
  * {@code WATER_EVAPORATES_GAMEPLAY}, the attribute {@code BucketItem} checks, so a datapack's own
  * scorching dimension gets it for free — and the Grow Pot is left owning hemp in the Nether.
  */
-public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
+public class HydroTrayBlock extends Block implements GrowMedium, ItemUse, EntityBlock {
 
     public static final int MAX_LEVEL = 3;
     /** Water in the reservoir; one level is drunk per plant that ripens. */
@@ -102,7 +106,16 @@ public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
 
     @Override
     public float speed(BlockState state) {
-        return state.getValue(LEVEL) > 0 && state.getValue(FED) && state.getValue(POWERED) ? PUMPED_SPEED : 1.0F;
+        return isWorking(state) ? PUMPED_SPEED : 1.0F;
+    }
+
+    /**
+     * Whether {@code state} is a Hydro Tray at work: water in it, fed, and the pump running. Only then does it
+     * beat soil, in growth and in a harvest's luck; anything else, a tray or not, is not.
+     */
+    public static boolean isWorking(BlockState state) {
+        return state.getBlock() instanceof HydroTrayBlock && state.getValue(LEVEL) > 0 && state.getValue(FED)
+                && state.getValue(POWERED);
     }
 
     @Override
@@ -126,11 +139,11 @@ public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
      * which is the classic way a deep-water-culture grow fails. A running pump over water is safe.
      */
     @Override
-    public float stress(BlockState state) {
+    public StressCause stress(BlockState state, GrowClimate.Stress odds) {
         if (state.getValue(LEVEL) == 0) {
-            return PlantStress.DRY_BED;
+            return StressCause.dryGround(odds.dryBed());
         }
-        return state.getValue(POWERED) ? 0.0F : PlantStress.STAGNANT;
+        return state.getValue(POWERED) ? StressCause.NONE : StressCause.overwatering(odds.stagnant());
     }
 
     /**
@@ -144,13 +157,19 @@ public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
 
     // ----- filling and feeding -----
 
-    /** Fills the reservoir, if this one can hold water and is not already full. */
+    /** Fills the reservoir to the top, as a water bucket does, if this one can hold water and is not already full. */
     public static boolean fill(Level world, BlockPos pos, BlockState state) {
-        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(LEVEL) >= MAX_LEVEL
+        return fill(world, pos, state, MAX_LEVEL);
+    }
+
+    /** Raises the reservoir by {@code levels}, up to the top, if this one can hold water and is not already full. */
+    public static boolean fill(Level world, BlockPos pos, BlockState state, int levels) {
+        if (!(state.getBlock() instanceof HydroTrayBlock) || state.getValue(LEVEL) >= MAX_LEVEL || levels <= 0
                 || boilsAway(world, pos)) {
             return false;
         }
-        world.setBlock(pos, state.setValue(LEVEL, MAX_LEVEL), BlockFlags.UPDATE_CLIENTS);
+        world.setBlock(pos, state.setValue(LEVEL, Math.min(MAX_LEVEL, state.getValue(LEVEL) + levels)),
+                BlockFlags.UPDATE_CLIENTS);
         world.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         return true;
     }
@@ -213,6 +232,12 @@ public class HydroTrayBlock extends Block implements GrowMedium, ItemUse {
     public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
         GrowMedium.harvestAbove(world, pos, player);
         super.playerWillDestroy(world, pos, state, player);
+    }
+
+    /** What a pipe has paid toward the next measure, and what a pipe looks for ({@link GrowMediumBlockEntity}). */
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter world) {
+        return new GrowMediumBlockEntity();
     }
 
     // ----- the pump -----

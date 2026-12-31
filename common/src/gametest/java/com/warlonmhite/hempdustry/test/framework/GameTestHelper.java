@@ -110,6 +110,15 @@ public final class GameTestHelper {
         return entity;
     }
 
+    /** One {@code item} lying still at the bottom centre of {@code pos}. */
+    public ItemEntity spawnItem(Item item, BlockPos pos) {
+        Vec3 at = absoluteVec(Vec3.atBottomCenterOf(pos));
+        ItemEntity entity = new ItemEntity(getLevel(), at.x, at.y, at.z, new ItemStack(item));
+        entity.setDeltaMovement(0.0, 0.0, 0.0);
+        getLevel().addFreshEntity(entity);
+        return entity;
+    }
+
     public <T extends Entity> List<T> getEntities(EntityType<T> type, BlockPos pos, double radius) {
         return getLevel().getEntities(type, new AABB(absolutePos(pos)).inflate(radius), Entity::isAlive);
     }
@@ -176,6 +185,11 @@ public final class GameTestHelper {
         }
         finalCheckAdded = true;
         testInfo.addFinalCheck(criterion);
+    }
+
+    /** Steps taken one after the other, each waited for before the next: see {@link GameTestSequence}. */
+    public GameTestSequence startSequence() {
+        return testInfo.createSequence();
     }
 
     public void runAtTickTime(long tickTime, Runnable task) {

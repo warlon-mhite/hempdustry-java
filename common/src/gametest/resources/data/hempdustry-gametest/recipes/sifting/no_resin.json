@@ -1,0 +1,9 @@
+{
+  "type": "hempdustry:sifting",
+  "ingredient": {
+    "item": "minecraft:dead_bush"
+  },
+  "screen": "plant",
+  "levels": 0.0,
+  "resin_levels": 0.0
+}

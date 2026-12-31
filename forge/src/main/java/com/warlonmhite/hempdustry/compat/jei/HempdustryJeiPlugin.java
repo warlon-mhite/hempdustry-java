@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.compat.jei;
 
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.compat.ViewerRecipes;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.block.Blocks;
 import java.util.ArrayList;
@@ -69,6 +71,14 @@ public class HempdustryJeiPlugin implements IModPlugin {
             registration.registerSubtypeInterpreter(smokeable,
                     (IIngredientSubtypeInterpreter<ItemStack>) (stack, context) -> ViewerRecipes.smokeKey(stack));
         }
+        // A CBD leaf, a balanced hash, a high-potency leaf: each its own entry in the item list, so a
+        // stamped recipe output (a Beldía bud's scorched hemp is balanced) shows what it really makes.
+        // Not when JEI matches a recipe: every recipe takes the item whatever its stamp, and a CBD
+        // leaf must still find the recipes a plain one does.
+        for (net.minecraft.world.item.Item stamped : ViewerRecipes.stamped()) {
+            registration.registerSubtypeInterpreter(stamped,
+                    (ItemStack stack, UidContext context) -> context == UidContext.Recipe ? "" : ViewerRecipes.stampKey(stack));
+        }
     }
 
     @Override
@@ -77,20 +87,21 @@ public class HempdustryJeiPlugin implements IModPlugin {
         // The note-line counts are fixed per category rather than measured, because JEI asks for a
         // category's height once and uses it for every page in it.
         decarboxylating = new EntryJeiCategory(gui, ViewerRecipes.DECARBOXYLATING,
-                new ItemStack(ModBlocks.DECARBOXYLATOR), 1);
+                new ItemStack(ModBlocks.DECARBOXYLATOR), ViewerRecipes.noteLines(ViewerRecipes.DECARBOXYLATING));
         infusing = new EntryJeiCategory(gui, ViewerRecipes.INFUSING,
-                new ItemStack(ModBlocks.INFUSER), 4);
+                new ItemStack(ModBlocks.INFUSER), ViewerRecipes.noteLines(ViewerRecipes.INFUSING));
         cauldron = new EntryJeiCategory(gui, ViewerRecipes.CAULDRON,
-                new ItemStack(Blocks.CAULDRON), 1);
+                new ItemStack(Blocks.CAULDRON), ViewerRecipes.noteLines(ViewerRecipes.CAULDRON));
         pressing = new EntryJeiCategory(gui, ViewerRecipes.PRESSING,
-                new ItemStack(ModBlocks.HEMP_PRESS), 2);
+                new ItemStack(ModBlocks.HEMP_PRESS), ViewerRecipes.noteLines(ViewerRecipes.PRESSING));
         // Both of the Sifting Box's modes, catalysed by the same block. Two categories rather than
         // one because the water changes what comes out, and one page could not say that.
         sifting = new EntryJeiCategory(gui, ViewerRecipes.SIFTING,
-                new ItemStack(ModBlocks.SIFTING_BOX), 1);
+                new ItemStack(ModBlocks.SIFTING_BOX), ViewerRecipes.noteLines(ViewerRecipes.SIFTING));
         iceOLator = new EntryJeiCategory(gui, ViewerRecipes.ICE_O_LATOR,
-                new ItemStack(ModBlocks.SIFTING_BOX), 2);
-        world = new EntryJeiCategory(gui, ViewerRecipes.WORLD, new ItemStack(Items.SHEARS), 2);
+                new ItemStack(ModBlocks.SIFTING_BOX), ViewerRecipes.noteLines(ViewerRecipes.ICE_O_LATOR));
+        world = new EntryJeiCategory(gui, ViewerRecipes.WORLD, new ItemStack(Items.SHEARS),
+                ViewerRecipes.noteLines(ViewerRecipes.WORLD));
         registration.addRecipeCategories(decarboxylating, infusing, cauldron, pressing, sifting, iceOLator, world);
     }
 
@@ -105,20 +116,22 @@ public class HempdustryJeiPlugin implements IModPlugin {
         }
         net.minecraft.world.item.crafting.RecipeManager recipes = client.level.getRecipeManager();
 
-        registration.addRecipes(decarboxylating.fitted(ViewerRecipes.decarboxylating(recipes)), decarboxylating.getUid());
+        registration.addRecipes(decarboxylating.fitted(ViewerRecipes.decarboxylating(recipes, DataRegistries.of(client.level))), decarboxylating.getUid());
         registration.addRecipes(infusing.fitted(ViewerRecipes.infusing(recipes)), infusing.getUid());
         registration.addRecipes(cauldron.fitted(ViewerRecipes.cauldron()), cauldron.getUid());
         registration.addRecipes(pressing.fitted(ViewerRecipes.pressing(recipes)), pressing.getUid());
-        registration.addRecipes(sifting.fitted(ViewerRecipes.sifting()), sifting.getUid());
-        registration.addRecipes(iceOLator.fitted(ViewerRecipes.iceOLator()), iceOLator.getUid());
+        registration.addRecipes(sifting.fitted(ViewerRecipes.sifting(recipes, DataRegistries.of(client.level))), sifting.getUid());
+        registration.addRecipes(iceOLator.fitted(ViewerRecipes.iceOLator(recipes, DataRegistries.of(client.level))), iceOLator.getUid());
         registration.addRecipes(world.fitted(ViewerRecipes.world(DataRegistries.of(client.level))), world.getUid());
-        ViewerRecipes.info().forEach((item, text) ->
+        ViewerRecipes.info(DataRegistries.of(client.level)).forEach((item, text) ->
                 registration.addIngredientInfo(new ItemStack(item), VanillaTypes.ITEM, text));
 
         // Packing goes into JEI's own crafting category rather than one of ours, which is what makes
         // JEI's built-in "move ingredients into the grid" work on it without a transfer handler of
         // our own. See ViewerRecipes#packing.
-        registration.addRecipes(packingAsCrafting(DataRegistries.of(client.level)), VanillaRecipeCategoryUid.CRAFTING);
+        registration.addRecipes(packingAsCrafting(recipes, DataRegistries.of(client.level)), VanillaRecipeCategoryUid.CRAFTING);
+        // The Stash Jar's upgrades the same way, as shaped 3 x 3 rows. See ViewerRecipes#stashJarUpgrades.
+        registration.addRecipes(upgradesAsCrafting(recipes, DataRegistries.of(client.level)), VanillaRecipeCategoryUid.CRAFTING);
     }
 
     /**
@@ -130,9 +143,9 @@ public class HempdustryJeiPlugin implements IModPlugin {
      * describing that match in the one shape JEI's crafting category and its transfer handler both
      * understand.
      */
-    private static List<CraftingRecipe> packingAsCrafting(HolderLookup.Provider registries) {
+    private static List<CraftingRecipe> packingAsCrafting(RecipeManager recipes, HolderLookup.Provider registries) {
         List<CraftingRecipe> out = new ArrayList<>();
-        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(registries)) {
+        for (ViewerRecipes.Packing packing : ViewerRecipes.packing(recipes, registries)) {
             // Each slot is an Ingredient over the slot's own stacks. On 1.16.5 an Ingredient keeps
             // the stacks it was built from and draws them as they are, components and all, while
             // matching on the item alone -- so the moon rock slot shows the loaded rock and the bong
@@ -142,6 +155,24 @@ public class HempdustryJeiPlugin implements IModPlugin {
                 ingredients.set(i, Ingredient.of(packing.inputs().get(i).stream()));
             }
             out.add(new ShapelessRecipe(packing.id(), "", packing.output(), ingredients));
+        }
+        return out;
+    }
+
+    /**
+     * Each Stash Jar upgrade as a plain shaped recipe, display-only like the packing rows: the real
+     * {@code hempdustry:stash_jar_upgrade} special recipe is what crafts. The display carries the
+     * stacks, so the jar in the middle and the result both show the stash that comes along.
+     */
+    private static List<CraftingRecipe> upgradesAsCrafting(RecipeManager recipes, HolderLookup.Provider registries) {
+        List<CraftingRecipe> out = new ArrayList<>();
+        for (ViewerRecipes.Upgrade upgrade : ViewerRecipes.stashJarUpgrades(recipes, registries)) {
+            // As the packing rows: an Ingredient over the slot's own stacks shows them as they are.
+            NonNullList<Ingredient> ingredients = NonNullList.withSize(upgrade.inputs().size(), Ingredient.EMPTY);
+            for (int i = 0; i < upgrade.inputs().size(); i++) {
+                ingredients.set(i, Ingredient.of(upgrade.inputs().get(i).stream()));
+            }
+            out.add(new ShapedRecipe(upgrade.id(), "", 3, 3, ingredients, upgrade.output()));
         }
         return out;
     }

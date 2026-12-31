@@ -101,6 +101,16 @@ public final class DataRegistries implements HolderLookup.Provider {
         return Optional.ofNullable((HolderLookup.RegistryLookup<T>) found);
     }
 
+    /** Every entry {@code registry} holds on this side, by id, in order; none before it has loaded. */
+    public List<ResourceLocation> ids(ResourceKey<? extends Registry<?>> registry) {
+        Loaded<?> found = loaded.get(registry);
+        List<ResourceLocation> ids = new ArrayList<>();
+        if (found != null) {
+            found.entries.keySet().forEach(key -> ids.add(key.location()));
+        }
+        return ids;
+    }
+
     /** What the server loaded, for a client: every registry, every entry, in NBT. */
     public CompoundTag write() {
         CompoundTag out = new CompoundTag();

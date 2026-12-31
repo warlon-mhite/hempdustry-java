@@ -1,5 +1,11 @@
 package com.warlonmhite.hempdustry.forge;
 
+import net.minecraftforge.event.TagsUpdatedEvent;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.Minecraft;
+import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.network.ServerSettings;
+import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
 import com.warlonmhite.hempdustry.platform.client.ClientServices;
@@ -42,6 +48,7 @@ final class ForgeDataSync {
         ServerPlayer player = event.getPlayer();
         if (player != null) {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+            Services.NETWORK.sendTo(player, ServerSettings.of(HempdustryConfig.get()));
         } else {
             CHANNEL.send(PacketDistributor.ALL.noArg(), message);
         }
@@ -78,16 +85,31 @@ final class ForgeDataSync {
         static void register() {
             MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggedOutEvent event) ->
                     DataRegistries.CLIENT.clear());
+            MinecraftForge.EVENT_BUS.addListener(Client::tagsUpdated);
         }
 
         /**
          * Takes what the server sent, then rebuilds the creative search, which vanilla builds once at
          * start-up -- before any server has sent a strain -- and so would list no strain's stacks.
+         *
+         * <p>The search reads every stack's tooltip, and a bud's asks the item tags. A server sends those after this, as
+         * a player joins and at every {@code /reload}, and a tag asked before it came throws; so the search waits for
+         * them ({@link #tagsUpdated}). In a world of the client's own the tags are the game's already, and are not sent.
          */
         static void received(CompoundTag tag) {
             DataRegistries.CLIENT.read(tag);
             ModItemGroups.clearSearchCache();
-            ClientServices.CLIENT.refreshCreativeSearch();
+            ClientPacketListener connection = Minecraft.getInstance().getConnection();
+            if (connection != null && connection.getConnection().isMemoryConnection()) {
+                ClientServices.CLIENT.refreshCreativeSearch();
+            }
+        }
+
+        /** A server's tags are in. A world of the client's own binds them too, on its server's thread: not this. */
+        private static void tagsUpdated(TagsUpdatedEvent.VanillaTagTypes event) {
+            if (Minecraft.getInstance().isSameThread()) {
+                ClientServices.CLIENT.refreshCreativeSearch();
+            }
         }
     }
 }

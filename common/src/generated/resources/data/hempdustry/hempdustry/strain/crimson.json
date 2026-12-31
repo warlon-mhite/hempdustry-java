@@ -1,0 +1,50 @@
+{
+  "buds": "hempdustry:crimson_buds",
+  "chemotype": "thc_dominant",
+  "color": 15218255,
+  "effects": [
+    {
+      "effect": "minecraft:strength"
+    },
+    {
+      "effect": "minecraft:glowing",
+      "scales": false
+    },
+    {
+      "effect": "minecraft:hunger"
+    }
+  ],
+  "flower": "hempdustry:crimson_crop",
+  "model_index": 10,
+  "plant": {
+    "grow_quality": {
+      "average": 50,
+      "base_luck": 2,
+      "elite": 10,
+      "good": 25,
+      "poor": 15
+    },
+    "resin": {
+      "average": 20,
+      "rich": 50,
+      "texture": "sticky",
+      "very_rich": 30
+    },
+    "resistances": {
+      "dry_ground": "resistant",
+      "light": "very_resistant",
+      "mildew": "neutral",
+      "overwatering": "neutral"
+    }
+  },
+  "potency": {
+    "base": 4,
+    "extra_high": 5,
+    "high": 25,
+    "low": 20,
+    "mid": 50
+  },
+  "seeds": "hempdustry:crimson_seeds",
+  "terpene": "hempdustry:caryophyllene",
+  "translation_key": "hempdustry.strain.crimson"
+}

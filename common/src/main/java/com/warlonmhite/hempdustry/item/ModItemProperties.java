@@ -42,7 +42,7 @@ public final class ModItemProperties {
     public static final ResourceLocation STRAIN = new ResourceLocation(Hempdustry.MOD_ID, "strain");
     /** 1 while this stack is the one being drawn on, as the bow's {@code pulling}. */
     public static final ResourceLocation DRAWING = new ResourceLocation(Hempdustry.MOD_ID, "drawing");
-    /** How far into a bong's draw, 0 to 1 — the bow's {@code pull}, against the draw's own length. */
+    /** How far into a draw, 0 to 1 — the bow's {@code pull}, against the draw's own length: a bong's stages, a spliff's and a pipe's ember. */
     public static final ResourceLocation DRAW = new ResourceLocation(Hempdustry.MOD_ID, "draw");
 
     /**
@@ -54,6 +54,18 @@ public final class ModItemProperties {
         ResourceLocation id = Registry.ITEM.getKey(item);
         return new ResourceLocation(id.getNamespace(), "item/" + id.getPath() + "_in_hand");
     }
+
+    /** {@code hempdustry:stash_fill} — a Stash Jar's fill level, 0 to 3 (see {@code StashFillProperty}). */
+    public static final ResourceLocation STASH_FILL = new ResourceLocation(Hempdustry.MOD_ID, "stash_fill");
+
+    /**
+     * {@code hempdustry:christmas} — 1 on the days of {@code Christmas} by the player's own clock, else 0: a Stash
+     * Jar's item wears its ribbon then, as the chest's item does on later Minecraft by its {@code local_time}.
+     */
+    public static final ResourceLocation CHRISTMAS = new ResourceLocation(Hempdustry.MOD_ID, "christmas");
+
+    /** {@code hempdustry:stash_piece} — one stash piece's colour, a tint source (see {@code StashPieceTintSource}). */
+    public static final ResourceLocation STASH_PIECE = new ResourceLocation(Hempdustry.MOD_ID, "stash_piece");
 
     /**
      * The tint index carrying the strain's colour, and therefore <b>which texture layer gets tinted</b>.

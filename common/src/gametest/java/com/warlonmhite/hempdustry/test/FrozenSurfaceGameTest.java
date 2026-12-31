@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.advancements.critereon.DeserializationContext;
 import com.warlonmhite.hempdustry.util.SemVer;
 import com.warlonmhite.hempdustry.block.entity.NamedMachineBlockEntity;
+import com.warlonmhite.hempdustry.platform.Services;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -29,7 +30,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.Hempdustry;
-import com.warlonmhite.hempdustry.platform.Services;
+import com.warlonmhite.hempdustry.config.ClientConfig;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
 import com.warlonmhite.hempdustry.item.custom.EdibleScheduler;
@@ -64,10 +65,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import java.util.stream.Collectors;
+import com.warlonmhite.hempdustry.util.BlockFlags;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.core.Registry;
 
 /**
  * Every public release is non-breaking: a world, a datapack or an addon that worked on one public
@@ -124,8 +133,7 @@ public final class FrozenSurfaceGameTest {
                 if (!surface.contains(line)) findings.putIfAbsent(line, "frozen by " + file.getKey() + ", gone from this build");
             }
         }
-        // None until this line's first release (see the class comment).
-        Sweep.atLeast(context, "release baselines in frozen/", baselines, 0);
+        Sweep.atLeast(context, "release baselines in frozen/", baselines, 1);
         Sweep.atLeast(context, "frozen lines in this build", surface.size(), 1000);
         Sweep.report(context, "Everything a public release froze is still here", findings, retired());
         context.succeed();
@@ -168,11 +176,20 @@ public final class FrozenSurfaceGameTest {
     }
 
     /** What this line has and the 1.21.1 line has not, each with why a world upgraded there keeps working. */
-    private static final Map<String, String> UPGRADE_EXEMPT = ImmutableMap.of(
-            "entry minecraft:recipe_serializer hempdustry:crafting_shaped",
-            "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones",
-            "entry minecraft:recipe_serializer hempdustry:crafting_shapeless",
-            "the same, shapeless");
+    private static final Map<String, String> UPGRADE_EXEMPT = upgradeExempt();
+
+    private static Map<String, String> upgradeExempt() {
+        Map<String, String> exempt = new HashMap<>();
+        exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shaped",
+                "this line's crafting with a result that carries data, named only by recipe files; no save holds a recipe serializer, and the newer lines' recipes are their own vanilla ones");
+        exempt.put("entry minecraft:recipe_serializer hempdustry:crafting_shapeless", "the same, shapeless");
+        exempt.put("entry minecraft:sound_event hempdustry:stash_jar_insert",
+                "vanilla's crop-planting sound under a name of ours, as 1.16.5 has no bundle sound to borrow; no save holds a sound");
+        exempt.put("entry minecraft:sound_event hempdustry:stash_jar_remove", "the same, of vanilla's berry picking, for a stack taken out");
+        exempt.put("entry minecraft:block_entity_type hempdustry:grow_medium",
+                "what a pipe has paid toward a tray's next level or a pot's bottle, which the 1.21.1 line keeps from the release after 2.2.1; until then a tray or a pot opened there keeps its water, feed and fertility, which are its block state, and drops only that part");
+        return ImmutableMap.copyOf(exempt);
+    }
 
     /**
      * Registries Minecraft renamed between 1.16.5 and 1.21.1, by their 1.16.5 name: a world's ids move
@@ -215,6 +232,7 @@ public final class FrozenSurfaceGameTest {
             JsonObject old = Sweep.json(file.getValue()).getAsJsonObject();
 
             for (Map.Entry<String, JsonElement> data : old.getAsJsonObject("data").entrySet()) {
+                if (readOnlyBesideAnotherMod(data.getKey(), data.getValue())) continue;
                 files++;
                 String problem = decodeProblem(world, json, data.getKey(), data.getValue());
                 if (problem != null) {
@@ -258,10 +276,36 @@ public final class FrozenSurfaceGameTest {
                     findings.put(release + " config", "a config file it wrote now reads as " + now + ", not " + config);
                 }
             });
+            // A game with only that file starts its own client file from the file's client section, whole.
+            JsonElement section = config.getAsJsonObject().get("client");
+            if (section != null) {
+                JsonObject expected = new JsonObject();
+                expected.add("client", section);
+                ConfigGameTest.inClientFolder(folder -> {
+                    Path legacy = folder.resolve(Hempdustry.MOD_ID + ".json");
+                    ConfigGameTest.write(legacy, config.toString());
+                    ClientConfig.load(folder.resolve(ClientConfig.FILE), legacy);
+                    JsonElement now = ClientConfig.CODEC.encodeStart(JsonOps.INSTANCE, ClientConfig.get()).getOrThrow(false, error -> { });
+                    if (!contains(now, expected)) {
+                        findings.put(release + " client config", "the client section of a config file it wrote starts a"
+                                + " client file reading " + now + ", not " + expected);
+                    }
+                });
+            }
+            // And a client file it wrote, once a release has written one.
+            JsonElement clientConfig = old.get("clientConfig");
+            if (clientConfig != null) {
+                ConfigGameTest.withClientConfig(clientConfig.toString(), () -> {
+                    JsonElement now = ClientConfig.CODEC.encodeStart(JsonOps.INSTANCE, ClientConfig.get()).getOrThrow(false, error -> { });
+                    if (!contains(now, clientConfig)) {
+                        findings.put(release + " client file", "a client file it wrote now reads as " + now + ", not "
+                                + clientConfig);
+                    }
+                });
+            }
         }
-        // None until this line's first release (see the class comment).
-        Sweep.atLeast(context, "released data files", files, 0);
-        Sweep.atLeast(context, "releases in frozen/", releases, 0);
+        Sweep.atLeast(context, "released data files", files, 100);
+        Sweep.atLeast(context, "releases in frozen/", releases, 1);
         Sweep.report(context, "What a public release wrote still loads", findings, ImmutableMap.of());
         context.succeed();
     }
@@ -319,7 +363,8 @@ public final class FrozenSurfaceGameTest {
                 lines.add("asset " + file);
             }
         }
-        keys("", orThrow(HempdustryConfig.CODEC.encodeStart(JsonOps.INSTANCE, HempdustryConfig.DEFAULT)), lines);
+        keys("config", "", orThrow(HempdustryConfig.CODEC.encodeStart(JsonOps.INSTANCE, HempdustryConfig.DEFAULT)), lines);
+        keys("client_config", "", orThrow(ClientConfig.CODEC.encodeStart(JsonOps.INSTANCE, HempdustryConfig.Client.DEFAULT)), lines);
         data.lookupOrThrow(Strain.REGISTRY_KEY).listElements().forEach(strain -> {
             if (Sweep.ours(strain.key().location())) {
                 lines.add("model_index " + strain.key().location() + " " + strain.value().modelIndex());
@@ -357,18 +402,18 @@ public final class FrozenSurfaceGameTest {
         for (T value : property.getPossibleValues()) into.add("state " + block + " " + property.getName() + "=" + property.getName(value));
     }
 
-    private static void keys(String prefix, JsonElement json, SortedSet<String> into) {
+    private static void keys(String kind, String prefix, JsonElement json, SortedSet<String> into) {
         if (json.isJsonObject()) {
-            json.getAsJsonObject().entrySet().forEach(e -> keys(prefix.isEmpty() ? e.getKey() : prefix + "." + e.getKey(), e.getValue(), into));
+            json.getAsJsonObject().entrySet().forEach(e -> keys(kind, prefix.isEmpty() ? e.getKey() : prefix + "." + e.getKey(), e.getValue(), into));
         } else {
-            into.add("config " + prefix);
+            into.add(kind + " " + prefix);
         }
     }
 
     /**
      * What this build wrote, for {@link #oldDataStillLoads} to read back once it is a release: every
      * data file it ships, every stack its creative tab builds, a filled and named block entity of
-     * every block that has one, and its default config.
+     * every block that has one, its default config and its default client file.
      */
     private static JsonObject capture(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -412,6 +457,7 @@ public final class FrozenSurfaceGameTest {
         out.add("blockEntities", blockEntities);
 
         out.add("config", orThrow(HempdustryConfig.CODEC.encodeStart(JsonOps.INSTANCE, HempdustryConfig.DEFAULT)));
+        out.add("clientConfig", orThrow(ClientConfig.CODEC.encodeStart(JsonOps.INSTANCE, HempdustryConfig.Client.DEFAULT)));
         return out;
     }
 
@@ -436,7 +482,7 @@ public final class FrozenSurfaceGameTest {
                 return null;
             }
             if (inside.startsWith("loot_tables/")) {
-                return TestPlatform.INSTANCE.decodeLootTable(world.getServer(), id(namespace, inside, "loot_tables/"), file) != null
+                return TestPlatform.INSTANCE.lootTable(id(namespace, inside, "loot_tables/"), file) != null
                         ? null : "no longer decodes";
             }
             if (inside.startsWith("tags/")) {
@@ -575,4 +621,19 @@ public final class FrozenSurfaceGameTest {
             throw new IllegalStateException(e);
         }
     }
+
+    /**
+     * Whether a released data file is read only beside another mod: it carries a loader's load
+     * conditions (a recipe for that mod's machine), or it lies in a folder only that mod reads (a Silent
+     * Gear material, a KubeJS or KubeGroovy recipe schema). Either way it is written in that mod's
+     * format, and a game without that mod neither reads nor can decode it, so this test leaves it alone.
+     */
+    private static boolean readOnlyBesideAnotherMod(String path, JsonElement file) {
+        String inside = path.substring(path.indexOf('/', "data/".length()) + 1);
+        if (OTHER_MODS_FOLDERS.stream().anyMatch(inside::startsWith)) return true;
+        return file.isJsonObject() && LOAD_CONDITIONS.stream().anyMatch(file.getAsJsonObject()::has);
+    }
+
+    private static final List<String> LOAD_CONDITIONS = ImmutableList.of("fabric:load_conditions", "neoforge:conditions", "conditions");
+    private static final List<String> OTHER_MODS_FOLDERS = ImmutableList.of("silentgear_materials/", "kubejs/", "kubegroovy/");
 }

@@ -10,12 +10,14 @@ import com.warlonmhite.hempdustry.registry.HolderLookup;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffect;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.warlonmhite.hempdustry.registry.DataRegistries;
 
 /**
@@ -72,6 +74,33 @@ public class ModStrains {
     public static final ResourceKey<Strain> ROSIN = key("rosin");
     /** The Rif's landrace, grown on sand beside water for the sieve. Its wild flower is its own crop. */
     public static final ResourceKey<Strain> BELDIA = key("beldia");
+
+    /** The Nether's plant, grown on warped nylium. Its wild flower is its own crop, generated ripe. */
+    public static final ResourceKey<Strain> WARPED_KUSH = key("warped_kush");
+    /** The wild ancestor, dug up rather than found growing. Its flower is its own crop, never generated. */
+    public static final ResourceKey<Strain> RUDERALIS = key("ruderalis");
+    /**
+     * Crimson Weed, the crimson forest's plant, hanging from its canopy. Its wild flower is its own
+     * crop, generated ripe. The id is plain {@code crimson}: the display name lives in the lang files.
+     */
+    public static final ResourceKey<Strain> CRIMSON = key("crimson");
+    /** The End's plant, five tall on end stone. Its wild flower is its own crop, generated ripe on the outer islands. */
+    public static final ResourceKey<Strain> ENDER_HAZE = key("ender_haze");
+    /** The CBD plant, Purple Kush's body. Its wild flower is a flower of its own, Purple Kush's kind, in cherry groves. */
+    public static final ResourceKey<Strain> CHERRY_WINE = key("cherry_wine");
+    /** The pale garden's plant, Purple Kush's body, touchy about its light. Its wild flower opens at night. */
+    public static final ResourceKey<Strain> WHITE_WIDOW = key("white_widow");
+    /**
+     * The cannabinoid-free plant, Purple Kush's body with the fibre family's outline. It has no wild
+     * plant: its {@code flower} is its own crop, which the world never generates, and it is found as a
+     * sport of ripe Industrial Hemp and in shipwrecks' stores.
+     */
+    public static final ResourceKey<Strain> DUD_WEED = key("dud_weed");
+    /**
+     * The ocean's plant, Lemon Haze's three-block body under water, holding its own water as seagrass does. Its
+     * wild flower is a flower of its own, in warm and lukewarm shallows.
+     */
+    public static final ResourceKey<Strain> MAUI_WOWIE = key("maui_wowie");
     /**
      * Not a plant and not resin: spent hemp, smoked for what little is left in it. <b>Deliberately
      * outside {@link #BUILT_IN}</b> — it has no art and no recipes of its own, so it takes
@@ -96,7 +125,14 @@ public class ModStrains {
      * <p>Not all of them are plants. {@code HASHISH} has no seeds and no flower; see {@link Strain}.
      */
     public static final List<ResourceKey<Strain>> BUILT_IN =
-            ImmutableList.of(INDICA, SATIVA, HASHISH, CHARAS, FILTERED_HASHISH, ROSIN, BELDIA);
+            ImmutableList.of(INDICA, SATIVA, HASHISH, CHARAS, FILTERED_HASHISH, ROSIN, BELDIA, WARPED_KUSH, RUDERALIS,
+                    CRIMSON, ENDER_HAZE, CHERRY_WINE, WHITE_WIDOW, DUD_WEED, MAUI_WOWIE);
+
+    /**
+     * The index of Echo OG, the Ancient City's strain, which this Minecraft has no home for. Its number stays
+     * empty here, so every strain after it wears the same number, and the same art, on every version.
+     */
+    private static final int ECHO_OG_MODEL_INDEX = 15;
 
     /** First {@code model_index} this mod claims for its own art. */
     public static final int RESERVED_MODEL_INDEX_MIN = 1;
@@ -113,6 +149,7 @@ public class ModStrains {
         // Checked once, at startup: a datapack is exactly where a clashing index comes from, and the
         // registry is read only when the world opens — /reload keeps the strains it has.
         Services.EVENTS.onServerStarted(server -> validateModelIndices(DataRegistries.of(server)));
+        Services.EVENTS.onServerStarted(StrainOverrides::report);
         Hempdustry.LOGGER.info("Registering Strains for " + Hempdustry.MOD_ID);
     }
 
@@ -166,220 +203,31 @@ public class ModStrains {
      * none of them.
      */
     public static boolean isPlantMatter(Holder<Strain> strain) {
-        return strain.value().wildFlower().isPresent() || strain.is(SCHWAG);
+        return strain.value().wildFlower().isPresent() || isSchwag(strain);
+    }
+
+    /**
+     * Whether {@code strain} is schwag: by its id when it has one, and by its buds when it has none, so a load of a
+     * strain with no id (a bred one) is schwag exactly when its registered twin is. Asking the id alone answered no
+     * for every such load, and an id-less schwag smoked as a tiered Dank bud and burnt to nothing.
+     */
+    public static boolean isSchwag(Holder<Strain> strain) {
+        return strain.unwrapKey().map(SCHWAG::equals).orElseGet(() -> strain.value().buds() == ModItems.SCHWAG);
     }
 
     /** The art index a built-in strain gets. Datagen and the bootstrap both read this. */
     public static int modelIndex(ResourceKey<Strain> key) {
-        int index = BUILT_IN.indexOf(key);
-        return index < 0 ? 0 : index + RESERVED_MODEL_INDEX_MIN;
+        int position = BUILT_IN.indexOf(key);
+        if (position < 0) {
+            return 0;
+        }
+        int index = position + RESERVED_MODEL_INDEX_MIN;
+        return index < ECHO_OG_MODEL_INDEX ? index : index + 1;
     }
 
     /** The registry id's path — {@code indica} — which is what texture and recipe names are built on. */
     public static String id(ResourceKey<Strain> key) {
         return key.location().getPath();
-    }
-
-    /**
-     * The built-in strains, each handed to {@code context} with its key: what the shipped
-     * {@code data/hempdustry/hempdustry/strain/*.json} files hold. The 1.16.5 line has no datagen, so
-     * nothing writes those files from here; this stays the one place the shipped values are stated.
-     */
-    public static void bootstrap(BiConsumer<ResourceKey<Strain>, Strain> context) {
-        // Purple Kush — the body high: hard to hurt, hard to get anything done.
-        //
-        // The colour is every tinted Purple Kush load (pipe, bong, vaporizer LED, moon rock), and a
-        // tint is a multiply: it can only come out as bright as this value. The old 0x8E6FB5 sat at
-        // the vaporizer's gunmetal luminance and a packed one read as empty, so it is a brighter,
-        // more saturated violet -- still purple beside the buds, readable on grey, wood and glass.
-        context.accept(INDICA, new Strain("hempdustry.strain.indica", 0xB57BFF, modelIndex(INDICA),
-                Optional.of(ModItems.INDICA_SEEDS), ModItems.INDICA_BUDS,
-                Optional.of(ModBlocks.INDICA_FLOWER), 1.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.DAMAGE_RESISTANCE, 0, true),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true),
-                        new SmokeEffect(MobEffects.DIG_SLOWDOWN, 0, true))));
-
-        // Lemon Haze — the head high, and a deliberate mirror of Purple Kush: where indica buffs
-        // defence and taxes mining, sativa buffs movement and mining and taxes melee damage. Hunger
-        // is in both because the munchies don't care which strain you smoked -- but they do care how
-        // much: Hunger scales with the dose like any other cost, I to III.
-        context.accept(SATIVA, new Strain("hempdustry.strain.sativa", 0xC7D14A, modelIndex(SATIVA),
-                Optional.of(ModItems.SATIVA_SEEDS), ModItems.SATIVA_BUDS,
-                Optional.of(ModBlocks.SATIVA_FLOWER), 1.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.MOVEMENT_SPEED, 0, true),
-                        new SmokeEffect(MobEffects.DIG_SPEED, 0, true),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true),
-                        new SmokeEffect(MobEffects.WEAKNESS, 0, true))));
-
-        // Beldía -- the Rif's traditional landrace ("of the country" in Darija), grown for the sieve
-        // rather than the bowl: its buds count double at the Sifting Box, and its flower smokes harsh.
-        //
-        // "MIRAGE". INVISIBILITY is the signature, flat because a level buys nothing. BLINDNESS is the
-        // tax -- streaming eyes from leafy, unfiltered smoke -- and it lands with the exhale, for a
-        // quarter of the hit: a bong's 50 s of Invisibility opens on about 12 s of Blindness. Blindness
-        // stops sprinting and critical hits (Player#canSprint, #canCriticalAttack), so this is a
-        // sneak-past, never a fight. Priced against the potion: a golden carrot and a fermented spider
-        // eye, mid-game and cheap, so a farmable bud skips no gate. Hunger, as ever. Neither buff
-        // scales -- the one plant with no scaling effect, because it is grown to be sifted.
-        //
-        // cough_factor 0.5: the same smoke, twice the coughing.
-        //
-        // Warm amber rather than Lemon Haze's yellow-green, so the two read apart on a packed device.
-        context.accept(BELDIA, new Strain("hempdustry.strain.beldia", 0xD9A94E, modelIndex(BELDIA),
-                Optional.of(ModItems.BELDIA_SEEDS), ModItems.BELDIA_BUDS,
-                Optional.of(ModBlocks.BELDIA_CROP), 1.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.INVISIBILITY, 0, false),
-                        new SmokeEffect(MobEffects.BLINDNESS, 0, false, 0.25F, true),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true)),
-                0.5F));
-
-        // Hashish -- strainless by construction. Sifting keeps the trichome heads and throws the
-        // plant away, and a trichome head is a trichome head whichever plant grew it. Its identity
-        // is the product's, not the cultivar's, which is how hash is actually named and sold.
-        //
-        // Resistance + Slowness + Hunger is the hash-family body: heavy, sedating, hard to bother,
-        // hard to hurry, hungry. Where the two plants share only Hunger, the hash entries share
-        // three effects and differ by one signature -- a family, against two individuals.
-        //
-        // Night Vision is this one's signature and it is sourced. Moroccan kif is *sifted resin*,
-        // which is exactly what this block makes, and Russo et al. (2004) measured dark adaptation
-        // and scotopic sensitivity in Rif-mountain kif smokers after the local fishermen's own
-        // reports, with a double-blinded graduated-THC arm alongside the field study. Small n and a
-        // case study rather than a trial -- but real, peer-reviewed, and about this exact product.
-        //
-        // Neither Night Vision nor Slowness scales: Night Vision has no meaningful amplifier in
-        // vanilla (level II is identical to level I), so flat is forced there rather than chosen.
-        // Resistance is the one scaling buff (Hunger scales too, as in every strain, but it is a
-        // cost), which is what stops dosing hash being a pure downside -- but one piece is usually the right answer, which is a genuinely different
-        // dose curve from the plants' and is also how hash is used.
-        context.accept(HASHISH, new Strain("hempdustry.strain.hashish", 0x6B4A2F, modelIndex(HASHISH),
-                Optional.empty(), ModItems.HASHISH, Optional.empty(), 1.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.NIGHT_VISION, 0, false),
-                        new SmokeEffect(MobEffects.DAMAGE_RESISTANCE, 0, true),
-                        new SmokeEffect(MobEffects.MOVEMENT_SLOWDOWN, 0, false),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true))));
-
-        // Charas -- the same hash body as hashish, and the family's second signature.
-        //
-        // SLOW FALLING, and the deciding argument is a rarity one rather than a flavour one. Every
-        // hash signature has to be matched against the vanilla source of the same effect:
-        //
-        //   Night Vision  golden carrot     trivial to get       <- hashish, made in bulk from waste
-        //   Slow Falling  phantom membrane  three nights awake   <- charas, ~4 plants, by hand, never automatable
-        //
-        // The scarcity of the mod item matches the scarcity of the vanilla alternative it competes
-        // with, which is what stops either being a shortcut past a gate vanilla already charges for.
-        // Charas is not "rare hashish"; it is the cheap route to the effect vanilla makes you stay
-        // awake for, and that is a niche it keeps for ever rather than a stage it passes through.
-        // The heavy, floaty body stone made mechanical is the flavour that agrees with it.
-        //
-        // Flat, like every signature in the family: Night Vision has no meaningful amplifier in
-        // vanilla, so hashish's is forced flat, and this one matches rather than diverging.
-        //
-        // Near-black, because that is what resin taken off a living plant and never dried actually
-        // looks like -- oxidised as it forms. Colour follows process here and means nothing else:
-        // a gold bar and a black bar can test the same, and no colour in this mod claims a number.
-        context.accept(CHARAS, new Strain("hempdustry.strain.charas", 0x2B2118, modelIndex(CHARAS),
-                Optional.empty(), ModItems.CHARAS, Optional.empty(), 1.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.SLOW_FALLING, 0, false),
-                        new SmokeEffect(MobEffects.DAMAGE_RESISTANCE, 0, true),
-                        new SmokeEffect(MobEffects.MOVEMENT_SLOWDOWN, 0, false),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true))));
-
-        // Filtered hashish -- HASHISH's effect list, unchanged, and half the green-out odds.
-        //
-        // That is the whole design and the restraint is the point: purity buys SMOOTHNESS, NOT
-        // POWER. Filtration is a sieve pass at a finer mesh with the leaf pulled out, so what you
-        // remove is chlorophyll and plant matter -- less bitterness, less coughing -- and never a
-        // milligram more cannabinoid per hit. A cleaner grade that hit harder would be the same lie
-        // as grading three colours weak-to-strong.
-        //
-        // Not named for a pass count. It was "Triple-Filtered" until 2026-09-09, which was wrong
-        // arithmetic -- the dry road runs two passes -- but the fix is a plain name rather than
-        // "Double", because a number in the name promises a ladder and purity here is one sidegrade.
-        //
-        // green_out_factor 2.0 doubles the 1-in-N, i.e. halves the risk. The dry re-sift takes about
-        // three kief for each filtered kief, so this is a true sidegrade: you pay two thirds of your
-        // kief, or an ice wash, for a gentler ride, and the effects you get are identical.
-        //
-        // Paler than hashish because less oxidation and less leaf really is blonder -- colour
-        // follows process here as everywhere else in the family, and claims nothing about strength.
-        context.accept(FILTERED_HASHISH, new Strain("hempdustry.strain.filtered_hashish", 0xC9A566,
-                modelIndex(FILTERED_HASHISH),
-                Optional.empty(), ModItems.FILTERED_HASHISH, Optional.empty(), 2.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.NIGHT_VISION, 0, false),
-                        new SmokeEffect(MobEffects.DAMAGE_RESISTANCE, 0, true),
-                        new SmokeEffect(MobEffects.MOVEMENT_SLOWDOWN, 0, false),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true))));
-
-        // Rosin -- the hash body with the signature stripped out, and the only smokeable in the mod
-        // with nothing to explore with. That is the design, not an oversight: concentration costs
-        // character, which is a real complaint about this plant and a better trade than a bigger
-        // number. Its pitch is entirely economic -- one piece fills a bowl, so it is 3x the item
-        // efficiency of the filtered hashish it was pressed from, and it buys that by giving up the
-        // Night Vision that is the only reason anybody smokes hash in the first place.
-        //
-        // greenOutFactor 2.0 is inherited from that filtered hashish: purity carries.
-        //
-        // dosePerItem 3 is what makes one piece a whole bowl -- and, for free, what makes it
-        // bong-only. PackingRecipe measures the largest entry against the device's maxDose, and only
-        // the bong's is 3. A concentrate has to be vaporised off a hot surface; a rolled paper is
-        // not one, and a pipe's bowl is not either.
-        context.accept(ROSIN, new Strain("hempdustry.strain.rosin", 0xD8A93A, modelIndex(ROSIN),
-                Optional.empty(), ModItems.ROSIN, Optional.empty(), 2.0F, 3,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.DAMAGE_RESISTANCE, 0, true),
-                        new SmokeEffect(MobEffects.MOVEMENT_SLOWDOWN, 0, false),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true))));
-
-        // Scorched hemp -- the high is gone; the couch and the munchies are not.
-        //
-        // Re-vaping already-vaped bud is a real habit, and what comes off the second pass is mostly
-        // what was never the point: the cannabinoids that survived have largely oxidised toward CBN,
-        // which is far weaker than THC (its "sleepy" reputation is marketing more than evidence). So
-        // it keeps the family's side effects and drops every buff. NOTHING HERE MAY EVER BE A BUFF:
-        // a furnace turns any leaf into this, and a buff would make leaves a smoking material.
-        //
-        // Slowness does not scale, so a pipe or bong of it is the same level I as a vaporizer's --
-        // more of it is just more of nothing, and more Hunger, which scales as in every strain. greenOutFactor 0 is the codec's own spelling of "never
-        // greens you out" (Smoking#smoothed), and it is the honest one: there is nothing left in it
-        // to overdo.
-        //
-        // Colour is the item's charred brown, so a packed device reads as holding exactly that.
-        context.accept(SCORCHED_HEMP, new Strain("hempdustry.strain.scorched_hemp", 0x614329,
-                modelIndex(SCORCHED_HEMP),
-                Optional.empty(), ModItems.SCORCHED_HEMP, Optional.empty(), 0.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.MOVEMENT_SLOWDOWN, 0, false),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true))));
-
-        // Schwag -- the poisonous potato of the bud system, and smoked the way the potato is eaten:
-        // a gamble with nothing to win. POISON on 60% of hits, the potato's odds, for a seventh of
-        // the device's duration -- 100 ticks from a pipe, the potato's number again -- and no buff at
-        // all. Poison scales like any effect but STOPS AT II, the highest survival vanilla ever
-        // gives (the strong potion, the pufferfish): a bong of two is about 12 damage over seven
-        // seconds, and a bong of three, whose dose past the cap buys half as long again, about 17
-        // over eleven. Uncapped, a bong of three was Poison III and took a full-health player to
-        // half a heart -- one arrow from dead in Hardcore, for smoking the worst thing in the mod.
-        //
-        // green_out_factor 0: there is nothing in it to overdo. cough_factor 0.5: stems and popping
-        // seeds, twice the coughing. Hunger, scaling with the dose, as every strain.
-        //
-        // Colour is the item's dull brown, so a packed device reads as holding exactly that.
-        context.accept(SCHWAG, new Strain("hempdustry.strain.schwag", 0x8C6A3C,
-                modelIndex(SCHWAG),
-                Optional.empty(), ModItems.SCHWAG, Optional.empty(), 0.0F, 1,
-                ImmutableList.of(
-                        new SmokeEffect(MobEffects.POISON, 0, true, SCHWAG_POISON_SHARE, false,
-                                SCHWAG_POISON_CHANCE, SCHWAG_POISON_MAX_AMPLIFIER),
-                        new SmokeEffect(MobEffects.HUNGER, 0, true)),
-                0.5F));
     }
 
     /** A pipe's 700 ticks times this is 100, the poisonous potato's Poison. */
@@ -388,6 +236,43 @@ public class ModStrains {
     private static final float SCHWAG_POISON_CHANCE = 0.6F;
     /** Poison II: vanilla's own survival ceiling for the effect. */
     private static final int SCHWAG_POISON_MAX_AMPLIFIER = 1;
+
+    /** A sheet of most likely steps, each spread by the shared spread, in phenomenon order. */
+    private static Resistances resistances(Resistance dryGround, Resistance overwatering, Resistance light,
+                                           Resistance mildew) {
+        return new Resistances(ImmutableMap.of(StressPhenomenon.DRY_GROUND, ResistanceOdds.spread(dryGround),
+                StressPhenomenon.OVERWATERING, ResistanceOdds.spread(overwatering),
+                StressPhenomenon.LIGHT, ResistanceOdds.spread(light),
+                StressPhenomenon.MILDEW, ResistanceOdds.spread(mildew)));
+    }
+
+    /** A quality sheet: the base luck, then the weights poor, average, good, elite. */
+    private static GrowQuality quality(int baseLuck, int poor, int average, int good, int elite) {
+        return new GrowQuality(baseLuck, ImmutableMap.of(QualityGene.POOR, poor, QualityGene.AVERAGE, average,
+                QualityGene.GOOD, good, QualityGene.ELITE, elite));
+    }
+
+    /** A resin sheet: the weights very low to very rich, then the texture. */
+    private static ResinSheet resin(int veryLow, int low, int average, int rich, int veryRich, ResinTexture texture) {
+        return new ResinSheet(ImmutableMap.of(ResinStep.VERY_LOW, veryLow, ResinStep.LOW, low, ResinStep.AVERAGE, average,
+                ResinStep.RICH, rich, ResinStep.VERY_RICH, veryRich), texture);
+    }
+
+    /** An effect with its label named, its {@code scales} flag kept in step for older readers. */
+    private static SmokeEffect labelled(MobEffect effect, int baseAmplifier, EffectLabel label,
+                                        float durationFactor, boolean onExhale, float chance, int maxAmplifier) {
+        return new SmokeEffect(effect, baseAmplifier, label.scales(), durationFactor, onExhale, chance, maxAmplifier,
+                Optional.of(label), false);
+    }
+
+    /**
+     * A flat effect of the plant's own whose every bud past the first buys time, never a level (Maui
+     * Wowie's Water Breathing and Dolphin's Grace, which vanilla reads at no level).
+     */
+    private static SmokeEffect dosedByTime(MobEffect effect) {
+        return new SmokeEffect(effect, 0, false, 1.0F, false, 1.0F, SmokeEffect.NO_CAP, Optional.of(EffectLabel.STRAIN),
+                true);
+    }
 
     private static ResourceKey<Strain> key(String name) {
         return ResourceKey.create(Strain.REGISTRY_KEY, new ResourceLocation(Hempdustry.MOD_ID, name));

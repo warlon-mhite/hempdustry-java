@@ -3,10 +3,18 @@ package com.warlonmhite.hempdustry.test;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import com.warlonmhite.hempdustry.component.StackRegistries;
+import com.mojang.serialization.Lifecycle;
+import com.warlonmhite.hempdustry.item.ModItemGroups;
+import com.warlonmhite.hempdustry.loot.ModLootTableModifiers;
+import com.warlonmhite.hempdustry.platform.Events;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.registry.DataRegistries;
 import com.warlonmhite.hempdustry.registry.Holder;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import com.warlonmhite.hempdustry.registry.HolderLookup;
 import net.minecraft.core.Registry;
 import com.warlonmhite.hempdustry.test.framework.GameTest;
@@ -20,6 +28,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
 
 /**
  * A datapack strain that reuses another strain's items must not break the creative tab.
@@ -35,6 +48,9 @@ import java.util.stream.Stream;
  * <p>And the buds still pack as Purple Kush. A dynamic registry has no defined order, so a lookup
  * that took whichever strain came first could pack them as the copy on one world load and as Purple
  * Kush on the next; the copy is listed first here so that lookup fails.
+ *
+ * <p>And a copy of Dud Weed beside it: the shipwreck's sport seeds are one loot pool per seed item, named by the
+ * item, so two strains on one seed item must add that pool once.
  */
 public final class DatapackStrainGameTest {
 
@@ -52,35 +68,15 @@ public final class DatapackStrainGameTest {
         List<Holder.Reference<Strain>> strains = new ArrayList<>();
         strains.add(new Holder.Reference<>(ResourceKey.create(Strain.REGISTRY_KEY, new ResourceLocation("hempdustry-gametest", "copy")),
                 Strain.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(false, error -> { })));
+        JsonObject dud = Strain.CODEC.encodeStart(JsonOps.INSTANCE, loaded.getOrThrow(ModStrains.DUD_WEED).value())
+                .getOrThrow(false, error -> { }).getAsJsonObject();
+        dud.addProperty("translation_key", "strain.hempdustry-gametest.dud_copy");
+        strains.add(new Holder.Reference<>(ResourceKey.create(Strain.REGISTRY_KEY, new ResourceLocation("hempdustry-gametest", "dud_copy")),
+                Strain.CODEC.parse(JsonOps.INSTANCE, dud).getOrThrow(false, error -> { })));
         // Then the real strains, after the copy: a lookup that takes whichever comes first finds the copy.
         strains.addAll(loaded.listElements().collect(Collectors.toList()));
 
-        HolderLookup.RegistryLookup<Strain> withCopyStrains = new HolderLookup.RegistryLookup<Strain>() {
-            @Override
-            public ResourceKey<? extends Registry<? extends Strain>> key() {
-                return Strain.REGISTRY_KEY;
-            }
-
-            @Override
-            public Stream<Holder.Reference<Strain>> listElements() {
-                return strains.stream();
-            }
-
-            @Override
-            public Optional<Holder.Reference<Strain>> get(ResourceKey<Strain> key) {
-                return strains.stream().filter(entry -> entry.key().equals(key)).findFirst();
-            }
-        };
-        HolderLookup.Provider withCopy = new HolderLookup.Provider() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(
-                    ResourceKey<? extends Registry<? extends T>> key) {
-                return key.equals(Strain.REGISTRY_KEY)
-                        ? Optional.of((HolderLookup.RegistryLookup<T>) (Object) withCopyStrains)
-                        : real.lookup(key);
-            }
-        };
+        HolderLookup.Provider withCopy = Lookups.with(real, Strain.REGISTRY_KEY, strains);
 
         // What a creative client does on opening the tab, with the lookup the tab is built from; on
         // the newer lines the duplicate throws from in here.
@@ -95,6 +91,21 @@ public final class DatapackStrainGameTest {
         // And packing those buds packs Purple Kush, the strain they belong to, not the copy.
         context.assertTrue(Strain.fromBuds(withCopy, purpleKush.buds()).map(entry -> entry.is(ModStrains.INDICA)).orElse(false),
                 "Purple Kush's buds pack as " + Strain.fromBuds(withCopy, purpleKush.buds()).map(entry -> entry.key().toString()).orElse("nothing"));
+
+        // The shipwreck's pools under both copies: each name once, Dud Weed's seeds among them.
+        List<String> pools = new ArrayList<>();
+        ModLootTableModifiers.modify(BuiltInLootTables.SHIPWRECK_SUPPLY, true, withCopy, new Events.LootTableEditor() {
+            @Override
+            public void addPool(String name, LootPool.Builder pool) {
+                pools.add(name);
+            }
+
+            @Override
+            public void addToEveryPool(LootPoolEntryContainer.Builder<?> entry) {
+            }
+        });
+        context.assertTrue(pools.contains("sport_seeds/hempdustry/dud_weed_seeds") && pools.size() == new HashSet<>(pools).size(),
+                "the shipwreck's pools with a strain on Dud Weed's seeds: " + pools);
         context.succeed();
     }
 }

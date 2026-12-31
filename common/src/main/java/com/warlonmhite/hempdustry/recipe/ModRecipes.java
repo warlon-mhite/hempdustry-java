@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.recipe;
 
+import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +14,12 @@ public class ModRecipes {
             Registry.RECIPE_SERIALIZER,
             new ResourceLocation(Hempdustry.MOD_ID, "packing"),
             new SimpleRecipeSerializer<>(PackingRecipe::new));
+
+    /** A Stash Jar one size up with its contents kept (see {@link StashJarUpgradeRecipe}). */
+    public static final RecipeSerializer<StashJarUpgradeRecipe> STASH_JAR_UPGRADE = Registry.register(
+            Registry.RECIPE_SERIALIZER,
+            new ResourceLocation(Hempdustry.MOD_ID, "stash_jar_upgrade"),
+            new SimpleRecipeSerializer<>(StashJarUpgradeRecipe::new));
 
     /**
      * Shapeless, but the ingredients' containers travel into the result rather than being handed
@@ -66,6 +73,21 @@ public class ModRecipes {
      * <p>A {@code RecipeType} is two registrations, not one — the type itself, which is what
      * {@code RecipeManager} files a loaded recipe under, and the serializer that reads its JSON.
      */
+    public static final RecipeSerializer<StampedShapedRecipe> STAMPED_SHAPED = Registry.register(
+            Registry.RECIPE_SERIALIZER,
+            new ResourceLocation(Hempdustry.MOD_ID, "stamped_shaped"),
+            new StampedShapedRecipe.Serializer());
+
+    public static final RecipeSerializer<StampedShapelessRecipe> STAMPED_SHAPELESS = Registry.register(
+            Registry.RECIPE_SERIALIZER,
+            new ResourceLocation(Hempdustry.MOD_ID, "stamped_shapeless"),
+            new StampedShapelessRecipe.Serializer());
+
+    public static final RecipeSerializer<StampedSmeltingRecipe> STAMPED_SMELTING = Registry.register(
+            Registry.RECIPE_SERIALIZER,
+            new ResourceLocation(Hempdustry.MOD_ID, "stamped_smelting"),
+            StampedSmeltingRecipe.serializer());
+
     public static final RecipeType<DecarboxylatingRecipe> DECARBOXYLATING_TYPE = Registry.register(
             Registry.RECIPE_TYPE,
             new ResourceLocation(Hempdustry.MOD_ID, "decarboxylating"),
@@ -98,6 +120,21 @@ public class ModRecipes {
             new PressingRecipe.Serializer());
 
     /**
+     * What the Sifting Box takes and how far each piece moves its screen. The box is a vessel, not a machine,
+     * and has no screen or slot; its rates are recipes so a datapack or a pack script can set them and a
+     * recipe viewer can read them. See {@link SiftingRecipe}.
+     */
+    public static final RecipeType<SiftingRecipe> SIFTING_TYPE = Registry.register(
+            Registry.RECIPE_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "sifting"),
+            recipeType("sifting"));
+
+    public static final RecipeSerializer<SiftingRecipe> SIFTING = Registry.register(
+            Registry.RECIPE_SERIALIZER,
+            new ResourceLocation(Hempdustry.MOD_ID, "sifting"),
+            new SiftingRecipe.Serializer());
+
+    /**
      * A bare {@code RecipeType}, ready to be registered.
      *
      * <p>Not {@code RecipeType.register}: 1.16.5's would take the namespaced id, but on the newer
@@ -117,5 +154,6 @@ public class ModRecipes {
 
     public static void registerRecipes() {
         Hempdustry.LOGGER.info("Registering Recipe Serializers for " + Hempdustry.MOD_ID);
+        Services.EVENTS.onServerStarted(DecarboxylatingRecipe::reportOverrides);
     }
 }

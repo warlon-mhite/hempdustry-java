@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_name",
+              "source": "block_entity"
+            },
+            {
+              "function": "minecraft:copy_nbt",
+              "ops": [
+                {
+                  "op": "replace",
+                  "source": "contents",
+                  "target": "\"hempdustry:stash_contents\""
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "hempdustry:diamond_stash_jar"
+        }
+      ],
+      "rolls": 1
+    }
+  ]
+}

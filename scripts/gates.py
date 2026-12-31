@@ -129,7 +129,7 @@ def main():
     parser.add_argument("--released", metavar="JAR", help="the last release's remapped jar, for the API check")
     parser.add_argument("--released-neoforge", metavar="JAR",
                         help="the last release's NeoForge jar, for the same check on NeoForge's jar")
-    parser.add_argument("--data-from", metavar="CHECKOUT", default=str(ROOT.parent / "hempdustry-1.20.1-2.1"),
+    parser.add_argument("--data-from", metavar="CHECKOUT", default=str(ROOT.parent / "hempdustry-strains-1.20.1"),
                         help="on a line whose data is converted from another's, that line's checkout")
     args = parser.parse_args()
     if args.released_neoforge and not LAYOUT.neoforge:

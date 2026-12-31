@@ -1,13 +1,17 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
+import com.warlonmhite.hempdustry.registry.DataRegistries;
 import com.warlonmhite.hempdustry.block.custom.HempPressBlock;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.block.entity.NamedMachineBlockEntity;
 import com.warlonmhite.hempdustry.config.HempdustryConfig;
+import com.warlonmhite.hempdustry.config.ShownConfig;
 import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.recipe.Stamping;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.screen.custom.HempPressScreenHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -143,7 +147,14 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
 
     /** {@link #PRESS_TIME} after {@code world.machineSpeedMultiplier}, synced so the bar cannot lie. */
     public static int pressTime() {
-        double speed = HempdustryConfig.get().world().machineSpeedMultiplier();
+        return pressTime(HempdustryConfig.get().world().machineSpeedMultiplier());
+    }
+
+    /**
+     * The squeeze at {@code speed}: the server's own for the press, the one the server sent
+     * ({@code ShownConfig}) for the platen and a recipe viewer's page.
+     */
+    public static int pressTime(double speed) {
         return Math.max(1, (int) Math.round(PRESS_TIME / speed));
     }
 
@@ -159,9 +170,19 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
             return ItemStack.EMPTY;
         }
         SimpleContainer input = new SimpleContainer(stack);
+        // Pressed resin keeps its chemotype and its tier: CBD kief presses into CBD hashish, Top Shelf kief
+        // into Top Shelf hashish.
+        Chemotype chemotype = Chemotype.ofMatter(stack, DataRegistries.of(world));
+        // Cannabinoid-free resin is no resin: the press takes none (a retted stem never reads so).
+        if (chemotype == Chemotype.CANNABINOID_FREE) {
+            return ItemStack.EMPTY;
+        }
         return world.getRecipeManager()
                 .getRecipeFor(ModRecipes.PRESSING_TYPE, input, world)
-                .map(recipe -> recipe.assemble(input))
+                .map(recipe -> {
+                    ItemStack pressed = Stamping.apply(recipe.assemble(input), chemotype);
+                    return Stamping.resinTierOf(stack).map(tier -> Stamping.applyTier(pressed, tier)).orElse(pressed);
+                })
                 .orElse(ItemStack.EMPTY);
     }
 
@@ -324,7 +345,8 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
      * <p>The client never sees {@code progress}, and syncing it would be a packet a tick. It does not
      * need to: a run of squeezes starts on the tick {@link HempPressBlock#PRESSING} turns on, and each
      * squeeze lasts exactly {@link #pressTime()} — progress resets to 0 and climbs again on the next
-     * tick — so the phase falls out of the world clock.
+     * tick — so the phase falls out of the world clock. The length is the server's, as it sent it
+     * ({@code ShownConfig}), not the client's own file's.
      */
     public float strokeTicks(float tickDelta) {
         // ponytail: the phase restarts from the top whenever the press is first seen, or resumes
@@ -337,7 +359,7 @@ public class HempPressBlockEntity extends NamedMachineBlockEntity
         if (strokeStart < 0) {
             strokeStart = level.getGameTime();
         }
-        return (level.getGameTime() - strokeStart) % pressTime() + tickDelta;
+        return (level.getGameTime() - strokeStart) % pressTime(ShownConfig.machineSpeedMultiplier()) + tickDelta;
     }
 
     // ----- inventory -----

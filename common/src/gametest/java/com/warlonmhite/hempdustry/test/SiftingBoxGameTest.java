@@ -1,5 +1,22 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.network.protocol.game.ClientboundChatPacket;
+import net.minecraft.network.chat.TranslatableComponent;
+import com.warlonmhite.hempdustry.registry.HolderLookup;
+import net.minecraft.network.chat.Component;
+import com.warlonmhite.hempdustry.strain.ResinStep;
+import com.warlonmhite.hempdustry.strain.internal.Resins;
+import com.warlonmhite.hempdustry.compat.ViewerRecipes;
+import com.warlonmhite.hempdustry.recipe.ModRecipes;
+import com.warlonmhite.hempdustry.recipe.SiftingRecipe;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Ingredient;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.SiftingBoxBlock;
 import com.warlonmhite.hempdustry.item.ModItems;
@@ -20,6 +37,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import com.google.common.collect.ImmutableList;
+import java.util.stream.Collectors;
+import com.github.bsideup.jabel.Desugar;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
 
 /**
  * The Dry Sifter's whole cycle, and the two ways it could quietly pay out wrong.
@@ -282,6 +303,11 @@ public final class SiftingBoxGameTest {
         // Set to READY_LEVEL directly rather than filled by hand, because KIEF_CHANCE is a rate:
         // filling it for real would be measuring the RNG, and what is under test is which branch
         // collect() takes.
+        //
+        // The world is kept from one run to the next, and a run that placed this test here before
+        // left its payout on the floor: only this collection may be counted.
+        world.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(3.0))
+                .forEach(Line::discard);
         context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState()
                 .setValue(SiftingBoxBlock.LEVEL, SiftingBoxBlock.READY_LEVEL)
                 .setValue(SiftingBoxBlock.CONTENT, SiftingBoxBlock.Content.KIEF));
@@ -353,5 +379,152 @@ public final class SiftingBoxGameTest {
                     "a box placed full never settled");
             context.succeed();
         });
+    }
+
+    /** What a shipped sifting recipe is to be: its tag, its screen, its levels, and the pieces its row says fill a batch. */
+    @Desugar
+    private record Want(String tag, SiftingBoxBlock.Content screen, float levels, Optional<Float> resinLevels, int perBatch) {
+    }
+
+    /**
+     * The mod's own {@code hempdustry:sifting} recipes are the four rates the box ran on before they were data,
+     * and the box reads them: buds 1 level (and 1 a resin step), Beldía's resinous buds 2 (1 a step), fan leaf
+     * 0.15, kief 0.25 on the kief screen, each over its {@code #hempdustry:siftable/*} tag; a stick, which no
+     * recipe names, nothing. Two recipes naming one piece give it the one with the most levels, and with no
+     * recipe at all the box takes nothing. The viewers' dry rows are these four, in this order, with today's
+     * counts per batch (7, 4, 47, 28).
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void theShippedSiftingRecipesAreTodays(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        Map<String, Want> want = new LinkedHashMap<>();
+        want.put("hempdustry:sifting/flower", new Want("#hempdustry:siftable/flower", SiftingBoxBlock.Content.PLANT, 1.0F, Optional.of(1.0F), 7));
+        want.put("hempdustry:sifting/resinous", new Want("#hempdustry:siftable/resinous", SiftingBoxBlock.Content.PLANT, 2.0F, Optional.of(1.0F), 4));
+        want.put("hempdustry:sifting/trim", new Want("#hempdustry:siftable/trim", SiftingBoxBlock.Content.PLANT, 0.15F, Optional.empty(), 47));
+        want.put("hempdustry:sifting/kief", new Want("#hempdustry:siftable/kief", SiftingBoxBlock.Content.KIEF, 0.25F, Optional.empty(), 28));
+
+        Map<String, SiftingRecipe> shipped = new TreeMap<>();
+        for (SiftingRecipe recipe : world.getRecipeManager().getAllRecipesFor(ModRecipes.SIFTING_TYPE)) {
+            if (Sweep.ours(recipe.id())) shipped.put(recipe.id().toString(), recipe);
+        }
+        Line.equal(context, new TreeSet<>(want.keySet()), shipped.keySet(), "the mod's sifting recipes");
+        for (Map.Entry<String, Want> entry : want.entrySet()) {
+            SiftingRecipe recipe = shipped.get(entry.getKey());
+            Want expected = entry.getValue();
+            String tag = "#" + recipe.ingredient().toJson().getAsJsonObject().get("tag").getAsString();
+            context.assertTrue(tag.equals(expected.tag()) && recipe.screen() == expected.screen()
+                            && recipe.levels() == expected.levels() && recipe.resinLevels().equals(expected.resinLevels()),
+                    entry.getKey() + " is " + tag + " " + recipe + ", not " + expected);
+        }
+        // The constants the recipe provider writes them from are the same numbers.
+        context.assertTrue(SiftingBoxBlock.FLOWER_CHANCE == 1.0F && SiftingBoxBlock.RESINOUS_CHANCE == 2.0F
+                        && SiftingBoxBlock.TRIM_CHANCE == 0.15F && SiftingBoxBlock.KIEF_CHANCE == 0.25F,
+                "the recipe provider's rates moved from the ones the box shipped with");
+
+        Map<ItemStack, Float> sieves = new LinkedHashMap<>();
+        sieves.put(new ItemStack(ModItems.INDICA_BUDS), 1.0F);
+        sieves.put(new ItemStack(ModItems.BELDIA_BUDS), 2.0F);
+        sieves.put(new ItemStack(ModItems.HEMP_LEAF), 0.15F);
+        sieves.put(new ItemStack(ModItems.KIEF), 0.25F);
+        sieves.put(new ItemStack(Items.STICK), 0.0F);
+        for (Map.Entry<ItemStack, Float> entry : sieves.entrySet()) {
+            float chance = SiftingBoxBlock.sieveChance(entry.getKey(), world);
+            context.assertTrue(chance == entry.getValue(), entry.getKey() + " sieves at " + chance + ", not " + entry.getValue());
+        }
+
+        ItemStack beldia = new ItemStack(ModItems.BELDIA_BUDS);
+        SiftingRecipe low = new SiftingRecipe(id("a"), Ingredient.of(ModItems.BELDIA_BUDS),
+                SiftingBoxBlock.Content.PLANT, 1.0F, Optional.empty());
+        SiftingRecipe high = new SiftingRecipe(id("b"), Ingredient.of(ModItems.BELDIA_BUDS),
+                SiftingBoxBlock.Content.PLANT, 2.0F, Optional.empty());
+        HolderLookup.Provider registries = DataRegistries.of(world);
+        Line.equal(context, Optional.of(high), SiftingRecipe.pick(ImmutableList.of(low, high), beldia, registries),
+                "a bud two recipes name took the one with fewer levels");
+        Line.equal(context, Optional.empty(), SiftingRecipe.pick(ImmutableList.of(), beldia, registries),
+                "with no sifting recipe the box still sifts something");
+        // A bud with a resin step ranks the recipes naming it by what it would sieve at by each: under the mod's one
+        // level a step and a pack's flat 1.2, a rich bud (1.25) keeps the mod's, a very low one (0.5) and a bare one (1)
+        // take the pack's.
+        SiftingRecipe stepped = new SiftingRecipe(id("c"), Ingredient.of(ModItems.INDICA_BUDS),
+                SiftingBoxBlock.Content.PLANT, 1.0F, Optional.of(1.0F));
+        SiftingRecipe flat = new SiftingRecipe(id("d"), Ingredient.of(ModItems.INDICA_BUDS),
+                SiftingBoxBlock.Content.PLANT, 1.2F, Optional.empty());
+        Line.equal(context, Optional.of(stepped), SiftingRecipe.pick(ImmutableList.of(stepped, flat),
+                        Resins.stamp(new ItemStack(ModItems.INDICA_BUDS), ResinStep.RICH), registries),
+                "a rich bud's recipe, of one reading its step and a flat one");
+        Line.equal(context, Optional.of(flat), SiftingRecipe.pick(ImmutableList.of(stepped, flat),
+                        Resins.stamp(new ItemStack(ModItems.INDICA_BUDS), ResinStep.VERY_LOW), registries),
+                "a very low bud's recipe, of one reading its step and a flat one");
+        Line.equal(context, Optional.of(flat),
+                SiftingRecipe.pick(ImmutableList.of(stepped, flat), new ItemStack(ModItems.INDICA_BUDS), registries), "a bare bud's recipe, of one reading its step and a flat one");
+
+        List<ViewerRecipes.Entry> rows = ViewerRecipes.sifting(world.getRecipeManager(), DataRegistries.of(world)).stream()
+                .filter(row -> Sweep.ours(row.id())).collect(Collectors.toList());
+        Line.equal(context, ImmutableList.copyOf(want.keySet()), rows.stream().map(row -> row.id().toString()).collect(Collectors.toList()),
+                "the dry sifting rows");
+        for (ViewerRecipes.Entry row : rows) {
+            Object count = ((TranslatableComponent) row.notes().get(0)).getArgs()[0];
+            Line.equal(context, want.get(row.id().toString()).perBatch(), count, row.id() + "'s pieces per batch");
+            // A row whose recipe reads a bud's step tells the stepped buds' own counts, from its resin_levels: about
+            // 4 to 14 at one level a step, the resinous row's very rich dry Beldía included, never its levels' 2 to 8.
+            List<String> resin = row.notes().stream()
+                    .filter(note -> note instanceof TranslatableComponent translatable
+                            && translatable.getKey().equals("hempdustry.category.sifting.resin"))
+                    .map(note -> ImmutableList.copyOf(((TranslatableComponent) note).getArgs()).toString()).collect(Collectors.toList());
+            Line.equal(context, want.get(row.id().toString()).resinLevels().isPresent() ? ImmutableList.of("[4, 14]") : ImmutableList.of(), resin,
+                    row.id() + "'s stepped buds per batch");
+        }
+        context.succeed();
+    }
+
+    /**
+     * A datapack's {@code hempdustry:sifting} recipe moves the box: the game tests' own pack puts wheat, which
+     * no recipe of the mod names, on the plant screen at seven levels a piece, so one wheat fills a batch that
+     * settles into nine kief, and both viewers' pages show it, dry and in each jacket.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void aDatapackSiftingRecipeMovesTheBox(GameTestHelper context) {
+        ServerLevel world = context.getLevel();
+        // The pack's dead bush recipe moves the screen no levels, plain or stepped: the box refuses it and says why,
+        // and the viewers give it no row.
+        context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState());
+        Players.Watched watched = Players.watched(context);
+        watched.sent();
+        Players.click(context, watched.player(), BOX, new ItemStack(Items.DEAD_BUSH, 2));
+        Line.equal(context, 0, context.getBlockState(BOX).getValue(SiftingBoxBlock.LEVEL), "a dead bush at no levels moved the screen");
+        context.assertTrue(watched.sent().stream().anyMatch(packet -> packet instanceof ClientboundChatPacket
+                        && Line.read(packet, "message").toString().contains("hempdustry.sifting_box.too_little_resin")),
+                "a piece at no levels was refused without a word");
+        context.assertFalse(ViewerRecipes.sifting(world.getRecipeManager(), DataRegistries.of(world)).stream().anyMatch(row -> row.id().getPath().endsWith("no_resin")),
+                "a recipe at no levels has a row");
+
+        Line.equal(context, 7.0F, SiftingBoxBlock.sieveChance(new ItemStack(Items.WHEAT), world),
+                "the test pack's wheat recipe");
+        context.setBlock(BOX, ModBlocks.SIFTING_BOX.defaultBlockState());
+        ItemStack wheat = new ItemStack(Items.WHEAT, 3);
+        rightClick(context, wheat);
+        Line.equal(context, SiftingBoxBlock.FULL_LEVEL, context.getBlockState(BOX).getValue(SiftingBoxBlock.LEVEL),
+                "one wheat at seven levels did not fill the screen");
+        Line.equal(context, 2, wheat.getCount(), "the box did not take exactly one wheat");
+
+        List<String> dry = ViewerRecipes.sifting(world.getRecipeManager(), DataRegistries.of(world)).stream().map(row -> row.id().toString()).collect(Collectors.toList());
+        List<String> wet = ViewerRecipes.iceOLator(world.getRecipeManager(), DataRegistries.of(world)).stream().map(row -> row.id().toString()).collect(Collectors.toList());
+        context.assertTrue(dry.contains("hempdustry-gametest:sifting/wheat"), "no dry row for the pack's recipe: " + dry);
+        context.assertTrue(wet.containsAll(ImmutableList.of("hempdustry-gametest:ice_o_lator/wheat/blue_ice",
+                        "hempdustry-gametest:ice_o_lator/wheat/packed_ice", "hempdustry-gametest:ice_o_lator/wheat/ice")),
+                "no wash rows for the pack's recipe: " + wet);
+        context.assertFalse(wet.stream().anyMatch(id -> id.contains("/kief/")), "a kief recipe has wash rows: " + wet);
+
+        context.runAtTickTime(READY_BY_TICK, () -> {
+            rightClick(context, ItemStack.EMPTY);
+            context.runAfterDelay(2, () -> {
+                context.assertItemEntityCountIs(ModItems.KIEF, BOX, 3.0, SiftingBoxBlock.YIELD);
+                context.succeed();
+            });
+        });
+    }
+
+    private static ResourceLocation id(String name) {
+        return new ResourceLocation("hempdustry-gametest", name);
     }
 }

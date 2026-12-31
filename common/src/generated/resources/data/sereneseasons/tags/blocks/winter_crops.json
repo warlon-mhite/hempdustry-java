@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "hempdustry:ruderalis_crop",
+      "required": false
+    },
+    {
+      "id": "hempdustry:ender_haze_crop",
+      "required": false
+    }
+  ]
+}

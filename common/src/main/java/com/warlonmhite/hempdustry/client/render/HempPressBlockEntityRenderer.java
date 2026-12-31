@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
+import com.warlonmhite.hempdustry.config.ShownConfig;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.entity.custom.HempPressBlockEntity;
 import com.warlonmhite.hempdustry.platform.client.ClientServices;
@@ -80,7 +81,7 @@ public class HempPressBlockEntityRenderer extends BlockEntityRenderer<HempPressB
     public void render(HempPressBlockEntity press, float tickDelta, PoseStack matrices,
                        MultiBufferSource vertexConsumers, int light, int overlay) {
         float ticks = press.strokeTicks(tickDelta);
-        float depth = ticks < 0 ? 0.0F : depth(ticks / HempPressBlockEntity.pressTime());
+        float depth = ticks < 0 ? 0.0F : depth(ticks / HempPressBlockEntity.pressTime(ShownConfig.machineSpeedMultiplier()));
 
         Minecraft client = Minecraft.getInstance();
         ModelBlockRenderer renderer = client.getBlockRenderer().getModelRenderer();

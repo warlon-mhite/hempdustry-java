@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "#forge:crops/hemp",
-      "required": false
-    }
+    "#forge:crops/hemp"
   ]
 }

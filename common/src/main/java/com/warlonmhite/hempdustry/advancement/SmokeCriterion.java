@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.advancement;
 
 import com.google.gson.JsonObject;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.strain.internal.Dosing;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.strain.Strain;
@@ -12,6 +13,7 @@ import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.SerializationContext;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
+import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,20 +54,28 @@ public class SmokeCriterion extends SimpleCriterionTrigger<SmokeCriterion.Condit
                 json.has("time") ? Optional.of(TimeWindow.fromJson(GsonHelper.getAsJsonObject(json, "time"))) : Optional.empty(),
                 json.has("strain")
                         ? Optional.of(ResourceKey.create(Strain.REGISTRY_KEY, new ResourceLocation(GsonHelper.getAsString(json, "strain"))))
-                        : Optional.empty());
+                        : Optional.empty(),
+                json.has("thc_dose") ? Optional.of(MinMaxBounds.Ints.fromJson(json.get("thc_dose"))) : Optional.empty());
     }
 
     public static class Conditions extends AbstractCriterionTriggerInstance {
         private final Optional<ItemPredicate> item;
         private final Optional<TimeWindow> time;
         private final Optional<ResourceKey<Strain>> strain;
+        private final Optional<MinMaxBounds.Ints> thcDose;
 
         public Conditions(EntityPredicate.Composite player, Optional<ItemPredicate> item, Optional<TimeWindow> time,
-                          Optional<ResourceKey<Strain>> strain) {
+                          Optional<ResourceKey<Strain>> strain, Optional<MinMaxBounds.Ints> thcDose) {
             super(ID, player);
             this.item = item;
             this.time = time;
             this.strain = strain;
+            this.thcDose = thcDose;
+        }
+
+        public Conditions(EntityPredicate.Composite player, Optional<ItemPredicate> item, Optional<TimeWindow> time,
+                          Optional<ResourceKey<Strain>> strain) {
+            this(player, item, time, strain, Optional.empty());
         }
 
         public Optional<ItemPredicate> item() {
@@ -80,8 +90,17 @@ public class SmokeCriterion extends SimpleCriterionTrigger<SmokeCriterion.Condit
             return strain;
         }
 
+        public Optional<MinMaxBounds.Ints> thcDose() {
+            return thcDose;
+        }
+
+        /** True when no optional filter is set, or the hit satisfies every one that is. */
         public boolean matches(long timeOfDay, ItemStack stack) {
             if (time.isPresent() && !time.get().contains(timeOfDay)) {
+                return false;
+            }
+            if (thcDose.isPresent() && !thcDose.get().matches(
+                    Dosing.thcDose(ModComponents.SMOKE_CONTENTS.getOrDefault(stack, SmokeContents.EMPTY)))) {
                 return false;
             }
             if (strain.isPresent() && ModComponents.SMOKE_CONTENTS.getOrDefault(stack, SmokeContents.EMPTY)
@@ -97,6 +116,7 @@ public class SmokeCriterion extends SimpleCriterionTrigger<SmokeCriterion.Condit
             item.ifPresent(predicate -> json.add("item", predicate.serializeToJson()));
             time.ifPresent(window -> json.add("time", window.toJson()));
             strain.ifPresent(key -> json.addProperty("strain", key.location().toString()));
+            thcDose.ifPresent(bounds -> json.add("thc_dose", bounds.serializeToJson()));
             return json;
         }
 
@@ -112,6 +132,14 @@ public class SmokeCriterion extends SimpleCriterionTrigger<SmokeCriterion.Condit
         public static Conditions with(ItemLike item) {
             return new Conditions(EntityPredicate.Composite.ANY, Optional.of(ItemPredicate.Builder.item().of(item).build()),
                     Optional.empty(), Optional.empty());
+        }
+
+        /**
+         * Only counts a hit whose load holds {@code strain} and comes to a THC dose of exactly {@code dose}.
+         */
+        public static Conditions of(ResourceKey<Strain> strain, int dose) {
+            return new Conditions(EntityPredicate.Composite.ANY, Optional.empty(), Optional.empty(),
+                    Optional.of(strain), Optional.of(MinMaxBounds.Ints.exactly(dose)));
         }
 
         public static Conditions during(long minTicks, long maxTicks) {

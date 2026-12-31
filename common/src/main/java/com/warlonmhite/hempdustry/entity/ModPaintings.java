@@ -16,6 +16,7 @@ import net.minecraft.world.entity.decoration.Motive;
 public final class ModPaintings {
     public static final Motive B_RAPPAZ = register("b_rappaz", 4, 4);
     public static final Motive BROWNIE_MARY = register("brownie_mary", 4, 4);
+    public static final Motive GONDWANA = register("gondwana", 2, 2);
     public static final Motive HENDRIX = register("hendrix", 2, 2);
     public static final Motive MARLEY = register("marley", 2, 2);
     public static final Motive PINEAPPLE_EXPRESS = register("pineapple_express", 2, 3);

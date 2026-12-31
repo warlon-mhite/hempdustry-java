@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "#forge:storage_blocks/hemp",
-      "required": false
-    }
+    "#forge:storage_blocks/hemp"
   ]
 }

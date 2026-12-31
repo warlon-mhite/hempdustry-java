@@ -2,8 +2,10 @@ package com.warlonmhite.hempdustry.item.custom;
 
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import java.util.List;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -40,8 +42,18 @@ public class CannabutterItem extends Item {
             tooltip.add(new TranslatableComponent(quality.getTranslationKey()).withStyle(colourOf(quality)));
         }
         Integer strength = ModComponents.STRENGTH.get(stack);
-        if (strength != null) {
+        int cbd = ModComponents.CBD_STRENGTH.getOrDefault(stack, 0);
+        // The chemotype word on any butter that came out of an Infuser; a bare stack names nothing.
+        if (strength != null || cbd > 0) {
+            tooltip.add(Chemotypes.tooltipLine(Chemotype.of(stack)));
+        }
+        // The THC sum is the strength; CBD butter has none, and says only its CBD.
+        if (strength != null && strength > 0) {
             tooltip.add(new TranslatableComponent("item.hempdustry.cannabutter.strength", strength)
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (cbd > 0) {
+            tooltip.add(new TranslatableComponent("item.hempdustry.cannabutter.cbd_strength", cbd)
                     .withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, tooltip, type);

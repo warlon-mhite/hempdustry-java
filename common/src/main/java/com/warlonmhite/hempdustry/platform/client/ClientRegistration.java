@@ -95,6 +95,9 @@ public interface ClientRegistration {
     /** Each time the player joins a world or a server. */
     void onJoinWorld(Runnable listener);
 
+    /** Each time the player leaves a world or a server. */
+    void onLeaveWorld(Runnable listener);
+
     /**
      * Rebuilds the creative inventory's search from the items as they fill the search tab now.
      * Vanilla builds that search once, at resource load, before any world -- so stacks that depend

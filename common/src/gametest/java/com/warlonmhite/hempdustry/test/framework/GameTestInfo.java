@@ -25,6 +25,7 @@ public final class GameTestInfo {
     private final BlockPos origin;
     private final Map<Runnable, Long> runAtTickTime = new LinkedHashMap<>();
     private final List<Runnable> finalChecks = new ArrayList<>();
+    private final List<GameTestSequence> sequences = new ArrayList<>();
     private long startTick;
     private long tickCount;
     private boolean started;
@@ -78,7 +79,7 @@ public final class GameTestInfo {
             return;
         }
         if (tickCount > function.getMaxTicks()) {
-            if (finalChecks.isEmpty()) {
+            if (finalChecks.isEmpty() && sequences.isEmpty()) {
                 fail(new GameTestAssertException("Didn't succeed or fail within " + function.getMaxTicks() + " ticks"));
             } else {
                 checkFinal(true);
@@ -103,8 +104,14 @@ public final class GameTestInfo {
         }
     }
 
-    /** {@code succeedWhen}'s criteria: met, the test passes; at the timeout, the last assertion is the failure. */
+    /**
+     * {@code succeedWhen}'s criteria, which pass the test once met, and the sequences' steps; at the timeout, the
+     * last assertion is the failure.
+     */
     private void checkFinal(boolean last) {
+        for (GameTestSequence sequence : new ArrayList<>(sequences)) {
+            sequence.tick(tickCount, last);
+        }
         for (Runnable check : new ArrayList<>(finalChecks)) {
             if (done) {
                 return;
@@ -120,6 +127,12 @@ public final class GameTestInfo {
                 fail(t);
             }
         }
+    }
+
+    GameTestSequence createSequence() {
+        GameTestSequence sequence = new GameTestSequence(this);
+        sequences.add(sequence);
+        return sequence;
     }
 
     void setRunAtTickTime(long tick, Runnable task) {

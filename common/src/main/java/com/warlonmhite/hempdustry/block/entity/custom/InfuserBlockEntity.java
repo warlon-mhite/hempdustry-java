@@ -1,6 +1,12 @@
 package com.warlonmhite.hempdustry.block.entity.custom;
 
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
+import com.warlonmhite.hempdustry.Hempdustry;
+import com.mojang.serialization.Codec;
+import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.custom.InfuserBlock;
+import com.warlonmhite.hempdustry.block.custom.PipeFill;
+import com.warlonmhite.hempdustry.block.custom.WaterUnits;
 import com.warlonmhite.hempdustry.block.entity.ImplementedInventory;
 import com.warlonmhite.hempdustry.block.entity.ModBlockEntities;
 import com.warlonmhite.hempdustry.block.entity.NamedMachineBlockEntity;
@@ -10,13 +16,17 @@ import com.warlonmhite.hempdustry.item.custom.Quality;
 import com.warlonmhite.hempdustry.platform.ItemTransfer;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.recipe.InfusingRecipe;
+import com.warlonmhite.hempdustry.recipe.Stamping;
 import com.warlonmhite.hempdustry.screen.custom.InfuserScreenHandler;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.util.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import com.warlonmhite.hempdustry.registry.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -38,9 +48,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.Map;
+import com.google.common.collect.ImmutableMap;
+import com.warlonmhite.hempdustry.util.BlockFlags;
+import com.warlonmhite.hempdustry.util.Codecs;
 import net.minecraft.network.chat.TranslatableComponent;
 import com.warlonmhite.hempdustry.util.BlockFlags;
 import net.minecraft.world.level.block.entity.TickableBlockEntity;
@@ -92,13 +107,13 @@ import net.minecraft.world.level.block.entity.TickableBlockEntity;
  * is the one grade gated on it. Automation is therefore always the patient path — it never hands
  * over a grade worse than waiting would have produced — without wasting time it cannot spend.
  *
- * <p><b>The two hemp slots are interchangeable</b> — either accepts washed or unwashed. They are two
- * slots so that a batch can <em>mix</em> the two, which is what makes {@link Quality#CLEAN} reachable
- * at all; dedicating one slot per type would have meant a batch could never be half-and-half without
+ * <p><b>The four hemp slots are interchangeable</b> — any accepts washed, unwashed or scorched hemp of
+ * any chemotype the tub takes. There is more than one so that a batch can <em>mix</em> them, which
+ * is what makes {@link Quality#CLEAN} reachable at all; dedicating one slot per type would have meant a batch could never be half-and-half without
  * the player micromanaging which slot held what.
  */
 public class InfuserBlockEntity extends NamedMachineBlockEntity
-        implements MenuProvider, ImplementedInventory, TickableBlockEntity {
+        implements MenuProvider, ImplementedInventory, PipeFill.Held, TickableBlockEntity {
 
     /**
      * <b>Retired in 2.0.1.</b> Milk used to go in through a slot here and its empty come back out
@@ -108,13 +123,46 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * {@link #ejectRetiredSlots} hands back whatever an old world left there.
      */
     public static final int RETIRED_MILK_SLOT = 0;
-    /** The two interchangeable hemp slots are contiguous from here. */
+    /** The first of 2.1's two hemp slots, the right-hand column of the grid. */
     public static final int FIRST_HEMP_SLOT = 1;
-    public static final int HEMP_SLOT_COUNT = 2;
+    /**
+     * The four interchangeable hemp slots, in the order the batch takes from them: <b>reading order
+     * over the 2×2 grid</b>, top row left to right, then the bottom row. 2.1's two (1 and 2) are the
+     * right-hand column and keep their numbers, so an old save loads its hemp where it was; 2.2's two
+     * (5 and 6) are the left-hand column, after the retired slots. Four, because chemotype stamps
+     * keep CBD and THC hemp from sharing a stack, and a batch may take both.
+     */
+    public static final int[] HEMP_SLOTS = {5, 1, 6, 2};
+    public static final int HEMP_SLOT_COUNT = HEMP_SLOTS.length;
     public static final int OUTPUT_SLOT = 3;
     /** Retired in 2.0.1 with {@link #RETIRED_MILK_SLOT}: where emptied buckets used to come back. */
     public static final int RETIRED_BUCKET_SLOT = 4;
-    public static final int SLOT_COUNT = 5;
+    public static final int SLOT_COUNT = 7;
+    /** What a hopper or pipe fills, in this order: 2.1's two first, then the new ones. */
+    private static final int[] FILL_ORDER = {1, 2, 5, 6};
+    /**
+     * THC and CBD are summed in eighths of a THC-dominant decarboxylated hemp: an item of it is 8, a
+     * scorched one 2 (it counts a quarter), and a balanced one half of each. Fine enough that every
+     * mix is a whole number.
+     */
+    private static final int EIGHTHS = 8;
+    private static final int CHEMOTYPES = Chemotype.values().length;
+    /**
+     * How a save holds one type's non-THC-dominant counts, by chemotype name: the type's own key
+     * ({@code BatchUnwashed}…) keeps the total, as 2.1 wrote it, and the THC-dominant count is what
+     * this map leaves of it. A 2.1 save has no map, so all of its batch reads THC-dominant.
+     */
+    private static final Codec<Map<Chemotype, Integer>> CHEMOTYPE_COUNTS =
+            Codec.unboundedMap(Chemotype.CODEC, Codecs.POSITIVE_INT);
+
+    public static boolean isHempSlot(int slot) {
+        for (int hemp : HEMP_SLOTS) {
+            if (hemp == slot) {
+                return true;
+            }
+        }
+        return false;
+    }
     private static final int[] RETIRED_SLOTS = {RETIRED_MILK_SLOT, RETIRED_BUCKET_SLOT};
 
     /**
@@ -247,10 +295,18 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * the batch is collected. Set by {@link #fill}, cleared by {@link #onPreviewTaken}.
      */
     private boolean haveMilk;
-    /** Hemp already drawn into the running batch, by type. Together capped at {@link #BATCH_CAP}. */
-    private int batchUnwashed;
-    private int batchWashed;
-    private int batchScorched;
+    // The milk pipes have paid toward the next bucket.
+    private final PipedPart milkPart = new PipedPart();
+    /**
+     * Hemp already drawn into the running batch, by type and, within each, by chemotype (indexed by
+     * {@link Chemotype#ordinal()}). Together capped at {@link #BATCH_CAP}. The THC and CBD sums, and
+     * so the batch's chemotype, are read off these; a spill hands back each count as it went in.
+     */
+    private final int[] batchUnwashed = new int[CHEMOTYPES];
+    private final int[] batchWashed = new int[CHEMOTYPES];
+    private final int[] batchScorched = new int[CHEMOTYPES];
+    /** Where in {@link #HEMP_SLOTS} the next absorption starts looking: the batch takes in turn. */
+    private int absorbCursor;
     /**
      * Throttles {@link #pushOutput}. Not persisted — a few ticks of timer is not worth a save field.
      */
@@ -322,8 +378,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
     }
 
     public static boolean isMilk(@Nullable Level world, ItemStack stack) {
-        InfusingRecipe recipe = recipe(world);
-        return recipe != null && recipe.container().test(stack);
+        return world != null && InfusingRecipe.takesMilk(world, stack);
     }
 
     public static boolean isUnwashedHemp(@Nullable Level world, ItemStack stack) {
@@ -341,10 +396,14 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         return recipe != null && recipe.isScorched(stack);
     }
 
-    /** Any of the three hemps — both hemp slots accept all of them. */
+    /**
+     * Any of the three hemps — every hemp slot accepts all of them — of a chemotype that makes THC or
+     * CBD. The Infuser is the second door into an edible, and scorched hemp reaches it without the
+     * oven, so it turns the other two away here as well.
+     */
     public static boolean isHemp(@Nullable Level world, ItemStack stack) {
         InfusingRecipe recipe = recipe(world);
-        return recipe != null
+        return recipe != null && Chemotypes.infusable(Chemotype.of(stack))
                 && (recipe.hemp().test(stack) || recipe.washedHemp().test(stack) || recipe.isScorched(stack));
     }
 
@@ -353,12 +412,11 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * {@link ModTags.Blocks#HEAT_SOURCES} counts, and where that block carries a {@code LIT}
      * property it has to actually be lit — which is what makes a campfire (permanently lit, cheap)
      * a very different proposition from a furnace (only lit while it is itself busy smelting).
+     * Another mod's heater counts while it runs, and any fluid hotter than boiling water heats, as
+     * lava does ({@link Heat#heats}).
      */
     public static boolean isHeatedFrom(BlockState below) {
-        if (!below.is(ModTags.Blocks.HEAT_SOURCES)) {
-            return false;
-        }
-        return !below.hasProperty(BlockStateProperties.LIT) || below.getValue(BlockStateProperties.LIT);
+        return Heat.heats(below);
     }
 
     // ----- ticking -----
@@ -494,7 +552,32 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * says what it is. The sound and the game event are vanilla's cauldron fill.
      */
     public boolean fill(ItemStack milk, @Nullable Entity actor) {
-        if (haveMilk || this.level == null || this.level.isClientSide() || !isMilk(this.level, milk)) {
+        return isMilk(this.level, milk) && pourMilk(actor);
+    }
+
+    /**
+     * Whether the tub would take a milk now: empty, in a world that still runs a conversion. A pipe asks this before
+     * it pours, since what it carries is milk by the fluid's tag, not a bucket the recipe could test.
+     */
+    public boolean takesMilk() {
+        return !haveMilk && this.level != null && !this.level.isClientSide() && recipe(this.level) != null;
+    }
+
+    @Override
+    public long held(WaterUnits units) {
+        return milkPart.in(units);
+    }
+
+    @Override
+    public void hold(long amount, WaterUnits units) {
+        if (milkPart.set(amount, units)) {
+            setChanged();
+        }
+    }
+
+    /** Pours one milk into the tub if it {@link #takesMilk takes one}, from a bucket or a pipe alike. */
+    public boolean pourMilk(@Nullable Entity actor) {
+        if (!takesMilk()) {
             return false;
         }
         haveMilk = true;
@@ -528,8 +611,9 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
     }
 
     /**
-     * What to hand back when a milk is poured in — <b>the item's own recipe remainder</b>, and a
-     * plain bucket only if it hasn't got one.
+     * What to hand back when a milk is poured in — <b>the item's own recipe remainder</b>, a plain
+     * bucket if it hasn't got one and is a milk bucket ({@code #hempdustry:milk_buckets}), and nothing
+     * for a milk that comes in no container.
      *
      * <p>Vanilla's remainder mechanism fires for real crafting recipes and never for a block, so the
      * empty has to be handed back by hand; the question is only what "the empty" is. Reading
@@ -538,11 +622,16 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * <b>the milk that arrives here may belong to a mod this one has never heard of</b> — and if it
      * came in a bottle or a gourd, minting a bucket for it would be free iron, while a hardcoded
      * bucket would also quietly destroy a container worth more than one. Both of vanilla's and this
-     * mod's milks answer {@code BUCKET} here, so nothing changes for either.
+     * mod's milks answer {@code BUCKET} here, so nothing changes for either. A milk outside the tag is
+     * one a recipe names itself, such as a modpack's milk that is a plain item; a bucket for that one
+     * would be free iron.
      */
     public static ItemStack emptiedContainer(ItemStack milk) {
         Item remainder = milk.getItem().getCraftingRemainingItem();
-        return new ItemStack(remainder != null ? remainder : Items.BUCKET);
+        if (remainder != null) {
+            return new ItemStack(remainder);
+        }
+        return milk.getItem().is(ModTags.Items.MILK_BUCKETS) ? new ItemStack(Items.BUCKET) : ItemStack.EMPTY;
     }
 
     /**
@@ -570,40 +659,40 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
                 && !isAtBestQuality();
     }
 
-    /** Dissolves a single hemp out of the slots into the batch. Unwashed first, so a mixed batch
-     * keeps as much washed hemp in the tally as it can — that is what decides whether the grade can
-     * reach {@link Quality#CLEAN} or {@link Quality#PERFECT}. Scorched goes before either, by the
-     * same rule: the cheapest material is spent first. */
+    /** Dissolves a single hemp out of the slots into the batch: one item from the next slot in turn,
+     * whatever it holds, so a mixed batch takes its kinds evenly and its grade and chemotype are the
+     * mix the player loaded. */
     private void absorbOne() {
         if (batchHemp() >= BATCH_CAP) {
             return;
         }
-        for (int pass = 0; pass < 3; pass++) {
-            for (int i = 0; i < HEMP_SLOT_COUNT; i++) {
-                ItemStack stack = getItem(FIRST_HEMP_SLOT + i);
-                boolean match = switch (pass) {
-                    case 0 -> isScorchedHemp(this.level, stack);
-                    case 1 -> isUnwashedHemp(this.level, stack);
-                    default -> isWashedHemp(this.level, stack);
-                };
-                if (match) {
-                    stack.shrink(1);
-                    switch (pass) {
-                        case 0 -> batchScorched++;
-                        case 1 -> batchUnwashed++;
-                        default -> batchWashed++;
-                    }
-                    return;
-                }
+        // One item, from the next slot in reading order that holds hemp: so four slots of four
+        // kinds go in evenly, and the batch's chemotype is the dosage of what it took.
+        for (int step = 0; step < HEMP_SLOT_COUNT; step++) {
+            int index = (absorbCursor + step) % HEMP_SLOT_COUNT;
+            ItemStack stack = getItem(HEMP_SLOTS[index]);
+            if (!isHemp(this.level, stack)) {
+                continue;
             }
+            int chemotype = Chemotype.of(stack).ordinal();
+            if (isScorchedHemp(this.level, stack)) {
+                batchScorched[chemotype]++;
+            } else if (isWashedHemp(this.level, stack)) {
+                batchWashed[chemotype]++;
+            } else {
+                batchUnwashed[chemotype]++;
+            }
+            stack.shrink(1);
+            absorbCursor = (index + 1) % HEMP_SLOT_COUNT;
+            return;
         }
     }
 
     /** Hemp sitting in the slots that the batch could still draw on. */
     private int availableHemp() {
         int total = 0;
-        for (int i = 0; i < HEMP_SLOT_COUNT; i++) {
-            ItemStack stack = getItem(FIRST_HEMP_SLOT + i);
+        for (int slot : HEMP_SLOTS) {
+            ItemStack stack = getItem(slot);
             if (isHemp(this.level, stack)) {
                 total += stack.getCount();
             }
@@ -616,17 +705,62 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * what decides whether there is a batch at all. Not the strength; see {@link #strength()}.
      */
     private int batchHemp() {
-        return batchUnwashed + batchWashed + batchScorched;
+        return total(batchUnwashed) + total(batchWashed) + total(batchScorched);
+    }
+
+    private static int total(int[] counts) {
+        int sum = 0;
+        for (int count : counts) {
+            sum += count;
+        }
+        return sum;
     }
 
     /**
-     * What the cannabutter's {@code STRENGTH} is stamped from: every decarboxylated hemp counts one,
-     * washed or not (washing changes purity, not potency), and scorched hemp counts one per
-     * {@link #SCORCHED_PER_STRENGTH}, rounded up.
+     * The hemp the batch took, by weight and whatever its chemotype: every decarboxylated hemp
+     * counts one, washed or not, and scorched hemp one per {@link #SCORCHED_PER_STRENGTH}, rounded
+     * up. What 2.1 called the batch's strength, and what the {@code afterInfuse} event still reports
+     * under that name; for a THC-dominant batch it equals {@link #strength()}.
+     */
+    public int hempWeight() {
+        return total(batchUnwashed) + total(batchWashed)
+                + Codecs.positiveCeilDiv(total(batchScorched), SCORCHED_PER_STRENGTH);
+    }
+
+    /**
+     * THC ({@code thc}) or CBD drawn into the batch, in {@link #EIGHTHS}: a decarboxylated hemp of
+     * the strongest chemotype is 8, a balanced one 4 of each, and scorched hemp a quarter of those.
+     */
+    private int sum(boolean thc) {
+        int whole = EIGHTHS / Chemotype.FULL_WEIGHT;
+        int scorched = whole / SCORCHED_PER_STRENGTH;
+        int sum = 0;
+        for (Chemotype chemotype : Chemotype.values()) {
+            int i = chemotype.ordinal();
+            int halves = thc ? chemotype.thcHalves() : chemotype.cbdHalves();
+            sum += halves * ((batchUnwashed[i] + batchWashed[i]) * whole + batchScorched[i] * scorched);
+        }
+        return sum;
+    }
+
+    /**
+     * The batch's THC sum, which is the butter's strength: one per THC-dominant hemp, half per
+     * balanced one, a quarter per scorched one, rounded up so that any THC in the batch is at least
+     * strength 1. A CBD-dominant batch has strength 0. A THC-dominant batch comes out exactly as 2.1
+     * counted it, every hemp one and scorched hemp a quarter, rounded up.
      */
     public int strength() {
-        return batchUnwashed + batchWashed
-                + (batchScorched + SCORCHED_PER_STRENGTH - 1) / SCORCHED_PER_STRENGTH;
+        return Codecs.positiveCeilDiv(sum(true), EIGHTHS);
+    }
+
+    /** The batch's CBD sum, counted as {@link #strength} counts THC. */
+    public int cbdStrength() {
+        return Codecs.positiveCeilDiv(sum(false), EIGHTHS);
+    }
+
+    /** What the batch is, by the dosage of what it took ({@link Chemotypes#ofShares}). */
+    public Chemotype chemotype() {
+        return Chemotypes.ofShares(sum(true), sum(false));
     }
 
     /**
@@ -638,7 +772,7 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      */
     public int purityPercent() {
         int total = batchHemp();
-        return total == 0 ? NO_BATCH : Math.floorDiv((batchWashed - batchScorched) * 100, total);
+        return total == 0 ? NO_BATCH : Math.floorDiv((total(batchWashed) - total(batchScorched)) * 100, total);
     }
 
     /**
@@ -723,15 +857,18 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ItemStack butter = recipe.result().copy();
         ModComponents.STRENGTH.set(butter, strength);
         ModComponents.QUALITY.set(butter, quality);
+        Chemotypes.stampButter(butter, chemotype(), cbdStrength());
         return butter;
     }
 
     /** Whether {@code shown} is already the preview a batch of this strength and grade wants. */
-    private static boolean showsPreview(ItemStack shown, InfusingRecipe recipe, int strength, Quality quality) {
+    private boolean showsPreview(ItemStack shown, InfusingRecipe recipe, int strength, Quality quality) {
         return shown.getItem() == recipe.result().getItem()
                 && shown.getCount() == recipe.result().getCount()
                 && Integer.valueOf(strength).equals(ModComponents.STRENGTH.get(shown))
-                && ModComponents.QUALITY.get(shown) == quality;
+                && ModComponents.QUALITY.get(shown) == quality
+                && Chemotype.of(shown) == chemotype()
+                && ModComponents.CBD_STRENGTH.getOrDefault(shown, 0) == cbdStrength();
     }
 
     /**
@@ -877,12 +1014,12 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         // idempotent, an event is not).
         if (batchHemp() > 0 && level != null) {
             Services.ADDON_EVENTS.afterInfuse(
-                    level, worldPosition, strength(), Quality.of(timePercent(), purityPercent()));
+                    level, worldPosition, hempWeight(), Quality.of(timePercent(), purityPercent()));
         }
         haveMilk = false;
-        batchUnwashed = 0;
-        batchWashed = 0;
-        batchScorched = 0;
+        Arrays.fill(batchUnwashed, 0);
+        Arrays.fill(batchWashed, 0);
+        Arrays.fill(batchScorched, 0);
         progress = 0;
         setChanged();
     }
@@ -943,6 +1080,9 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         // The batch counts items, not stacks, so which of an ingredient's matches went in is not
         // recorded anywhere. The first match is the only answer available, and the right one for
         // every single-item ingredient — which both of the shipped ones are.
+        //
+        // Each chemotype spills as it went in. A spill hands the ingredients back; it is not a
+        // transformation, so the batch's dosage, which decides the butter, has no say in it.
         addBatchStacks(spill, InfusingRecipe.representative(recipe.hemp()).getItem(), batchUnwashed);
         addBatchStacks(spill, InfusingRecipe.representative(recipe.washedHemp()).getItem(), batchWashed);
         // A pack that has since dropped scorched hemp from the recipe has nothing to name it by,
@@ -952,15 +1092,18 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         return spill;
     }
 
-    private static void addBatchStacks(NonNullList<ItemStack> out, Item item, int count) {
+    private static void addBatchStacks(NonNullList<ItemStack> out, Item item, int[] counts) {
         if (item == Items.AIR) {
             return; // an ingredient with no matching stacks: nothing sensible to hand back
         }
         int max = item.getMaxStackSize();
-        while (count > 0) {
-            int take = Math.min(count, max);
-            out.add(new ItemStack(item, take));
-            count -= take;
+        for (Chemotype chemotype : Chemotype.values()) {
+            int count = counts[chemotype.ordinal()];
+            while (count > 0) {
+                int take = Math.min(count, max);
+                out.add(Stamping.apply(new ItemStack(item, take), chemotype));
+                count -= take;
+            }
         }
     }
 
@@ -1016,21 +1159,21 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
     }
 
     /**
-     * Only the two hemp slots take anything, and both take either type. There are two of them so a
-     * batch can <em>mix</em> washed and unwashed — which is the only way to reach
-     * {@link Quality#CLEAN} — not so each type has a dedicated home. The output is take-only, and
+     * Only the hemp slots take anything, and each takes any type. There are several so a batch can
+     * <em>mix</em> washed and unwashed — which is the only way to reach {@link Quality#CLEAN} — not
+     * so each type has a dedicated home. The output is take-only, and
      * the two retired slots take nothing ever again.
      */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot >= FIRST_HEMP_SLOT && slot < FIRST_HEMP_SLOT + HEMP_SLOT_COUNT && isHemp(this.level, stack);
+        return isHempSlot(slot) && isHemp(this.level, stack);
     }
 
     @Override
     public int[] getSlotsForFace(Direction side) {
         return switch (side) {
             case DOWN -> new int[]{OUTPUT_SLOT};
-            default -> new int[]{FIRST_HEMP_SLOT, FIRST_HEMP_SLOT + 1};
+            default -> FILL_ORDER.clone();
         };
     }
 
@@ -1078,9 +1221,11 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ContainerHelper.saveAllItems(nbt, inventory);
         nbt.putInt("Progress", progress);
         nbt.putBoolean("HaveMilk", haveMilk);
-        nbt.putInt("BatchUnwashed", batchUnwashed);
-        nbt.putInt("BatchWashed", batchWashed);
-        nbt.putInt("BatchScorched", batchScorched);
+        milkPart.save(nbt);
+        saveBatch(nbt, "BatchUnwashed", batchUnwashed);
+        saveBatch(nbt, "BatchWashed", batchWashed);
+        saveBatch(nbt, "BatchScorched", batchScorched);
+        nbt.putInt("AbsorbCursor", absorbCursor);
         nbt.putBoolean("PreviewShown", previewShown);
         return nbt;
     }
@@ -1092,11 +1237,87 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
         ContainerHelper.loadAllItems(nbt, inventory);
         progress = nbt.getInt("Progress");
         haveMilk = nbt.getBoolean("HaveMilk");
-        batchUnwashed = nbt.getInt("BatchUnwashed");
-        batchWashed = nbt.getInt("BatchWashed");
+        milkPart.load(nbt);
+        loadBatch(nbt, "BatchUnwashed", batchUnwashed);
+        loadBatch(nbt, "BatchWashed", batchWashed);
         // Absent in every world written before scorched hemp existed, and none is what those held.
-        batchScorched = nbt.getInt("BatchScorched");
+        loadBatch(nbt, "BatchScorched", batchScorched);
+        holdBatch(worldPosition, batchScorched, batchWashed, batchUnwashed);
+        absorbCursor = Math.floorMod(nbt.getInt("AbsorbCursor"), HEMP_SLOT_COUNT);
         // Absent in worlds written before this field existed, and false is what those meant.
         previewShown = nbt.getBoolean("PreviewShown");
+    }
+
+    /**
+     * One type of the batch: its total under {@code key}, as 2.1 wrote it (so an older build still
+     * reads the right amount of hemp), and the counts that are not THC-dominant under
+     * {@code key + "Chemotypes"}, only when there are any.
+     */
+    private static void saveBatch(CompoundTag nbt, String key, int[] counts) {
+        nbt.putInt(key, total(counts));
+        Map<Chemotype, Integer> others = new EnumMap<>(Chemotype.class);
+        for (Chemotype chemotype : Chemotype.values()) {
+            int count = counts[chemotype.ordinal()];
+            if (chemotype != Chemotype.THC_DOMINANT && count > 0) {
+                others.put(chemotype, count);
+            }
+        }
+        if (!others.isEmpty()) {
+            CHEMOTYPE_COUNTS.encodeStart(NbtOps.INSTANCE, others).result()
+                    .ifPresent(tag -> nbt.put(key + "Chemotypes", tag));
+        }
+    }
+
+    /**
+     * Reads what {@link #saveBatch} wrote. The THC-dominant count is the total less the others, so a
+     * save without the map — every 2.1 world, which only ever held THC-dominant hemp — reads all THC.
+     */
+    private static void loadBatch(CompoundTag nbt, String key, int[] counts) {
+        Arrays.fill(counts, 0);
+        // A long: the total less a few ints cannot wrap, and it never ends above the int it started from.
+        long thc = nbt.getInt(key);
+        Tag chemotypes = nbt.get(key + "Chemotypes");
+        Map<Chemotype, Integer> others = chemotypes == null ? ImmutableMap.of()
+                : CHEMOTYPE_COUNTS.parse(NbtOps.INSTANCE, chemotypes).result().orElse(ImmutableMap.of());
+        for (Map.Entry<Chemotype, Integer> entry : others.entrySet()) {
+            if (entry.getKey() != Chemotype.THC_DOMINANT) {
+                counts[entry.getKey().ordinal()] = entry.getValue();
+                thc -= entry.getValue();
+            }
+        }
+        counts[Chemotype.THC_DOMINANT.ordinal()] = (int) Math.max(0, thc);
+    }
+
+    /**
+     * Holds a batch read from a save to what a tub can hold: {@link #BATCH_CAP} hemp, the three types
+     * together. The absorber stops there and 2.1 had the same cap, so no world any build wrote holds more;
+     * a save naming more (an editor's, a command's) would spill it all as stacks when the tub breaks, and
+     * 100,000 made about 5,800. Each count is first held to the cap, then, while the sum is past it, hemp
+     * is cut in the order the arrays are given, the last chemotype of each first. One warning says how much.
+     */
+    private static void holdBatch(BlockPos pos, int[]... cutFirst) {
+        long leftOut = 0;
+        int kept = 0;
+        for (int[] counts : cutFirst) {
+            for (int i = 0; i < counts.length; i++) {
+                if (counts[i] > BATCH_CAP) {
+                    leftOut += counts[i] - BATCH_CAP;
+                    counts[i] = BATCH_CAP;
+                }
+                kept += counts[i];
+            }
+        }
+        for (int[] counts : cutFirst) {
+            for (int i = counts.length - 1; i >= 0 && kept > BATCH_CAP; i--) {
+                int cut = Math.min(counts[i], kept - BATCH_CAP);
+                counts[i] -= cut;
+                kept -= cut;
+                leftOut += cut;
+            }
+        }
+        if (leftOut > 0) {
+            Hempdustry.LOGGER.warn("An Infuser was read with more hemp in its batch than it can hold: kept {}, left out {} "
+                    + "(at {})", kept, leftOut, pos.getX() + ", " + pos.getY() + ", " + pos.getZ());
+        }
     }
 }

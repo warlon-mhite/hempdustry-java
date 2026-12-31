@@ -1,11 +1,20 @@
 package com.warlonmhite.hempdustry.test;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.behavior.HarvestFarmland;
 import com.google.common.collect.ImmutableList;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.block.ModBlocks;
 import com.warlonmhite.hempdustry.block.custom.HempCarpetBlock;
+import com.warlonmhite.hempdustry.block.ModCrops;
+import com.warlonmhite.hempdustry.block.custom.Heat;
 import com.warlonmhite.hempdustry.block.entity.custom.InfuserBlockEntity;
 import com.warlonmhite.hempdustry.item.ModItems;
+import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +29,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,9 +45,14 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.ArrayList;
 import java.util.List;
+import com.google.common.collect.ImmutableList;
+import java.util.stream.Collectors;
+import net.minecraft.core.Registry;
 
 /**
  * Features whose whole behaviour is one entry in a tag file or one call into a registry, and which
@@ -75,6 +91,32 @@ public final class TagBackedBehaviourGameTest {
         context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.STONE.defaultBlockState()),
                 "plain stone heats the Infuser, so the tag is matching more than it should");
 
+        context.succeed();
+    }
+
+    /**
+     * A fluid is hot by the temperature the loader keeps for it, the rule that makes every mod's molten metal heat the
+     * Infuser and stop counting as a light over a plant without naming one: lava, source or flowing, is hotter than
+     * boiling water on both loaders, water is not. And a heat source burns only while its own state says so.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aFluidIsHotByItsTemperature(GameTestHelper context) {
+        int lava = Services.PLATFORM.fluidTemperature(Fluids.LAVA.defaultFluidState());
+        int water = Services.PLATFORM.fluidTemperature(Fluids.WATER.defaultFluidState());
+        context.assertTrue(lava > Heat.BOILING, "the loader says lava is " + lava + " K, no hotter than boiling water");
+        context.assertTrue(water <= Heat.BOILING, "the loader says water is " + water + " K, hotter than boiling");
+        context.assertTrue(Heat.hotFluid(Blocks.LAVA.defaultBlockState().setValue(BlockStateProperties.LEVEL, 3)),
+                "flowing lava is not a hot fluid");
+        context.assertFalse(Heat.hotFluid(Blocks.WATER.defaultBlockState()), "water is a hot fluid");
+        context.assertFalse(Heat.hotFluid(Blocks.AIR.defaultBlockState()), "air is a hot fluid");
+        context.assertFalse(Heat.hotFluid(Blocks.MAGMA_BLOCK.defaultBlockState()), "a magma block holds a hot fluid");
+
+        context.assertTrue(InfuserBlockEntity.isHeatedFrom(Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.LIT, true)),
+                "a lit furnace does not heat the Infuser");
+        context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.FURNACE.defaultBlockState()),
+                "a cold furnace heats the Infuser");
+        context.assertFalse(InfuserBlockEntity.isHeatedFrom(Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false)),
+                "a put-out campfire heats the Infuser");
         context.succeed();
     }
 
@@ -308,5 +350,99 @@ public final class TagBackedBehaviourGameTest {
             }
         }
         context.succeed();
+    }
+
+    /**
+     * A farmer picks the seed of every crop of ours that stands on farmland up off the ground, as it does wheat
+     * seeds, so it can plant that strain again after reaping it ({@link #aFarmerSowsHemp}). Vanilla 1.16.5 names the
+     * items a villager wants in code, so the pickup is ours. The negative half keeps it a farmer's habit: a
+     * librarian, whose work is not farmland, leaves hemp seed where it lies, as it does wheat seeds.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aFarmerPicksHempSeedUp(GameTestHelper context) {
+        BlockPos at = new BlockPos(3, 1, 3);
+        // A kept test world still holds the villagers earlier runs spawned on this spot (a villager
+        // never despawns), and one of those takes the seeds before this farmer can.
+        Line.entities(context, EntityType.VILLAGER).forEach(Line::discard);
+        Villager librarian = context.spawn(EntityType.VILLAGER, at);
+        librarian.setVillagerData(librarian.getVillagerData().setProfession(VillagerProfession.LIBRARIAN).setLevel(2));
+        List<Item> seeds = ModCrops.ALL.stream().filter(ModCrops.Crop::farmland).map(ModCrops.Crop::seeds).collect(Collectors.toList());
+        for (Item seed : seeds) {
+            if (librarian.wantsToPickUp(new ItemStack(seed))) {
+                context.fail("a librarian wants " + Registry.ITEM.getKey(seed) + ", a farmer's seed");
+                return;
+            }
+        }
+        Line.discard(librarian);
+
+        // Level 2, so the farmer keeps its trade without a composter (vanilla resets a level-1 villager with none).
+        Villager farmer = context.spawn(EntityType.VILLAGER, at);
+        farmer.setVillagerData(farmer.getVillagerData().setProfession(VillagerProfession.FARMER).setLevel(2));
+        for (Item seed : seeds) {
+            context.spawnItem(seed, at);
+        }
+        context.succeedWhen(() -> {
+            for (Item seed : seeds) {
+                if (farmer.getInventory().countItem(seed) != 1) {
+                    context.fail("the farmer never took " + Registry.ITEM.getKey(seed)
+                            + " off the ground (holds " + farmer.getInventory() + ")");
+                }
+            }
+        });
+    }
+
+    /**
+     * A farmer sows the seed of every crop of ours that stands on farmland, as it does wheat seeds: vanilla 1.16.5
+     * names in code the four seeds a farmer plants, so the sowing is ours. The farmer's own work on farmland is run
+     * by hand on one empty bed: the bed holds the seed's crop, just sown, and the farmer one seed fewer. The controls:
+     * a seed vanilla sows, ahead of ours in the farmer's inventory, is still the one it sows, and Beldía's, which no
+     * farmland takes, stays in the inventory.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public void aFarmerSowsHemp(GameTestHelper context) {
+        BlockPos bed = new BlockPos(3, 1, 3);
+        context.setBlock(bed, Blocks.FARMLAND);
+        Villager farmer = context.spawn(EntityType.VILLAGER, bed.above());
+        farmer.setNoAi(true);
+        farmer.setVillagerData(farmer.getVillagerData().setProfession(VillagerProfession.FARMER).setLevel(2));
+
+        List<ModCrops.Crop> crops = ModCrops.ALL.stream().filter(ModCrops.Crop::farmland).collect(Collectors.toList());
+        context.assertTrue(crops.size() >= 5, "only " + crops.size() + " crops of ours stand on farmland");
+        for (ModCrops.Crop crop : crops) {
+            BlockState sown = sow(context, farmer, bed, new ItemStack(crop.seeds(), 2));
+            String seed = Registry.ITEM.getKey(crop.seeds()).toString();
+            context.assertTrue(sown == ((BlockItem) crop.seeds()).getBlock().defaultBlockState(),
+                    "a farmer holding " + seed + " left its bed as " + sown);
+            context.assertTrue(farmer.getInventory().countItem(crop.seeds()) == 1,
+                    "a farmer that sowed one of two " + seed + " holds " + farmer.getInventory());
+        }
+
+        BlockState wheat = sow(context, farmer, bed, new ItemStack(Items.WHEAT_SEEDS), new ItemStack(ModItems.INDICA_SEEDS));
+        context.assertTrue(wheat.is(Blocks.WHEAT) && farmer.getInventory().countItem(ModItems.INDICA_SEEDS) == 1,
+                "a farmer holding wheat seeds, then hemp's, sowed " + wheat);
+        BlockState none = sow(context, farmer, bed, new ItemStack(ModItems.BELDIA_SEEDS));
+        context.assertTrue(none.isAir() && farmer.getInventory().countItem(ModItems.BELDIA_SEEDS) == 1,
+                "a farmer sowed Beldía, a sand plant, on farmland: " + none);
+        context.succeed();
+    }
+
+    /** What stands over {@code bed} once {@code farmer}, holding {@code held}, has worked it empty for a tick. */
+    private static BlockState sow(GameTestHelper context, Villager farmer, BlockPos bed, ItemStack... held) {
+        ServerLevel level = context.getLevel();
+        context.setBlock(bed.above(), Blocks.AIR);
+        farmer.getInventory().clearContent();
+        for (ItemStack stack : held) {
+            farmer.getInventory().addItem(stack);
+        }
+        Line.setPos(farmer, Vec3.atBottomCenterOf(context.absolutePos(bed.above())));
+        // What a farmer's work asks for: farmland among its secondary job sites, and nowhere else to look or walk to.
+        farmer.getBrain().setMemory(MemoryModuleType.SECONDARY_JOB_SITE,
+                ImmutableList.of(GlobalPos.of(level.dimension(), context.absolutePos(bed))));
+        farmer.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+        farmer.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        HarvestFarmland work = new HarvestFarmland();
+        context.assertTrue(work.tryStart(level, farmer, level.getGameTime()), "test setup: the farmer finds no farmland to work");
+        work.tickOrStop(level, farmer, level.getGameTime());
+        return context.getBlockState(bed.above());
     }
 }

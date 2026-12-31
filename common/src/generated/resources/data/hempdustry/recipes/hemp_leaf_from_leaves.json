@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "hempdustry:stamped_shapeless",
   "ingredients": [
     {
       "item": "hempdustry:hemp_leaves"

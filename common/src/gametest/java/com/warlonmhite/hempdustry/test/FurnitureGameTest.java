@@ -25,7 +25,7 @@ import java.util.Optional;
  * The hemp bed and the parquet. Each thing tested here is a registration that fails without a
  * sound: a villager that never claims the bed, a fireproof set that quietly burns in a furnace.
  *
- * <p>The shelf and the harness of the 1.21.11 line are not here: vanilla has neither on 1.21.1.
+ * <p>The shelf and the harness of the 1.21.11 line are not here: vanilla has neither on 1.16.5.
  */
 public final class FurnitureGameTest {
 

@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.util;
 
+import net.minecraft.tags.FluidTags;
 import com.warlonmhite.hempdustry.Hempdustry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -8,9 +9,19 @@ import net.minecraft.tags.Tag;
 import com.google.common.collect.ImmutableSet;
 import com.warlonmhite.hempdustry.platform.Registration;
 import java.util.Set;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.material.Fluid;
+import java.util.List;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.EntityTypeTags;
+import com.google.common.collect.ImmutableList;
+import net.minecraft.core.Registry;
 
 public class ModTags {
 
@@ -41,6 +52,34 @@ public class ModTags {
         public static final Registration.BiomeSelector BELDIA_GEN = select(
                 ImmutableSet.of("desert", "desert_hills", "desert_lakes"),
                 Biome.BiomeCategory.DESERT);
+        /** Temperate lowland: the plains and their rivers. */
+        public static final Registration.BiomeSelector DITCHWEED_GEN = select(
+                ImmutableSet.of("plains", "sunflower_plains", "river"),
+                Biome.BiomeCategory.PLAINS, Biome.BiomeCategory.RIVER);
+        /**
+         * Where Ruderalis grows wild at its plain rate: the taiga, its hills and its mountains, which 1.18 folded into
+         * one. Never the giant tree taigas.
+         */
+        public static final Registration.BiomeSelector RUDERALIS_GEN = select(
+                ImmutableSet.of("taiga", "taiga_hills", "taiga_mountains"),
+                Biome.BiomeCategory.TAIGA);
+        /** Where Ruderalis grows wild at its snowy rate, about twice the taiga's: the snowy taiga. */
+        public static final Registration.BiomeSelector RUDERALIS_SNOWY_GEN = select(
+                ImmutableSet.of("snowy_taiga", "snowy_taiga_hills", "snowy_taiga_mountains"));
+        public static final Registration.BiomeSelector WARPED_KUSH_GEN = select(ImmutableSet.of("warped_forest"));
+        /** Where Crimson Weed grows wild: the crimson forest, and never the warped one. */
+        public static final Registration.BiomeSelector CRIMSON_GEN = select(ImmutableSet.of("crimson_forest"));
+        /** The outer End islands, which leaves out the dragon's island and the void gaps between. */
+        public static final Registration.BiomeSelector ENDER_HAZE_GEN = select(
+                ImmutableSet.of("end_highlands", "end_midlands", "end_barrens"));
+        /** Where Cherry Wine grows wild: the flower forest. The newer lines' cherry grove came with 1.20. */
+        public static final Registration.BiomeSelector CHERRY_WINE_GEN = select(ImmutableSet.of("flower_forest"));
+        /**
+         * Where Maui Wowie grows wild, and where ocean ruin chests hold its seeds: the warm and lukewarm oceans,
+         * vanilla's warm ruins' own. The ocean category would take the cold seas too, so a modded sea is no home.
+         */
+        public static final Registration.BiomeSelector MAUI_WOWIE_GEN = select(
+                ImmutableSet.of("warm_ocean", "deep_warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean"));
 
         /** Vanilla's biomes by path, and any other namespace's by category. */
         private static Registration.BiomeSelector select(Set<String> vanilla, Biome.BiomeCategory... modded) {
@@ -55,6 +94,12 @@ public class ModTags {
     public static class Items {
 
         public static final Tag.Named<Item> HEMP_SEEDS = createTag("hemp_seeds");
+        /**
+         * Seeds of strains that only grow where the world puts them, never in another mod's pot machine (a
+         * Botany Pot, a cloche, a planter): White Widow, whose light leak and timer are the strain, and Maui
+         * Wowie, which lives under the sea. A compat recipe that grows a seed skips every seed in here.
+         */
+        public static final Tag.Named<Item> FIELD_ONLY_SEEDS = createTag("field_only_seeds");
         /**
          * What the Infuser accepts in its milk slot. A tag rather than a hard {@code milk_bucket}
          * check so another mod's milk works, and so a datapack can widen it without touching code.
@@ -139,6 +184,25 @@ public class ModTags {
         public static final Tag.Named<Item> SHEARS = createTag("shears");
         /** Bone meal and every mod's fertiliser, the same way: what feeds a Grow Pot. */
         public static final Tag.Named<Item> FERTILIZERS = createTag("fertilizers");
+
+        /**
+         * Every strain's buds: what grew on a plant of a strain, and so not schwag, which is a bud gone
+         * wrong. Strain Gauge is any of them; the Stash Jar takes them. A datapack strain or a pack adds its
+         * own buds here.
+         */
+        public static final Tag.Named<Item> BUDS = createTag("buds");
+
+        /**
+         * What a Stash Jar takes: {@link #BUDS} and schwag. The jar's only filter, on every way in (a click,
+         * a hopper, a pipe).
+         */
+        public static final Tag.Named<Item> STASH_JAR_STORABLE = createTag("stash_jar_storable");
+        /**
+         * Carried bags that let the smell of the buds inside them out: vanilla's bundles and other mods'
+         * backpacks, listed by id. Every other carried item that holds items holds the smell in, as a Stash Jar
+         * does until a hand opens it: a chest, a shulker box, a crate no one listed. Packs add their own bags.
+         */
+        public static final Tag.Named<Item> LEAKS_THE_SMELL = createTag("leaks_the_smell");
         private static Tag.Named<Item> createTag(String name) {
             return ItemTags.bind(new ResourceLocation(Hempdustry.MOD_ID, name).toString());
         }
@@ -169,6 +233,30 @@ public class ModTags {
         public static final Tag.Named<Item> HEMP_STORAGE_BLOCKS = itemTag("storage_blocks/hemp");
         /** Block-side counterpart of {@link #HEMP_STORAGE_BLOCKS}. */
         public static final Tag.Named<Block> HEMP_STORAGE_BLOCKS_BLOCK = blockTag("storage_blocks/hemp");
+
+        /** Every mod's seeds: the oil presses, bio-fuel crushers and automated farmers of other mods read it. */
+        public static final Tag.Named<Item> SEEDS = itemTag("seeds");
+        /** Immersive Engineering's own, flat name for hemp fibre, which its fabric, string and wire recipes read. */
+        public static final Tag.Named<Item> FIBER_HEMP = itemTag("fiber_hemp");
+        /** Plant fibres by crop (cotton, flax, jute… in Pam's HarvestCraft), each a {@code c:fiber/<crop>}. */
+        public static final Tag.Named<Item> FIBERS = itemTag("fiber");
+        /** Hemp's entry in {@link #FIBERS}. */
+        public static final Tag.Named<Item> HEMP_FIBERS = itemTag("fiber/hemp");
+        /** Flour by crop, as Pam's HarvestCraft files it ({@code c:flour/flour} is its wheat flour). */
+        public static final Tag.Named<Item> FLOURS = itemTag("flour");
+        /** Hemp's entry in {@link #FLOURS}. */
+        public static final Tag.Named<Item> HEMP_FLOUR = itemTag("flour/hempflour");
+        /** Milk by kind, as Pam's HarvestCraft files it: a bucket of milk, fresh milk, soy milk. */
+        public static final Tag.Named<Item> MILKS = itemTag("milk");
+        /** Hemp milk's entry in {@link #MILKS}, beside soy milk. */
+        public static final Tag.Named<Item> HEMP_MILK = itemTag("milk/hempmilk");
+        /** Nuts by kind, as Pam's HarvestCraft files them; sunflower seeds are among them. */
+        public static final Tag.Named<Item> NUTS = itemTag("nuts");
+        /** Toasted hemp seeds' entry in {@link #NUTS}, beside sunflower seeds. */
+        public static final Tag.Named<Item> HEMP_SEED_NUTS = itemTag("nuts/hempseeds");
+
+        /** Milk as a fluid, for the Infuser's tub: whatever Forge's own milk tag holds. */
+        public static final Tag.Named<Fluid> MILK_FLUID = FluidTags.bind(new ResourceLocation("forge", "milk").toString());
 
         private static Tag.Named<Item> itemTag(String path) {
             return ItemTags.bind(new ResourceLocation("c", path).toString());
@@ -208,8 +296,82 @@ public class ModTags {
          * joins wherever that tag exists, and a datapack can widen or narrow it here.
          */
         public static final Tag.Named<Block> BELDIA_SOIL = createTag("beldia_soil");
+        /**
+         * The ground Ruderalis grows on, and generates on: every block a sniffer digs ({@code
+         * #minecraft:sniffer_diggable_block}, which is dirt, grass, podzol, coarse and rooted dirt, moss and mud,
+         * never mycelium or farmland), and the twins of those that other mods' taigas are made of, named
+         * optionally. A tag of our own, so a pack can add its own ground without teaching the sniffer to dig it.
+         */
+        public static final Tag.Named<Block> RUDERALIS_SOIL = createTag("ruderalis_soil");
+        /**
+         * Hemp crops that never catch powdery mildew — see {@code Mildew}. Empty in the mod: real
+         * cultivars do differ (seven of twelve resisted it in one trial), but which named strain
+         * does is folklore, so none of ours claims it. It is here for a datapack or an addon crop.
+         */
+        public static final Tag.Named<Block> MILDEW_RESISTANT = createTag("mildew_resistant");
+
+        /**
+         * The ceiling Crimson Weed hangs from, and generates under: the nether wart block, the crimson
+         * forest's canopy. Deliberately not {@code #minecraft:wart_blocks}, which holds the warped wart
+         * block too and would hang it in Warped Kush's forest. Other mods' crimson caps join by id,
+         * optionally ({@code dynamictrees:crimson_wart}, the cap of Dynamic Trees' crimson fungi), and
+         * never their warped ones. A tag of our own, so a pack or a Nether mod can add its own canopy.
+         */
+        public static final Tag.Named<Block> CRIMSON_CANOPY = createTag("crimson_canopy");
+        /**
+         * What Ender Haze grows on: end stone by name, and {@code #c:end_stones} optionally, so a
+         * modded End's own end stones join wherever that tag exists. Never farmland.
+         */
+        public static final Tag.Named<Block> ENDER_HAZE_SOIL = createTag("ender_haze_soil");
+
+        /**
+         * What Maui Wowie grows on, under the sea: sand, red sand, gravel, clay and mud by name. Never
+         * {@code #minecraft:sand}, which holds suspicious sand, and never farmland, a pot or a tray.
+         */
+        public static final Tag.Named<Block> MAUI_WOWIE_SOIL = createTag("maui_wowie_soil");
+
+        /**
+         * The seagrass meadow that is Maui Wowie's farmland: seagrass, tall seagrass and kelp. A plant of these
+         * beside its root counts as watered farmland counts for a land crop.
+         */
+        public static final Tag.Named<Block> MAUI_WOWIE_MEADOW = createTag("maui_wowie_meadow");
+
+        /**
+         * What a sponge takes with its drops as it soaks up the water, beside vanilla's own list (kelp and
+         * seagrass): the blocks of ours that hold their own water.
+         */
+        public static final Tag.Named<Block> SPONGE_CLEARS = createTag("sponge_clears");
+
+        /**
+         * What a Grow Fan's wind blows through whatever its shape ({@code FanWind}): open work the air goes through
+         * though a player cannot — bars, fences, fence gates, mangrove roots. Anything else stops the
+         * wind when its collision shape covers three quarters of its face. A pack adds its own grilles and meshes.
+         */
+        public static final Tag.Named<Block> FAN_PASSES_THROUGH = createTag("fan_passes_through");
+
         private static Tag.Named<Block> createTag(String name) {
             return BlockTags.bind(new ResourceLocation(Hempdustry.MOD_ID, name).toString());
+        }
+    }
+
+    public static class EntityTypes {
+
+        /**
+         * The mobs that now and then wander into a grown, open-sky hemp field and lurk in it ({@code SeekHempCropGoal}):
+         * vanilla's creeper. A mob joins by being listed; a pack takes one out by writing the tag with
+         * {@code "replace": true}. Only a mob that walks by paths can take the walk; any other listed is passed over.
+         * The endermen's Ender Haze and the drowned's Maui Wowie are walks of their own, not in it.
+         */
+        public static final Tag.Named<EntityType<?>> DRAWN_TO_HEMP = createTag("drawn_to_hemp");
+
+        /**
+         * The mobs a stash draws ({@code StashSmell}): an opened Stash Jar brings them to it, and loose buds let them
+         * notice a player from further away and keep after them as far. Vanilla's creeper, as the tag above.
+         */
+        public static final Tag.Named<EntityType<?>> DRAWN_TO_STASH = createTag("drawn_to_stash");
+
+        private static Tag.Named<EntityType<?>> createTag(String name) {
+            return EntityTypeTags.bind(new ResourceLocation(Hempdustry.MOD_ID, name).toString());
         }
     }
 }

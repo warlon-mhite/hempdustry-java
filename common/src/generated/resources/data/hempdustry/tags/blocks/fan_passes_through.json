@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_bars",
+    "#minecraft:fences",
+    "#minecraft:fence_gates",
+    {
+      "id": "#c:fences",
+      "required": false
+    },
+    {
+      "id": "#c:fence_gates",
+      "required": false
+    },
+    "#forge:fences",
+    "#forge:fence_gates"
+  ]
+}

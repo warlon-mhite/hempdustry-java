@@ -8,6 +8,7 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
 
 /**
  * A shapeless recipe whose ingredients' containers <em>travel into the result</em> instead of being
@@ -49,6 +50,22 @@ public class ContainerCarriedRecipe extends ShapelessRecipe {
         super(base.getId(), base.getGroup(), base.getResultItem(), base.getIngredients());
     }
 
+    /** Bhang refuses hemp that makes neither THC nor CBD ({@link Infusion#bhangTakes}). */
+    @Override
+    public boolean matches(CraftingContainer input, Level level) {
+        return super.matches(input, level) && Infusion.bhangTakes(input);
+    }
+
+    /**
+     * A dosed result (bhang) takes the chemotype of the hemp that went in, by dosage
+     * ({@link Infusion#bhang}); anything else comes out as written.
+     */
+    @Override
+    public ItemStack assemble(CraftingContainer input) {
+        return Infusion.bhang(input, super.assemble(input));
+    }
+
+    /** No remainders: every ingredient's container is considered part of the product. */
     @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer input) {
         return NonNullList.withSize(input.getContainerSize(), ItemStack.EMPTY);

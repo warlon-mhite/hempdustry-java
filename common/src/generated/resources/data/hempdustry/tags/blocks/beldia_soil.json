@@ -6,6 +6,14 @@
     {
       "id": "#c:sands",
       "required": false
+    },
+    {
+      "id": "natures_spirit:pink_sand",
+      "required": false
+    },
+    {
+      "id": "natures_spirit:sandy_soil",
+      "required": false
     }
   ]
 }

@@ -6,8 +6,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
+import com.warlonmhite.hempdustry.strain.internal.Chemotypes;
 import com.warlonmhite.hempdustry.Hempdustry;
 import java.util.ArrayList;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -19,20 +21,46 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntry;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import com.google.common.collect.ImmutableList;
 import java.util.Random;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
 
 public class ModLootEntryTypes {
 
     public static final LootPoolEntryType SPOILING = Registry.register(Registry.LOOT_POOL_ENTRY_TYPE,
             new ResourceLocation(Hempdustry.MOD_ID, "spoiling"), new LootPoolEntryType(new SpoilingEntry.Serializer()));
+
+    /** {@code hempdustry:set_chemotype}: a dropped leaf, schwag or hash takes its source's chemotype. */
+    public static final LootItemFunctionType SET_CHEMOTYPE = Registry.register(Registry.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_chemotype"), new LootItemFunctionType(new SetChemotypeFunction.Serializer()));
+
+    /** {@code hempdustry:set_potency}: a harvested bud takes its plant's band, a leaf its high mark. */
+    public static final LootItemFunctionType SET_POTENCY = Registry.register(Registry.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_potency"), new LootItemFunctionType(new SetPotencyFunction.Serializer()));
+
+    public static final LootItemFunctionType SET_TIER = Registry.register(Registry.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_tier"), new LootItemFunctionType(new SetTierFunction.Serializer()));
+
+    /** {@code hempdustry:set_resin}: a harvested bud takes its plant's resin step. */
+    public static final LootItemFunctionType SET_RESIN = Registry.register(Registry.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "set_resin"), new LootItemFunctionType(new SetResinFunction.Serializer()));
+
+    /** {@code hempdustry:roll_genetics}: a bud found as loot rolls a grown bud's band, tier and resin from its strain. */
+    public static final LootItemFunctionType ROLL_GENETICS = Registry.register(Registry.LOOT_FUNCTION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "roll_genetics"), new LootItemFunctionType(new RollGeneticsFunction.Serializer()));
+
+    /** {@code hempdustry:ventilated}: a ripe plant that grew in a Grow Fan's wind; its table pays it a stem more. */
+    public static final LootItemConditionType VENTILATED = Registry.register(Registry.LOOT_CONDITION_TYPE,
+            new ResourceLocation(Hempdustry.MOD_ID, "ventilated"), new LootItemConditionType(new VentilatedCondition.Serializer()));
 
     public static void registerLootEntryTypes() {
         Hempdustry.LOGGER.info("Registering Loot Entry Types for " + Hempdustry.MOD_ID);
@@ -91,6 +119,38 @@ public class ModLootEntryTypes {
             this.eachItemChances = ImmutableList.copyOf(eachItemChances);
         }
 
+        // Read by a loot viewer that draws what the entry gives (compat/ali); nothing in the mod needs them.
+
+        /** The entry whose items spoil. */
+        public LootPoolEntryContainer child() {
+            return child;
+        }
+
+        /** What a spoiled item becomes. */
+        public Item into() {
+            return into;
+        }
+
+        /** The enchantment whose level picks the odds, if any; without one the odds are level 0's. */
+        public Optional<Enchantment> enchantment() {
+            return enchantment;
+        }
+
+        /** The odds that one item spoils, per level. */
+        public List<Float> oneItemChances() {
+            return oneItemChances;
+        }
+
+        /** The odds that each item left spoils, per level. */
+        public List<Float> eachItemChances() {
+            return eachItemChances;
+        }
+
+        /** This entry's own conditions, beside the child's. */
+        public List<LootItemCondition> ownConditions() {
+            return ImmutableList.copyOf(conditions);
+        }
+
         @Override
         public LootPoolEntryType getType() {
             return SPOILING;
@@ -117,12 +177,13 @@ public class ModLootEntryTypes {
                 public void createItemStack(Consumer<ItemStack> lootConsumer, LootContext lootContext) {
                     Random random = new Random(lootContext.getRandom().nextLong());
                     int level = level(lootContext);
-                    choice.createItemStack(stack -> spoil(stack, random, level, lootConsumer), lootContext);
+                    choice.createItemStack(stack -> spoil(stack, random, level, lootContext, lootConsumer), lootContext);
                 }
             }));
         }
 
-        private void spoil(ItemStack stack, Random random, int level, Consumer<ItemStack> lootConsumer) {
+        private void spoil(ItemStack stack, Random random, int level, LootContext context,
+                           Consumer<ItemStack> lootConsumer) {
             int spoiled = 0;
             if (stack.getCount() > 0 && random.nextFloat() < chance(oneItemChances, level)) {
                 spoiled = 1;
@@ -136,7 +197,9 @@ public class ModLootEntryTypes {
                 }
             }
             if (spoiled > 0) {
-                lootConsumer.accept(new ItemStack(into, spoiled));
+                // Spoiled bud is still its plant's matter: schwag from a CBD plant is CBD schwag.
+                lootConsumer.accept(Chemotypes.stamp(new ItemStack(into, spoiled),
+                        Chemotype.ofMatter(stack, DataRegistries.of(context.getLevel()))));
                 stack.shrink(spoiled);
             }
             if (!stack.isEmpty()) {

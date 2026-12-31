@@ -27,6 +27,33 @@
     ]
   },
 
+  "stash_jar_insert_fail": {
+    "subtitle": "subtitles.hempdustry.stash_jar_insert_fail",
+    "sounds": [
+      "hempdustry:stash_jar_insert_fail"
+    ]
+  },
+
+  "stash_jar_insert": {
+    "subtitle": "subtitles.hempdustry.stash_jar_insert",
+    "sounds": [
+      {
+        "name": "minecraft:item.crop.plant",
+        "type": "event"
+      }
+    ]
+  },
+
+  "stash_jar_remove": {
+    "subtitle": "subtitles.hempdustry.stash_jar_remove",
+    "sounds": [
+      {
+        "name": "minecraft:item.sweet_berries.pick_from_bush",
+        "type": "event"
+      }
+    ]
+  },
+
   "music_disc.moonlight": {
     "sounds": [
       {

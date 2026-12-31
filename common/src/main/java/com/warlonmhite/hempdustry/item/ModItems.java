@@ -1,7 +1,6 @@
 package com.warlonmhite.hempdustry.item;
 
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
+import com.warlonmhite.hempdustry.block.ModCrops;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.balance.DeviceStats;
 import com.warlonmhite.hempdustry.block.ModBannerPatterns;
@@ -18,6 +17,9 @@ import com.warlonmhite.hempdustry.item.custom.HempBoatItem;
 import com.warlonmhite.hempdustry.item.custom.SmokeContents;
 import com.warlonmhite.hempdustry.item.custom.SmokingDeviceItem;
 import com.warlonmhite.hempdustry.item.custom.SpliffItem;
+import com.warlonmhite.hempdustry.item.custom.StampedItem;
+import com.warlonmhite.hempdustry.item.custom.StrainPlantItem;
+import com.warlonmhite.hempdustry.strain.Chemotype;
 import com.warlonmhite.hempdustry.strain.ModStrains;
 import com.warlonmhite.hempdustry.strain.Strain;
 import com.warlonmhite.hempdustry.util.ModTags;
@@ -28,10 +30,11 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 import com.warlonmhite.hempdustry.registry.Holder;
 import com.warlonmhite.hempdustry.registry.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.food.FoodProperties;
@@ -42,13 +45,11 @@ import net.minecraft.world.item.BowlFoodItem;
 import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import com.warlonmhite.hempdustry.item.custom.MusicDiscItem;
 import net.minecraft.world.item.SignItem;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ItemLike;
 import com.google.common.collect.ImmutableList;
 import java.util.stream.Collectors;
@@ -56,17 +57,17 @@ import com.github.bsideup.jabel.Desugar;
 
 public class ModItems {
 
-    public static final Item INDICA_SEEDS = registerItem("indica_seeds", new ItemNameBlockItem(ModBlocks.INDICA_CROP, new Item.Properties()));
-    public static final Item INDICA_BUDS = registerItem("indica_buds", new Item(new Item.Properties()));
-    /** Every hemp seed of the mod, the one list #hempdustry:hemp_seeds and the birds' food are built from. */
+    public static final Item INDICA_SEEDS = registerItem("indica_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.INDICA_CROP, settings));
+    public static final Item INDICA_BUDS = registerItem("indica_buds", StrainPlantItem.Buds::new);
+    /** Every hemp seed of the mod, from {@link ModCrops}: what the parrots and chickens of this version eat, beside #hempdustry:hemp_seeds. */
     public static List<Item> hempSeeds() {
-        return ImmutableList.of(INDICA_SEEDS, SATIVA_SEEDS, BELDIA_SEEDS);
+        return ModCrops.ALL.stream().map(ModCrops.Crop::seeds).collect(Collectors.toList());
     }
 
-    public static final Item SATIVA_SEEDS = registerItem("sativa_seeds", new ItemNameBlockItem(ModBlocks.SATIVA_CROP, new Item.Properties()));
-    public static final Item SATIVA_BUDS = registerItem("sativa_buds", new Item(new Item.Properties()));
-    public static final Item BELDIA_SEEDS = registerItem("beldia_seeds", new ItemNameBlockItem(ModBlocks.BELDIA_CROP, new Item.Properties()));
-    public static final Item BELDIA_BUDS = registerItem("beldia_buds", new Item(new Item.Properties()));
+    public static final Item SATIVA_SEEDS = registerItem("sativa_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.SATIVA_CROP, settings));
+    public static final Item SATIVA_BUDS = registerItem("sativa_buds", StrainPlantItem.Buds::new);
+    public static final Item BELDIA_SEEDS = registerItem("beldia_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.BELDIA_CROP, settings));
+    public static final Item BELDIA_BUDS = registerItem("beldia_buds", StrainPlantItem.Buds::new);
     /**
      * Schwag — a bud gone wrong: seedy, stemmy and weak. Vanilla's poisonous potato, moved into the
      * bud system: it is what a ripe plant's bud sometimes becomes rather than an extra drop, rarely
@@ -77,7 +78,24 @@ public class ModItems {
      * cultivar, the same way there is one poisonous potato whichever plant grew it. It is its own
      * strain entry with no seeds and no flower.
      */
-    public static final Item SCHWAG = registerItem("schwag", new Item(new Item.Properties()));
+    public static final Item SCHWAG = registerItem("schwag", StampedItem::new);
+    public static final Item INDUSTRIAL_HEMP_SEEDS = registerItem("industrial_hemp_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.INDUSTRIAL_HEMP_CROP, settings, Optional.of(Chemotype.CBD_DOMINANT)));
+    public static final Item WARPED_KUSH_SEEDS = registerItem("warped_kush_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.WARPED_KUSH_CROP, settings));
+    public static final Item WARPED_KUSH_BUDS = registerItem("warped_kush_buds", StrainPlantItem.Buds::new);
+    public static final Item RUDERALIS_SEEDS = registerItem("ruderalis_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.RUDERALIS_CROP, settings));
+    public static final Item RUDERALIS_BUDS = registerItem("ruderalis_buds", StrainPlantItem.Buds::new);
+    public static final Item CRIMSON_SEEDS = registerItem("crimson_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.CRIMSON_CROP, settings));
+    public static final Item CRIMSON_BUDS = registerItem("crimson_buds", StrainPlantItem.Buds::new);
+    public static final Item ENDER_HAZE_SEEDS = registerItem("ender_haze_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.ENDER_HAZE_CROP, settings));
+    public static final Item ENDER_HAZE_BUDS = registerItem("ender_haze_buds", StrainPlantItem.Buds::new);
+    public static final Item CHERRY_WINE_SEEDS = registerItem("cherry_wine_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.CHERRY_WINE_CROP, settings));
+    public static final Item CHERRY_WINE_BUDS = registerItem("cherry_wine_buds", StrainPlantItem.Buds::new);
+    public static final Item WHITE_WIDOW_SEEDS = registerItem("white_widow_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.WHITE_WIDOW_CROP, settings));
+    public static final Item WHITE_WIDOW_BUDS = registerItem("white_widow_buds", StrainPlantItem.Buds::new);
+    public static final Item DUD_WEED_SEEDS = registerItem("dud_weed_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.DUD_WEED_CROP, settings));
+    public static final Item DUD_WEED_BUDS = registerItem("dud_weed_buds", StrainPlantItem.Buds::new);
+    public static final Item MAUI_WOWIE_SEEDS = registerItem("maui_wowie_seeds", settings -> new StrainPlantItem.Seeds(ModBlocks.MAUI_WOWIE_CROP, settings));
+    public static final Item MAUI_WOWIE_BUDS = registerItem("maui_wowie_buds", StrainPlantItem.Buds::new);
     public static final Item HEMP_STEM = registerItem("hemp_stem", new Item(new Item.Properties()));
     /**
      * A stalk that has been soaked until the pectin gluing its bast fibre to the woody core has
@@ -99,20 +117,17 @@ public class ModItems {
      *
      * <p>{@code BannerPatternItem} adds a grey tooltip line read from {@code <item key>.desc} — vanilla's
      * "Flower Charge". The leaf is a leaf first, and the 1.21.11 line shows no such line, so it is
-     * left out here rather than given a key of its own.
+     * left out here rather than given a key of its own. It is stamped matter all the same, its
+     * plant's chemotype in its tooltip: a {@link StampedItem.Pattern}.
      */
     public static final Item HEMP_LEAF = registerItem("hemp_leaf",
-            new BannerPatternItem(ModBannerPatterns.HEMP_LEAF, new Item.Properties()) {
-                @Override
-                public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag type) {
-                }
-            });
+            new StampedItem.Pattern(ModBannerPatterns.HEMP_LEAF, new Item.Properties()));
 
     // The cannabutter chain's two intermediates. Both are strain-agnostic: every strain's buds and
     // the leaf all decarboxylate to the same thing, so the pipeline downstream stays a single line
     // of items. Strain identity is carried by the smoking system, not by edibles.
-    public static final Item DECARBOXYLATED_HEMP = registerItem("decarboxylated_hemp", new Item(new Item.Properties()));
-    public static final Item WASHED_DECARBOXYLATED_HEMP = registerItem("washed_decarboxylated_hemp", new Item(new Item.Properties()));
+    public static final Item DECARBOXYLATED_HEMP = registerItem("decarboxylated_hemp", StampedItem::new);
+    public static final Item WASHED_DECARBOXYLATED_HEMP = registerItem("washed_decarboxylated_hemp", StampedItem::new);
     /**
      * Hemp heated past the point of use — the furnace's version of the oven's work, and what a
      * vaporizer bowl leaves behind (<b>AVB</b>, "already vaped bud").
@@ -127,14 +142,14 @@ public class ModItems {
      * heat has already broken the chlorophyll down to brown, so there is nothing green left for
      * water to take out.
      */
-    public static final Item SCORCHED_HEMP = registerItem("scorched_hemp", new Item(new Item.Properties()));
+    public static final Item SCORCHED_HEMP = registerItem("scorched_hemp", StampedItem::new);
 
     /**
      * What falls through the screen when plant matter is shaken over it dry. <b>Not smokeable</b> —
      * loose powder falls straight through a bowl's screen, which is exactly why the trade presses it.
      * Press it into {@link #HASHISH}, or stick it to a bud as a moon rock's coat.
      */
-    public static final Item KIEF = registerItem("kief", new Item(new Item.Properties()));
+    public static final Item KIEF = registerItem("kief", StampedItem.Resin::new);
     /**
      * Kief put over the screen a second time at a finer mesh — the trade's <i>3× filtré</i>, at two
      * passes rather than three. <b>The dry road to a blonde product</b>, and the expensive one: each
@@ -144,13 +159,13 @@ public class ModItems {
      * <b>the two buy the same thing</b> — smoothness — and pressing is pressing. Where they differ is
      * the price: see {@code SiftingBoxBlock.KIEF_CHANCE}.
      */
-    public static final Item FILTERED_KIEF = registerItem("filtered_kief", new Item(new Item.Properties()));
+    public static final Item FILTERED_KIEF = registerItem("filtered_kief", StampedItem.Resin::new);
     /**
      * The same trichome heads, washed out in ice water instead of screened out dry: cleaner, with
      * almost no leaf in it. Presses into {@link #FILTERED_HASHISH}, which is where the smoothness
      * shows up. Not smokeable, for the same reason kief is not.
      */
-    public static final Item BUBBLE_HASH = registerItem("bubble_hash", new Item(new Item.Properties()));
+    public static final Item BUBBLE_HASH = registerItem("bubble_hash", StampedItem.Resin::new);
     /**
      * Hashish — {@link #KIEF} pressed in the Hemp Press, one for one: resin separated from the
      * plant and squeezed together.
@@ -167,7 +182,7 @@ public class ModItems {
      * oven takes plant matter and the bowl takes resin, so hash is a smoking material only, and the
      * flame is its heat.
      */
-    public static final Item HASHISH = registerItem("hashish", new Item(new Item.Properties()));
+    public static final Item HASHISH = registerItem("hashish", StampedItem.Resin::new);
 
     /**
      * Charas — soft black resin rubbed off a <b>living</b> plant, and the only hash you can have
@@ -191,7 +206,7 @@ public class ModItems {
      * no memory of which plant it came off, and it never decarboxylates: only heat does that, and
      * resin in the hand is as raw as the plant it came off.
      */
-    public static final Item CHARAS = registerItem("charas", new Item(new Item.Properties()));
+    public static final Item CHARAS = registerItem("charas", StampedItem::new);
 
     /**
      * Filtered hashish — loose blonde powder, the cleanest thing the screen makes.
@@ -221,12 +236,12 @@ public class ModItems {
      * whole 1×–3× range. A third pass would be a second near-identical blonde for no mechanic, and
      * the re-sift's three to one already says what a pass costs.
      */
-    public static final Item FILTERED_HASHISH = registerItem("filtered_hashish", new Item(new Item.Properties()));
+    public static final Item FILTERED_HASHISH = registerItem("filtered_hashish", StampedItem.Resin::new);
     /**
      * Pressed out of filtered hashish in the Hemp Press. A strain entry with no flower, like the
      * rest of the hash family — but the only one whose {@code dose_per_item} is not 1.
      */
-    public static final Item ROSIN = registerItem("rosin", new Item(new Item.Properties()));
+    public static final Item ROSIN = registerItem("rosin", StampedItem.Resin::new);
     /**
      * A bud dipped in rosin and rolled in a hash coat — hashish, charas or filtered hashish. One
      * item for every strain and every coat: the strain rides in
@@ -661,6 +676,14 @@ public class ModItems {
     public static final int MOON_ROCK_HASH_DOSE = 1;
 
     /**
+     * The moon rocks one craft makes: this many buds and as many pinches of coat over a single rosin,
+     * since a little oil coats several nugs. Each rock is still one bud and one coat; only the rosin
+     * is shared. Every rock takes the buds' band and tier averaged and rounded down, and the coats' tier
+     * the same way under the rosin's, as nothing says which bud went into which ({@code Stamping#carry}).
+     */
+    public static final int MOON_ROCK_BATCH = 3;
+
+    /**
      * The strains a spliff can be rolled from on its own — plant matter, schwag included.
      *
      * <p>A joint needs something to burn and this mod has no tobacco, so pure hash never rolls;
@@ -776,6 +799,14 @@ public class ModItems {
 
     private static Item registerItem(String name, Item item){
         return Registry.register(Registry.ITEM, new ResourceLocation(Hempdustry.MOD_ID, name), item);
+    }
+
+    /**
+     * The item built from fresh settings, as the 1.21.11 line registers every item (there the
+     * settings must carry the id before the item is made), so a line written there reads the same here.
+     */
+    private static Item registerItem(String name, Function<Item.Properties, Item> factory) {
+        return registerItem(name, factory.apply(new Item.Properties()));
     }
     public static void registerModItems(){
         Hempdustry.LOGGER.info("Registering Mod Items for " + Hempdustry.MOD_ID);

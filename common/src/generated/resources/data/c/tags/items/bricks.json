@@ -1,9 +1,6 @@
 {
   "replace": false,
   "values": [
-    {
-      "id": "#c:bricks/hemp",
-      "required": false
-    }
+    "#c:bricks/hemp"
   ]
 }

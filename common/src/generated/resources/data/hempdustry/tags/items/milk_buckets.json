@@ -3,13 +3,7 @@
   "values": [
     "minecraft:milk_bucket",
     "hempdustry:hemp_milk_bucket",
-    {
-      "id": "#c:buckets/milk",
-      "required": false
-    },
-    {
-      "id": "#c:milk_buckets",
-      "required": false
-    }
+    "#c:buckets/milk",
+    "#c:milk_buckets"
   ]
 }

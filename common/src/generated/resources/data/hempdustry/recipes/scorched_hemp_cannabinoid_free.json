@@ -1,0 +1,18 @@
+{
+  "type": "hempdustry:stamped_smelting",
+  "chemotype": "cannabinoid_free",
+  "cookingtime": 200,
+  "experience": 0.1,
+  "ingredient": [
+    {
+      "item": "hempdustry:hemp_leaf"
+    },
+    {
+      "item": "hempdustry:schwag"
+    }
+  ],
+  "result": {
+    "item": "hempdustry:scorched_hemp",
+    "nbt": "{\"hempdustry:chemotype\":\"cannabinoid_free\"}"
+  }
+}
