@@ -916,6 +916,77 @@ public final class StashJarGameTest {
         context.succeed();
     }
 
+    /**
+     * The jar answers a plain click and nothing else. While a drag is under way a click only ends the drag, as vanilla
+     * has it; a drag of buds goes past the jar in its way; a number key swaps the jar as it is; and on a slot that
+     * gives but never takes back (a furnace's output) the jar takes the whole stack or none of it.
+     */
+    @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
+    public static void onlyAPlainClickOpensAJarInAMenu(GameTestHelper context) {
+        ServerPlayer player = Players.survival(context);
+        AbstractContainerMenu menu = player.inventoryMenu;
+        StashContents ten = stash(ModItems.SATIVA_BUDS, 10);
+        ItemStack jar = new ItemStack(ModBlocks.STASH_JAR);
+        StashJarItem.setContents(jar, ten);
+
+        player.inventory.setItem(9, jar.copy());
+        player.inventory.setCarried(new ItemStack(ModItems.SATIVA_BUDS, 8));
+        menu.clicked(-999, quickcraft(0, 0), ClickType.QUICK_CRAFT, player);
+        menu.clicked(9, 0, ClickType.PICKUP, player);
+        context.assertTrue(StashJarItem.contentsOf(player.inventory.getItem(9)).equals(ten)
+                        && player.inventory.getCarried().getCount() == 8,
+                "a click in the middle of a drag put buds in the jar: " + player.inventory.getItem(9).getTag());
+
+        menu.clicked(-999, quickcraft(0, 0), ClickType.QUICK_CRAFT, player);
+        for (int slot = 9; slot <= 11; slot++) {
+            menu.clicked(slot, quickcraft(1, 0), ClickType.QUICK_CRAFT, player);
+        }
+        menu.clicked(-999, quickcraft(2, 0), ClickType.QUICK_CRAFT, player);
+        context.assertTrue(StashJarItem.contentsOf(player.inventory.getItem(9)).equals(ten)
+                        && player.inventory.getItem(10).getCount() == 4 && player.inventory.getItem(11).getCount() == 4
+                        && player.inventory.getCarried().isEmpty(),
+                "8 buds dragged over a jar and two empty slots left " + player.inventory.getItem(9).getTag() + ", "
+                        + player.inventory.getItem(10) + ", " + player.inventory.getItem(11) + " and "
+                        + player.inventory.getCarried() + " on the cursor");
+
+        player.inventory.setItem(0, new ItemStack(ModItems.SATIVA_BUDS, 5));
+        menu.clicked(9, 0, ClickType.SWAP, player);
+        context.assertTrue(StashJarItem.contentsOf(player.inventory.getItem(0)).equals(ten)
+                        && ItemStack.matches(player.inventory.getItem(9), new ItemStack(ModItems.SATIVA_BUDS, 5)),
+                "a number key over a jar left " + player.inventory.getItem(0) + " in the hotbar and " + player.inventory.getItem(9));
+
+        // What the server answers to a click on a jar is the jar before it, which is what the client that made it sends.
+        ItemStack before = player.inventory.getItem(0).copy();
+        player.inventory.setCarried(new ItemStack(ModItems.SATIVA_BUDS, 3));
+        ItemStack answer = menu.clicked(36, 0, ClickType.PICKUP, player);
+        context.assertTrue(ItemStack.matches(answer, before) && StashJarItem.contentsOf(player.inventory.getItem(0)).count() == 13,
+                "a click on a jar of 10 buds answered " + answer.getTag() + " and left " + player.inventory.getItem(0).getTag());
+
+        SimpleContainer output = new SimpleContainer(1);
+        Slot givesOnly = new Slot(output, 0, 0, 0) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+        };
+        output.setItem(0, new ItemStack(ModItems.SATIVA_BUDS, 30));
+        ItemStack held = new ItemStack(ModBlocks.STASH_JAR);
+        StashJarItem.setContents(held, stash(ModItems.SATIVA_BUDS, 100));
+        ((StashJarItem) held.getItem()).overrideStackedOnOther(held, givesOnly, ClickAction.PRIMARY, player);
+        context.assertTrue(output.getItem(0).getCount() == 30 && StashJarItem.contentsOf(held).count() == 100,
+                "a jar with room for 28 took part of an output's 30 buds: " + output.getItem(0));
+        StashJarItem.setContents(held, stash(ModItems.SATIVA_BUDS, 90));
+        ((StashJarItem) held.getItem()).overrideStackedOnOther(held, givesOnly, ClickAction.PRIMARY, player);
+        context.assertTrue(output.getItem(0).isEmpty() && StashJarItem.contentsOf(held).count() == 120,
+                "a jar with room for an output's 30 buds left " + output.getItem(0));
+        context.succeed();
+    }
+
+    /** A drag's packet: its stage (0 starts it, 1 adds a slot, 2 ends it) and its kind (0 shares the stack out). */
+    private static int quickcraft(int stage, int kind) {
+        return stage & 3 | (kind & 3) << 2;
+    }
+
     private static void expectCarried(GameTestHelper context, ServerPlayer player, StashContents stash, String how) {
         ItemStack carried = player.inventory.getCarried();
         context.assertTrue(carried.getItem() instanceof StashJarItem && carried.getCount() == 1

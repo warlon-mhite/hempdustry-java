@@ -57,7 +57,11 @@ public final class DataRegistries implements HolderLookup.Provider {
     public static final DataRegistries CLIENT = new DataRegistries("client");
 
     private final String side;
-    private final Map<ResourceKey<?>, Loaded<?>> loaded = new LinkedHashMap<>();
+    /**
+     * Never changed in place: a writer fills a new map and puts it here whole, so a reader on another thread finds
+     * the registries as they were or as they are now, and never half of them.
+     */
+    private volatile Map<ResourceKey<?>, Loaded<?>> loaded = Collections.emptyMap();
 
     private DataRegistries(String side) {
         this.side = side;
@@ -122,11 +126,12 @@ public final class DataRegistries implements HolderLookup.Provider {
 
     /** Takes what {@link #write} sent, replacing everything this side held. */
     public synchronized void read(CompoundTag tag) {
-        loaded.clear();
+        Map<ResourceKey<?>, Loaded<?>> sent = new LinkedHashMap<>();
         for (Declared<?> declared : DECLARED.values()) {
             String name = declared.key.location().toString();
-            loaded.put(declared.key, declared.read(tag.getList(name, NbtTypes.COMPOUND)));
+            sent.put(declared.key, declared.read(tag.getList(name, NbtTypes.COMPOUND)));
         }
+        loaded = sent;
     }
 
     /**
@@ -141,11 +146,13 @@ public final class DataRegistries implements HolderLookup.Provider {
 
     /** Forgets everything: a client leaving its server, a server stopping. */
     public synchronized void clear() {
-        loaded.clear();
+        loaded = Collections.emptyMap();
     }
 
     private synchronized void put(Loaded<?> registry) {
-        loaded.put(registry.key, registry);
+        Map<ResourceKey<?>, Loaded<?>> with = new LinkedHashMap<>(loaded);
+        with.put(registry.key, registry);
+        loaded = with;
     }
 
     @Override
