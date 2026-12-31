@@ -64,7 +64,7 @@ public final class EdibleScheduler {
     }
 
     /**
-     * An effect as 1.20.1 saves one on a mob ({@code MobEffectInstance#save}), which has no codec of its
+     * An effect as 1.16.5 saves one on a mob ({@code MobEffectInstance#save}), which has no codec of its
      * own there. An effect a world no longer knows fails to read, and the list drops it.
      */
     private static final Codec<MobEffectInstance> EFFECT_CODEC = CompoundTag.CODEC.comapFlatMap(

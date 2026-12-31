@@ -61,7 +61,7 @@ public final class SetTierFunction extends LootItemConditionalFunction {
         return simpleBuilder(SetTierFunction::new);
     }
 
-    /** The function's JSON: its conditions only; 1.20.1 reads loot through Gson, not codecs. */
+    /** The function's JSON: its conditions only; 1.16.5 reads loot through Gson, not codecs. */
     public static final class Serializer extends LootItemConditionalFunction.Serializer<SetTierFunction> {
         @Override
         public SetTierFunction deserialize(JsonObject json, JsonDeserializationContext context,

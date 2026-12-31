@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The shirt and the harem pants: dyeable like leather, and undyed the colour of unbleached hemp rather
- * than leather's brown, which is what 1.20.1's {@code DyeableLeatherItem} hands back for any armour
+ * than leather's brown, which is what 1.16.5's {@code DyeableLeatherItem} hands back for any armour
  * that has not been dyed.
  */
 public class HempClothItem extends DyeableArmorItem {

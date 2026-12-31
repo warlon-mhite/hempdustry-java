@@ -13,10 +13,10 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * One of the mod's values carried on an item stack — what Minecraft 1.20.5 and later call a data
- * component, kept on 1.20.1 as an entry of the stack's tag.
+ * component, kept on 1.16.5 as an entry of the stack's tag.
  *
  * <p>The entry's key is the component's id ({@code hempdustry:charges}), and the value is written with
- * the very codec the component has on the newer lines. That is what makes a 1.20.1 world upgrade
+ * the very codec the component has on the newer lines. That is what makes a 1.16.5 world upgrade
  * cleanly: Minecraft's 1.20.5 data fixer moves every tag entry it does not know into the stack's
  * {@code minecraft:custom_data} unchanged, so the newer lines find each value under its own id, in its
  * own shape, and only have to lift it out.

@@ -163,10 +163,10 @@ public class ModTags {
          *
          * <p>The tag <b>file</b> is where the danger is. It names {@code #c:tools/knife}, which no
          * vanilla item joins, so on a client with no cooking mod installed it does not resolve — and
-         * <b>one unresolvable required entry drops the whole tag</b>, taking {@code #minecraft:swords}
+         * <b>one unresolvable required entry drops the whole tag</b>, taking the swords
          * with it and leaving the bar uncuttable with nothing but a server-log line to say why. Every
-         * entry is therefore {@code "required": false}. On 1.20.1 the file also names the knives' tags
-         * of that version, {@code #c:tools/knives} and {@code #forge:tools/knives}. This is exactly how {@code #c:is_lush}
+         * knife tag is therefore {@code "required": false}, the older {@code #c:tools/knives} and
+         * {@code #forge:tools/knives} among them; the six swords are named one by one, since 1.16.5 has no tag of them. This is exactly how {@code #c:is_lush}
          * stopped wild indica generating in caves.
          *
          * <p>Hand-written rather than datagen'd because there is no {@code KNIFE_TOOLS} constant on
@@ -178,7 +178,7 @@ public class ModTags {
 
         /**
          * Shears, every mod's: what trims a plant. On the newer lines this is {@code #c:tools/shear},
-         * which both loaders fill; on 1.20.1 no one convention tag holds them all, so the mod's own tag
+         * which both loaders fill; on 1.16.5 no one convention tag holds them all, so the mod's own tag
          * takes vanilla's shears and each convention's, optionally.
          */
         public static final Tag.Named<Item> SHEARS = createTag("shears");
@@ -292,15 +292,14 @@ public class ModTags {
         /**
          * The ground Beldía grows on, and generates on, outside a bed of ours. A tag of our own
          * rather than {@code #c:sands}, which not every Fabric API has, or {@code #minecraft:sand},
-         * which holds suspicious sand. It takes {@code #c:sands} in optionally, so another mod's sand
+         * which holds suspicious sand on the newer lines. It takes {@code #c:sands} in optionally, so another mod's sand
          * joins wherever that tag exists, and a datapack can widen or narrow it here.
          */
         public static final Tag.Named<Block> BELDIA_SOIL = createTag("beldia_soil");
         /**
-         * The ground Ruderalis grows on, and generates on: every block a sniffer digs ({@code
-         * #minecraft:sniffer_diggable_block}, which is dirt, grass, podzol, coarse and rooted dirt, moss and mud,
-         * never mycelium or farmland), and the twins of those that other mods' taigas are made of, named
-         * optionally. A tag of our own, so a pack can add its own ground without teaching the sniffer to dig it.
+         * The ground Ruderalis grows on, and generates on: dirt, grass, podzol and coarse dirt, never mycelium or
+         * farmland, and the twins of those that other mods' taigas are made of, named optionally. (The newer lines take
+         * every block a sniffer digs, which adds rooted dirt, moss and mud.) A pack can add its own ground here.
          */
         public static final Tag.Named<Block> RUDERALIS_SOIL = createTag("ruderalis_soil");
         /**
@@ -325,8 +324,8 @@ public class ModTags {
         public static final Tag.Named<Block> ENDER_HAZE_SOIL = createTag("ender_haze_soil");
 
         /**
-         * What Maui Wowie grows on, under the sea: sand, red sand, gravel, clay and mud by name. Never
-         * {@code #minecraft:sand}, which holds suspicious sand, and never farmland, a pot or a tray.
+         * What Maui Wowie grows on, under the sea: sand, red sand, gravel and clay by name. Never
+         * farmland, a pot or a tray.
          */
         public static final Tag.Named<Block> MAUI_WOWIE_SOIL = createTag("maui_wowie_soil");
 

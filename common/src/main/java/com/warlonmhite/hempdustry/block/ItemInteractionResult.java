@@ -5,10 +5,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 
 /**
- * Minecraft 1.20.5's answer to a click on a block with an item in hand, kept on 1.20.1 so a block's two
+ * Minecraft 1.20.5's answer to a click on a block with an item in hand, kept on 1.16.5 so a block's two
  * halves read as they do on the newer lines.
  *
- * <p>1.20.1 has one {@code Block#use}; 1.20.5 split it into {@code useItemOn}, asked first with the
+ * <p>1.16.5 has one {@code Block#use}; 1.20.5 split it into {@code useItemOn}, asked first with the
  * held stack, and {@code useWithoutItem}, asked only when that answers
  * {@link #PASS_TO_DEFAULT_BLOCK_INTERACTION} for the main hand. A block of the mod keeps both methods
  * and overrides {@code use} with {@link #dispatch}, which plays them out in the order the newer game
@@ -42,7 +42,7 @@ public enum ItemInteractionResult {
     }
 
     /**
-     * The one answer 1.20.1's {@code use} gives: the item half's, unless it passes to the block, in which
+     * The one answer 1.16.5's {@code use} gives: the item half's, unless it passes to the block, in which
      * case (main hand only) the block half's.
      */
     public static InteractionResult dispatch(ItemInteractionResult withItem, InteractionHand hand,

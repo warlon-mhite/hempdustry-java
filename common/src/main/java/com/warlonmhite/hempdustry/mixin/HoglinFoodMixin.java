@@ -9,11 +9,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * A hoglin breeds on Crimson Weed seeds, as on the crimson fungus they hang over. 1.20.1 names the
+ * A hoglin breeds on Crimson Weed seeds, as on the crimson fungus they hang over. 1.16.5 names the
  * fungus in {@code Hoglin#isFood} itself; the newer lines join {@code #minecraft:hoglin_food} instead.
  * Breeding is all it is: a hoglin follows no food.
  *
- * <p>{@code @ModifyReturnValue} adds to whatever the method returns, so another mod's hoglin food stands.
+ * <p>It answers for our seeds alone and leaves every other stack to the method, so another mod's hoglin food stands.
  */
 @Mixin(Hoglin.class)
 public abstract class HoglinFoodMixin {

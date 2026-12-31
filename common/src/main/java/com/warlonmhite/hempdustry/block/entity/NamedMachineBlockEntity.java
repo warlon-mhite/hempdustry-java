@@ -58,7 +58,7 @@ public abstract class NamedMachineBlockEntity extends BlockEntity implements Nam
 
     /**
      * Hands a placed item's anvil name to the machine it placed, as vanilla's containers do in their
-     * block's {@code setPlacedBy} on 1.20.1. Called from each machine block's own.
+     * block's {@code setPlacedBy} on 1.16.5. Called from each machine block's own.
      */
     public static void nameFromItem(Level world, BlockPos pos, ItemStack stack) {
         if (stack.hasCustomHoverName() && world.getBlockEntity(pos) instanceof NamedMachineBlockEntity machine) {

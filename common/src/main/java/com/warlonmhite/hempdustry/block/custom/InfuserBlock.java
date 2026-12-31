@@ -136,7 +136,7 @@ public class InfuserBlock extends BaseEntityBlock implements ItemUse {
         return RenderShape.MODEL;
     }
 
-    /** 1.20.1's one {@code use}, played out as the two halves the newer game asks for. */
+    /** 1.16.5's one {@code use}, played out as the two halves the newer game asks for. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {

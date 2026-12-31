@@ -21,7 +21,7 @@ public interface Menus {
     /** Opens {@code provider}'s menu for {@code player}, sending {@code data} along to the client, written with {@code codec}. */
     <D> void open(ServerPlayer player, MenuProvider provider, Data<D> codec, D data);
 
-    /** How {@code D} is written to the menu-opening packet and read back: a buffer on both loaders on 1.20.1. */
+    /** How {@code D} is written to the menu-opening packet and read back: a buffer, on this version. */
     interface Data<D> {
         Data<BlockPos> BLOCK_POS = new Data<>() {
             @Override

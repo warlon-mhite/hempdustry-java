@@ -80,7 +80,7 @@ public final class StashContents {
      * it, and a chest would reload with the slot empty. An entry that cannot be read (an item a removed mod named, a
      * count below one) is left out alone, and so is a Stash Jar put inside one.
      *
-     * <p>Each entry names its item as Minecraft 1.20.1 writes a stack ({@code id}, {@code Count},
+     * <p>Each entry names its item as Minecraft 1.16.5 writes a stack ({@code id}, {@code Count},
      * {@code tag}) under {@code item}, so the vanilla data fixer reads the buds inside as stacks when a
      * world moves to a newer Minecraft. A creative client's stack reaches the server as its tag, read through
      * this codec too, so it is held the same way.

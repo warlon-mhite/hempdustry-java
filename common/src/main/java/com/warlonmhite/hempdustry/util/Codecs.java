@@ -90,7 +90,7 @@ public final class Codecs {
 
     /**
      * An optional field as newer DataFixerUpper reads one: absent is empty, but a value that is there and does
-     * not parse is an error. 1.20.1's {@code optionalFieldOf} drops that error and reads the field as absent, so a
+     * not parse is an error. 1.16.5's {@code optionalFieldOf} drops that error and reads the field as absent, so a
      * wrong value in a file would quietly become the default.
      */
     public static <A> MapCodec<Optional<A>> optionalField(Codec<A> codec, String name) {

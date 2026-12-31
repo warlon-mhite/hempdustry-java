@@ -187,7 +187,7 @@ public class ModLootTableModifiers {
     private static final float BASTION_TREASURE_BUD_CHANCE = 0.5f;
 
     /**
-     * Weight of Nether seeds in piglin bartering, against vanilla's 469: about 2.1% a gold ingot, an
+     * Weight of Nether seeds in piglin bartering, against vanilla's 459: about 2.1% a gold ingot, an
      * ender pearl's odds. Vanilla already barters soul sand and nylium, so a Nether seed is its kind of
      * trade. A weight is not a chance, so {@code loot.chanceMultiplier} leaves it alone.
      */

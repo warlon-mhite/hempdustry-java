@@ -499,7 +499,8 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * <h2>There are three ways out of this slot, not two</h2>
      *
      * A {@code Slot} take is one, and a hopper's {@code Container#removeItem} is the second — both
-     * are already handled. The third is the <b>Fabric Transfer API</b>, which every Fabric-side pipe,
+     * are already handled. The third was found on the newer lines, and any
+     * mod's wrapper can take it: the <b>Fabric Transfer API</b>, which every Fabric-side pipe,
      * cable and storage mod uses, and which reaches this inventory through a fallback Fabric
      * registers automatically for any {@code Container} block entity. Its
      * {@code InventorySlotWrapper} extends {@code SingleStackStorage} and moves items with
@@ -875,7 +876,8 @@ public class InfuserBlockEntity extends NamedMachineBlockEntity
      * Pours a finished batch out of the spout into whatever is against that face. Returns whether
      * anything moved.
      *
-     * <p><b>Two ways in, tried in that order.</b> The Fabric Transfer API first — that is the only
+     * <p><b>Two ways in, tried in that order</b> ({@code ItemTransfer}). The loader's own item transfer first, Forge's item
+     * handler on this line. The rest of this was written of Fabric's Transfer API, and the reasons are the same — that is the only
      * thing an AE2 interface, a Modern Industrialization pipe or any other storage-only neighbour
      * answers to, and until 2026-08-23 the spout could not see any of them (roadmap D16). Fabric
      * registers an automatic fallback for every {@code Container} block entity, so the same lookup

@@ -119,7 +119,7 @@ public final class SetChemotypeFunction extends LootItemConditionalFunction {
         return simpleBuilder(condition -> new SetChemotypeFunction(condition, false, Optional.empty(), Optional.of(chemotype)));
     }
 
-    /** The function's JSON, as the comment above shows it; 1.20.1 reads loot through Gson, not codecs. */
+    /** The function's JSON, as the comment above shows it; 1.16.5 reads loot through Gson, not codecs. */
     public static final class Serializer extends LootItemConditionalFunction.Serializer<SetChemotypeFunction> {
         @Override
         public void serialize(JsonObject json, SetChemotypeFunction function, JsonSerializationContext context) {

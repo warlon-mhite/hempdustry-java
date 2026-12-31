@@ -3,6 +3,7 @@ package com.warlonmhite.hempdustry.config;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.registry.DataRegistries;
 import com.warlonmhite.hempdustry.loot.ModLootTableModifiers;
 import com.warlonmhite.hempdustry.block.custom.PlantInspection;
 import com.warlonmhite.hempdustry.block.entity.custom.StashJarBlockEntity;
@@ -45,10 +46,9 @@ import net.minecraft.network.chat.TextComponent;
  *       game's own file's in a game hosting its own world; a dedicated server reads none, and says so.</li>
  * </ul>
  *
- * <p><b>{@code reload} does not reload strains, and nothing can short of a restart.</b> Strains are a dynamic
- * registry, which the server reads once, when the world opens; vanilla's {@code /reload} keeps the
- * registries it has and only re-reads their tags. Until 2.0.3 the chat reply sent admins to
- * {@code /reload} for strains, which did nothing.
+ * <p><b>{@code reload} reads the config file alone, not the strains.</b> Those are datapack files, and on this
+ * version vanilla's {@code /reload} reads them again and sends them to every player ({@link DataRegistries}). The
+ * newer lines keep them in vanilla's dynamic registries, which only a restart reads again.
  */
 public class ModCommands {
     private static final String INSPECT = "commands.hempdustry.inspect.";

@@ -59,7 +59,7 @@ public final class SetResinFunction extends LootItemConditionalFunction {
         return simpleBuilder(SetResinFunction::new);
     }
 
-    /** The function's JSON: its conditions only; 1.20.1 reads loot through Gson, not codecs. */
+    /** The function's JSON: its conditions only; 1.16.5 reads loot through Gson, not codecs. */
     public static final class Serializer extends LootItemConditionalFunction.Serializer<SetResinFunction> {
         @Override
         public SetResinFunction deserialize(JsonObject json, JsonDeserializationContext context,

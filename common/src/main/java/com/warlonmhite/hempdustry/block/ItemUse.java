@@ -10,7 +10,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * A block of the mod that answers a click with an item in hand on its own, before the click falls to
- * the block itself: Minecraft 1.20.5's {@code Block#useItemOn}, kept on 1.20.1, where the block's
+ * the block itself: Minecraft 1.20.5's {@code Block#useItemOn}, kept on 1.16.5, where the block's
  * {@code use} plays it out ({@link ItemInteractionResult#dispatch}).
  */
 public interface ItemUse {

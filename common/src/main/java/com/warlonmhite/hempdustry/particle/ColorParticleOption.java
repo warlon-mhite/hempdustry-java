@@ -10,7 +10,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.core.Registry;
 
 /**
- * A particle that carries a colour: Minecraft 1.20.5's {@code ColorParticleOption}, kept on 1.20.1,
+ * A particle that carries a colour: Minecraft 1.20.5's {@code ColorParticleOption}, kept on 1.16.5,
  * with the same {@link #create} and channel getters. The colour is ARGB; in a command it follows the
  * particle's id as one integer ({@code hempdustry:terpene_smoke -5592406}).
  */

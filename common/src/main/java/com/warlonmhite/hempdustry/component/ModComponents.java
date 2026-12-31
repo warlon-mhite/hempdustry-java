@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Custom data components — on 1.20.1, entries of the stack's tag under the same ids ({@link ModComponent}).
+ * Custom data components — on 1.16.5, entries of the stack's tag under the same ids ({@link ModComponent}).
  *
  * <ul>
  *   <li>{@code charges} — hits left in a packed pipe/bong's bowl. Durability is the vanilla

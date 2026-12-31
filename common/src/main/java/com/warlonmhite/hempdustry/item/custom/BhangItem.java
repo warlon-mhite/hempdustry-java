@@ -12,7 +12,7 @@ import net.minecraft.world.item.UseAnim;
  * edibles set, and the only one that skips cannabutter entirely.
  *
  * <p>Kept and drunk from the bucket, exactly as vanilla milk is: {@code stacksTo(1)}, and finishing
- * it hands the bucket back, as vanilla's milk bucket does (1.20.1's food has no
+ * it hands the bucket back, as vanilla's milk bucket does (1.16.5's food has no
  * {@code usingConvertsTo}, so {@link #finishUsingItem} does it). That is a real drawback next to the stackable edibles — one serving per
  * inventory slot — and it is the right one for the crudest preparation in the set.
  *

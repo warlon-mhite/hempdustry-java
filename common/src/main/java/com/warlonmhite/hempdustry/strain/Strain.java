@@ -42,10 +42,10 @@ import com.github.bsideup.jabel.Desugar;
  * <h2>This is a datapack registry, not an enum</h2>
  *
  * Strains live in {@code data/<namespace>/hempdustry/strain/<id>.json} and load into the synced
- * dynamic registry {@link #REGISTRY_KEY}. A server owner rebalances what a strain does by shipping a
- * datapack and restarting — a dynamic registry is read once, when the world opens, and
- * {@code /reload} does not touch it — with no config file, and <b>the definitions reach clients for
- * free</b> because the registry is registered with {@code DynamicRegistries.registerSynced}.
+ * registry {@link #REGISTRY_KEY}. A server owner rebalances what a strain does by shipping a
+ * datapack and running {@code /reload} (on the newer lines a dynamic registry is read once, when the world
+ * opens) with no config file, and the definitions reach every client by the mod's own packet
+ * ({@link com.warlonmhite.hempdustry.registry.DataRegistries}).
  *
  * <p><b>That path has {@code hempdustry} in it twice for the mod's own strains, and that is correct.</b>
  * {@code RegistryDataLoader} builds a dynamic registry's directory from the registry id: a vanilla

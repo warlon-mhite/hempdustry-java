@@ -222,7 +222,7 @@ public class HashishBarBlock extends Block implements ItemUse {
         return SHAPES[state.getValue(FACING).get2DDataValue()][state.getValue(CUTS)];
     }
 
-    /** 1.20.1's one {@code use}, played out as the two halves the newer game asks for. */
+    /** 1.16.5's one {@code use}, played out as the two halves the newer game asks for. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {

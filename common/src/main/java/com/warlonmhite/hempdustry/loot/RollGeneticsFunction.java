@@ -70,7 +70,7 @@ public final class RollGeneticsFunction extends LootItemConditionalFunction {
         return simpleBuilder(RollGeneticsFunction::new);
     }
 
-    /** The function's JSON: its conditions only; 1.20.1 reads loot through Gson, not codecs. */
+    /** The function's JSON: its conditions only; 1.16.5 reads loot through Gson, not codecs. */
     public static final class Serializer extends LootItemConditionalFunction.Serializer<RollGeneticsFunction> {
         @Override
         public RollGeneticsFunction deserialize(JsonObject json, JsonDeserializationContext context,

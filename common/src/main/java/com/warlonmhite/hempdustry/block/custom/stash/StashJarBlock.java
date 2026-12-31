@@ -129,7 +129,7 @@ public class StashJarBlock extends BaseEntityBlock implements ItemUse, SimpleWat
     }
 
     /**
-     * The item set down gives the jar its stash and its name. 1.20.1 has no item components for a
+     * The item set down gives the jar its stash and its name. 1.16.5 has no item components for a
      * block entity to take on its own, so the block hands them over, as a shulker box takes its name.
      */
     @Override
@@ -146,7 +146,7 @@ public class StashJarBlock extends BaseEntityBlock implements ItemUse, SimpleWat
         return PushReaction.DESTROY;
     }
 
-    /** 1.20.1's one {@code use}, played out as the two halves the newer game asks for. */
+    /** 1.16.5's one {@code use}, played out as the two halves the newer game asks for. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {

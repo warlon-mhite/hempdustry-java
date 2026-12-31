@@ -220,9 +220,8 @@ public class ModBlocks {
      * block in everything but the dye colour.
      * <p>
      * Deliberately <b>not</b> in {@code #minecraft:wool}: that tag's only effects are the painting
-     * recipe (which belongs to this block explicitly, not by tag — see ModRecipeProvider), the
-     * vibration-damping tags, and a 100-tick fuel entry. The latter two are granted directly, so
-     * joining the tag would buy nothing and cost the recipe.
+     * recipe (which belongs to this block explicitly, not by tag — see ModRecipeProvider), and a
+     * 100-tick fuel entry. The fuel is granted directly, so joining the tag would buy nothing and cost the recipe.
      * <p>
      * It burns, at 60/60, catching faster than vanilla wool's 30/60 — a deliberate departure from
      * the fireproof hemp plank set and hempcrete. Cloth burns.

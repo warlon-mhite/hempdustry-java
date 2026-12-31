@@ -99,7 +99,7 @@ public class DecarboxylatorBlock extends BaseEntityBlock {
 
     // Opening the GUI is an empty-handed interaction, so useWithoutItem rather than useItemOn — the
     // latter would swallow the click whenever the player happened to be holding something.
-    /** 1.20.1's one {@code use}, played out as the two halves the newer game asks for. */
+    /** 1.16.5's one {@code use}, played out as the two halves the newer game asks for. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {

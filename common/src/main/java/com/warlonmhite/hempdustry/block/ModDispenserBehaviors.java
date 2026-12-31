@@ -77,7 +77,7 @@ public final class ModDispenserBehaviors {
     /**
      * A dispenser pours a water bottle into a Grow Pot in front of it and keeps the glass bottle — the
      * pot's drip line. It waters a wet pot too, exactly as a hand does, so a line that fires on a timer
-     * overwaters. Vanilla's own bottle behaviour (mud) is wrapped, so anything else in front still gets it.
+     * overwaters. Whatever a water bottle did before is wrapped, so anything else in front still gets it.
      */
     private static final OptionalDispenseItemBehavior WATER_GROW_POT = new OptionalDispenseItemBehavior() {
         @Override
@@ -147,7 +147,7 @@ public final class ModDispenserBehaviors {
     /** Every wrapper made, by identity: the behaviour a pair has now is asked whether it is one of them. */
     private static final Set<DispenseItemBehavior> WRAPPERS = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    /** A trim, as a player's shears give it: the dispenser's click, and a shearing for the sculk to hear. */
+    /** A trim, as a player's shears give it: the dispenser's click, and the cut. */
     private static final OptionalDispenseItemBehavior TRIM_HEMP = new OptionalDispenseItemBehavior() {
         @Override
         protected ItemStack execute(BlockSource pointer, ItemStack stack) {
@@ -208,7 +208,7 @@ public final class ModDispenserBehaviors {
     /**
      * Uses up one of {@code stack} and keeps {@code remainder}: handed back in its place when the
      * stack is gone, otherwise put in the dispenser, or dropped in front of it when that is full --
-     * what vanilla 1.20.1's own bucket and bottle behaviours do, and what 1.21 names
+     * what vanilla 1.16.5's own bucket and bottle behaviours do, and what 1.21 names
      * {@code consumeWithRemainder}.
      */
     private static ItemStack consumeWithRemainder(BlockSource pointer, ItemStack stack, ItemStack remainder) {

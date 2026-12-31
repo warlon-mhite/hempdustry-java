@@ -86,9 +86,9 @@ public class ModStrains {
     public static final ResourceKey<Strain> CRIMSON = key("crimson");
     /** The End's plant, five tall on end stone. Its wild flower is its own crop, generated ripe on the outer islands. */
     public static final ResourceKey<Strain> ENDER_HAZE = key("ender_haze");
-    /** The CBD plant, Purple Kush's body. Its wild flower is a flower of its own, Purple Kush's kind, in cherry groves. */
+    /** The CBD plant, Purple Kush's body. Its wild flower is a flower of its own, Purple Kush's kind, in flower forests here. */
     public static final ResourceKey<Strain> CHERRY_WINE = key("cherry_wine");
-    /** The pale garden's plant, Purple Kush's body, touchy about its light. Its wild flower opens at night. */
+    /** The woodland mansion's plant, Purple Kush's body, touchy about its light. Its wild flower opens at night, and grows nowhere here. */
     public static final ResourceKey<Strain> WHITE_WIDOW = key("white_widow");
     /**
      * The cannabinoid-free plant, Purple Kush's body with the fibre family's outline. It has no wild
@@ -146,8 +146,8 @@ public class ModStrains {
      * ({@link Hempdustry#registerDynamicRegistries}).
      */
     public static void registerStrains() {
-        // Checked once, at startup: a datapack is exactly where a clashing index comes from, and the
-        // registry is read only when the world opens — /reload keeps the strains it has.
+        // Checked once, at startup: a datapack is exactly where a clashing index comes from. On this version
+        // /reload reads the strains again, and those are not checked until the next start.
         Services.EVENTS.onServerStarted(server -> validateModelIndices(DataRegistries.of(server)));
         Services.EVENTS.onServerStarted(StrainOverrides::report);
         Hempdustry.LOGGER.info("Registering Strains for " + Hempdustry.MOD_ID);

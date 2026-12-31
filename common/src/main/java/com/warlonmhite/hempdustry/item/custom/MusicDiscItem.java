@@ -4,7 +4,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.RecordItem;
 
 /**
- * One of the mod's music discs: vanilla 1.20.1's {@link RecordItem}, whose constructor is protected.
+ * One of the mod's music discs: vanilla 1.16.5's {@link RecordItem}, whose constructor is protected.
  * The disc carries its song — comparator output, sound and length in seconds — and its "Now Playing"
  * label is the item's {@code .desc} key.
  */

@@ -133,8 +133,7 @@ public class GrowPotBlock extends Block implements GrowMedium, ItemUse, EntityBl
     /**
      * Pours one bottle into the pot at {@code pos}: a dry pot is watered, and a wet one is overwatered,
      * which may stress a flowering plant in it. Either way the water is poured. No check for the Nether:
-     * vanilla's own bottle makes mud there, by hand and from a dispenser, with no evaporation — only a
-     * bucket's water boils away.
+     * a bottle keeps its water there, and only a bucket's boils away.
      */
     public static void water(Level world, BlockPos pos, BlockState state, Random random) {
         if (state.getValue(WATERED)) {
@@ -173,7 +172,7 @@ public class GrowPotBlock extends Block implements GrowMedium, ItemUse, EntityBl
         return ItemInteractionResult.sidedSuccess(world.isClientSide);
     }
 
-    /** 1.20.1's one {@code use}, played out as the two halves the newer game asks for. */
+    /** 1.16.5's one {@code use}, played out as the two halves the newer game asks for. */
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {

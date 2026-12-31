@@ -10,7 +10,7 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 
 /**
- * The hemp outfit's material. On 1.20.1 an armour material is a plain object rather than a registry
+ * The hemp outfit's material. On 1.16.5 an armour material is a plain object rather than a registry
  * entry, and its worn texture is read off its name: {@code hempdustry:textures/models/armor/hemp_fiber_layer_*}
  * for the grey cloth the dye tints, {@code …_overlay} for the drawn layer on top, untinted.
  */
@@ -23,7 +23,7 @@ public enum ModArmorMaterials implements ArmorMaterial {
     /**
      * The colour an undyed shirt or pair of harem pants is drawn in: unbleached hemp, the one tint
      * that best gives back the shirt as it was drawn before it took dye. The dyeable textures are
-     * grey and this tints them, as leather's brown tints leather's. On 1.20.1 vanilla asks the item for
+     * grey and this tints them, as leather's brown tints leather's. On 1.16.5 vanilla asks the item for
      * the colour, worn and in the inventory alike, so the outfit's own item answers it
      * ({@link com.warlonmhite.hempdustry.item.custom.HempClothItem}).
      */

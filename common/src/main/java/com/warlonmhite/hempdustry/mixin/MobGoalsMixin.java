@@ -83,7 +83,7 @@ public abstract class MobGoalsMixin {
     }
 
     /**
-     * Whether a Brain decides where {@code mob} walks (a villager, a piglin, a goat, an axolotl): its walk target
+     * Whether a Brain decides where {@code mob} walks (a villager, a piglin, a hoglin): its walk target
      * would fight a goal's every tick and the mob would jitter between the two, so such a mob takes no walk, tag or
      * not. Only mobs moved by goals do.
      */

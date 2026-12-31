@@ -40,7 +40,7 @@ import net.minecraft.util.datafix.schemas.V1460;
  * the shape {@code ContainerHelper.saveAllItems} writes. (Minecraft 1.20.5 types a kept name as text
  * too; 1.16.5's schemas have no such type, and the newer lines' own copy of this class adds it.)
  *
- * <p>On 1.20.1 it does one thing more: vanilla's {@code EntityType.Builder#build} asks the data fixer
+ * <p>On 1.16.5 it does one thing more: vanilla's {@code EntityType.Builder#build} asks the data fixer
  * for the new entity's id and logs an error for one it does not know. Being in the table answers it.
  *
  * <h2>Why here</h2>

@@ -443,7 +443,7 @@ public class ModItems {
      */
     public static final List<Item> COLORED_BONGS = registerColoredBongs();
 
-    // Same shape as a vanilla 1.20.1 disc (single-stack, rare, a RecordItem: MusicDiscItem). The item carries the
+    // Same shape as a vanilla 1.16.5 disc (single-stack, rare, a RecordItem: MusicDiscItem). The item carries the
     // song: comparator output, sound and length in seconds; its "Now Playing" label is the item's
     // {@code .desc} key.
     public static final Item MUSIC_DISC_MOONLIGHT = registerItem("music_disc_moonlight",

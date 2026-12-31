@@ -37,7 +37,7 @@ public enum GrowLight implements StringRepresentable {
     NATURAL("natural"),
     /** Any other block at light 15: glowstone, sea lantern, shroomlight, froglights, lanterns. */
     AMBIENT("ambient"),
-    /** A block at light 15 that is switched on: a redstone lamp, a copper bulb, most modded lamps. */
+    /** A block at light 15 that is switched on: a redstone lamp, most modded lamps. */
     LAMP("lamp"),
     /** {@code #hempdustry:grow_lamps} — the Grow Lamp, and whatever a pack adds. */
     GROW_LAMP("grow_lamp"),

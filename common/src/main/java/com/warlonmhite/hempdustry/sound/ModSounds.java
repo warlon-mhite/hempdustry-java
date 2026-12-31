@@ -41,7 +41,7 @@ public class ModSounds {
     public static final SoundEvent STASH_JAR_INSERT = registerSoundEvent("stash_jar_insert");
     public static final SoundEvent STASH_JAR_REMOVE = registerSoundEvent("stash_jar_remove");
 
-    // Music discs, vanilla 1.20.1-style: the sound event is a normal registry entry, and the disc
+    // Music discs, vanilla 1.16.5-style: the sound event is a normal registry entry, and the disc
     // item itself (a RecordItem, ModItems) carries the length and comparator output.
     public static final SoundEvent MUSIC_DISC_MOONLIGHT = registerSoundEvent("music_disc.moonlight");
 
