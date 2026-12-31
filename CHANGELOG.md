@@ -26,7 +26,8 @@ On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them
     the commonest wild strain, in small clumps on open plains and along rivers, and can be potted.
   - **Ruderalis**, the wild ancestor: one block tall, on dirt, coarse dirt, grass or podzol but never farmland, and
     nothing hurries it. It grows ripe in a few very rare stands in taiga, a little less so in snowy taiga, and now and
-    then a single seed turns up in an igloo's basement, or once in a long while in a snowy village's house. Smoked, Luck and Hunger.
+    then a single seed turns up in an igloo's basement, or once in a long while in a snowy village's house. Smoked, Luck
+    and Hunger.
   - **Warped Kush** grows on warped nylium in the Nether, needs no light and refuses bone meal. Fire Resistance, Jump
     Boost and a short Blindness as you breathe out. Piglins covet its buds; its seeds are in fortress and bastion chests
     and in bartering.
@@ -178,7 +179,8 @@ On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them
   resistances are worth), each key optional; a fan's lane reaches up to 16 blocks ahead and up to 4 to each side,
   up and down. The Sifting Box's rates are `hempdustry:sifting` recipes. Strain files take the new genetics keys,
   all optional; a resistance a file leaves out varies around neutral like the mod's own, and `{"neutral": 100}`
-  keeps every plant neutral. Entity type tags `#hempdustry:drawn_to_hemp` and
+  keeps every plant neutral. `/reload` reads all of them again on this Minecraft, and sends them to every player.
+  Entity type tags `#hempdustry:drawn_to_hemp` and
   `#hempdustry:drawn_to_stash` choose which mobs come to a field or a stash, `#hempdustry:leaks_the_smell` which bags
   give buds away and `#hempdustry:fan_passes_through` what the wind blows through.
 - **A Spanish translation**, by **Geanator**: Spanish for Spain, Chile, Argentina, Mexico and Uruguay, translated by
@@ -282,6 +284,7 @@ On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them
 - **A Stash Jar carried in an inventory or a chest loses its buds' tier and potency band when the world later opens on
   Minecraft 1.21.1 or newer.** It keeps the buds and how many there are, and a jar set down in the world keeps
   everything. So set your jars down before you move a world up. The next update of the newer versions fixes it.
+- **A Stash Jar set down with a name from an anvil loses that name** on the same move; its stash stays.
 - **A tray or a pot half filled by a pipe loses that part of a level** on the same move, with one warning in the log
   for each; the next update of the newer versions keeps it.
 - **A finished *Apothecary* can open again** when the world moves to a newer Minecraft, which asks for Echo OG as well.
