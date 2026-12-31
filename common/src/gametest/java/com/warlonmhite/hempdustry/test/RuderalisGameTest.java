@@ -241,7 +241,7 @@ public final class RuderalisGameTest {
         context.succeed();
     }
 
-    /** Never in grass or the chests the farm strains share; in one igloo's chest in ten and one snowy village house's in thirty, a single seed. */
+    /** Never in grass or the chests the farm strains share; in one igloo's chest in five and one snowy village house's in thirty, a single seed. */
     @GameTest(template = HempdustryGameTests.EMPTY, timeoutTicks = 200)
     public static void ruderalisSeedsAreFoundInTheCold(GameTestHelper context) {
         ServerLevel world = context.getLevel();
@@ -255,8 +255,8 @@ public final class RuderalisGameTest {
         }
 
         int igloo = held(context, BuiltInLootTables.IGLOO_CHEST);
-        context.assertTrue(igloo > CHESTS * 0.07 && igloo < CHESTS * 0.13,
-                igloo + " of " + CHESTS + " igloo chests held a Ruderalis seed, expected about a tenth");
+        context.assertTrue(igloo > CHESTS * 0.16 && igloo < CHESTS * 0.24,
+                igloo + " of " + CHESTS + " igloo chests held a Ruderalis seed, expected about a fifth");
         int snowy = held(context, BuiltInLootTables.VILLAGE_SNOWY_HOUSE);
         context.assertTrue(snowy > CHESTS * 0.01 && snowy < CHESTS * 0.05,
                 snowy + " of " + CHESTS + " snowy village houses' chests held a Ruderalis seed, expected about 3 in 100");

@@ -197,9 +197,9 @@ public class ModLootTableModifiers {
      * The chance an igloo's chest holds a Ruderalis seed, one and never more. The newer lines have them brushed out of
      * trail ruins and dug up by sniffers, neither of which 1.16.5 has; the igloo keeps the find buried and in the cold,
      * since vanilla's only igloo chest stands in the cellar laboratory under it, which about half of them have. Very
-     * rare on purpose (Warlon Mhite), as the wild stand is: about one igloo in twenty.
+     * rare on purpose (Warlon Mhite), as the wild stand is: about one igloo in ten.
      */
-    private static final float IGLOO_SEED_CHANCE = 0.10f;
+    private static final float IGLOO_SEED_CHANCE = 0.20f;
     /** The same in a snowy village house's chest, of which a village has about one: rarer still, a farmer's last seed. */
     private static final float SNOWY_HOUSE_SEED_CHANCE = 0.03f;
 

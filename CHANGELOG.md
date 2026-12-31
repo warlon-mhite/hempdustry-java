@@ -25,8 +25,8 @@ On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them
     for packing a field tight. It is never stressed. Schwag is its only flower. **Ditchweed**, its feral form, is
     the commonest wild strain, in small clumps on open plains and along rivers, and can be potted.
   - **Ruderalis**, the wild ancestor: one block tall, on dirt, coarse dirt, grass or podzol but never farmland, and
-    nothing hurries it. It grows ripe in a few very rare stands in taiga, a little less so in snowy taiga, and once in a
-    long while a single seed turns up in an igloo's basement or a snowy village's house. Smoked, Luck and Hunger.
+    nothing hurries it. It grows ripe in a few very rare stands in taiga, a little less so in snowy taiga, and now and
+    then a single seed turns up in an igloo's basement, or once in a long while in a snowy village's house. Smoked, Luck and Hunger.
   - **Warped Kush** grows on warped nylium in the Nether, needs no light and refuses bone meal. Fire Resistance, Jump
     Boost and a short Blindness as you breathe out. Piglins covet its buds; its seeds are in fortress and bastion chests
     and in bartering.
@@ -270,8 +270,8 @@ On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them
 - **Echo OG**, 2.2's eleventh plant, and everything of it: the Hush effect, the *Sneak 420* advancement and feeding a
   plant with experience. It lives on sculk, by the Warden, and Minecraft 1.16.5 has neither. *Apothecary* asks for the
   eleven strains with buds that are here.
-- **Hemp in archaeology finds** and in what a sniffer digs up. A Ruderalis seed can turn up in an
-  igloo's basement or a snowy village instead, very rarely.
+- **Hemp in archaeology finds** and in what a sniffer digs up. A Ruderalis seed can turn up in
+  an igloo's basement instead, and very rarely in a snowy village.
 - **Four things from later Minecrafts have a stand-in**: Cherry Wine grows in flower forests for want of cherry groves,
   Warped Kush blinds for a moment where it brings Darkness elsewhere, copper is iron in every recipe, and the Netherite
   Stash Jar takes no smithing template.
