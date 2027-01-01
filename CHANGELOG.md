@@ -185,9 +185,12 @@ On Minecraft 1.16.5 there was no 2.1.1, 2.1.2 or 2.2.0: this release brings them
   give buds away and `#hempdustry:fan_passes_through` what the wind blows through.
 - **A Spanish translation**, by **Geanator**: Spanish for Spain, Chile, Argentina, Mexico and Uruguay, translated by
   hand and adapted to each country. Ecuador and Venezuela get locales adapted from his Spanish with a Large Language
-  Model. Nineteen locales now ship: five English variants, three French, three German, seven Spanish and Russian.
+  Model.
+- **A Portuguese translation**, by **Kim.fudendo**: Portuguese for Brazil and for Portugal, each with the names
+  Minecraft itself uses in that language. Twenty-one locales now ship: five English variants, three French, three
+  German, seven Spanish, two Portuguese and Russian.
 - **German** for Germany, Switzerland and Austria, translated by **Gülps'sch420**. The few lines written for this
-  Minecraft alone show in English in the German and Spanish locales for now.
+  Minecraft alone show in English in the German, Spanish and Portuguese locales for now.
 - **Russian** has not caught up yet: what 2.2 adds shows in English there, and a patch will bring it once the
   translation comes in.
 - **A new painting, *Gondwana***, by **Geanator**, 2×2: a band portrait in a carved frame between green, gold and red.
