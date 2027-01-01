@@ -1,7 +1,8 @@
 package com.warlonmhite.hempdustry.fabric.compat;
 
 import com.tiviacz.travelersbackpack.attachment.AttachmentUtils;
-import com.tiviacz.travelersbackpack.attachment.ITravelersBackpackAttachment;
+import com.tiviacz.travelersbackpack.attachment.TravelersBackpackAttachment;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,11 @@ public final class TravelersBackSlot {
 
     /** Hands {@code out} the backpack {@code player} wears in Traveler's Backpack's own slot, if any. */
     public static void wornBy(Player player, Consumer<ItemStack> out) {
-        AttachmentUtils.getAttachment(player).map(ITravelersBackpackAttachment::getBackpack).ifPresent(out);
+        // By the class and never by the interface older builds hand it out as, which newer ones (10.11.12) no longer
+        // have: a method reference or a lambda over it would name that interface in the compiled class and fail there.
+        Optional<?> worn = AttachmentUtils.getAttachment(player);
+        if (worn.orElse(null) instanceof TravelersBackpackAttachment own) {
+            out.accept(own.getBackpack());
+        }
     }
 }

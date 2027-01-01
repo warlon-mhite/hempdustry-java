@@ -170,6 +170,9 @@ A 2.2.0 world opens on 2.2.1 with nothing to do.
 - **On Fabric, other mods' chest loot no longer crowds hemp out of its own pools.** A mod that adds its seeds to
   every pool of a vanilla chest put them into the pools hemp adds as well, and a dungeon's hemp seed roll gave hemp a
   tenth of the time. Hemp's pools now come after other mods' edits.
+- **On Fabric, a Traveler's Backpack full of buds smells, as it always did on NeoForge.** Carried in the inventory, or
+  worn in an accessory slot or in its own, it gave nothing away: the mod keeps its contents in a format of its own,
+  which was not read, and its newer builds keep the worn one in another place too.
 - **Bone meal no longer spreads White Widow and Maui Wowie over the grass** with a mod that swaps each flower bone meal
   grows for one from every flower in the game. White Widow keeps to the pale garden and Maui Wowie to the sea floor;
   Purple Kush and Cherry Wine can still come up, a lucky meadow find. Nothing else about the two changes: same shape,
