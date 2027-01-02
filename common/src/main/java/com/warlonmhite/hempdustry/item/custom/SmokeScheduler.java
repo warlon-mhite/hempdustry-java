@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.item.custom;
 
+import com.warlonmhite.hempdustry.haze.Breath;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.MinecraftServer;
@@ -40,11 +41,14 @@ public final class SmokeScheduler {
          * seconds keeps nothing else alive.
          */
         final ParticleOptions particle;
+        /** What the breath leaves in the air of a closed room. */
+        final Breath breath;
         int ticksLeft;
 
-        Pending(UUID player, ParticleOptions particle, int ticksLeft) {
+        Pending(UUID player, ParticleOptions particle, Breath breath, int ticksLeft) {
             this.player = player;
             this.particle = particle;
+            this.breath = breath;
             this.ticksLeft = ticksLeft;
         }
     }
@@ -106,15 +110,15 @@ public final class SmokeScheduler {
         });
     }
 
-    /** Schedules an exhale puff of {@code particle} for {@code player} in {@code delayTicks} ticks. */
-    public static void schedule(Player player, ParticleOptions particle, int delayTicks) {
+    /** Schedules {@code player}'s exhale in {@code delayTicks} ticks: a puff of {@code particle}, and the {@code breath} it is. */
+    public static void schedule(Player player, ParticleOptions particle, Breath breath, int delayTicks) {
         if (!waitsOnTheServer(player)) {
             if (player.level() instanceof ServerLevel world) {
-                Smoking.spawnExhale(world, player, particle);
+                Smoking.spawnExhale(world, player, particle, breath);
             }
             return;
         }
-        PENDING.add(new Pending(player.getUUID(), particle, Math.max(1, delayTicks)));
+        PENDING.add(new Pending(player.getUUID(), particle, breath, Math.max(1, delayTicks)));
     }
 
     /** Applies {@code effects} to {@code player} in {@code delayTicks} ticks, if they are still alive. */
@@ -155,7 +159,7 @@ public final class SmokeScheduler {
                 }
                 ServerPlayer player = server.getPlayerList().getPlayer(pending.player);
                 if (player != null && player.isAlive()) {
-                    Smoking.spawnExhale(player.level(), player, pending.particle);
+                    Smoking.spawnExhale(player.level(), player, pending.particle, pending.breath);
                 }
                 return true;
             });

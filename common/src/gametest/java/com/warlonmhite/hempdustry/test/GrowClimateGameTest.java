@@ -1256,7 +1256,7 @@ public final class GrowClimateGameTest {
      * A Grow Fan at {@code at}, fixed as {@code face} and blowing {@code facing}, on the block it hangs from: a
      * redstone block, so it runs, if {@code running}, else stone.
      */
-    private static void fan(GameTestHelper context, BlockPos at, Direction facing, AttachFace face, boolean running) {
+    static void fan(GameTestHelper context, BlockPos at, Direction facing, AttachFace face, boolean running) {
         BlockState state = ModBlocks.GROW_FAN.defaultBlockState().setValue(GrowFanBlock.FACING, facing)
                 .setValue(GrowFanBlock.FACE, face);
         context.setBlock(fixedTo(at, state), Blocks.STONE);

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.warlonmhite.hempdustry.Hempdustry;
 import com.warlonmhite.hempdustry.advancement.ModCriteria;
+import com.warlonmhite.hempdustry.haze.Hotbox;
 import com.warlonmhite.hempdustry.platform.Services;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -106,6 +107,7 @@ public final class EdibleScheduler {
                             pending.cbdDominant()));
                 } else {
                     player.addEffect(new MobEffectInstance(pending.effect()));
+                    Hotbox.high(player, List.of(pending.effect()));
                     if (pending.onset()) {
                         ModCriteria.EDIBLE_KICKS_IN.trigger(player, pending.cbdDominant());
                     }

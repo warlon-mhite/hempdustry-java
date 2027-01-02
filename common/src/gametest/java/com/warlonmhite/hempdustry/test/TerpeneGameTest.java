@@ -135,7 +135,7 @@ public final class TerpeneGameTest {
                         SmokeContents.of(strain(world, ModStrains.SCHWAG), 1)),
                 ModParticles.TERPENE_SMOKE, Terpenes.mix(WHITE, 0xA89A6E, Terpenes.SMOKE_SHARE), "a schwag pipe's exhale");
         context.assertTrue(Smoking.tinted(world, ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                        SmokeContents.of(strain(world, ModStrains.HASHISH), 2)) == ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        SmokeContents.of(strain(world, ModStrains.HASHISH), 2)) == ModParticles.SMOKE,
                 "a hash bowl's exhale is not the plain smoke");
 
         // A pack's strain naming a terpene no pack defines loads, and smokes plain.

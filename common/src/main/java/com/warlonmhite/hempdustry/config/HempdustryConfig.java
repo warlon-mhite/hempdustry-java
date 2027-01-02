@@ -338,6 +338,9 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
                     + "nausea (default true): false never applies nausea. munchies (default true): false never "
                     + "applies Hunger. debuffs (default true): false takes away every harmful effect, and the ones "
                     + "in the #hempdustry:counts_as_harmful effect tag (Glowing). "
+                    + "passiveHigh (default true): a player who stays in the smoke of a closed room gets Hunger "
+                    + "and Slowness while in it and, rarely, a short good effect, unless they are high already; false leaves the haze "
+                    + "with nothing in it, as do debuffs=false and enabled=false. "
                     + "A world can turn enabled and greenOut off for itself alone with its game rules "
                     + "hempdustry:effects and hempdustry:green_outs (/gamerule, or the Game Rules screen); false "
                     + "here turns them off in every world, whatever the rules say.");
@@ -361,6 +364,9 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
                     + "buds: no overfeeding, overwatering, dry bed, stagnant tray, bone-dry field or lost light does it, "
                     + "a plant that loses its lamp only falls back to the sun's light, and a plant that is stressed "
                     + "already is healthy again on its next random tick. "
+                    + "hotbox (default true): smoke breathed out in a closed room (200 blocks of air at most) hangs "
+                    + "there until a door is opened, a Grow Fan runs or it thins; false never lets it hang, and there "
+                    + "is no passive high either. "
                     + "A world can turn creepersSeekHemp, mildew and plantStress off for itself alone with its game "
                     + "rules hempdustry:mobs_drawn_to_hemp, hempdustry:mildew and hempdustry:plant_stress; false "
                     + "here turns them off in every world, whatever the rules say.");
@@ -487,9 +493,11 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
      * @param terpenePuffs       whether this client draws the puff a Stash Jar lets off when a hand opens it. The
      *                           server sends it whatever this says, to every player near enough; each client
      *                           decides for itself whether to play it. See {@code TerpenePuffParticle}
+     * @param haze               whether this client draws the smoke that hangs in a closed room. What the haze does
+     *                           to whoever breathes it is the server's and stays. See {@code HazeParticle}
      */
     public record Client(boolean updateCheck, double biomeTintStrength, boolean ripeAroma, Animations animations,
-                         boolean fanPuffs, boolean terpenePuffs) {
+                         boolean fanPuffs, boolean terpenePuffs, boolean haze) {
 
         /**
          * 0.35 is the whole point of the knob's existence: enough of the biome to stop a bright
@@ -497,7 +505,7 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
          * different plants and the gold pistils stay gold. A full 1.0 is vanilla's grass behaviour
          * and collapses both strains onto the same green.
          */
-        public static final Client DEFAULT = new Client(true, 0.35, true, Animations.AUTO, true, true);
+        public static final Client DEFAULT = new Client(true, 0.35, true, Animations.AUTO, true, true, true);
 
         public static final Codec<Client> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.BOOL.fieldOf("updateCheck").forGetter(Client::updateCheck),
@@ -505,7 +513,8 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
                 Codec.BOOL.fieldOf("ripeAroma").forGetter(Client::ripeAroma),
                 Animations.CODEC.fieldOf("animations").forGetter(Client::animations),
                 Codec.BOOL.fieldOf("fanPuffs").forGetter(Client::fanPuffs),
-                Codec.BOOL.fieldOf("terpenePuffs").forGetter(Client::terpenePuffs)
+                Codec.BOOL.fieldOf("terpenePuffs").forGetter(Client::terpenePuffs),
+                Codec.BOOL.fieldOf("haze").forGetter(Client::haze)
         ).apply(instance, Client::new));
 
         Client clamped() {
@@ -516,7 +525,7 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
         Client clamped(boolean warn) {
             return new Client(updateCheck,
                     clampDouble("client.biomeTintStrength", biomeTintStrength, 0.0, 1.0, DEFAULT.biomeTintStrength(), warn), ripeAroma, animations,
-                    fanPuffs, terpenePuffs);
+                    fanPuffs, terpenePuffs, haze);
         }
 
         /** {@link Client#animations()}: whose style the player animations take, or none. */
@@ -562,14 +571,16 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
      * @param munchies                 whether Hunger is applied
      * @param debuffs                  whether harmful effects are applied at all, and those in
      *                                 {@code #hempdustry:counts_as_harmful}
+     * @param passiveHigh              whether a player who stays in someone else's smoke, in a closed room, ends up
+     *                                 with a passive high ({@code Hotbox}); off with {@code debuffs} too
      */
     public record Effects(boolean enabled, int maxLevel, int maxBuffLevel, double durationMultiplier,
                           double cooldownMultiplier, double greenOutChanceMultiplier,
                           double onsetMultiplier, boolean greenOut, boolean nausea,
-                          boolean munchies, boolean debuffs) {
+                          boolean munchies, boolean debuffs, boolean passiveHigh) {
 
         public static final Effects DEFAULT =
-                new Effects(true, 4, 2, 1.0, 1.0, 1.0, 1.0, true, true, true, true);
+                new Effects(true, 4, 2, 1.0, 1.0, 1.0, 1.0, true, true, true, true, true);
 
         public static final Codec<Effects> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.BOOL.fieldOf("enabled").forGetter(Effects::enabled),
@@ -582,7 +593,8 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
                 Codec.BOOL.fieldOf("greenOut").forGetter(Effects::greenOut),
                 Codec.BOOL.fieldOf("nausea").forGetter(Effects::nausea),
                 Codec.BOOL.fieldOf("munchies").forGetter(Effects::munchies),
-                Codec.BOOL.fieldOf("debuffs").forGetter(Effects::debuffs)
+                Codec.BOOL.fieldOf("debuffs").forGetter(Effects::debuffs),
+                Codec.BOOL.fieldOf("passiveHigh").forGetter(Effects::passiveHigh)
         ).apply(instance, Effects::new));
 
         Effects clamped() {
@@ -594,7 +606,7 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
                     clampDouble("effects.greenOutChanceMultiplier", greenOutChanceMultiplier, 0.0, 100.0,
                             DEFAULT.greenOutChanceMultiplier()),
                     clampDouble("effects.onsetMultiplier", onsetMultiplier, 0.05, 10.0, DEFAULT.onsetMultiplier()),
-                    greenOut, nausea, munchies, debuffs);
+                    greenOut, nausea, munchies, debuffs, passiveHigh);
         }
     }
 
@@ -627,25 +639,28 @@ public record HempdustryConfig(Client client, Effects effects, World world, Infu
      *                                 lost light ({@code PlantStress}). Off, a stressed plant is healthy again on
      *                                 its next random tick, as a mildewed one is with {@code mildew} off. The
      *                                 grow climate's odds can make stress rarer; only this takes it away
+     * @param hotbox                   whether smoke breathed out in a closed room hangs in it ({@code Hotbox}). Off,
+     *                                 there is no haze and so no passive high, and no room is ever measured
      */
     public record World(double cropGrowthMultiplier, double machineSpeedMultiplier, boolean creepersSeekHemp,
-                        boolean mildew, boolean plantStress) {
+                        boolean mildew, boolean plantStress, boolean hotbox) {
 
-        public static final World DEFAULT = new World(1.0, 1.0, true, true, true);
+        public static final World DEFAULT = new World(1.0, 1.0, true, true, true, true);
 
         public static final Codec<World> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.DOUBLE.fieldOf("cropGrowthMultiplier").forGetter(World::cropGrowthMultiplier),
                 Codec.DOUBLE.fieldOf("machineSpeedMultiplier").forGetter(World::machineSpeedMultiplier),
                 Codec.BOOL.fieldOf("creepersSeekHemp").forGetter(World::creepersSeekHemp),
                 Codec.BOOL.fieldOf("mildew").forGetter(World::mildew),
-                Codec.BOOL.fieldOf("plantStress").forGetter(World::plantStress)
+                Codec.BOOL.fieldOf("plantStress").forGetter(World::plantStress),
+                Codec.BOOL.fieldOf("hotbox").forGetter(World::hotbox)
         ).apply(instance, World::new));
 
         World clamped() {
             return new World(
                     clampDouble("world.cropGrowthMultiplier", cropGrowthMultiplier, 0.05, 20.0, DEFAULT.cropGrowthMultiplier()),
                     clampDouble("world.machineSpeedMultiplier", machineSpeedMultiplier, 0.05, 20.0, DEFAULT.machineSpeedMultiplier()),
-                    creepersSeekHemp, mildew, plantStress);
+                    creepersSeekHemp, mildew, plantStress, hotbox);
         }
     }
 

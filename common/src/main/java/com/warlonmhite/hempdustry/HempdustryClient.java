@@ -28,7 +28,8 @@ import com.warlonmhite.hempdustry.config.ClientConfig;
 import com.warlonmhite.hempdustry.client.UpdateChecker;
 import com.warlonmhite.hempdustry.client.particle.AromaParticle;
 import com.warlonmhite.hempdustry.client.particle.FanPuffParticle;
-import com.warlonmhite.hempdustry.client.particle.TerpeneParticles;
+import com.warlonmhite.hempdustry.client.particle.HazeParticle;
+import com.warlonmhite.hempdustry.client.particle.SmokeParticle;
 import com.warlonmhite.hempdustry.client.particle.TerpenePuffParticle;
 import com.warlonmhite.hempdustry.client.particle.VapourParticle;
 import com.warlonmhite.hempdustry.client.sound.DrawSoundInstance;
@@ -97,7 +98,9 @@ public class HempdustryClient {
 
         client.particleProvider(ModParticles.AROMA, AromaParticle.Factory::new);
         client.particleProvider(ModParticles.TERPENE_AROMA, AromaParticle.TerpeneFactory::new);
-        client.particleProvider(ModParticles.TERPENE_SMOKE, TerpeneParticles.Smoke::new);
+        client.particleProvider(ModParticles.SMOKE, SmokeParticle.Provider::new);
+        client.particleProvider(ModParticles.TERPENE_SMOKE, SmokeParticle.TintedProvider::new);
+        client.particleProvider(ModParticles.HAZE, HazeParticle.Provider::new);
         client.particleProvider(ModParticles.VAPOUR, VapourParticle.Provider::new);
         client.particleProvider(ModParticles.TERPENE_VAPOUR, VapourParticle.TintedProvider::new);
         client.particleProvider(ModParticles.TERPENE_PUFF, TerpenePuffParticle.Provider::new);

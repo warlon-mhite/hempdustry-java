@@ -2,6 +2,7 @@ package com.warlonmhite.hempdustry.particle;
 
 import com.mojang.serialization.MapCodec;
 import com.warlonmhite.hempdustry.Hempdustry;
+import com.warlonmhite.hempdustry.haze.HazeOption;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
@@ -24,8 +25,15 @@ public class ModParticles {
     });
 
     /**
+     * Smoke: what a spliff, pipe or bong breathes out when no terpene colours it. Vanilla's cosy campfire smoke to the
+     * eye, but a Grow Fan's wind carries it off.
+     */
+    public static final SimpleParticleType SMOKE = registerParticle("smoke", new SimpleParticleType(false) {
+    });
+
+    /**
      * The three particles a terpene tints, each carrying its colour already mixed: the exhale of a
-     * spliff, pipe or bong (vanilla's cosy campfire smoke, a third of the colour in its grey), the
+     * spliff, pipe or bong ({@link #SMOKE}, a third of the colour in its grey), the
      * vaporizer's ({@link #VAPOUR}, a quarter in its white), and the ripe plant's aroma wisp (the
      * smoke's share). A load or a plant with no terpene keeps the plain particle.
      */
@@ -64,6 +72,20 @@ public class ModParticles {
                 @Override
                 public StreamCodec<? super RegistryFriendlyByteBuf, FanPuffOption> streamCodec() {
                     return FanPuffOption.STREAM_CODEC;
+                }
+            });
+
+    /** The smoke that hangs in a closed room: a handful of small clouds at a time, each its own colour ({@link HazeOption}). */
+    public static final ParticleType<HazeOption> HAZE = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+            Identifier.fromNamespaceAndPath(Hempdustry.MOD_ID, "haze"), new ParticleType<HazeOption>(false) {
+                @Override
+                public MapCodec<HazeOption> codec() {
+                    return HazeOption.CODEC;
+                }
+
+                @Override
+                public StreamCodec<? super RegistryFriendlyByteBuf, HazeOption> streamCodec() {
+                    return HazeOption.STREAM_CODEC;
                 }
             });
 

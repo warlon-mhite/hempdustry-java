@@ -3,7 +3,6 @@ package com.warlonmhite.hempdustry.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -17,9 +16,9 @@ import net.minecraft.util.RandomSource;
  * blocks and, if it is above that player's feet, moves a fifth of the way down to them. Breathed out at the mouth, a
  * vaporizer's puff was on the floor in about ten ticks, and the Infuser's steam sank to the feet of whoever stood at
  * the pot. This one is pulled by nobody: it rises a little, as warm vapour does, and thins away over the last third
- * of its life.
+ * of its life, or is carried off by a Grow Fan ({@link DriftingParticle}).
  */
-public class VapourParticle extends SingleQuadParticle {
+public class VapourParticle extends DriftingParticle {
     /**
      * Negative gravity, a lift of 0.0008 blocks a tick against the 0.96 drag: at most about 0.4 blocks a second, so a
      * puff drifts up a hand's breadth or two before it is gone.
@@ -51,11 +50,12 @@ public class VapourParticle extends SingleQuadParticle {
 
     @Override
     public void tick() {
+        float ahead = drift(20);
         super.tick();
         if (!this.removed) {
             this.setSpriteFromAge(this.sprites);
             float lived = (float) this.age / this.lifetime;
-            this.alpha = Math.clamp((1.0f - lived) / (1.0f - FADE_FROM), 0.0f, 1.0f);
+            this.alpha = ahead * Math.clamp((1.0f - lived) / (1.0f - FADE_FROM), 0.0f, 1.0f);
         }
     }
 
