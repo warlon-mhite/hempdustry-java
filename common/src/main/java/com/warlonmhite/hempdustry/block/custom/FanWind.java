@@ -1,5 +1,6 @@
 package com.warlonmhite.hempdustry.block.custom;
 
+import com.warlonmhite.hempdustry.balance.GrowClimate;
 import com.warlonmhite.hempdustry.util.ModTags;
 import java.util.Arrays;
 import java.util.List;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -47,7 +49,12 @@ public final class FanWind {
      * a block out of {@code #hempdustry:fan_passes_through} whose shape covers at least three quarters of its face.
      */
     public static boolean stops(BlockGetter world, BlockPos pos, BlockState state, Direction.Axis axis) {
-        return !state.isAir() && !state.is(ModTags.Blocks.FAN_PASSES_THROUGH) && cover(world, pos, state, axis) >= STOPS_AT - SLACK;
+        return !state.isAir() && !state.is(ModTags.Blocks.FAN_PASSES_THROUGH) && closes(cover(world, pos, state, axis));
+    }
+
+    /** Whether covering this much of a face closes it: {@link #STOPS_AT} of it or more. */
+    public static boolean closes(float cover) {
+        return cover >= STOPS_AT - SLACK;
     }
 
     /**
@@ -64,6 +71,29 @@ public final class FanWind {
             }
         }
         return limit + 1;
+    }
+
+    /**
+     * How many blocks of wind something adrift at {@code at} has ahead of it, in the lane of a running fan standing at
+     * {@code fan} and blowing {@code blows}: to the lane's far edge, or to the near face of the block that stops the
+     * wind in its own line, level with it. Zero out of the lane, or behind such a block. The lane is the box of blocks
+     * a plant is blown on in ({@link Climate#ventilated}), so smoke drifts where leaves are stirred.
+     */
+    public static double ahead(BlockGetter world, BlockPos fan, Direction blows, GrowClimate.Fan lane, Vec3 at) {
+        BlockPos in = BlockPos.containing(at);
+        Direction across = blows.getClockWise();
+        int dx = in.getX() - fan.getX();
+        int dy = in.getY() - fan.getY();
+        int dz = in.getZ() - fan.getZ();
+        int ahead = dx * blows.getStepX() + dz * blows.getStepZ();
+        int side = dx * across.getStepX() + dz * across.getStepZ();
+        if (ahead < 1 || ahead > lane.ahead() || Math.abs(side) > lane.side() || dy < -lane.below() || dy > lane.above()) {
+            return 0.0;
+        }
+        BlockPos line = fan.relative(across, side).above(dy);
+        int stop = firstStop(world, line, blows, lane.ahead());
+        Vec3 off = at.subtract(Vec3.atCenterOf(line));
+        return Math.max(0.0, stop - 0.5 - (off.x * blows.getStepX() + off.z * blows.getStepZ()));
     }
 
     /**
@@ -101,21 +131,30 @@ public final class FanWind {
      * each overlap counted once.
      */
     static float cover(VoxelShape shape, Direction.Axis axis) {
+        return cover(shape, axis, 0.0, 1.0);
+    }
+
+    /**
+     * As above, along any axis and counting only the part of the block from {@code from} to {@code to} along it (0 to
+     * 1): a half of a block closes a way by itself, whatever the other half holds.
+     */
+    public static float cover(VoxelShape shape, Direction.Axis axis, double from, double to) {
         if (shape.isEmpty()) {
             return 0.0F;
         }
         Direction.Axis side = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        Direction.Axis up = axis == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
         List<AABB> boxes = shape.toAabbs();
         double[][] flat = new double[boxes.size()][];
         int count = 0;
         for (AABB box : boxes) {
-            if (Math.min(box.max(axis), 1.0) <= Math.max(box.min(axis), 0.0)) {
+            if (Math.min(box.max(axis), to) <= Math.max(box.min(axis), from)) {
                 continue;
             }
             double u0 = Math.clamp(box.min(side), 0.0, 1.0);
             double u1 = Math.clamp(box.max(side), 0.0, 1.0);
-            double v0 = Math.clamp(box.minY, 0.0, 1.0);
-            double v1 = Math.clamp(box.maxY, 0.0, 1.0);
+            double v0 = Math.clamp(box.min(up), 0.0, 1.0);
+            double v1 = Math.clamp(box.max(up), 0.0, 1.0);
             if (u1 > u0 && v1 > v0) {
                 flat[count++] = new double[] {u0, u1, v0, v1};
             }

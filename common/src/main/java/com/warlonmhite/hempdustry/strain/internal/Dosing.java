@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 
@@ -312,6 +313,24 @@ public final class Dosing {
         return out;
     }
 
+    /**
+     * The helpful effects {@code contents} has to give: every one of its strains' that lasts, and that its chemotype
+     * lets through. What a bystander in its smoke may get one of, never at what level or for how long.
+     */
+    public static List<Holder<MobEffect>> goodEffects(SmokeContents contents) {
+        List<Holder<MobEffect>> out = new ArrayList<>();
+        for (Entry entry : contents.entries()) {
+            for (SmokeEffect effect : entry.strain().value().smokeEffects()) {
+                if (effect.effect().value().getCategory() == MobEffectCategory.BENEFICIAL
+                        && !effect.effect().value().isInstantaneous() && effect.chance() > 0.0F
+                        && !ruledOut(effect.label(), thcDose(entry), entry.chemotype()) && !out.contains(effect.effect())) {
+                    out.add(effect.effect());
+                }
+            }
+        }
+        return out;
+    }
+
     // --- A strain's effects -----------------------------------------------------------------------------------
 
     /**
@@ -377,8 +396,7 @@ public final class Dosing {
             // so a THC-dominant load draws exactly what it always did.
             // Cannabinoid-free material has none of the strain's own effects either, a hash's or a
             // scorched bud's: only what any smoke does (schwag's Poison) is left.
-            if ((label == EffectLabel.THC && thcDose == 0) || (label == EffectLabel.CBD && chemotype.cbdHalves() == 0)
-                    || (label == EffectLabel.STRAIN && chemotype == Chemotype.CANNABINOID_FREE)) {
+            if (ruledOut(label, thcDose, chemotype)) {
                 continue;
             }
             // A certain effect draws nothing, so every strain written before chance existed takes
@@ -407,5 +425,11 @@ public final class Dosing {
             out.add(new MobEffectInstance(effect.effect(), duration, amplifier));
         }
         return out;
+    }
+
+    /** Whether material of {@code chemotype} with {@code thcDose} of THC has nothing to drive an effect labelled {@code label}. */
+    private static boolean ruledOut(EffectLabel label, int thcDose, Chemotype chemotype) {
+        return (label == EffectLabel.THC && thcDose == 0) || (label == EffectLabel.CBD && chemotype.cbdHalves() == 0)
+                || (label == EffectLabel.STRAIN && chemotype == Chemotype.CANNABINOID_FREE);
     }
 }

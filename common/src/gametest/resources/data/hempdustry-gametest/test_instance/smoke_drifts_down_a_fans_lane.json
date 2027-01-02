@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:smoke_drifts_down_a_fans_lane",
+  "structure": "hempdustry-gametest:empty_long",
+  "max_ticks": 100,
+  "setup_ticks": 0,
+  "required": true
+}

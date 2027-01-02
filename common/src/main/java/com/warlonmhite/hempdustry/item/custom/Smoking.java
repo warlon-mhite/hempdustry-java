@@ -10,6 +10,8 @@ import com.warlonmhite.hempdustry.balance.EdibleBundle;
 import com.warlonmhite.hempdustry.balance.GreenOut;
 import com.warlonmhite.hempdustry.component.ModComponents;
 import com.warlonmhite.hempdustry.config.EffectPolicy;
+import com.warlonmhite.hempdustry.haze.Breath;
+import com.warlonmhite.hempdustry.haze.Hotbox;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.platform.Services;
 import com.warlonmhite.hempdustry.sound.ModSounds;
@@ -24,6 +26,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import com.warlonmhite.hempdustry.particle.ModParticles;
 import com.warlonmhite.hempdustry.strain.Terpene;
 import java.util.Optional;
@@ -266,9 +269,9 @@ public final class Smoking {
         if (greenedOut) {
             greenOut(player, Dosing.thcDose(contents));
         } else {
-            for (MobEffectInstance effect : EffectPolicy.filter(Dosing.effects(genetics, contents, durationTicks, false, ThreadLocalRandom.current()), contents.buffBonus())) {
-                player.addEffect(effect);
-            }
+            List<MobEffectInstance> given = EffectPolicy.filter(Dosing.effects(genetics, contents, durationTicks, false, ThreadLocalRandom.current()), contents.buffBonus());
+            given.forEach(player::addEffect);
+            Hotbox.high(player, given);
             // What a strain holds back to the exhale -- Beldía's streaming eyes -- rides the same
             // timer as the puff, filtered now so a server's debuffs switch still removes it.
             if (!world.isClientSide()) {
@@ -288,7 +291,8 @@ public final class Smoking {
         }
 
         if (!world.isClientSide()) {
-            SmokeScheduler.schedule(player, tinted(world, exhaleParticle, contents), exhaleDelayTicks);
+            SmokeScheduler.schedule(player, tinted(world, exhaleParticle, contents),
+                    Breath.of(world.registryAccess(), contents, exhaleParticle == ParticleTypes.CLOUD), exhaleDelayTicks);
         }
 
         int coughOdds = easedByOutfit(player, coughOneIn(genetics, coughChanceOneIn, contents));
@@ -435,9 +439,9 @@ public final class Smoking {
         }
         // Through the filter, which also hands back fresh instances: the listed ones belong to the
         // registry, and a status effect ticks down in place once a player wears it.
-        for (MobEffectInstance effect : EffectPolicy.filter(full ? greenOut.full() : greenOut.spins())) {
-            player.addEffect(effect);
-        }
+        List<MobEffectInstance> given = EffectPolicy.filter(full ? greenOut.full() : greenOut.spins());
+        given.forEach(player::addEffect);
+        Hotbox.high(player, given);
         JellyLegs.soften(player);
     }
 
@@ -475,21 +479,20 @@ public final class Smoking {
      *
      * <p>The vaporizer names vanilla's {@code CLOUD}, and never puffs it: vanilla's cloud sinks to the
      * feet of any player within two blocks, so breathed out at the mouth it fell to the floor. Its
-     * exhale is the mod's own vapour, plain or tinted.
+     * exhale is the mod's own vapour, plain or tinted. Nor is vanilla's campfire smoke puffed, which everything that
+     * burns names: the mod's own looks the same and drifts off in a Grow Fan's wind.
      */
     public static ParticleOptions tinted(Level world, ParticleOptions base, SmokeContents contents) {
         if (base == ParticleTypes.CLOUD) {
             base = ModParticles.VAPOUR;
+        } else if (base == ParticleTypes.CAMPFIRE_COSY_SMOKE) {
+            base = ModParticles.SMOKE;
         }
-        Holder<Strain> primary = contents.primaryStrain();
-        if (primary == null) {
-            return base;
-        }
-        Optional<Integer> tint = Terpenes.smokeTint(primary.value(), world.registryAccess());
+        Optional<Integer> tint = tint(world.registryAccess(), contents);
         if (tint.isEmpty()) {
             return base;
         }
-        if (base == ParticleTypes.CAMPFIRE_COSY_SMOKE) {
+        if (base == ModParticles.SMOKE) {
             return ColorParticleOption.create(ModParticles.TERPENE_SMOKE,
                     ARGB.opaque(Terpenes.mix(0xFFFFFF, tint.get(), Terpenes.SMOKE_SHARE)));
         }
@@ -500,18 +503,27 @@ public final class Smoking {
         return base;
     }
 
+    /** The colour {@code contents} gives its smoke: its primary strain's, if that has one. */
+    public static Optional<Integer> tint(HolderLookup.Provider registries, SmokeContents contents) {
+        Holder<Strain> primary = contents.primaryStrain();
+        return primary == null ? Optional.empty() : Terpenes.smokeTint(primary.value(), registries);
+    }
+
     /**
      * A small puff at the player's mouth, drifting the way they're facing. What it puffs is the
      * device's own: smoke for anything that burns, vapour for the vaporizer, which does not.
      *
      * <p>{@code ServerLevel.sendParticles} sends a packet to every player in range rather than to
      * the smoker alone, which is what makes this visible to everyone else on a server.
+     *
+     * <p>In a closed room the breath stays in the air ({@link Hotbox}).
      */
-    static void spawnExhale(ServerLevel world, Player player, ParticleOptions particle) {
+    static void spawnExhale(ServerLevel world, Player player, ParticleOptions particle, Breath breath) {
         Vec3 look = player.getLookAngle();
         double x = player.getX() + look.x * 0.5;
         double y = player.getEyeY() - 0.1 + look.y * 0.5;
         double z = player.getZ() + look.z * 0.5;
         world.sendParticles(particle, x, y, z, 8, 0.02, 0.02, 0.02, 0.005);
+        Hotbox.breathe(world, BlockPos.containing(player.getEyePosition()), breath);
     }
 }

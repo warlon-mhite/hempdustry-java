@@ -13,7 +13,7 @@ import java.util.Optional;
 
 /**
  * A game's own preferences — {@code config/hempdustry-client.json}: whether it checks for updates, the crops' biome
- * tint, the ripe wisps, the player animations, the fan's and the jar's puffs.
+ * tint, the ripe wisps, the player animations, the fan's and the jar's puffs, the haze of a smoky room.
  *
  * <h2>Why a file of their own</h2>
  *
@@ -67,6 +67,8 @@ public final class ClientConfig {
             + "lane it blows on. terpenePuffs (default true): false stops the puff a Stash Jar lets off when "
             + "a hand opens it. Both are this game's alone: the fan still blows, the jar's smell still "
             + "gets out, and other players still see the puffs if their own files let them. "
+            + "haze (default true): false stops this game drawing the smoke that hangs in a closed room; a passive "
+            + "high caught in it is the server's and comes all the same. "
             + "/hempdustry reload re-reads this file in a game that hosts its own world.";
 
     /** The {@code _comment} of the {@code client} section {@code hempdustry.json} keeps. */
@@ -75,7 +77,7 @@ public final class ClientConfig {
             + "here, once; after that they are read for nothing, and a dedicated server never reads them. So this is "
             + "where a pack sets the choices its players start with: updateCheck (default true), biomeTintStrength "
             + "(default 0.35, 0-1), ripeAroma (default true), animations (default auto; auto, vanilla or off), "
-            + "fanPuffs (default true), terpenePuffs (default true). hempdustry-client.json says what each does.";
+            + "fanPuffs (default true), terpenePuffs (default true), haze (default true). hempdustry-client.json says what each does.";
 
     /**
      * What a game runs with: the preferences, the file they come from — none on a dedicated server, which reads no

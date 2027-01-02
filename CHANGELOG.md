@@ -13,6 +13,15 @@ beta be told when the release lands.
 
 - **A Portuguese translation**, by **Kim.fudendo**: Portuguese for Brazil and for Portugal, each with
   the names Minecraft itself uses in that language. Twenty-one locales now ship.
+- **The hotbox.** Smoke breathed out in a closed room hangs there, each puff in the colour of its strain's terpene. Any
+  room will do, a greenhouse too, up to 200 blocks of air; about four hits make it hazy, and a vaporizer's count half.
+  Open a door, a trapdoor or a window and it clears in about three seconds; left shut, it thins after a few minutes.
+- **A passive high.** Stay fifty seconds in the haze of something with THC and you get Hunger and Slowness while you are
+  in it, with now and then ten seconds of something good. CBD smoke only colours the room, and if you are already high
+  from what you smoked or ate, it adds nothing.
+- **The Grow Fan clears smoke.** Smoke and vapour drift down its lane and thin out at its end or at a wall, and while one
+  runs in a room, no haze builds up there.
+- Three settings for it: `world.hotbox`, `effects.passiveHigh`, and each player's own `client.haze`, which hides the haze.
 - **The Hemp Brake**, a work block for fibre. Lay up to eight stems across its blades and strike four times: each fresh
   stem gives 6 fibre, each retted one 10, and either leaves a piece of hurds. Holding the use key does it all. A hopper
   loads it, a redstone pulse is one stroke, a hopper below empties it and a comparator reads how far it is. The

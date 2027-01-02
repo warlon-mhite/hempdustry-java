@@ -37,7 +37,7 @@ public final class ShownConfig {
         HempdustryConfig own = HempdustryConfig.get();
         double speed = new HempdustryConfig.World(own.world().cropGrowthMultiplier(),
                 settings.value(ServerSettings.MACHINE_SPEED, own.world().machineSpeedMultiplier()),
-                own.world().creepersSeekHemp(), own.world().mildew(), own.world().plantStress())
+                own.world().creepersSeekHemp(), own.world().mildew(), own.world().plantStress(), own.world().hotbox())
                 .clamped().machineSpeedMultiplier();
         HempdustryConfig.Infuser infuser = new HempdustryConfig.Infuser(
                 (int) settings.value(ServerSettings.INFUSER_MIN, own.infuser().minTimeTicks()),

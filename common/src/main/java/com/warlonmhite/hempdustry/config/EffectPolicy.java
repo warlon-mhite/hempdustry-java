@@ -183,6 +183,16 @@ public final class EffectPolicy {
         return HempdustryConfig.get().effects().nausea() ? oneIn : 0;
     }
 
+    /**
+     * Whether standing in someone else's smoke does anything ({@code passiveHigh}). Never with {@code enabled} or
+     * {@code debuffs} off, for {@link #greenOutChanceOneIn}'s reason: what it gives is two costs and, now and then, a
+     * good effect, and with the costs taken away it would be a free beacon.
+     */
+    public static boolean passiveHigh() {
+        Effects config = HempdustryConfig.get().effects();
+        return config.passiveHigh() && config.debuffs() && ModGameRules.Switch.EFFECTS.on();
+    }
+
     /** An edible's onset delay, scaled and kept inside the window the design guarantees. */
     public static int onset(int ticks, int min, int max) {
         double scaled = ticks * HempdustryConfig.get().effects().onsetMultiplier();

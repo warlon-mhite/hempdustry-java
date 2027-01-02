@@ -299,6 +299,16 @@ public final class HempdustryGameTests {
         register("the_press_pours_out_of_its_back", HempPressGameTest::thePressPoursOutOfItsBack);
         register("a_press_behind_another_presses_what_it_pours",
                 HempPressGameTest::aPressBehindAnotherPressesWhatItPours);
+        register("smoke_hangs_in_a_closed_room", HotboxGameTest::smokeHangsInAClosedRoom);
+        register("a_way_out_opens_a_room", HotboxGameTest::aWayOutOpensARoom);
+        register("an_open_door_clears_the_haze", HotboxGameTest::anOpenDoorClearsTheHaze);
+        register("each_puff_keeps_its_colour", HotboxGameTest::eachPuffKeepsItsColour);
+        register("a_bred_strains_smoke_goes_by_its_thc", HotboxGameTest::aBredStrainsSmokeGoesByItsThc);
+        register("a_passive_high_leaves_the_high_alone", HotboxGameTest::aPassiveHighLeavesTheHighAlone);
+        register("a_passive_high_is_rarely_good", HotboxGameTest::aPassiveHighIsRarelyGood);
+        register("a_running_fan_keeps_a_room_clear", HotboxGameTest::aRunningFanKeepsARoomClear);
+        register("smoke_drifts_down_a_fans_lane", HotboxGameTest::smokeDriftsDownAFansLane);
+        register("the_hotbox_switches_turn_it_off", HotboxGameTest::theHotboxSwitchesTurnItOff);
         register("a_held_key_breaks_a_batch", HempBrakeGameTest::aHeldKeyBreaksABatch);
         register("a_few_stalks_break_by_hand_and_kinds_do_not_mix",
                 HempBrakeGameTest::aFewStalksBreakByHandAndKindsDoNotMix);

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:a_running_fan_keeps_a_room_clear",
+  "structure": "hempdustry-gametest:empty",
+  "max_ticks": 500,
+  "setup_ticks": 0,
+  "required": true
+}

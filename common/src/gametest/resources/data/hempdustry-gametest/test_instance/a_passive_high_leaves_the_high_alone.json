@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "hempdustry-gametest:a_passive_high_leaves_the_high_alone",
+  "structure": "hempdustry-gametest:empty",
+  "max_ticks": 1500,
+  "setup_ticks": 0,
+  "required": true
+}

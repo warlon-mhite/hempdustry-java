@@ -28,6 +28,7 @@ import com.warlonmhite.hempdustry.entity.ModEntities;
 import com.warlonmhite.hempdustry.item.custom.EdibleScheduler;
 import com.warlonmhite.hempdustry.item.custom.JellyLegs;
 import com.warlonmhite.hempdustry.item.custom.SmokeScheduler;
+import com.warlonmhite.hempdustry.haze.Hotbox;
 import com.warlonmhite.hempdustry.item.ModItemGroups;
 import com.warlonmhite.hempdustry.item.ModItems;
 import com.warlonmhite.hempdustry.loot.ModLootEntryTypes;
@@ -87,6 +88,7 @@ public class Hempdustry {
 		ModRecipes.registerRecipes();
 		SmokeScheduler.init();
 		EdibleScheduler.init();
+		Hotbox.init();
 		JellyLegs.init();
 		ModLootTableModifiers.modifyLootTables();
 		ModEffects.registerEffects();
